@@ -5982,6 +5982,97 @@ adb shell svc wifi enable >/dev/null 2>&1
 setfeat; setmode custom; home
 
 fi # section pk
+if want td; then # section td
+ensurehome
+# ---- TD (DB1, Tj 2026-11-28): "when I press the quick settings tile or the app drawer app to return to the custom launcher ... close and end processes for all unnecessary apps ... I want no notifications at all and a
+# proper shutdown of unnecessary apps and processes". Tj saw Kestrel's "keeping your page ready" notification in the custom launcher: a foreground service the browser starts when it is LEFT. The CI test app imitates
+# it (extra hold=true: HoldService, ongoing silent notification, started in onStop). The app is put in the CUSTOM world (tj_origin.xml: tracked, custom = it), which is exactly what the old return spares.
+# Phases (order matters: the helper is up for A, B, C, E and killed for D): A switch OFF = the old return leaves the hold (the premise: the test means something); B switch ON + helper = no notification, no process, no
+# task, one TIDY line with the counts (PROCPKGS answered) and the second look; C the app is still in FRONT when the tile is pressed (its hold starts WHILE the tidy runs); E double Home is not a tidy return;
+# D no helper = the complete Recents clear ends the hold (the notification goes; the process may stay as a cached one: info only).
+SN=com.tj.testnotifier.ctl
+adb install -r -g testnotifier/build/outputs/apk/ctl/debug/testnotifier-ctl-debug.apk > "$OUT/td-install.txt" 2>&1
+check "TD0: the test app is installed" grep -q Success "$OUT/td-install.txt"
+tdnow(){ adb shell date +%H:%M:%S | tr -d '\r'; }
+tdlog(){ adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | awk -v t="$1" '$1>=t'; }
+tdnotif(){ adb shell dumpsys notification 2>/dev/null | grep -c "NotificationRecord(.*pkg=$SN "; }
+tdpid(){ adb shell pidof $SN | tr -d '\r\n'; }
+tdtasks(){ adb shell dumpsys activity recents 2>/dev/null | grep -E '^ *\* Recent #' | sed -E 's/.*\{[0-9a-f]+ #([0-9]+) [AI]=([^ ]*) .*/\1:\2/' | grep -c ":$SN\$"; }
+tdstate(){ echo "notifications $(tdnotif), process '$(tdpid)', tasks $(tdtasks)"; }
+tdfeat(){ adb shell am force-stop "$PKG"; adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"$1\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
+# the origin record: tracked, and the test app is one the CUSTOM launcher opened (what the old return spares)
+tdorigin(){ adb shell am force-stop "$PKG"; adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"tracked\\\" value=\\\"true\\\" /><set name=\\\"custom\\\"><string>$SN</string></set></map>\" > shared_prefs/tj_origin.xml'"; }
+# the test app opened quietly with its hold, then left (onStop starts the hold service)
+tdhold(){ adb shell am force-stop $SN; sleep 1; adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3; }
+tdtile(){ adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile >/dev/null 2>&1; }
+tdstart(){ tdfeat "$1"; tdorigin; setmode quickstep; rebind; home; sleep 2; }
+adb shell am force-stop com.android.email >/dev/null 2>&1
+adb shell 'CLASSPATH=$(pm path com.tj.launcher | head -1 | cut -d: -f2) setsid nohup app_process /system/bin com.tj.launcher.ShellServer >/data/local/tmp/tjshell.log 2>&1 &' >/dev/null 2>&1; sleep 5
+# ---- A: switch OFF = the old return. The hold is up before, and it is STILL up after: Tj's picture, and the proof that the test below can fail
+tdstart false; tdhold
+TD_A0="$(tdstate)"
+check "TD1: premise: the test app's hold is up before the return (its notification is posted)" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
+check "TD1: premise: the test app's process is running before the return" bash -c "[ -n \"$(tdpid)\" ]"
+tdtile; sleep 12
+TD_A1="$(tdstate)"; getmode > "$OUT/td-a-mode.txt"; tdlog "$(tdnow)" > /dev/null
+info "TD A (switch OFF): before: $TD_A0; after: $TD_A1"
+check "TD1: switch OFF: the tile still returns to the custom launcher" grep -q custom "$OUT/td-a-mode.txt"
+check "TD1: switch OFF: the old return leaves the hold (the app was opened from the custom launcher): THIS is what Tj saw" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
+# ---- B: switch ON + helper
+adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1; sleep 1
+adb shell 'CLASSPATH=$(pm path com.tj.launcher | head -1 | cut -d: -f2) setsid nohup app_process /system/bin com.tj.launcher.ShellServer >/data/local/tmp/tjshell.log 2>&1 &' >/dev/null 2>&1; sleep 4
+tdstart true; tdhold
+TD_B0="$(tdstate)"; TD_B="$(tdnow)"
+check "TD2: premise: the hold is up before the tile (notification and process)" bash -c "[ \"$(tdnotif)\" -ge 1 ] && [ -n \"$(tdpid)\" ]"
+adb logcat -c
+tdtile; sleep 12
+TD_B1="$(tdstate)"; getmode > "$OUT/td-b-mode.txt"; resumed > "$OUT/td-b-resumed.txt"; tdlog "$TD_B" > "$OUT/td-b-log.txt"
+info "TD B (switch ON, helper): before: $TD_B0; after: $TD_B1; TIDY lines: $(grep ' TIDY ' "$OUT/td-b-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-700)"
+check "TD2: the tile returned to the custom launcher" grep -q custom "$OUT/td-b-mode.txt"
+check "TD2: the custom launcher is the screen in front" grep -q 'com.tj.launcher' "$OUT/td-b-resumed.txt"
+check "TD2: NO notification of the test app is left (the hold's ongoing notification is gone)" bash -c "[ \"$(tdnotif)\" = 0 ]"
+check "TD2: the test app's process is gone (ended, not just hidden)" bash -c "[ -z \"$(tdpid)\" ]"
+check "TD2: the test app has no card in Recents any more" bash -c "[ \"$(tdtasks)\" = 0 ]"
+check "TD2: the lock log has the TIDY line (via the tile, with the counts)" grep -qE ' TIDY via tile: stopped [0-9]+ \(cards [0-9]+, notifying [0-9]+, running [0-9]+\)' "$OUT/td-b-log.txt"
+check "TD2: the process list (PROCPKGS) answered: the running count is above zero and no 'older helper' note" bash -c "grep -E ' TIDY via tile: stopped' $OUT/td-b-log.txt | grep -qE 'running [1-9][0-9]*\)' && ! grep -q 'older than this app' $OUT/td-b-log.txt"
+check "TD2: the second look ran and wrote its line" grep -q ' TIDY second look: ' "$OUT/td-b-log.txt"
+# ---- C: the test app is still in FRONT when the tile is pressed (its hold starts while the tidy runs)
+tdstart true
+adb shell am force-stop $SN; sleep 1
+adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3
+TD_C="$(tdnow)"; TD_C0="$(tdstate)"
+tdtile; sleep 12
+TD_C1="$(tdstate)"; getmode > "$OUT/td-c-mode.txt"; tdlog "$TD_C" > "$OUT/td-c-log.txt"
+info "TD C (app in front when the tile is pressed): before: $TD_C0; after: $TD_C1; TIDY lines: $(grep ' TIDY ' "$OUT/td-c-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-700)"
+check "TD3: the tile returned to the custom launcher" grep -q custom "$OUT/td-c-mode.txt"
+check "TD3: no notification of the test app is left, although its hold starts while the tidy runs" bash -c "[ \"$(tdnotif)\" = 0 ]"
+check "TD3: the test app's process is gone" bash -c "[ -z \"$(tdpid)\" ]"
+# ---- E: double Home is NOT a tidy return (Tj: it stays as it is)
+tdstart true; tdhold
+TD_E="$(tdnow)"
+adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME"; sleep 9
+getmode > "$OUT/td-e-mode.txt"; tdlog "$TD_E" > "$OUT/td-e-log.txt"
+check "TD4: double Home with the switch ON still returns to custom" grep -q custom "$OUT/td-e-mode.txt"
+check "TD4: and it is not a tidy return (no TIDY line)" bash -c "! grep -q ' TIDY ' $OUT/td-e-log.txt"
+# ---- D: NO helper: the complete Recents clear ends the hold
+adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1; sleep 2
+tdstart true; tdhold
+TD_D="$(tdnow)"; TD_D0="$(tdstate)"
+check "TD5: premise: the hold is up before the tile (no helper)" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
+tdtile; sleep 15
+TD_D1="$(tdstate)"; getmode > "$OUT/td-d-mode.txt"; resumed > "$OUT/td-d-resumed.txt"; tdlog "$TD_D" > "$OUT/td-d-log.txt"
+info "TD D (no helper): before: $TD_D0; after: $TD_D1; TIDY lines: $(grep ' TIDY ' "$OUT/td-d-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-500)"
+check "TD5: the tile returned to the custom launcher" grep -q custom "$OUT/td-d-mode.txt"
+check "TD5: the log says plainly that there was no helper and what the other path does" grep -q ' TIDY via tile: no shell helper' "$OUT/td-d-log.txt"
+check "TD5: the complete Recents clear took the test app's card and with it the hold: no notification left" bash -c "[ \"$(tdnotif)\" = 0 ]"
+check "TD5: the test app has no card in Recents" bash -c "[ \"$(tdtasks)\" = 0 ]"
+check "TD6: the launcher did not crash anywhere in this section" bash -c "! adb logcat -d -b crash 2>/dev/null | grep -A3 'FATAL EXCEPTION' | grep -q 'Process: $PKG'"
+adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1
+adb uninstall $SN >/dev/null 2>&1
+adb shell am force-stop "$PKG"; adb shell "run-as $PKG rm -f shared_prefs/tj_origin.xml"
+setfeat; setmode custom; rebind; home
+info "TD end: resumed $(resumed | grep -o 'com.[a-z.0-9]*/[^ }]*' | head -1), mode $(getmode)"
+fi # section td
 if want pm; then # section pm
 ensurehome
 # ---- PM (CS2, Tj 2026-11-21): "when I press the back button in either the app drawer or notification quick settings tile ... prepare as much as possible the power menu screenshot button cover ... so that even on the first
