@@ -2094,3 +2094,7 @@
 ## 2026-11-28T16:24:43Z
 > Run #801 is still booting the emulator. TASKS.md now has the DB1b status, and I'll read the results block when the timer fires.
 <!-- sha:0902b032493d -->
+
+## 2026-11-28T16:35:57Z
+> Second `td` run is in flight (dispatched about 16:33Z). It tests the split no-helper phases and prints diagnostics for why the card stayed. I'll read the results when the timer fires.
+<!-- sha:cbd48386fb11 -->
