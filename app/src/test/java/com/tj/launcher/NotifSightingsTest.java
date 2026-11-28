@@ -86,4 +86,17 @@ public class NotifSightingsTest {
         assertEquals("(none)", NotifSightings.summarize("garbage\n", 8));
         assertEquals("a x1 (custom hidden)", NotifSightings.summarize("garbage\n11-08 02:00:01 a custom hidden\n", 8));
     }
+
+    // ---------------------------------------------------------------- DB2b: the "since the last tidy" list
+
+    @Test public void sinceListKeepsDistinctPackagesNewestLastAndCapped() {
+        String l = NotifSightings.addUnique("", "a.one", 3);
+        l = NotifSightings.addUnique(l, "a.two", 3);
+        l = NotifSightings.addUnique(l, "a.one", 3);   // heard again: moves to the end, no duplicate
+        assertEquals("a.two\na.one\n", l);
+        l = NotifSightings.addUnique(l, "a.three", 3);
+        l = NotifSightings.addUnique(l, "a.four", 3);   // over the cap: the oldest goes
+        assertEquals("a.one\na.three\na.four\n", l);
+        assertEquals("a.x\n", NotifSightings.addUnique(null, "a.x", 3));
+    }
 }
