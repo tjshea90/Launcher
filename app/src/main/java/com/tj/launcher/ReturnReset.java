@@ -214,7 +214,8 @@ public final class ReturnReset {
         final Context app = c.getApplicationContext();
         final boolean tidy = tidyVia != null;
         final boolean clean = cleanStart(app) || pocket || tidy;
-        if (invisibleReady(app)) { runInvisible(app, clean, pocket, tidyVia); return; }
+        if (invisibleReady(app)) { NotifSightings.takeSince(app); runInvisible(app, clean, pocket, tidyVia); return; }   // DB2b review: the "heard since the last tidy" list never outlives a return that did not read it
+        if (!tidy) NotifSightings.takeSince(app);
         // DB2b: a tidy return WITHOUT the helper reads the names of the installed apps while the Recents clear runs (the shade rows are matched against them at the end)
         final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask = !tidy ? null : new java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>>(new java.util.concurrent.Callable<java.util.Map<String, java.util.List<String>>>() {
             @Override public java.util.Map<String, java.util.List<String>> call() { return installedLabels(app); } });

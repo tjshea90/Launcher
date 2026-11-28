@@ -4043,13 +4043,14 @@ public class TjAccessibilityService extends AccessibilityService {
             boolean finished = false;
             try {
                 long now = android.os.SystemClock.uptimeMillis(), dt = now - t0;
+                final boolean late = dt >= 1500L;   // the deadline is decided FIRST: past it nothing is pressed, the shade is read once and the callback comes
                 roots = recentsRoots();
                 if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
-                if (pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
+                if (!late && pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
                 AccessibilityNodeInfo list = shadeList(roots);
                 long settle = ReturnReset.fastActive ? 120L : 350L;
                 boolean ready = pressed[0] ? now - pressedAt[0] >= settle : (list != null && dt >= 450L);
-                if (ready || dt >= 1500L) {
+                if (ready || late) {
                     java.util.List<String> texts = new java.util.ArrayList<>();
                     int[] count = { 0 };
                     if (list != null) shadeTexts(list, 0, texts, count); else for (AccessibilityNodeInfo r : roots) if ("com.android.systemui".contentEquals(String.valueOf(r.getPackageName()))) shadeTexts(r, 0, texts, count);
