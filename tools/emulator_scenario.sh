@@ -1603,7 +1603,7 @@ AC7_T0=$(date +%s)
 sleep 2; pad 1 2 3 4 e; sleep 7
 AC7_T1=$(date +%s)
 getmode > "$OUT/ac7-mode.txt"; resumed > "$OUT/ac7-resumed.txt"
-info "AC7 detail (DB1 triage): the right PIN came $((AC7_T1-AC7_T0-7)) s after the wrong one (the gesture latch lives 8 s from the gesture's Enter); mode=$(tr -d '\r\n' < "$OUT/ac7-mode.txt") resumed=$(grep -o 'ActivityRecord{[^}]*}' "$OUT/ac7-resumed.txt" | head -1)"
+info "AC7 detail (DB1 triage): the pause + the right PIN took $((AC7_T1-AC7_T0-7)) s after the wrong PIN's report (the gesture latch lives 8 s from the wrong PIN's Enter, so anything near 8 s is a timing problem of the test); mode=$(tr -d '\r\n' < "$OUT/ac7-mode.txt") resumed=$(grep -o 'ActivityRecord{[^}]*}' "$OUT/ac7-resumed.txt" | head -1)"
 check "AC7: a wrong PIN after the gesture, then the right PIN plain: Quickstep (the gesture is not lost)" grep -q quickstep "$OUT/ac7-mode.txt"
 check "AC7: and the stock launcher is on screen" grep -q "$QSHOME_RE" "$OUT/ac7-resumed.txt"
 
