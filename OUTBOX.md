@@ -2138,3 +2138,7 @@
 ## 2026-11-28T17:42:39Z
 > Waiting for the four runs: `rt` (810), `pf` (811), `pk,pm` (812) and the core chain (809). The timer fires at 17:49Z.
 <!-- sha:a19bc6c5f6d8 -->
+
+## 2026-11-28T17:49:20Z
+> The gate has three green solo reruns so far: `rt` #810, `pf` #811 and `pk,pm` #812. So run 805's `rt` failures were an emulator stall, not a regression. Only the core chain rerun #809 is left, and I'll read it at 17:53Z.
+<!-- sha:466ab31ac37e -->
