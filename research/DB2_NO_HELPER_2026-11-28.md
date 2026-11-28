@@ -49,3 +49,21 @@ Method: every `ShellHelper.` call site in `app/src/main` (grep, 2026-11-28), rea
 - The Force stop driver becomes a queue of packages (generalized `StockForceStop` drive), same cover, same safety rules (plain screen, custom mode, automation not paused), the cap per run grows by a per-app budget but never past a total.
 - Switch `tidy_return` stays the one switch (release ON, debug OFF).
 - Every rule is a pure function with a JVM test (the repo's pattern); the emulator proves the whole path with NO helper (extend `td`).
+
+## PROBE RESULT (emulator section `nh`, run 817 id 46180340517, green, 8 s): what an APP uid can read
+
+Run as the app's own uid and SELinux domain (`adb shell run-as com.tj.launcher /system/bin/dumpsys ...`), DUMP granted, PACKAGE_USAGE_STATS revoked (= Tj's tablet in the 2026-11-10 report):
+
+| Read | DUMP only | DUMP + PACKAGE_USAGE_STATS |
+| :- | :- | :- |
+| `dumpsys activity services/processes/recents` | **DENIED** ("Permission Denial: can't dump ActivityManager ... due to missing android.permission.") | works (services of the test app: 13 lines) |
+| `dumpsys notification --noredact` | **DENIED** ("can't dump NotificationService") | works: 590 lines, 63 KB, 27 ms, 1 record of the test app |
+| `dumpsys meminfo` | refused ("Can't find service: meminfo": SELinux) | same |
+| `ps -A` as the app | 4 lines = own processes only (hidepid) | same |
+
+PROVEN: without the extra permission an app cannot read the lists, with it (one-time `pm grant ... PACKAGE_USAGE_STATS`, the same kind of grant as DUMP) the app reads them itself in about 25 ms each. Settings > Usage access only sets the app op, not this permission (Android's dump check is a literal permission check): ONLY REASONED, not measured here.
+Also on record (TASKS line 122, STEP 17, LESSONS): no notification listener on a Go device (the system refuses managed services on low-RAM devices), `killBackgroundProcesses` did not close his apps on the tablet.
+
+Consequence for the design:
+1. **The default reader must need no grant at all**: accessibility only (the notification postings the service hears, plus what the shade shows).
+2. The dumpsys reader is an OPTIONAL exact accelerator when both grants exist; not built first.
