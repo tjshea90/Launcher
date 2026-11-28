@@ -6077,7 +6077,8 @@ getmode > "$OUT/td-e-mode.txt"; tdlog "$TD_E" > "$OUT/td-e-log.txt"
 check "TD4: double Home with the switch ON still returns to custom" grep -q custom "$OUT/td-e-mode.txt"
 check "TD4: and it is not a tidy return (no TIDY line)" bash -c "! grep -q ' TIDY ' $OUT/td-e-log.txt"
 # ---- D: NO helper. (td run #801 found it: Android stops a service with its task ONLY when the manifest says stopWithTask="true"; the DEFAULT IS FALSE, Kestrel's manifest believes the opposite.)
-# D1: a hold like Kestrel's today (default): the Recents clear may take the card, the hold stays: the honest limit without the helper, documented here as info (not a check: it is Android's rule, not ours).
+# D1 (DB2b, Tj 2026-11-28 19:03: "I don't have the helper ... the return button should close all apps that are unnecessary"): a hold like Kestrel's today (plain foreground service, stopWithTask NOT set): the Recents clear takes the card, the
+# service stays (Android's rule), so the return reads the shade (its ongoing row stays after "Clear all"), finds the app by its name and force-stops it through Settings > App info, behind the cover: notification, process and card must be gone.
 # D2: a hold whose manifest says stopWithTask="true" (what Kestrel needs): the complete Recents clear must end it: no notification left.
 adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1; sleep 2
 tdhold2(){ adb shell am force-stop $SN; sleep 1; adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true --ez holdtask true >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3; }
@@ -6097,8 +6098,13 @@ TD_D1="$(tdstate)"; getmode > "$OUT/td-d-mode.txt"; resumed > "$OUT/td-d-resumed
 info "TD D1 (no helper, a hold like Kestrel's today): before: $TD_D0; after: $TD_D1; TIDY lines: $(grep ' TIDY ' "$OUT/td-d-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-500)"
 tddiag D1 "$TD_D"
 check "TD5: the tile returned to the custom launcher" grep -q custom "$OUT/td-d-mode.txt"
-check "TD5: the log says plainly that there was no helper and names the limit" grep -q ' TIDY via tile: no shell helper' "$OUT/td-d-log.txt"
+info "TD D1 SF lines: $(grep ' SF ' "$OUT/td-d-log.txt" | cut -c14-205 | tr '\n' '|' | cut -c1-900)"
+check "TD5: the log says it was a tidy return without the helper, and what it found" grep -qE ' TIDY via tile \(no helper\): ' "$OUT/td-d-log.txt"
 check "TD5: the complete Recents clear took the test app's card" bash -c "[ \"$(tdtasks)\" = 0 ]"
+check "TD5b: NO notification of the test app is left although its service ignores the swipe (DB2b: Force stop through Settings)" bash -c "[ \"$(tdnotif)\" = 0 ]"
+check "TD5c: the test app's process is gone" bash -c "[ -z \"$(tdpid)\" ]"
+check "TD5d: the log says the shade found the app and Settings stopped it" grep -qE ' TIDY via tile \(no helper\): shade found [1-9].*Force stop 1' "$OUT/td-d-log.txt"
+check "TD5e: the custom launcher is the screen in front after the Settings visit" grep -q 'com.tj.launcher' "$OUT/td-d-resumed.txt"
 # D2: the hold that stops with its task
 tdstart true; tdhold2
 TD_D2="$(tdnow)"; TD_D20="$(tdstate)"

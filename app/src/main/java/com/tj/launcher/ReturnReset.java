@@ -424,6 +424,7 @@ public final class ReturnReset {
                 try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
                 final java.util.List<String> fromShade = ShadeStopRules.packagesForTexts(texts, labels);
                 NotifSightings.takeSince(app);
+                if (isDebuggable(app)) LockLog.add(app, "TIDY", "debug: the shade showed " + texts.size() + " texts " + (texts.size() > 12 ? texts.subList(0, 12) : texts) + "; matched " + fromShade);   // debug builds only (the CI emulator shows nothing of Tj's): says how a Settings / SystemUI of another make words its rows
                 java.util.Set<String> all = new java.util.LinkedHashSet<>(fromShade); all.addAll(since);
                 final ShadeStopRules.Plan plan = ShadeStopRules.plan(fromShade, since, rows, tidyFacts(app, guard(app)), stoppedAmong(app, all));
                 final String why = labels == null ? "app names not read in time; " + note : note;
