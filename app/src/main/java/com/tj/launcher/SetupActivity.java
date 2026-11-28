@@ -242,7 +242,7 @@ public class SetupActivity extends Activity {
 
     private void runJob(final String job) {
         new Thread(new Runnable() { public void run() {
-            String out = job.equals("A11YON") ? ShellHelper.a11yOn() : shellJob(job);
+            String out = job.equals("A11YON") ? A11yEnable.run(SetupActivity.this) : shellJob(job);
             say(job + ": " + (out == null ? "FAILED (is the helper running?)" : (out.trim().isEmpty() ? "done" : out.trim())));
             ui.post(new Runnable() { public void run() { build(); } });
         } }, "tj-setup-job").start();
@@ -289,7 +289,7 @@ public class SetupActivity extends Activity {
         for (Item it : items) if (it.job != null && !done(it)) todo.add(it);
         new Thread(new Runnable() { public void run() {
             for (Item it : todo) {
-                String out = it.job.equals("A11YON") ? ShellHelper.a11yOn() : shellJob(it.job);
+                String out = it.job.equals("A11YON") ? A11yEnable.run(SetupActivity.this) : shellJob(it.job);
                 say(it.job + ": " + (out == null ? "FAILED" : "done"));
             }
             say("finished: " + todo.size() + " item(s) applied. The list above refreshes.");
@@ -341,7 +341,7 @@ public class SetupActivity extends Activity {
         new Thread(new Runnable() { public void run() {
             StringBuilder b = new StringBuilder();
             for (Item it : items) if (it.job != null && !done(it)) {
-                String out = it.job.equals("A11YON") ? ShellHelper.a11yOn() : shellJob(it.job);
+                String out = it.job.equals("A11YON") ? A11yEnable.run(SetupActivity.this) : shellJob(it.job);
                 b.append(it.job).append(out == null ? " FAILED" : " ok").append('\n');
             }
             // the side-key test first, so the report written next holds its verdict (the emulator test reads both)
