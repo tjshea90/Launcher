@@ -2081,3 +2081,12 @@
 >
 > Everything is pushed, `main` matches the branch tip (`5d72e97a`), and no heartbeat is armed. The only open item is the tablet report (TASKS DA1f).
 <!-- sha:777b7e9f32cc -->
+
+## 2026-11-28T16:22:59Z
+> Run #801 of the `td` section is in progress (due about 16:24Z). I'm waiting on a background timer rather than polling, and I'll read the results block when it lands.
+>
+> Status:
+> - **Built and committed (ckpt 1719):** the tidy return, covering the Kestrel-like hold, the stop list from what is actually open, notifying or running, a second look, the no-helper path and the Launcher control switch.
+> - **Code review (high):** 6 findings. 3 are fixed: the second look no longer acts without a task list, the log reports the real stop count, and the "old helper" note is no longer racy. The other 3 are noted, and the switch text now warns that alarms and VPN apps are stopped too.
+> - **Not yet proven:** nothing is shown on a device yet. The JVM tests are green, but the emulator result for `td` is still pending.
+<!-- sha:35133279cf0b -->
