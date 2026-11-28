@@ -2110,3 +2110,7 @@
 ## 2026-11-28T16:54:18Z
 > Gate state: run 807 (`rg`) should finish around 17:00Z, 806 (`cs,cs2`) around 17:07Z, 805 (return/Recents set) around 17:09Z, and 804 (core) around 17:11Z. I'll read each as it lands.
 <!-- sha:1fafbbb7ff40 -->
+
+## 2026-11-28T17:00:08Z
+> Run 807 (`rg`) finished green. The other three are still booting or running, so I'm waiting about seven minutes on a timer before reading them.
+<!-- sha:39b27234a7ce -->
