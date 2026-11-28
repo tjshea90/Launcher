@@ -1584,10 +1584,20 @@ check "AC1: and the custom account (our launcher, or the stand-in app the return
 
 # ---- AC9: the pre-arm switch is OFF, the handshake still puts Quickstep behind the lock screen AT ONCE (a wrong PIN keeps the tablet locked, so the log is the evidence)
 acfeat false false true; setmode custom; rebind; home; sleep 2; adb logcat -c
+AC9_T0=$(date +%s)
 lockpad; pad 1 d 1 d 1 d 4 4 4 4 e; sleep 2
-adb logcat -d -s TjA11y:I | grep -E "PROFILE|ROUTER" > "$OUT/ac9-log.txt" 2>&1
+AC9_T1=$(date +%s)
+adb logcat -d -s TjA11y:I > "$OUT/ac9-all.txt" 2>&1
+grep -E "PROFILE|ROUTER" "$OUT/ac9-all.txt" > "$OUT/ac9-log.txt" 2>&1
 info "AC9: $(tail -2 $OUT/ac9-log.txt | cut -c1-200 | tr '\n' '|')"
 check "AC9: with 'switch behind the lock screen' OFF the handshake still started Quickstep behind the lock screen at once" grep -q "ROUTER start stock" "$OUT/ac9-log.txt"
+# DB1 gate triage (2026-11-28, run 804): inside the 8-section core chain (base,e1,x1,n,o,ac,rb,last) this log was EMPTY and AC9 + AC7 failed, the same section ALONE passed (run 808): no sign of WHY survived. When the handshake line
+# is missing, say what the service saw: how long the gesture took (the pad latch lives 8 s), how many of the 10 pad clicks reached it, whether it was bound, what the keyguard and the lock log said.
+if ! grep -q "ROUTER start stock" "$OUT/ac9-log.txt"; then
+  info "AC9 detail (DB1 triage): lockpad + gesture took $((AC9_T1-AC9_T0)) s; clicks the service saw: $(grep -c UNLOCKCLICK "$OUT/ac9-all.txt") of 10; TjA11y lines in the window: $(grep -c . "$OUT/ac9-all.txt"); mode=$(getmode); keyguard=$(adb shell dumpsys window policy 2>/dev/null | grep -io 'showing=[a-z]*' | head -1); a11y_bound=$(adb shell dumpsys accessibility 2>/dev/null | grep -c 'Bound services.*com.tj.launcher'); services=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-70)"
+  grep -E "UNLOCKCLICK|PAD|PROFILE|ROUTER|SERVICE|handshake" "$OUT/ac9-all.txt" | tail -14 | cut -c19-200 | while IFS= read -r L; do info "AC9 log: $L"; done
+  adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | tail -10 | cut -c1-200 | while IFS= read -r L; do info "AC9 lock log: $L"; done
+fi
 # ---- AC7: ...and the RIGHT PIN typed plainly after that wrong one still unlocks into Quickstep (the gesture survives a typo)
 sleep 2; pad 1 2 3 4 e; sleep 7
 getmode > "$OUT/ac7-mode.txt"; resumed > "$OUT/ac7-resumed.txt"
