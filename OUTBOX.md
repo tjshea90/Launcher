@@ -2154,3 +2154,7 @@
 ## 2026-11-28T18:04:01Z
 > Draft answer for Tj written (`research/DB1_RELEASE_MESSAGE_DRAFT_2026-11-28.md`, to be filled after the release). Waiting for the two split gate runs, 813 `base,e1,x1,rb,last` and 814 `n,o,ac`; the timer fires at 18:13Z.
 <!-- sha:a289fcb3253b -->
+
+## 2026-11-28T18:18:33Z
+> Waiting on the two verification samples, 815 and 816 (timer at 18:30Z). The gate record and the test fix are saved in TASKS.md and the checkpoint.
+<!-- sha:fd7acfa5693e -->
