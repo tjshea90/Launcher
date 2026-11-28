@@ -5517,6 +5517,10 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     /** The package whose App info page the drive is on: the stock launcher, or the current app of the queue. */
+    /** DB2b: "package=stopped / not running / FAILED / left" of the queue that ended last. */
+    private volatile java.util.List<String> sfLastResults = new java.util.ArrayList<>();
+    public java.util.List<String> lastForceStopResults() { return sfLastResults; }
+
     private String sfPackage() { return sfQueue != null && sfQi < sfQueue.size() ? sfQueue.get(sfQi) : StockForceStop.STOCK_PKG; }
 
     /** The cap of the whole run: the fixed 14 s of the stock drive, or the queue's budget for its apps. */
@@ -5721,6 +5725,7 @@ public class TjAccessibilityService extends AccessibilityService {
         sfRunAtMs = 0;
         if (sfQueue != null) {   // DB2b: the queue is over (every app done, one failed, the cap, or the service going away): the return goes on
             Runnable after = sfAfter;
+            sfLastResults = new java.util.ArrayList<>(sfResults);
             sfQueue = null; sfAfter = null; sfQi = 0; sfLabel = ""; sfTitleOk = true;
             try { LockLog.add(getApplicationContext(), "SF", "queue over after " + ms + " ms: " + sfResults + (outcome == StockForceStop.OUT_FAILED || outcome == StockForceStop.OUT_ABORTED ? "; " + why : "")); } catch (Throwable ignored) { }
             try { if (after != null) after.run(); } catch (Throwable t) { Log.e(TAG, "force stop queue follow-up failed", t); }

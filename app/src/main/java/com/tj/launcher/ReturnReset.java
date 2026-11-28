@@ -215,6 +215,10 @@ public final class ReturnReset {
         final boolean tidy = tidyVia != null;
         final boolean clean = cleanStart(app) || pocket || tidy;
         if (invisibleReady(app)) { runInvisible(app, clean, pocket, tidyVia); return; }
+        // DB2b: a tidy return WITHOUT the helper reads the names of the installed apps while the Recents clear runs (the shade rows are matched against them at the end)
+        final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask = !tidy ? null : new java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>>(new java.util.concurrent.Callable<java.util.Map<String, java.util.List<String>>>() {
+            @Override public java.util.Map<String, java.util.List<String>> call() { return installedLabels(app); } });
+        if (labelsTask != null) { Thread lt = new Thread(labelsTask, "tj-tidy-labels"); lt.setPriority(Thread.MIN_PRIORITY); lt.start(); }
         // W1: the slow, blocking parts (a binder call per app, Wi-Fi/Bluetooth) run on their own thread, so the main thread starts pressing "Clear all" at once.
         new Thread(new Runnable() { @Override public void run() {
             try { killApps(app, pocket || tidy); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
@@ -222,7 +226,8 @@ public final class ReturnReset {
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
-        if (tidy) { String nl = TidyRules.noHelperLine(tidyVia, svc != null); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DB1: say plainly what this path can and cannot do
+        if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
+        if (tidy) { String nl = TidyRules.noHelperLine(tidyVia, false); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {
             // B4: look first. Nothing in the status bar = no shade step; Recents untouched since the last clear = no Recents step. Both skipped = the home at once, nothing else on screen.
             Boolean icons = notif ? svc.hasNotificationIcons() : Boolean.FALSE;
@@ -351,6 +356,92 @@ public final class ReturnReset {
             @Override public boolean mayClose(String pkg) { return guard.mayClose(pkg); }
             @Override public boolean isSystemApp(String pkg) { return ReturnReset.isSystemApp(app, pkg); }
         };
+    }
+
+    // ------------------------------------------------------------------------------------------------ DB2b: the tidy return WITHOUT the shell helper
+
+    /** Installed apps by lower-cased label, user apps only (system apps that no update replaced never match a row of the shade). Blocking (a resource lookup per app): off the main thread. */
+    static java.util.Map<String, java.util.List<String>> installedLabels(Context c) {
+        java.util.Map<String, java.util.List<String>> m = new java.util.HashMap<>();
+        try {
+            PackageManager pm = c.getPackageManager();
+            for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                boolean system = (ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 && (ai.flags & android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
+                if (system || PocketRules.keepPackage(ai.packageName)) continue;
+                String key = ShadeStopRules.labelKey(ai.loadLabel(pm));
+                if (key == null) continue;
+                java.util.List<String> l = m.get(key);
+                if (l == null) { l = new ArrayList<>(); m.put(key, l); }
+                l.add(ai.packageName);
+            }
+        } catch (Throwable t) { Log.e(TAG, "labels failed", t); }
+        return m;
+    }
+
+    /** The packages among these that Android already holds in its "stopped" state (nothing of them runs: a Settings visit would find the Force stop button grey). */
+    static java.util.Set<String> stoppedAmong(Context c, java.util.Collection<String> pkgs) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        PackageManager pm = c.getPackageManager();
+        for (String p : pkgs) { try { if ((pm.getApplicationInfo(p, 0).flags & android.content.pm.ApplicationInfo.FLAG_STOPPED) != 0) out.add(p); } catch (Throwable ignored) { } }
+        return out;
+    }
+
+    /**
+     * DB2b (Tj, 2026-11-28 19:03: "I don't have the helper ... the return ... should close all apps that are unnecessary ... as quick as possible"): behind the black cover, (1) the COMPLETE Recents clear (cards by
+     * swiping: the services that stop with their task end), (2) the notification shade: "Clear all", then the rows that STAY are the ongoing notifications of foreground services, (3) those apps (never more than
+     * {@link ShadeStopRules#MAX_APPS}, never one that must live, never one that is already stopped) are force-stopped through Settings > App info, one after the other, (4) the custom home settles as always.
+     * Nothing here waits on the main thread; the shade and Settings steps are accessibility looks every 40 / 120 ms; with nothing in the status bar and no notification heard since the last tidy the whole of (2) and (3) is skipped.
+     */
+    private static void runTidyNoHelper(final Context app, final TjAccessibilityService svc, final String via, final boolean recents, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final boolean fast = AnimationSpeedup.begin(app);   // no animations while it runs (restored below and by the usual failsafes)
+        fastActive = fast;
+        if (Features.get(app, COVER_KEY, true)) svc.showResetCover();
+        final Runnable finish = new Runnable() { @Override public void run() {
+            try { settleHome(app); } catch (Throwable t) { Log.e(TAG, "open home failed", t); }
+            AnimationSpeedup.restoreLater(app, 2000);
+        } };
+        final Runnable tail = new Runnable() { @Override public void run() { try { tidyTail(app, svc, via, labelsTask, t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } } };
+        LockLog.add(app, "RESET", "plan: tidy without the helper, Recents step=" + recents + ", the shade is read at the end");
+        if (!recents) { tail.run(); return; }
+        try { svc.runReset(false, true, null, false, true, tail); }
+        catch (Throwable t) { Log.e(TAG, "accessibility reset failed, tidy goes on", t); tail.run(); }
+    }
+
+    private static void tidyTail(final Context app, final TjAccessibilityService svc, final String via, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final long t0, final Runnable finish) {
+        final Boolean icons = svc.hasNotificationIcons();
+        final boolean seen = NotifSightings.dirty(app);
+        final java.util.List<String> since = NotifSightings.sincePackages(app);
+        if (!NotifSightings.shadeStepWanted(true, icons, seen) && since.isEmpty()) {   // nothing in the status bar, nothing heard since the last tidy: no shade visit, no Settings visit
+            String l = ShadeStopRules.line(via, "none", 0, 0, null, android.os.SystemClock.uptimeMillis() - t0, "no notification in the status bar or heard since the last tidy");
+            LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l);
+            finish.run();
+            return;
+        }
+        svc.readShade(new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows, final java.util.List<String> texts, final String note) {
+            new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
+                java.util.Map<String, java.util.List<String>> labels = null;
+                try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
+                final java.util.List<String> fromShade = ShadeStopRules.packagesForTexts(texts, labels);
+                NotifSightings.takeSince(app);
+                java.util.Set<String> all = new java.util.LinkedHashSet<>(fromShade); all.addAll(since);
+                final ShadeStopRules.Plan plan = ShadeStopRules.plan(fromShade, since, rows, tidyFacts(app, guard(app)), stoppedAmong(app, all));
+                final String why = labels == null ? "app names not read in time; " + note : note;
+                if (plan.stop.isEmpty()) {
+                    String l = ShadeStopRules.line(via, plan.basis, plan.shadeApps, plan.skipped, null, android.os.SystemClock.uptimeMillis() - t0, why);
+                    LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l); report(app, "TIDY " + l);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(finish);
+                    return;
+                }
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
+                    svc.forceStopApps(plan.stop, "tidy " + via, new Runnable() { @Override public void run() {
+                        String l = ShadeStopRules.line(via, plan.basis, plan.shadeApps, plan.skipped, svc.lastForceStopResults(), android.os.SystemClock.uptimeMillis() - t0, why);
+                        LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l); report(app, "TIDY " + l);
+                        finish.run();
+                    } });
+                } });
+            } }, "tj-tidy-plan").start();
+        } });
     }
 
     // ------------------------------------------------------------------------------------------------ DB1: the tidy return
