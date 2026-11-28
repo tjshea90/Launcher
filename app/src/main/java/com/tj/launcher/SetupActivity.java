@@ -195,6 +195,12 @@ public class SetupActivity extends Activity {
         Button all = button("1. Do everything that is missing (" + missing.size() + ")", new Runnable() { public void run() { doEverything(); } });
         all.setEnabled(canRun && !missing.isEmpty());
         page.addView(all);
+        if (!helper && TjAccessibilityService.get() == null) {   // DB2c: the Accessibility helper can be turned on by the app itself (no shell helper) when it holds the adb permission WRITE_SECURE_SETTINGS
+            Button a11y = button("1b. Turn the Accessibility helper on (needs no shell helper)", new Runnable() { public void run() { runJob("A11YON"); } });
+            a11y.setEnabled(A11yEnable.canSelfEnable(this));
+            page.addView(a11y);
+            if (!A11yEnable.canSelfEnable(this)) page.addView(text("1b is grey because the app does not hold the adb permission WRITE_SECURE_SETTINGS yet: turn Accessibility on in Android Settings once, or give the permission once with adb.", 12, MUTED, false));
+        }
         page.addView(button("2. Collect the tablet report (small, about a minute) - SEND THIS FILE", new Runnable() { public void run() { collect(false); } }));
         page.addView(button("2b. Share a SHORT summary as text (if you cannot attach the file)", new Runnable() { public void run() { shareSummary(); } }));
         Button key = button("3. Side-key test (optional, 15 seconds)", new Runnable() { public void run() { keyTest(); } });
