@@ -2146,3 +2146,7 @@
 ## 2026-11-28T17:53:24Z
 > Chain run 809 is still running (its log isn't readable until the job ends). I'll check again at 17:56Z.
 <!-- sha:1ca89cae6468 -->
+
+## 2026-11-28T17:56:34Z
+> Chain run 809 is slower than the first run (about 25 minutes so far, against 18 minutes for #804). I'll read it at 18:01Z. If it still hasn't ended, I'll cancel it and read what it printed.
+<!-- sha:fba07a780109 -->
