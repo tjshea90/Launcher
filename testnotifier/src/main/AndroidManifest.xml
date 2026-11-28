@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- CI-only test app for the emulator check: shows a line of text and posts one notification each time it is opened; with the boolean extra vpn=true it starts TestVpnService instead (CB2). No permissions. -->
+    <!-- CI-only test app for the emulator check: shows a line of text and posts one notification each time it is opened; with the boolean extra vpn=true it starts TestVpnService instead (CB2); with hold=true it starts HoldService
+         when it is LEFT (DB1: a browser that keeps a "keeping your page ready" foreground service, the way Kestrel does). One normal permission (FOREGROUND_SERVICE, granted at install), nothing dangerous. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <application
         android:allowBackup="false"
         android:label="${appLabel}"
@@ -15,6 +17,8 @@
         <service android:name="com.tj.testnotifier.TestVpnService" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
         </service>
+        <!-- DB1 (section td): the hold. A foreground service with an ongoing, silent (IMPORTANCE_MIN) notification, started by the activity's onStop. stopWithTask is left at its default (true) like Kestrel's: it ends when its TASK is removed or the app is back in front -->
+        <service android:name="com.tj.testnotifier.HoldService" android:exported="false" />
         <!-- its own task (a different affinity than the main one, which is the package name): see SecondActivity -->
         <activity android:name="com.tj.testnotifier.SecondActivity" android:exported="true" android:taskAffinity="${applicationId}.two" />
     </application>

@@ -9,8 +9,12 @@ import android.widget.TextView;
 
 /** CI-only: posts one notification each time it is opened. Its title carries the package name, so a screen dump shows which copy (quick / ctl) it came from. */
 public class MainActivity extends Activity {
+    /** DB1 (section td): the extra hold=true makes this copy behave like Kestrel: when the activity is left (onStop, not finishing) a foreground service with an ongoing silent notification starts. */
+    private boolean holdOnLeave;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        holdOnLeave = getIntent().getBooleanExtra("hold", false);
         TextView t = new TextView(this);
         t.setText("Notifier test app " + getPackageName());
         t.setTextSize(20);
@@ -32,5 +36,15 @@ public class MainActivity extends Activity {
                 .setContentTitle("NOTIFIER " + getPackageName())
                 .setContentText("posted when the app was opened")
                 .build());
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        stopService(new android.content.Intent(this, HoldService.class));   // like Kestrel: the hold ends when the app is back in front
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (holdOnLeave && !isFinishing()) startForegroundService(new android.content.Intent(this, HoldService.class));
     }
 }
