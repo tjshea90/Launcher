@@ -3979,14 +3979,20 @@ public class TjAccessibilityService extends AccessibilityService {
     public void runReset(final boolean clearNotifications, final boolean clearRecents, final java.util.Set<String> closeLabels, final Runnable done) { runReset(clearNotifications, clearRecents, closeLabels, false, done); }
 
     /** @param seen a notification was posted since the shade was last cleared ({@link NotifSightings}): the shade is opened even when the status bar shows no icon (a silent notification has none). BH1e: v0.8.8 forgot this second check. */
-    public void runReset(final boolean clearNotifications, final boolean clearRecents, final java.util.Set<String> closeLabels, final boolean seen, final Runnable done) {
+    public void runReset(final boolean clearNotifications, final boolean clearRecents, final java.util.Set<String> closeLabels, final boolean seen, final Runnable done) { runReset(clearNotifications, clearRecents, closeLabels, seen, false, done); }
+
+    /**
+     * @param complete DB1 (td run #802): the caller wants EVERY Recents card gone whatever the clean-start switch says (a tidy or pocket return). Before, only the switch chose the method, so with it OFF the old "Clear all"
+     *                 button method ran and the emulator's Recents did not offer that button ("Clear all button NOT FOUND: nothing was cleared"); the card-by-card method ({@link #recentsEmpty}) is the complete one.
+     */
+    public void runReset(final boolean clearNotifications, final boolean clearRecents, final java.util.Set<String> closeLabels, final boolean seen, final boolean complete, final Runnable done) {
         resetReport.setLength(0);
         guardPausedUntil = System.currentTimeMillis() + 10_000;   // Recents / the shade are opened on purpose during the reset
         removeOverlay();
         final long t0 = android.os.SystemClock.uptimeMillis();
         Log.i(TAG, "RESET start notifications=" + clearNotifications + " recents=" + clearRecents);
         final Runnable afterShade = new Runnable() { @Override public void run() {
-            if (clearRecents) resetRecents(t0, done, closeLabels); else { resetReport.append("recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
+            if (clearRecents) resetRecents(t0, done, closeLabels, complete); else { resetReport.append("recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
         } };
         if (!clearNotifications) {
             resetReport.append("notifications: switch is OFF\n");
@@ -4095,10 +4101,10 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private volatile int recentsActionOk = -1;   // BN8d: what performGlobalAction(GLOBAL_ACTION_RECENTS) returned in the last reset (-1 = not asked yet)
 
-    private void resetRecents(final long t0, final Runnable done, final java.util.Set<String> closeLabels) {
+    private void resetRecents(final long t0, final Runnable done, final java.util.Set<String> closeLabels, final boolean complete) {
         recentsActionOk = performGlobalAction(GLOBAL_ACTION_RECENTS) ? 1 : 0;
         if (closeLabels == null || closeLabels.isEmpty()) {
-            if (ReturnReset.cleanStart(this)) recentsEmpty(t0, done); else recentsClearAll(t0, done, new RecentsClock(android.os.SystemClock.uptimeMillis(), 1800, recentsActionOk == 1));   // BE2/BE3: a clean start empties the list whichever way this Recents screen allows
+            if (complete || ReturnReset.cleanStart(this)) recentsEmpty(t0, done); else recentsClearAll(t0, done, new RecentsClock(android.os.SystemClock.uptimeMillis(), 1800, recentsActionOk == 1));   // BE2/BE3: a clean start empties the list whichever way this Recents screen allows
             return;
         }
         // D5: dismiss only the cards of apps opened from Quickstep (each Quickstep card carries a "Close" accessibility action); anything unexpected falls back to Clear all.
