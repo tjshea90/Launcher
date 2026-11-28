@@ -12,7 +12,7 @@ Package on the tablet: `app.kestrel.browser.gecko` (Tj's diagnostics in `tjshea9
   (`KeepReady.DEFAULT = HOUR`). Purpose: keep the Gecko process out of Android's "cached" class so the memory killer takes others first.
 - Notification: title "Kestrel is keeping your page ready", text "For up to 1 hour. Tap to open.", channel "Keeping the page ready"
   IMPORTANCE_MIN (silent, NO status-bar icon, only in the shade list), ongoing (the shade's "Clear all" cannot remove it), VISIBILITY_SECRET, action "Let go".
-- It ends: when the app is back in front, after the time, when its TASK is removed (`stopWithTask` default true, then `ProcessLife.maybeExit`), by "Let go".
+- It ends: when the app is back in front, after the time, by "Let go", and (Kestrel's own claim, WRONG, see section 5) when its TASK is removed: Kestrel's manifest says "stopWithTask is left at its default, true", but Android's default is **false**.
 - Also in Kestrel: `DownloadService` (foreground dataSync notification while downloading, `START_STICKY`), `UpdateNotifier` (HIGH importance "update ready").
   (An old TASKS note called "Kestrel G" "his VPN app": it is the Gecko browser, 118 MB.)
 
@@ -44,7 +44,7 @@ Package on the tablet: `app.kestrel.browser.gecko` (Tj's diagnostics in `tjshea9
 - **Second look** (helper present, deadline-first, at most 2 rounds, ~1.1 s then ~1.5 s after the first stop, hard cap 6 s): read tasks + notifying + running again; stop what is
   still there by the same rule EXCEPT packages that now own a task id that did not exist in the first read (the user opened it after the return). Writes one `TIDY` line to the
   lock log (start, counts per source, packages, second-look finds, what was left and why) and the reset report.
-- **No helper**: the tidy return always does the COMPLETE Recents clear (no "nothing used since last clear" shortcut, no selective labels), because swiping the cards ends
+- **No helper** (CORRECTED in section 5: a Recents clear does NOT end a service whose manifest lacks stopWithTask="true"): the tidy return always does the COMPLETE Recents clear (no "nothing used since last clear" shortcut, no selective labels), because swiping the cards ends
   stopWithTask services (Kestrel's hold included); `killApps` uses the pocket keep rule (every open app, not only non-custom). Honest limit, written in the log line: an app that
   keeps a foreground service after its card is gone can only be stopped with the helper (adb line per boot). A helper-free Settings > App info Force stop for such apps
   (generalising `StockForceStop` / `stockForceStop`) is possible but is UI driving on the lock-safety class: NOT built, offered to Tj as DB1e.
@@ -63,3 +63,14 @@ D = no helper: complete Recents clear ended the hold (emulator Recents works); E
 ## 4. Open / waiting on Tj
 - DB1d: after the release, press the tile / icon with Kestrel open, send the tablet report (the lock log has the `TIDY` line). If the helper is not running that day the log says so.
 - DB1e (decision for Tj, cost vs benefit): helper-free Force stop of apps through Settings (slow, UI driven, only when the helper is absent).
+
+## 5. What the first emulator run taught (2026-11-28 16:25Z, section `td`, run #801 id 46164510452, code of ckpt 1718)
+PROVEN on the CI emulator (27 PASS, 2 FAIL):
+- **A (switch OFF + helper): Tj's picture reproduced.** The test app opened from the custom launcher (origin record: custom) with a Kestrel-like hold: after the old tile return the notification, the process and the Recents card were all still there.
+- **B (switch ON + helper): no notification, no process, no card** after the return; the lock log says `TIDY via tile: stopped 1 (cards 5, notifying 0, running 21)` and `TIDY second look: nothing was left`; PROCPKGS answered (21 running app processes).
+  (`notifying 0` beside a notification that was there: the number was ambiguous, 0 vs "the helper could not read the list"; unreadable lists now print `?`.)
+- **C (the app still in front when the tile is pressed): no notification, no process** (the hold started while the tidy ran: `notifying 1`).
+- **E double Home: not a tidy return** (no TIDY line).
+- **D (NO helper) FAILED, and the reason is Android, not the launcher: a service stops with its task ONLY when its manifest declares `android:stopWithTask="true"`; the DEFAULT IS FALSE.** The Recents clear (swipe, "Clear all") sends such a service `onTaskRemoved` and nothing else. Kestrel's manifest and KeepReadyService comment say "stopWithTask is left at its default, true": that is wrong. So without the helper Kestrel's hold survives a swipe of its card on the real tablet too (ONLY REASONED for the tablet; PROVEN for the test app once the D1 info lines of the next run say so).
+  Consequences: (1) the helper (adb line per boot) is what ends such a hold; (2) the one-line fix on Kestrel's side is `android:stopWithTask="true"` on `KeepReadyService` in `geckoapp/src/main/AndroidManifest.xml` (a sibling repo: read-only from here, Tj / the Kestrel session decides); (3) with it the helper-free Recents clear ends the hold (section td D2 proves this with a test service that declares it); (4) DB1e (Settings Force stop without the helper) is the only launcher-side way for apps like Kestrel today.
+
