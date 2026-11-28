@@ -2266,3 +2266,42 @@
 ## 2026-11-28T21:30:12Z
 > Run 826 (`nq` with the polling fix) is green. Now I'm waiting on the release build; the timer fires around 21:38Z.
 <!-- sha:73b82635f14e -->
+
+## 2026-11-28T21:40:01Z
+> Tj, v0.9.22 is out. Without the adb helper, the quick-settings tile and the drawer icon now also end an app that keeps a foreground service running, like Kestrel's "keep page ready" hold. I've only tested this on the CI emulator, not your tablet.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.22
+>
+> **How the return works without the helper**
+> 1. It clears Recents completely behind the black cover, as before.
+> 2. It opens the notification shade and presses "Clear all", but only if your Clear notifications switch is on.
+> 3. It reads the notifications that stay. A foreground service always keeps one, and "Clear all" can't remove it.
+> 4. It matches each stayed notification's text to the exact name of an installed app. A title that only contains an app's name doesn't count.
+> 5. It force-stops up to four of those apps through Settings > App info > Force stop, behind the cover. The keep rules still apply, so it never stops LinkMeter, keyboards, us, the stock launcher, or system apps.
+> 6. If the shade shows notifications but none match an app name, it falls back to at most two apps whose notifications it heard since the last return.
+>
+> With the helper running, nothing changed. Nothing new runs while idle.
+>
+> **PROVEN on the CI emulator**
+> - With no helper, a plain foreground-service app is ended: notification, process and Recents card are all gone. That passed 38 of 38 checks in the `td` section.
+> - Two such apps in a row are both stopped. The Settings step took about 1.5 to 2 s per app.
+> - An app can't read the running-apps or notification lists without a one-time extra grant, `PACKAGE_USAGE_STATS`. That is why this uses accessibility, which needs no grant.
+> - Unit tests and lint pass. Of the five emulator gate runs, four were green. The fifth had one red check, a timing problem in the check itself: the same section passed alone on the same code. I made that check wait up to 10 s, and it passed again.
+> - The release build is signed and published.
+> - The Setup page can now turn the Accessibility helper on without the adb helper (button 1b), since your tablet already holds that permission.
+>
+> **ONLY REASONED, not seen on your tablet**
+> - That your real shade exposes app names to accessibility.
+> - That Kestrel behaves like my test app.
+> - The real time per app on the tablet.
+> - A silent, minimum-importance notification has no status-bar icon, so it could be missed.
+>
+> **What I need from you (DB2f)**
+> Open Kestrel and play something. Press the tile, then the drawer icon, and look at the notification shade and Recents. Then send a fresh tablet report. The lock log's `via tile (no helper)` line will say how many apps were found and stopped. "Found 0" would mean your shade doesn't expose the names.
+>
+> **Not built**
+> - The exact reader. It would need you to grant `PACKAGE_USAGE_STATS` once over adb, and I only need it if the shade reading fails.
+> - Kestrel's own fix is still one line (`android:stopWithTask="true"` on `KeepReadyService`). That's in the browser repo, which is read-only from here.
+>
+> Nothing of mine is open now, and I deleted the auto-resume timer. Older items still waiting on you are DB1d, DA1f, CW1g and CX1g.
+<!-- sha:4d4578b1f54b -->
