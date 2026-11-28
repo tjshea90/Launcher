@@ -3044,7 +3044,14 @@ check "NQ1b: the value to put back (1) is remembered in Settings.Global, outside
 NQ_H0="$(nqpost)"; adb shell input keyevent KEYCODE_HOME; sleep 2
 info "NQ2: custom launcher: the high-importance test notification showed $NQ_H0 banner(s) (SystemUI HeadsUpEntry lines)"
 check "NQ2: in the custom launcher a HIGH-importance notification does not pop up (0 banners)" bash -c "[ \"$NQ_H0\" = 0 ]"
-adb shell "run-as $PKG cat shared_prefs/tj_notif_seen.xml" 2>/dev/null | tr -d '\r' > "$OUT/nq-seen0.xml"
+# the sighting is written by a worker thread after the event (run 823 read the file once, after a fixed 2 s, and saw nothing): look every 0.5 s, deadline first, up to 10 s
+NQ_T0=$(date +%s)
+while :; do
+  adb shell "run-as $PKG cat shared_prefs/tj_notif_seen.xml" 2>/dev/null | tr -d '\r' > "$OUT/nq-seen0.xml"
+  grep -q 'com.tj.testnotifier.ctl' "$OUT/nq-seen0.xml" && break
+  [ $(( $(date +%s) - NQ_T0 )) -ge 10 ] && break
+  sleep 0.5
+done
 info "NQ2b: sightings prefs right after the post: $(tr '\n' ' ' < "$OUT/nq-seen0.xml" | cut -c1-300)"
 check "NQ2b: the helper noted who posted it and raised the clean-up flag (dirty=true)" bash -c "grep -q 'com.tj.testnotifier.ctl' $OUT/nq-seen0.xml && grep -q 'name=\"dirty\" value=\"true\"' $OUT/nq-seen0.xml"
 # NQ3: an unlocked Quickstep session = as found, and the same notification pops up there (so NQ2 means something)
