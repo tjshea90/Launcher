@@ -5989,7 +5989,7 @@ ensurehome
 # it (extra hold=true: HoldService, ongoing silent notification, started in onStop). The app is put in the CUSTOM world (tj_origin.xml: tracked, custom = it), which is exactly what the old return spares.
 # Phases (order matters: the helper is up for A, B, C, E and killed for D): A switch OFF = the old return leaves the hold (the premise: the test means something); B switch ON + helper = no notification, no process, no
 # task, one TIDY line with the counts (PROCPKGS answered) and the second look; C the app is still in FRONT when the tile is pressed (its hold starts WHILE the tidy runs); E double Home is not a tidy return;
-# D no helper = the complete Recents clear ends the hold (the notification goes; the process may stay as a cached one: info only).
+# D no helper = the complete Recents clear takes the cards; a hold that declares stopWithTask ends with its card (D2), one like Kestrel's today (default false) stays (D1, info): only the helper ends it.
 SN=com.tj.testnotifier.ctl
 adb install -r -g testnotifier/build/outputs/apk/ctl/debug/testnotifier-ctl-debug.apk > "$OUT/td-install.txt" 2>&1
 check "TD0: the test app is installed" grep -q Success "$OUT/td-install.txt"
@@ -6054,18 +6054,39 @@ adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME"; sleep 9
 getmode > "$OUT/td-e-mode.txt"; tdlog "$TD_E" > "$OUT/td-e-log.txt"
 check "TD4: double Home with the switch ON still returns to custom" grep -q custom "$OUT/td-e-mode.txt"
 check "TD4: and it is not a tidy return (no TIDY line)" bash -c "! grep -q ' TIDY ' $OUT/td-e-log.txt"
-# ---- D: NO helper: the complete Recents clear ends the hold
+# ---- D: NO helper. (td run #801 found it: Android stops a service with its task ONLY when the manifest says stopWithTask="true"; the DEFAULT IS FALSE, Kestrel's manifest believes the opposite.)
+# D1: a hold like Kestrel's today (default): the Recents clear may take the card, the hold stays: the honest limit without the helper, documented here as info (not a check: it is Android's rule, not ours).
+# D2: a hold whose manifest says stopWithTask="true" (what Kestrel needs): the complete Recents clear must end it: no notification left.
 adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1; sleep 2
+tdhold2(){ adb shell am force-stop $SN; sleep 1; adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true --ez holdtask true >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3; }
+tdwait(){ local t; t=$(( $(date +%s) + $1 )); sleep 8; while [ "$(date +%s)" -lt "$t" ]; do [ "$(tdtasks)" = 0 ] && break; sleep 3; done; sleep 2; }   # the reset behind the cover takes a few seconds: look again until the card is gone, deadline first
+tddiag(){ # $1 = phase letter, $2 = start time: what the lock log and the logcat say about the no-helper reset
+  adb logcat -d -s TjA11y:I TjReset:I > "$OUT/td-$1-a11y.txt" 2>&1
+  info "TD $1: lock log RESET lines: $(tdlog "$2" | grep ' RESET ' | cut -c14-210 | tr '\n' '|' | cut -c1-800)"
+  info "TD $1: reset log: $(grep -E 'RESET|asked Android|accessibility' "$OUT/td-$1-a11y.txt" | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | cut -c1-100 | tail -10 | tr '\n' ';' | cut -c1-900)"
+  info "TD $1: Recents tasks now: $(adb shell dumpsys activity recents 2>/dev/null | grep -E '^ *\* Recent #' | sed -E 's/.*\{[0-9a-f]+ #([0-9]+) [AI]=([^ ]*) .*/\1:\2/' | tr '\n' ' ')"
+}
 tdstart true; tdhold
 TD_D="$(tdnow)"; TD_D0="$(tdstate)"
 check "TD5: premise: the hold is up before the tile (no helper)" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
-tdtile; sleep 15
+adb logcat -c
+tdtile; tdwait 24
 TD_D1="$(tdstate)"; getmode > "$OUT/td-d-mode.txt"; resumed > "$OUT/td-d-resumed.txt"; tdlog "$TD_D" > "$OUT/td-d-log.txt"
-info "TD D (no helper): before: $TD_D0; after: $TD_D1; TIDY lines: $(grep ' TIDY ' "$OUT/td-d-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-500)"
+info "TD D1 (no helper, a hold like Kestrel's today): before: $TD_D0; after: $TD_D1; TIDY lines: $(grep ' TIDY ' "$OUT/td-d-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-500)"
+tddiag D1 "$TD_D"
 check "TD5: the tile returned to the custom launcher" grep -q custom "$OUT/td-d-mode.txt"
-check "TD5: the log says plainly that there was no helper and what the other path does" grep -q ' TIDY via tile: no shell helper' "$OUT/td-d-log.txt"
-check "TD5: the complete Recents clear took the test app's card and with it the hold: no notification left" bash -c "[ \"$(tdnotif)\" = 0 ]"
-check "TD5: the test app has no card in Recents" bash -c "[ \"$(tdtasks)\" = 0 ]"
+check "TD5: the log says plainly that there was no helper and names the limit" grep -q ' TIDY via tile: no shell helper' "$OUT/td-d-log.txt"
+check "TD5: the complete Recents clear took the test app's card" bash -c "[ \"$(tdtasks)\" = 0 ]"
+# D2: the hold that stops with its task
+tdstart true; tdhold2
+TD_D2="$(tdnow)"; TD_D20="$(tdstate)"
+check "TD7: premise: the stopWithTask hold is up before the tile (no helper)" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
+adb logcat -c
+tdtile; tdwait 24
+TD_D21="$(tdstate)"; tdlog "$TD_D2" > "$OUT/td-d2-log.txt"
+info "TD D2 (no helper, a hold that stops with its task): before: $TD_D20; after: $TD_D21"
+tddiag D2 "$TD_D2"
+check "TD7: the complete Recents clear ended the hold that stops with its task: no notification left" bash -c "[ \"$(tdnotif)\" = 0 ]"
 check "TD6: the launcher did not crash anywhere in this section" bash -c "! adb logcat -d -b crash 2>/dev/null | grep -A3 'FATAL EXCEPTION' | grep -q 'Process: $PKG'"
 adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1
 adb uninstall $SN >/dev/null 2>&1
