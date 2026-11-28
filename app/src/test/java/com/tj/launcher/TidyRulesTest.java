@@ -23,6 +23,7 @@ public class TidyRulesTest {
     private static final String KESTREL = "app.kestrel.browser.gecko";
 
     private static Set<String> set(String... s) { return new HashSet<>(Arrays.asList(s)); }
+    private static Set<Integer> ids(Integer... i) { return new HashSet<>(Arrays.asList(i)); }
 
     /** A fake device: {@code system} apps are held back, {@code refused} fail the old rule (us, the stock launcher, the keyboard, the core system), {@code bound} host an enabled accessibility service / listener / the wallpaper. */
     private static TidyRules.Facts facts(final Set<String> system, final Set<String> refused, final Set<String> bound) {
@@ -128,23 +129,23 @@ public class TidyRulesTest {
 
     @Test public void secondLookStopsWhatTheFirstStopMissedOrWhatTheLeaveStarted() {
         // Kestrel's hold started after the first look: the process runs, the ongoing notification is there, its old card (id 7) survived
-        List<String> out = TidyRules.secondLook(set("7"), tasks(7, KESTREL), Arrays.asList(KESTREL), Arrays.asList(KESTREL, "a.quiet"), plain());
+        List<String> out = TidyRules.secondLook(ids(7), tasks(7, KESTREL), Arrays.asList(KESTREL), Arrays.asList(KESTREL, "a.quiet"), plain());
         assertEquals(Arrays.asList(KESTREL, "a.quiet"), out);
     }
 
     @Test public void secondLookLeavesAnAppTheUserOpenedAfterTheReturnAlone() {
         // task 9 did not exist when the tidy began: somebody opened that app a moment ago. It runs, but it is not a leftover.
-        List<String> out = TidyRules.secondLook(set("7"), tasks(7, "a.old", 9, "a.new"), Arrays.asList("a.new"), Arrays.asList("a.old", "a.new"), plain());
+        List<String> out = TidyRules.secondLook(ids(7), tasks(7, "a.old", 9, "a.new"), Arrays.asList("a.new"), Arrays.asList("a.old", "a.new"), plain());
         assertEquals(Arrays.asList("a.old"), out);
     }
 
     @Test public void secondLookWithNothingLeftIsEmpty() {
-        assertEquals(Collections.emptyList(), TidyRules.secondLook(set("7"), new LinkedHashMap<Integer, String>(), Collections.<String>emptyList(), Collections.<String>emptyList(), plain()));
+        assertEquals(Collections.emptyList(), TidyRules.secondLook(ids(7), new LinkedHashMap<Integer, String>(), Collections.<String>emptyList(), Collections.<String>emptyList(), plain()));
         assertEquals(Collections.emptyList(), TidyRules.secondLook(null, null, null, null, plain()));
     }
 
     @Test public void secondLookUsesTheSameKeepRulesAsTheFirstStop() {
-        List<String> out = TidyRules.secondLook(set("7"), tasks(7, PocketRules.LINKMETER_PKG), Arrays.asList(PocketRules.LINKMETER_PKG, "com.android.settings"), Arrays.asList("com.android.settings"), facts(set("com.android.settings"), set(), set()));
+        List<String> out = TidyRules.secondLook(ids(7), tasks(7, PocketRules.LINKMETER_PKG), Arrays.asList(PocketRules.LINKMETER_PKG, "com.android.settings"), Arrays.asList("com.android.settings"), facts(set("com.android.settings"), set(), set()));
         assertEquals(Collections.emptyList(), out);
     }
 
