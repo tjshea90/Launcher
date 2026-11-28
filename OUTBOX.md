@@ -2134,3 +2134,7 @@
 ## 2026-11-28T17:33:19Z
 > Waiting on run 805 (limit at 17:38Z) and the core chain rerun #809 (about 17:50Z). The timer fires at 17:40Z and will wake me.
 <!-- sha:8a730ea54331 -->
+
+## 2026-11-28T17:42:39Z
+> Waiting for the four runs: `rt` (810), `pf` (811), `pk,pm` (812) and the core chain (809). The timer fires at 17:49Z.
+<!-- sha:a19bc6c5f6d8 -->
