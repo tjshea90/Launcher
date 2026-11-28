@@ -1,13 +1,13 @@
-# CHECKPOINT 1750 — read me first, then TASKS.md
+# CHECKPOINT 1751 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T19:59:16Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `49344d32` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T20:00:56Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `0b783578` (this checkpoint is the commit after it)
 
 ## Just done
-DB2b: td run 819 id 46183229472 = 38 PASS 0 FAIL (two holds both stopped; D1 ~1.5 s Settings part)
+DB2 gate dispatched 19:59Z: 5 runs (n6,uf,cs2,cu,pf | e1,cs,rt,rb,last | x1,n,ac,wf,sf | base,legacy,y2,b4,o,nq,pk | rg); td already green (run 819)
 
 ## Do this next
-HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Run tools/gate.sh 295ef131, dispatch its groups as emulator.yml runs, read each result, then ship.sh v0.9.22 etc
+HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. At ~20:24Z list in_progress/queued emulator.yml runs for ids, then list_workflow_jobs + get_job_logs tail 60 for each of the 5; triage reds by solo rerun (never blind rerun); then ship.sh v0.9.22 -> android.yml full_build -> record-release -> answer Tj -> delete heartbeat
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Run tools/gate.sh 295ef131, dispatch it
 
 ## Last ten checkpoints
 ```
+  0b783578 ckpt 1750: DB2b: td run 819 id 46183229472 = 38 PASS 0 FAIL (two holds both stopped; D1
   e5c15265 ckpt 1749: DB2b: td two-app run in flight (CI, dispatched 19:49Z)
   e9096b6a ckpt 1748: DB2b review fixes: since list cleared at every return, readShade deadline fi
   f5efa53f ckpt 1747: DB2b review fix: Clear all respects its switch; td phase F (two holding apps
@@ -25,8 +26,4 @@ HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Run tools/gate.sh 295ef131, dispatch it
   cb02eced ckpt 1743: DB2b code: ShadeStopRules + queue Force stop drive + shade read + ReturnRese
   1521eef9 ckpt 1742: DB2b probe nh run 817 green: app uid needs DUMP + USAGE_STATS for dumpsys ac
   23fb41b6 ckpt 1741: DB2b: emulator probe section nh (app-uid dumpsys reads) added
-  cb2989ff ckpt 1740: DB2a audit written (research/DB2_NO_HELPER)
 ```
-
-(1 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
