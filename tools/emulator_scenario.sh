@@ -288,6 +288,13 @@ prefhome(){ { echo "== $1"; adb shell cmd package resolve-activity -a android.in
 setpower(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"power_card\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><string name=\\\"power_mode\\\">$1</string></map>\" > shared_prefs/tj_features.xml'"; adb shell am force-stop "$PKG"; sleep 1; }
 A11Y="$PKG/com.tj.launcher.TjAccessibilityService"
 rebind(){ adb shell settings put secure enabled_accessibility_services ""; sleep 1; adb shell settings put secure enabled_accessibility_services "$A11Y"; adb shell settings put secure accessibility_enabled 1; sleep 3; }
+# DB1 gate triage (2026-11-28): the lock-screen checks of section ac failed in two chained runs, each time DIFFERENT ones (#804: AC9 + AC7, #814: AC8 + AC2 control) and passed in a solo run (#808) and in the other chain: on a busy emulator the
+# accessibility service can need longer than the fixed waits of rebind + home (3 s + 4 s + 2 s) to reconnect, and a lock-screen action before that is simply not seen. rebindwait waits until Android lists the service as bound
+# (deadline checked first, 25 s) and says how long that took when it was slow; acdiag says what the service, the keyguard and the lock log looked like when a check of this section fails.
+rebindwait(){ rebind; local t0=$SECONDS; while [ $((SECONDS-t0)) -lt 25 ]; do adb shell dumpsys accessibility 2>/dev/null | grep -q 'Bound services.*com.tj.launcher' && break; sleep 1; done; RB_WAIT=$((SECONDS-t0)); [ "$RB_WAIT" -ge 6 ] && info "rebindwait: the accessibility service needed $RB_WAIT s after rebind to be bound"; return 0; }
+acdiag(){ info "$1 detail (DB1 triage): a11y_bound=$(adb shell dumpsys accessibility 2>/dev/null | grep -c 'Bound services.*com.tj.launcher') services=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-70) keyguard=$(adb shell dumpsys window policy 2>/dev/null | grep -io 'showing=[a-z]*' | head -1) mode=$(getmode) last rebindwait=${RB_WAIT:-none} s"
+  adb logcat -d -s TjA11y:I 2>/dev/null | tail -12 | cut -c19-200 | while IFS= read -r L; do info "$1 log: $L"; done
+  adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | tail -8 | cut -c1-200 | while IFS= read -r L; do info "$1 lock log: $L"; done; }
 a11ydump(){ { echo "== $1"; adb shell settings get secure enabled_accessibility_services; adb shell dumpsys accessibility | grep -iE 'tj|Bound services|Enabled services' | head -8; resumed; adb shell dumpsys window windows | grep -iE 'Window\{[^}]*(GlobalActions|ActionsDialog|TjA11y|com.tj.launcher)' | head -6; adb logcat -d -s TjA11y:I | tail -8; } >> "$OUT/a11y-diag.txt" 2>&1; }
 # ---- CD1 / CD2 (TASKS CD1i, CD2a): the STOCK launcher's memory split, shared by sections cd1, cd2, cd2h. INFO prefix = $CDP (default CD1).
 cdtotal(){ adb shell dumpsys meminfo "$1" </dev/null 2>/dev/null | grep -oE 'TOTAL: +[0-9]+' | head -1 | tr -dc '0-9'; }   # one process's PSS TOTAL in KB (empty when it is not running)
@@ -1554,7 +1561,7 @@ adb shell settings put global low_power 0; adb shell dumpsys battery reset >/dev
 adb shell locksettings set-pin 1234 > "$OUT/ac-setpin.txt" 2>&1
 
 # ---- AC2 / AC8: the Solitaire (Calendar) switch is OFF: waking to the lock screen must start nothing, but the custom home is still prepared
-acfeat true false true; setmode custom; rebind; home; sleep 2
+acfeat true false true; setmode custom; rebindwait; home; sleep 2
 adb shell am force-stop com.android.calendar; sleep 1; adb logcat -c
 lockpad
 adb shell pidof com.android.calendar | tr -d '\r\n' > "$OUT/ac-a-off-pid.txt"
@@ -1569,21 +1576,21 @@ resumed > "$OUT/ac-a-off-resumed.txt"
 check "AC1/AC8: a plain PIN lands on the custom launcher at once" grep -q "com.tj.launcher" "$OUT/ac-a-off-resumed.txt"
 check "AC2: still no Solitaire stand-in after the unlock" bash -c "[ -z \"\$(adb shell pidof com.android.calendar | tr -d '\r\n')\" ]"
 # positive control: with the switch ON the same flow does start it
-acfeat true true true; setmode custom; rebind; home; sleep 3
+acfeat true true true; setmode custom; rebindwait; home; sleep 3
 adb shell am force-stop com.android.calendar; sleep 1
 lockpad; sleep 3
 check "AC2 (control): with 'Open Solitaire' ON the locked wake starts the stand-in behind the lock screen" bash -c "[ -n \"\$(adb shell pidof com.android.calendar | tr -d '\r\n')\" ]"
 pad 1 2 3 4 e; sleep 3
 
 # ---- AC1: a Quickstep session, the old end-on-lock switch stored as FALSE: a plain PIN must still give the custom launcher
-acfeat true false true; setmode quickstep; rebind; home; sleep 2
+acfeat true false true; setmode quickstep; rebindwait; home; sleep 2
 lockpad; pad 1 2 3 4 e; sleep 7
 getmode > "$OUT/ac1-mode.txt"; resumed > "$OUT/ac1-resumed.txt"
 check "AC1: a plain PIN after a Quickstep session ends it although the old switch is stored as off" grep -q custom "$OUT/ac1-mode.txt"
 check "AC1: and the custom account (our launcher, or the stand-in app the return reset opens) is on screen, not Quickstep" bash -c "grep -qE 'calendar|com.tj.launcher' $OUT/ac1-resumed.txt && ! grep -q 'com.android.launcher3/' $OUT/ac1-resumed.txt"
 
 # ---- AC9: the pre-arm switch is OFF, the handshake still puts Quickstep behind the lock screen AT ONCE (a wrong PIN keeps the tablet locked, so the log is the evidence)
-acfeat false false true; setmode custom; rebind; home; sleep 2; adb logcat -c
+acfeat false false true; setmode custom; rebindwait; home; sleep 2; adb logcat -c
 AC9_T0=$(date +%s)
 lockpad; pad 1 d 1 d 1 d 4 4 4 4 e; sleep 2
 AC9_T1=$(date +%s)
