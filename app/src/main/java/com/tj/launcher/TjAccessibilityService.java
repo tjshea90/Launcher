@@ -4019,6 +4019,73 @@ public class TjAccessibilityService extends AccessibilityService {
         });
     }
 
+    /** DB2b: what the shade read found. {@code rows} = at least one notification row stayed (or the shade could not be read at all), {@code texts} = every text of the notification list (matched by the caller against app names). */
+    public interface ShadeRead { void done(boolean rows, java.util.List<String> texts, String note); }
+
+    /**
+     * DB2b (the helper-free tidy return): opens the notification shade, presses "Clear all" when it is there, waits for the cleared rows to go, and hands over the texts of what is STILL listed. After "Clear all" the
+     * list holds exactly what cannot be dismissed, which on Android 10 means the ongoing notification of a foreground service: the apps that still hold something. Looks every 40 ms; a shade that says "No
+     * notifications" ends it at once; with no "Clear all" button (only ongoing rows) it reads after 450 ms; 1.5 s is the end whatever it saw. Main thread, never throws; the callback always comes. The shade is closed
+     * again (BACK) before the callback. No text is logged anywhere.
+     */
+    public void readShade(final ShadeRead cb) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final boolean[] pressed = { false };
+        final long[] pressedAt = { 0 };
+        try { performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS); } catch (Throwable ignored) { }
+        handler.post(new Runnable() { @Override public void run() {
+            List<AccessibilityNodeInfo> roots = null;
+            boolean finished = false;
+            try {
+                long now = android.os.SystemClock.uptimeMillis(), dt = now - t0;
+                roots = recentsRoots();
+                if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
+                if (!pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
+                AccessibilityNodeInfo list = shadeList(roots);
+                long settle = ReturnReset.fastActive ? 120L : 350L;
+                boolean ready = pressed[0] ? now - pressedAt[0] >= settle : (list != null && dt >= 450L);
+                if (ready || dt >= 1500L) {
+                    java.util.List<String> texts = new java.util.ArrayList<>();
+                    int[] count = { 0 };
+                    if (list != null) shadeTexts(list, 0, texts, count); else for (AccessibilityNodeInfo r : roots) if ("com.android.systemui".contentEquals(String.valueOf(r.getPackageName()))) shadeTexts(r, 0, texts, count);
+                    finished = true;
+                    shadeDone(cb, !texts.isEmpty(), texts, (pressed[0] ? "Clear all pressed, " : "no Clear all button, ") + (list != null ? "list read" : "list NOT found, whole SystemUI read") + " (+" + (android.os.SystemClock.uptimeMillis() - t0) + " ms, " + texts.size() + " texts)");
+                    return;
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "shade read failed", t);
+                if (!finished) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "shade read failed: " + t); }
+                return;
+            } finally { if (roots != null) for (AccessibilityNodeInfo r : roots) { try { r.recycle(); } catch (Throwable ignored) { } } }
+            if (!finished) handler.postDelayed(this, 40);
+        } });
+    }
+
+    private void shadeDone(ShadeRead cb, boolean rows, java.util.List<String> texts, String note) {
+        try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
+        try { NotifSightings.clearDirty(getApplicationContext()); } catch (Throwable ignored) { }
+        try { cb.done(rows, texts, note); } catch (Throwable t) { Log.e(TAG, "shade read follow-up failed", t); }
+    }
+
+    /** The notification list (AOSP: com.android.systemui:id/notification_stack_scroller) when the shade is open and it is on screen, else null. */
+    private AccessibilityNodeInfo shadeList(List<AccessibilityNodeInfo> roots) {
+        for (AccessibilityNodeInfo root : roots) {
+            if (!"com.android.systemui".contentEquals(String.valueOf(root.getPackageName()))) continue;
+            List<AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByViewId("com.android.systemui:id/notification_stack_scroller");
+            if (hit != null) for (AccessibilityNodeInfo n : hit) if (n.isVisibleToUser()) return n;
+        }
+        return null;
+    }
+
+    private void shadeTexts(AccessibilityNodeInfo n, int depth, java.util.List<String> out, int[] count) {
+        if (n == null || count[0] >= 600 || depth > 40) return;
+        count[0]++;
+        CharSequence t = n.getText(), d = n.getContentDescription();
+        if (t != null && t.length() > 0 && t.length() < 200) out.add(t.toString());
+        if (d != null && d.length() > 0 && d.length() < 200) out.add(d.toString());
+        for (int i = 0; i < n.getChildCount(); i++) shadeTexts(n.getChild(i), depth + 1, out, count);
+    }
+
     /** TRUE = the status bar shows at least one notification icon, FALSE = it shows none, null = cannot tell (then the shade step runs as before). */
     private Boolean notificationIconsPresent() {
         try {
