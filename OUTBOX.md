@@ -2122,3 +2122,7 @@
 ## 2026-11-28T17:13:09Z
 > Runs 805 and 804 are still going. They've run about 20 minutes, which is longer than the 12 to 18 minute estimate, but the step limit is 45 minutes. TASKS.md is updated, and I'll read both runs after one more short wait.
 <!-- sha:b8b91abb214f -->
+
+## 2026-11-28T17:22:38Z
+> Waiting on the `ac` solo rerun (run 808, timer at 17:25 UTC) and run 805. The local unit tests and lint are running in the background.
+<!-- sha:1715951f4633 -->
