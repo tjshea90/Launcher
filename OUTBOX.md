@@ -2262,3 +2262,7 @@
 ## 2026-11-28T21:23:39Z
 > Gate triage is done: the only red was NQ2b, a flake of the check. I bumped the version to 0.9.22 / code 61 and wrote the TASKS ticks, the HANDOFF block and the LESSONS entry. `ship.sh` (local tests and lint) and `nq` run 826, which tests the polling fix, are both running. I'll continue when either one reports back.
 <!-- sha:0cdf42517b2f -->
+
+## 2026-11-28T21:30:12Z
+> Run 826 (`nq` with the polling fix) is green. Now I'm waiting on the release build; the timer fires around 21:38Z.
+<!-- sha:73b82635f14e -->
