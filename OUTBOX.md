@@ -2150,3 +2150,7 @@
 ## 2026-11-28T17:56:34Z
 > Chain run 809 is slower than the first run (about 25 minutes so far, against 18 minutes for #804). I'll read it at 18:01Z. If it still hasn't ended, I'll cancel it and read what it printed.
 <!-- sha:fba07a780109 -->
+
+## 2026-11-28T18:04:01Z
+> Draft answer for Tj written (`research/DB1_RELEASE_MESSAGE_DRAFT_2026-11-28.md`, to be filled after the release). Waiting for the two split gate runs, 813 `base,e1,x1,rb,last` and 814 `n,o,ac`; the timer fires at 18:13Z.
+<!-- sha:a289fcb3253b -->
