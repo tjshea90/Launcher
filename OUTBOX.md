@@ -2098,3 +2098,7 @@
 ## 2026-11-28T16:35:57Z
 > Second `td` run is in flight (dispatched about 16:33Z). It tests the split no-helper phases and prints diagnostics for why the card stayed. I'll read the results when the timer fires.
 <!-- sha:cbd48386fb11 -->
+
+## 2026-11-28T16:40:03Z
+> Run #802 is still going (it started 16:33:53Z and the first run took about six minutes). I'll check again when this short timer fires.
+<!-- sha:bc2d12f15966 -->
