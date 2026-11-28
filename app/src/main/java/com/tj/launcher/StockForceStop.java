@@ -339,6 +339,11 @@ final class StockForceStop {
      * presses so far; pending: the outcome decided in an earlier phase (the LEAVING phase carries it to the end).
      */
     static Step step(int phase, long phaseAgeMs, long runMs, long pageAgeMs, int clicks, int leaveTries, int pending, Obs o) {
+        return step(phase, phaseAgeMs, runMs, pageAgeMs, clicks, leaveTries, pending, o, CAP_MS);
+    }
+
+    /** DB2b: the same with the whole run's cap given (the helper-free tidy drives several apps one after another: {@link ShadeStopRules#queueCapMs}). */
+    static Step step(int phase, long phaseAgeMs, long runMs, long pageAgeMs, int clicks, int leaveTries, int pending, Obs o, long capMs) {
         if (phase == LEAVING) {
             if (!o.plain) return new Step(IDLE, ACT_END, pending, "the screen is not plain: nothing is pressed, the rest is left to the system");   // never BACK / HOME on a lock screen
             if (o.homeFront) return new Step(IDLE, ACT_END, pending, "back on the custom home");
@@ -348,7 +353,7 @@ final class StockForceStop {
         }
         if (phase != OPENING && phase != PRESSING && phase != CONFIRMING) return new Step(IDLE, ACT_END, OUT_NONE, "not running");
         if (!o.safe) return new Step(LEAVING, ACT_NONE, OUT_ABORTED, "the screen is not plain any more (locked, off or another launcher): the run stops");
-        if (runMs >= CAP_MS) return new Step(LEAVING, ACT_NONE, OUT_FAILED, "took longer than " + (CAP_MS / 1000) + " s");
+        if (runMs >= capMs) return new Step(LEAVING, ACT_NONE, OUT_FAILED, "took longer than " + (capMs / 1000) + " s");
         switch (phase) {
             case OPENING:
                 if (o.settingsFront && o.button == BTN_ENABLED) return new Step(PRESSING, ACT_CLICK_FORCE, OUT_NONE, "Force stop pressed");
