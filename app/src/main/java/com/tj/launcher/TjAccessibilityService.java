@@ -5420,6 +5420,14 @@ public class TjAccessibilityService extends AccessibilityService {
     private AccessibilityNodeInfo sfBtn, sfOk;   // found by the look of THIS tick only
     private long sfSeenAtMs;                      // when the App info page first showed its Force stop button (0 = not yet): the grey wait counts from there
     private View sfCoverView;                     // the cover THIS run raised: only that one is taken down at the end
+    // DB2b (Tj, 2026-11-28: "make the launcher work without the adb helper"): the same drive for SEVERAL apps, used by the helper-free tidy return: a queue of packages, one App info page after the other, ONE leave at
+    // the end. null queue = the stock launcher's drive (CT1) exactly as before. The reset owns the cover; {@code sfAfter} runs when the queue is over (the reset goes on with settling the home).
+    private java.util.List<String> sfQueue;
+    private int sfQi;
+    private Runnable sfAfter;
+    private final java.util.List<String> sfResults = new java.util.ArrayList<>();
+    private boolean sfTitleOk = true;             // the last look found the expected app name on the App info page (always true outside a queue)
+    private String sfLabel = "";                  // the label of the app whose page is being opened: the page is trusted when it shows it (a stale page of the app before must not be pressed again)
 
     private final Runnable sfTick = new Runnable() { @Override public void run() { try { sfStep(); } catch (Throwable t) { Log.e(TAG, "stock force stop step failed", t); boolean opened = sfPhase != StockForceStop.WAITING && sfPhase != StockForceStop.IDLE; sfEnd(opened ? StockForceStop.OUT_FAILED : StockForceStop.OUT_ABORTED, "stopped on an error: " + t, opened); } } };
 
@@ -5441,6 +5449,46 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { return false; }
     }
 
+    /** The package whose App info page the drive is on: the stock launcher, or the current app of the queue. */
+    private String sfPackage() { return sfQueue != null && sfQi < sfQueue.size() ? sfQueue.get(sfQi) : StockForceStop.STOCK_PKG; }
+
+    /** The cap of the whole run: the fixed 14 s of the stock drive, or the queue's budget for its apps. */
+    private long sfCapMs() { return sfQueue == null ? StockForceStop.CAP_MS : ShadeStopRules.queueCapMs(sfQueue.size()); }
+
+    /** Opens Settings' App info page of {@link #sfPackage} (a new task each time, cleared, not in Recents, no animation). True = the start was accepted. */
+    private boolean sfStartPage() {
+        try {
+            String pkg = sfPackage();
+            if (sfQueue != null) { try { android.content.pm.PackageManager pm = getPackageManager(); sfLabel = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))).trim(); } catch (Throwable t) { sfLabel = ""; } }
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", pkg, null));
+            i.setPackage(StockForceStop.SETTINGS_PKG);
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(i);
+            return true;
+        } catch (Throwable t) { Log.e(TAG, "App info page failed", t); return false; }
+    }
+
+    /**
+     * DB2b: force-stops these apps through Settings > App info > Force stop + OK, one after the other, then goes back to the custom home; {@code after} runs when it is over (always, on the main thread, also when
+     * nothing could be done). Called by the helper-free tidy return INSIDE the reset, so the return's cover is up and nothing waits for a quiet moment. Refuses (and runs {@code after} at once) when a drive is already
+     * going, the list is empty, or the screen is not plain.
+     */
+    public void forceStopApps(final java.util.List<String> pkgs, final String why, final Runnable after) {
+        handler.post(new Runnable() { @Override public void run() {
+            try {
+                if (pkgs == null || pkgs.isEmpty() || sfPhase != StockForceStop.IDLE) { if (after != null) after.run(); return; }
+                sfQueue = new java.util.ArrayList<>(pkgs); sfQi = 0; sfAfter = after; sfResults.clear();
+                sfWhy = why == null ? "" : why; sfManual = true; sfDebt = 0; sfCooldown = 0; sfEndWhy = ""; sfPending = StockForceStop.OUT_NONE; sfLabel = ""; sfTitleOk = true;
+                sfAskedMs = android.os.SystemClock.uptimeMillis(); sfPhase = StockForceStop.WAITING;
+                handler.removeCallbacks(sfTick); handler.post(sfTick);   // no start delay: the return is running
+            } catch (Throwable t) {
+                Log.e(TAG, "force stop queue request failed", t);
+                sfQueue = null; sfPhase = StockForceStop.IDLE;
+                try { if (after != null) after.run(); } catch (Throwable ignored) { }
+            }
+        } });
+    }
+
     private StockForceStop.Obs sfObs() {
         StockForceStop.Obs o = new StockForceStop.Obs();
         sfBtn = null; sfOk = null;
@@ -5460,6 +5508,13 @@ public class TjAccessibilityService extends AccessibilityService {
             }
         } catch (Throwable ignored) { }
         o.settingsFront = !roots.isEmpty();
+        boolean titleOk = sfQueue == null || sfLabel.isEmpty();
+        if (!titleOk) for (AccessibilityNodeInfo root : roots) {
+            List<AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByText(sfLabel);
+            if (hit != null) for (AccessibilityNodeInfo n : hit) { CharSequence t = n.getText(); if (t != null && t.toString().trim().equalsIgnoreCase(sfLabel)) { titleOk = true; break; } }
+            if (titleOk) break;
+        }
+        sfTitleOk = titleOk;
         for (AccessibilityNodeInfo root : roots) {   // the confirm dialog first: its title or message says Force stop, its positive button is OK
             boolean says = false;
             for (String id : new String[] { "android:id/alertTitle", "android:id/message" }) {
@@ -5516,10 +5571,10 @@ public class TjAccessibilityService extends AccessibilityService {
         if (sfPhase == StockForceStop.WAITING) {
             boolean plain = isScreenOn() && !keyguardLocked() && !lastBouncer;
             String stop = StockForceStop.safeMoment(Mode.isCustom(this), true, plain, CrashGuard.automationOff(this));
-            if (stop.isEmpty() && !sfManual && sfLastEndMs != 0 && now - sfLastEndMs < StockForceStop.MIN_GAP_MS) stop = "the last run ended " + ((now - sfLastEndMs) / 1000) + " s ago";
+            if (stop.isEmpty() && !sfManual && sfQueue == null && sfLastEndMs != 0 && now - sfLastEndMs < StockForceStop.MIN_GAP_MS) stop = "the last run ended " + ((now - sfLastEndMs) / 1000) + " s ago";
             String wait = "";
             boolean listed = false; try { listed = dialogWindowPresent(getWindows()); } catch (Throwable ignored) { }
-            if (stop.isEmpty()) {
+            if (stop.isEmpty() && sfQueue == null) {   // DB2b: a queue runs INSIDE the return, whose cover is up on purpose: none of these waits apply
                 if (primeRunning()) wait = "a power-menu preparation is running";
                 else if (overlayShown || listed) wait = "a power menu is open";
                 else if (resetCover != null) wait = "the return's cover is still up";
@@ -5533,26 +5588,22 @@ public class TjAccessibilityService extends AccessibilityService {
             if (v.startsWith("STOP:")) { sfEnd(StockForceStop.OUT_ABORTED, v.substring(5), false); return; }
             // GO: the cover first (the picture of the home screen, else black), then Settings' App info page of the stock launcher
             sfRunAtMs = now; sfPhaseAtMs = now; sfClicks = 0; sfLeave = 0; sfPending = StockForceStop.OUT_NONE; sfEndWhy = ""; sfSeenAtMs = 0;
-            showResetCover(); sfOwnsCover = resetCover != null; sfCoverView = resetCover;
+            final boolean hadCover = resetCover != null;
+            showResetCover(); sfOwnsCover = resetCover != null && !(sfQueue != null && hadCover); sfCoverView = resetCover;   // DB2b: the return's own cover stays the return's
             if (resetCover == null) { sfEnd(StockForceStop.OUT_ABORTED, "no cover could be raised: Settings is not opened in plain view", false); return; }   // review: without the cover the whole drive would be seen
             sfSwallowTouches();   // the cover takes every tap (a tap on the invisible App info page would be Tj's wrong tap, not ours)
-            handler.removeCallbacks(coverFailsafe); handler.postDelayed(coverFailsafe, StockForceStop.COVER_MS);   // the default 4.5 s is shorter than a slow tablet's Settings, a leave included
-            boolean started = false;
-            try {
-                android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", StockForceStop.STOCK_PKG, null));
-                i.setPackage(StockForceStop.SETTINGS_PKG);
-                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                startActivity(i); started = true;
-            } catch (Throwable t) { Log.e(TAG, "App info page failed", t); }
-            LockLog.add(getApplicationContext(), "SF", "start (" + sfWhy + ") after " + (now - sfAskedMs) + " ms: cover " + (sfOwnsCover ? (resetCoverIsCurtain ? "curtain" : "black") : "none") + ", App info asked, started=" + started);
+            handler.removeCallbacks(coverFailsafe); handler.postDelayed(coverFailsafe, sfQueue == null ? StockForceStop.COVER_MS : sfCapMs() + StockForceStop.LEAVE_TRIES * StockForceStop.LEAVE_STEP_MS + 2_000L);   // the default 4.5 s is shorter than a slow tablet's Settings, a leave included
+            boolean started = sfStartPage();
+            LockLog.add(getApplicationContext(), "SF", "start (" + sfWhy + ") after " + (now - sfAskedMs) + " ms: cover " + (resetCover != null ? (resetCoverIsCurtain ? "curtain" : "black") : "none") + ", App info asked, started=" + started);
             if (!started) { sfEnd(StockForceStop.OUT_FAILED, "Settings has no App info page to open", true); return; }
             sfPhase = StockForceStop.OPENING;
             handler.postDelayed(sfTick, StockForceStop.TICK_MS);
             return;
         }
         StockForceStop.Obs o = sfObs();
+        if (sfQueue != null && sfPhase == StockForceStop.OPENING && !sfTitleOk && now - sfPhaseAtMs < 900L) { o.button = StockForceStop.BTN_NONE; o.confirmUp = false; sfBtn = null; sfOk = null; }   // DB2b: not yet the page of THIS app: nothing on it is pressed
         if (sfSeenAtMs == 0 && o.settingsFront && o.button != StockForceStop.BTN_NONE) sfSeenAtMs = now;
-        StockForceStop.Step st = StockForceStop.step(sfPhase, now - sfPhaseAtMs, now - sfRunAtMs, sfSeenAtMs == 0 ? -1 : now - sfSeenAtMs, sfClicks, sfLeave, sfPending, o);
+        StockForceStop.Step st = StockForceStop.step(sfPhase, now - sfPhaseAtMs, now - sfRunAtMs, sfSeenAtMs == 0 ? -1 : now - sfSeenAtMs, sfClicks, sfLeave, sfPending, o, sfCapMs());
         if (st.action == StockForceStop.ACT_END) { sfEnd(st.outcome, sfEndWhy.isEmpty() ? st.why : sfEndWhy, true); return; }
         boolean ok;
         switch (st.action) {
@@ -5563,6 +5614,16 @@ public class TjAccessibilityService extends AccessibilityService {
             default: break;
         }
         if (st.phase == StockForceStop.LEAVING && sfPhase != StockForceStop.LEAVING) {   // a result is decided: it is carried to the end of the leave
+            if (sfQueue != null) {   // DB2b: this app's result is noted; a clean result with apps still waiting goes straight to the next App info page (no leave in between)
+                sfResults.add(sfQueue.get(sfQi) + "=" + ShadeStopRules.word(st.outcome));
+                LockLog.add(getApplicationContext(), "SF", "+" + (now - sfRunAtMs) + " ms: " + sfQueue.get(sfQi) + ": " + st.why);
+                boolean clean = st.outcome == StockForceStop.OUT_RESTARTED || st.outcome == StockForceStop.OUT_NOT_RUNNING;
+                if (clean && sfQi + 1 < sfQueue.size()) {
+                    sfQi++; sfClicks = 0; sfSeenAtMs = 0; sfPending = StockForceStop.OUT_NONE; sfPhaseAtMs = now;
+                    if (sfStartPage()) { sfPhase = StockForceStop.OPENING; handler.postDelayed(sfTick, StockForceStop.TICK_MS); return; }
+                    st = new StockForceStop.Step(StockForceStop.LEAVING, StockForceStop.ACT_NONE, StockForceStop.OUT_FAILED, "Settings has no App info page to open");
+                }
+            }
             sfPending = st.outcome; sfEndWhy = st.why; sfLeave = 0; sfPhaseAtMs = now;
             if (st.outcome == StockForceStop.OUT_FAILED) sfDiag();   // before the leave changes the screen
             LockLog.add(getApplicationContext(), "SF", "+" + (now - sfRunAtMs) + " ms: " + st.why);
@@ -5591,6 +5652,13 @@ public class TjAccessibilityService extends AccessibilityService {
         sfCoverView = null;
         if (ran && sfRunAtMs != 0) sfLastEndMs = now;   // only a run that really opened Settings counts toward the minimum gap
         sfRunAtMs = 0;
+        if (sfQueue != null) {   // DB2b: the queue is over (every app done, one failed, the cap, or the service going away): the return goes on
+            Runnable after = sfAfter;
+            sfQueue = null; sfAfter = null; sfQi = 0; sfLabel = ""; sfTitleOk = true;
+            try { LockLog.add(getApplicationContext(), "SF", "queue over after " + ms + " ms: " + sfResults + (outcome == StockForceStop.OUT_FAILED || outcome == StockForceStop.OUT_ABORTED ? "; " + why : "")); } catch (Throwable ignored) { }
+            try { if (after != null) after.run(); } catch (Throwable t) { Log.e(TAG, "force stop queue follow-up failed", t); }
+            return;
+        }
         try { StockForceStop.finished(getApplicationContext(), outcome, why, sfDebt, ms, sfCooldown, sfWhy + (sfManual ? ", button" : "")); } catch (Throwable ignored) { }
         try { refreshLayersSoon(); } catch (Throwable ignored) { }
     }
