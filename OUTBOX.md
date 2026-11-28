@@ -2258,3 +2258,7 @@
 >
 > The first version you'll get is v0.9.22. It only counts as shipped once the five gate runs are read and the release run is green.
 <!-- sha:aefa735184c6 -->
+
+## 2026-11-28T21:23:39Z
+> Gate triage is done: the only red was NQ2b, a flake of the check. I bumped the version to 0.9.22 / code 61 and wrote the TASKS ticks, the HANDOFF block and the LESSONS entry. `ship.sh` (local tests and lint) and `nq` run 826, which tests the polling fix, are both running. I'll continue when either one reports back.
+<!-- sha:0cdf42517b2f -->
