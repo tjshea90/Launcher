@@ -1599,8 +1599,11 @@ if ! grep -q "ROUTER start stock" "$OUT/ac9-log.txt"; then
   adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | tail -10 | cut -c1-200 | while IFS= read -r L; do info "AC9 lock log: $L"; done
 fi
 # ---- AC7: ...and the RIGHT PIN typed plainly after that wrong one still unlocks into Quickstep (the gesture survives a typo)
+AC7_T0=$(date +%s)
 sleep 2; pad 1 2 3 4 e; sleep 7
+AC7_T1=$(date +%s)
 getmode > "$OUT/ac7-mode.txt"; resumed > "$OUT/ac7-resumed.txt"
+info "AC7 detail (DB1 triage): the right PIN came $((AC7_T1-AC7_T0-7)) s after the wrong one (the gesture latch lives 8 s from the gesture's Enter); mode=$(tr -d '\r\n' < "$OUT/ac7-mode.txt") resumed=$(grep -o 'ActivityRecord{[^}]*}' "$OUT/ac7-resumed.txt" | head -1)"
 check "AC7: a wrong PIN after the gesture, then the right PIN plain: Quickstep (the gesture is not lost)" grep -q quickstep "$OUT/ac7-mode.txt"
 check "AC7: and the stock launcher is on screen" grep -q "$QSHOME_RE" "$OUT/ac7-resumed.txt"
 
