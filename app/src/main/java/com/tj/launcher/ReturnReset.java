@@ -396,7 +396,7 @@ public final class ReturnReset {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final boolean fast = AnimationSpeedup.begin(app);   // no animations while it runs (restored below and by the usual failsafes)
         fastActive = fast;
-        if (Features.get(app, COVER_KEY, true)) svc.showResetCover();
+        if (Features.get(app, COVER_KEY, true)) { svc.showResetCover(); svc.keepResetCover(11_000L); }   // the usual 4.5 s failsafe is shorter than Recents + the shade read; the Settings queue moves it again for its own budget
         final Runnable finish = new Runnable() { @Override public void run() {
             try { settleHome(app); } catch (Throwable t) { Log.e(TAG, "open home failed", t); }
             AnimationSpeedup.restoreLater(app, 2000);
@@ -409,6 +409,7 @@ public final class ReturnReset {
     }
 
     private static void tidyTail(final Context app, final TjAccessibilityService svc, final String via, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final long t0, final Runnable finish) {
+        svc.keepResetCover(9_000L);   // Recents took its time: the shade read and the plan still fit under the cover
         final Boolean icons = svc.hasNotificationIcons();
         final boolean seen = NotifSightings.dirty(app);
         final java.util.List<String> since = NotifSightings.sincePackages(app);

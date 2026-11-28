@@ -2413,6 +2413,11 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { Log.e(TAG, "cover failed", t); resetCover = null; }
     }
 
+    /** DB2b: the helper-free tidy runs longer than the cover's usual 4.5 s (Recents, the shade, Settings): the failsafe is moved to {@code ms} from now. Nothing when no cover is up. */
+    public void keepResetCover(long ms) {
+        try { if (resetCover != null) { handler.removeCallbacks(coverFailsafe); handler.postDelayed(coverFailsafe, ms); } } catch (Throwable ignored) { }
+    }
+
     public void hideResetCover() {
         handler.removeCallbacks(coverFailsafe);
         if (resetCover == null) return;
