@@ -4033,7 +4033,7 @@ public class TjAccessibilityService extends AccessibilityService {
      * notifications" ends it at once; with no "Clear all" button (only ongoing rows) it reads after 450 ms; 1.5 s is the end whatever it saw. Main thread, never throws; the callback always comes. The shade is closed
      * again (BACK) before the callback. No text is logged anywhere.
      */
-    public void readShade(final ShadeRead cb) {
+    public void readShade(final boolean pressClearAll, final ShadeRead cb) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final boolean[] pressed = { false };
         final long[] pressedAt = { 0 };
@@ -4045,7 +4045,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 long now = android.os.SystemClock.uptimeMillis(), dt = now - t0;
                 roots = recentsRoots();
                 if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
-                if (!pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
+                if (pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
                 AccessibilityNodeInfo list = shadeList(roots);
                 long settle = ReturnReset.fastActive ? 120L : 350L;
                 boolean ready = pressed[0] ? now - pressedAt[0] >= settle : (list != null && dt >= 450L);
@@ -4054,7 +4054,7 @@ public class TjAccessibilityService extends AccessibilityService {
                     int[] count = { 0 };
                     if (list != null) shadeTexts(list, 0, texts, count); else for (AccessibilityNodeInfo r : roots) if ("com.android.systemui".contentEquals(String.valueOf(r.getPackageName()))) shadeTexts(r, 0, texts, count);
                     finished = true;
-                    shadeDone(cb, !texts.isEmpty(), texts, (pressed[0] ? "Clear all pressed, " : "no Clear all button, ") + (list != null ? "list read" : "list NOT found, whole SystemUI read") + " (+" + (android.os.SystemClock.uptimeMillis() - t0) + " ms, " + texts.size() + " texts)");
+                    shadeDone(cb, !texts.isEmpty(), texts, (pressed[0] ? "Clear all pressed, " : pressClearAll ? "no Clear all button, " : "Clear all switched off, ") + (list != null ? "list read" : "list NOT found, whole SystemUI read") + " (+" + (android.os.SystemClock.uptimeMillis() - t0) + " ms, " + texts.size() + " texts)");
                     return;
                 }
             } catch (Throwable t) {
@@ -4068,7 +4068,6 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void shadeDone(ShadeRead cb, boolean rows, java.util.List<String> texts, String note) {
         try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
-        try { NotifSightings.clearDirty(getApplicationContext()); } catch (Throwable ignored) { }
         try { cb.done(rows, texts, note); } catch (Throwable t) { Log.e(TAG, "shade read follow-up failed", t); }
     }
 

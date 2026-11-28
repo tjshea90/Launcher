@@ -419,7 +419,9 @@ public final class ReturnReset {
             finish.run();
             return;
         }
-        svc.readShade(new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows, final java.util.List<String> texts, final String note) {
+        final boolean clearAll = clearNotifications(app);   // Tj's "Clear notifications" switch still decides whether "Clear all" is pressed; the rows that stay are read either way
+        if (clearAll) NotifSightings.clearDirty(app);
+        svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows, final java.util.List<String> texts, final String note) {
             new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
                 java.util.Map<String, java.util.List<String>> labels = null;
                 try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
