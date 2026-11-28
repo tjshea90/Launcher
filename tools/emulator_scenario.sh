@@ -6116,6 +6116,55 @@ adb shell am force-stop "$PKG"; adb shell "run-as $PKG rm -f shared_prefs/tj_ori
 setfeat; setmode custom; rebind; home
 info "TD end: resumed $(resumed | grep -o 'com.[a-z.0-9]*/[^ }]*' | head -1), mode $(getmode)"
 fi # section td
+if want nh; then # section nh
+ensurehome
+# ---- NH (DB2b probe, Tj 2026-11-28 19:03: "I don't have the helper. Make the launcher work with as many features as possible without it"). What can an APP uid (adb shell run-as = the app's own uid and SELinux domain,
+# no shell uid) read about open / notifying / running apps? Tj's tablet holds DUMP and WRITE_SECURE_SETTINGS (tablet report 2026-11-10), NOT PACKAGE_USAGE_STATS: so the probe revokes USAGE_STATS first, then grants it
+# for the second reading. INFO lines only (what each dumpsys answers); the checks are the sanity ones. The answers decide which reader the tidy return uses (research/DB2_NO_HELPER_2026-11-28.md).
+SN=com.tj.testnotifier.ctl
+adb install -r -g testnotifier/build/outputs/apk/ctl/debug/testnotifier-ctl-debug.apk > "$OUT/nh-install.txt" 2>&1
+check "NH0: the test app is installed" grep -q Success "$OUT/nh-install.txt"
+adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1
+adb shell pm revoke "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+adb shell cmd appops set "$PKG" GET_USAGE_STATS default >/dev/null 2>&1
+adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1
+adb shell am force-stop $SN; sleep 1
+adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3
+adb shell input keyevent KEYCODE_HOME; sleep 3
+nhrun(){   # nhrun <tag> <dumpsys args...>: as the app uid; saves the output, prints the size, the first denial-looking line and the milliseconds
+  local tag="$1"; shift
+  local t0 t1; t0=$(date +%s%N)
+  adb shell "run-as $PKG /system/bin/dumpsys $*" > "$OUT/nh-$tag.txt" 2>&1
+  t1=$(date +%s%N)
+  local n; n=$(wc -l < "$OUT/nh-$tag.txt" | tr -d ' ')
+  local deny; deny=$(grep -m1 -iE 'denial|can.t find service|permission|not allowed|SecurityException|Exception|refused' "$OUT/nh-$tag.txt" | cut -c1-110)
+  info "NH $tag: $n lines, $(( (t1 - t0) / 1000000 )) ms, $(wc -c < "$OUT/nh-$tag.txt" | tr -d ' ') bytes${deny:+; FIRST DENIAL-LIKE LINE: $deny}"
+}
+info "NH who am I: $(adb shell "run-as $PKG id" 2>&1 | tr -d '\r' | cut -c1-120); DUMP $(adb shell dumpsys package $PKG | grep 'android.permission.DUMP' | head -1 | tr -s ' ' | cut -c1-70); USAGE_STATS $(adb shell dumpsys package $PKG | grep 'android.permission.PACKAGE_USAGE_STATS' | tail -1 | tr -s ' ' | cut -c1-80)"
+# ---- 1: DUMP only (Tj's tablet)
+nhrun svc-dump activity services $SN
+nhrun svc-all-dump activity services
+nhrun proc-dump activity processes
+nhrun recents-dump activity recents
+nhrun notif-dump notification
+nhrun notif-nored-dump notification --noredact
+nhrun meminfo-dump meminfo $SN
+info "NH ps as the app: $(adb shell "run-as $PKG ps -A -o USER,NAME" 2>&1 | tr -d '\r' | wc -l) lines (the helper's PROCPKGS reads the same with the shell uid); pidof the test app as the app: '$(adb shell "run-as $PKG pidof $SN" 2>&1 | tr -d '\r\n' | cut -c1-40)'"
+for k in svc-dump proc-dump recents-dump notif-nored-dump; do
+  info "NH $k lines naming the test app: $(grep -c "$SN" "$OUT/nh-$k.txt" 2>/dev/null)"
+done
+info "NH sample service record: $(grep -m4 -E "isForeground|foregroundId|foregroundNoti|ServiceRecord" "$OUT/nh-svc-dump.txt" | tr -s ' ' | cut -c1-120 | tr '\n' '|' | cut -c1-420)"
+info "NH sample process line: $(grep -m2 "$SN" "$OUT/nh-proc-dump.txt" | tr -s ' ' | cut -c1-160 | tr '\n' '|' | cut -c1-360)"
+info "NH sample notification record: $(grep -m2 -E "NotificationRecord\(.*pkg=$SN" "$OUT/nh-notif-nored-dump.txt" | tr -s ' ' | cut -c1-160 | tr '\n' '|' | cut -c1-360)"
+# ---- 2: DUMP + PACKAGE_USAGE_STATS (the grant "Do everything" gives)
+adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+nhrun notif-dump-usage notification --noredact
+nhrun svc-dump-usage activity services $SN
+info "NH notification with USAGE_STATS: $(grep -c "NotificationRecord(.*pkg=$SN" "$OUT/nh-notif-dump-usage.txt" 2>/dev/null) record(s) of the test app"
+check "NH1: the probe ran (the hold's service exists for the shell uid)" bash -c "adb shell dumpsys activity services $SN | grep -q ServiceRecord"
+adb shell pm revoke "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+adb shell am force-stop $SN >/dev/null 2>&1
+fi # section nh
 if want pm; then # section pm
 ensurehome
 # ---- PM (CS2, Tj 2026-11-21): "when I press the back button in either the app drawer or notification quick settings tile ... prepare as much as possible the power menu screenshot button cover ... so that even on the first
