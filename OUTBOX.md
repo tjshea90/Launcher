@@ -2166,3 +2166,50 @@
 ## 2026-11-28T18:36:24Z
 > While the release build runs I'm waiting on the 18:44Z timer. Next steps are confirming the Release, recording it, updating HANDOFF/TASKS, and answering Tj.
 <!-- sha:e0b710fc44ec -->
+
+## 2026-11-28T18:46:42Z
+> Tj, v0.9.21 is out. It is built and signed by GitHub, and the certificate was verified.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.21
+>
+> **What was wrong.** Kestrel starts a "keep your page ready" service when you leave it, and that was the notification you saw. The old Back to custom only looked once, right away, before Kestrel started it. It also only closed apps opened from the stock launcher. I reproduced your picture on the test emulator before changing anything.
+>
+> **What it does now** (quick-settings tile and drawer icon only; double Home, keys and shake are unchanged):
+> - **What it closes:** every app with a Recents card, a notification or a running process.
+> - **Second look:** it looks again about 1 s and 2.5 s later and closes whatever leaving those apps started.
+> - **What it keeps:** this launcher, the stock launcher, your keyboard, LinkMeter, Android's own apps, and anything Android has bound for you (accessibility service, notification listener, live wallpaper).
+> - **Switch:** "Tidy up on Back to custom (tile and icon)" in Launcher control, on by default.
+> - **Log:** each return writes a "TIDY" line saying what it saw, closed and left.
+>
+> **What it costs.** Closed apps end whatever they were doing: downloads stop, an app's own alarms are cancelled, a VPN app is closed like any other, and music stops. Android also marks them "stopped", so they send no notification until you open them again. That is the "no notifications at all" you asked for.
+>
+> **It needs the adb helper.** Only the helper can end a foreground service like Kestrel's hold. Start it again once after updating, because an older helper does not know the new process list. Without any helper, the return still swipes away every Recents card, which does not end a plain foreground service.
+>
+> **Kestrel side, one line.** I measured that swiping a card does not end a foreground service unless its manifest says `android:stopWithTask="true"`. Kestrel's `KeepReadyService` does not say it, and its comment assumes the opposite. Adding that one attribute (in `geckoapp/src/main/AndroidManifest.xml`) would let even a helper-free return end the hold. I can't change that repo from here.
+>
+> **Proven on the CI emulator**, using a test app that behaves like Kestrel:
+> - **Old return:** it leaves the hold, the notification and the process.
+> - **New return with the helper:** the notification, process and Recents card are gone, and the TIDY and second-look lines are logged.
+> - **Double Home:** it does not tidy.
+> - **No helper:** the card goes and a service with `stopWithTask` ends. A plain foreground service stays.
+> - **Tests:** the new unit tests (27 + 35) and lint pass.
+>
+> **The emulator gate was not one clean run.**
+> - **Passed:** every planned section passed on this code at least once.
+> - **Flaky reds:** long chains had reds that moved around between runs, and none repeated when rerun alone. The causes I saw were a native emulator crash, two emulator stalls, and lock-screen checks that missed the accessib
+> [... 141 characters omitted ...]
+> een test wait until the service is bound, instead of using fixed pauses.
+> - **Records:** run ids are in TASKS DB1c.
+>
+> **Only reasoned, not seen on your tablet:**
+> - that Kestrel behaves like the test app;
+> - that the tablet's `ps` answers the new process list;
+> - exactly which apps get closed on your tablet;
+> - how long the background work takes after the return. The return itself never waits for it.
+>
+> **Two things I need from you:**
+> 1. Update and start the helper again. Press the tile and the drawer icon once with Kestrel open and a tab loaded, then send me the tablet report. The TIDY lines will show what was seen and closed.
+> 2. Do you want a helper-free way to end such a service? The launcher would open Android's App info > Force stop and tap through it. It is not built, and I suggest deciding after you've seen the tablet report.
+>
+> The tablet report for v0.9.20 from earlier is also still open.
+<!-- sha:d5fa4971effa -->
