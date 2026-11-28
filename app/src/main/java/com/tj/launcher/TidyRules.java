@@ -153,8 +153,8 @@ public final class TidyRules {
 
     /** The honest line when no shell helper answered: what the on-screen path can and cannot do. */
     public static String noHelperLine(String via, boolean accessibilityOn) {
-        return cap("via " + via + ": no shell helper (the adb line is not running): " + (accessibilityOn
-                ? "complete Recents clear + background processes only; an app's foreground service (Kestrel's hold) survives both unless its manifest says stopWithTask, only the helper ends it"
+        return cap("via " + via + ": no shell helper: " + (accessibilityOn
+                ? "complete Recents clear only; a foreground service (Kestrel's hold) survives unless its manifest says stopWithTask, the helper ends it"
                 : "the accessibility helper is off too: only background processes were asked to close"), LINE_MAX);
     }
 
