@@ -2090,3 +2090,7 @@
 > - **Code review (high):** 6 findings. 3 are fixed: the second look no longer acts without a task list, the log reports the real stop count, and the "old helper" note is no longer racy. The other 3 are noted, and the switch text now warns that alarms and VPN apps are stopped too.
 > - **Not yet proven:** nothing is shown on a device yet. The JVM tests are green, but the emulator result for `td` is still pending.
 <!-- sha:35133279cf0b -->
+
+## 2026-11-28T16:24:43Z
+> Run #801 is still booting the emulator. TASKS.md now has the DB1b status, and I'll read the results block when the timer fires.
+<!-- sha:0902b032493d -->
