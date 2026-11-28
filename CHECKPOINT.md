@@ -1,13 +1,13 @@
-# CHECKPOINT 1718 — read me first, then TASKS.md
+# CHECKPOINT 1719 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T16:19:03Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `dcb889d6` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T16:22:45Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `f9b8bb32` (this checkpoint is the commit after it)
 
 ## Just done
-DB1b: testnotifier hold mode (HoldService, extra hold=true, FOREGROUND_SERVICE perm) + emulator section td (A OFF premise, B ON+helper, C app in front, E double Home, D no helper) + gate-map td row + emulator.yml description; test_handoff 54/0, gate.sh --check ok, testnotifier compiles
+DB1b: code-review high done (6 findings: 3 fixed: second look needs a task list, TIDY line real count, oldHelper not racy; 3 skipped/doc). emulator td run #801 id 46164510452 on 95dc134c (before the review fixes) dispatched 16:19Z
 
 ## Do this next
-dispatch emulator.yml sections=td on branch claude/fervent-bardeen-ursmax (mcp__github__actions_run_trigger run_workflow), read RESULTS block (get_job_logs tail 80), fix td/product from evidence; then /code-review high on the diff; then bash tools/gate.sh <base>; ship v0.9.21
+read run 46164510452: actions_list list_workflow_jobs resource_id=46164510452 -> job id -> get_job_logs tail_lines 80 (RESULTS block; done about 16:24Z); fix td from evidence; then re-dispatch td on the new tip, then bash tools/gate.sh <base> and ship v0.9.21
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ dispatch emulator.yml sections=td on branch claude/fervent-bardeen-ursmax (mcp__
 
 ## Last ten checkpoints
 ```
+  95dc134c ckpt 1718: DB1b: testnotifier hold mode (HoldService, extra hold=true, FOREGROUND_SERVI
   63716a23 ckpt 1717: DB1b: glue written: ReturnReset.run(c,pocket,tidyVia)+tidyStop+tidyLook (2nd
   3d77602f ckpt 1716: DB1: research/DB1_RETURN_TIDY_2026-11-28.md written (Kestrel KeepReadyServic
   3c09a442 ckpt 1715: DB1a findings written (Kestrel KeepReadyService = ongoing MIN foreground not
@@ -25,8 +26,7 @@ dispatch emulator.yml sections=td on branch claude/fervent-bardeen-ursmax (mcp__
   be0acfae ckpt 1711: DA1b: pr2 run 3 prepared (true verify baseline via compile -m verify -f, sta
   15eb44cd ckpt 1710: DA1b: run #799 id 46091238924 RESULT: release apk profile pipeline WORKS (pr
   9b11c154 ckpt 1709: DA1: LESSONS.md section for this pass (profiler method, debuggable apk caps 
-  7cb3367c ckpt 1708: DA1b: run #798 id 46086858124 FAILED in the workflow step 'Build the release
 ```
 
-(4 automatic checkpoint(s) since the last deliberate one — the
+(1 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
