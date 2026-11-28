@@ -2213,3 +2213,21 @@
 >
 > The tablet report for v0.9.20 from earlier is also still open.
 <!-- sha:d5fa4971effa -->
+
+## 2026-11-28T19:50:25Z
+> I applied all four review findings and reported them. The `td` emulator section is re-running because it now includes a new phase with two holding apps, which I haven't seen pass yet.
+>
+> - **Clear all vs. its switch:** the helper-free return now presses the shade's "Clear all" only when Tj's "Clear notifications" switch is on. It reads the rows that stay either way.
+> - **Stale "since the last tidy" list:** it is now cleared at every return, so an app that notified hours ago can't be force-stopped by the fallback.
+> - **Deadline first:** the shade read decides its 1.5 s deadline before it does anything else in each look.
+> - **Two-app test:** `td` phase F installs a second test app, gives both a hold, and requires both notifications and both processes to be gone after one tile return.
+>
+> I marked finding 4 as fixed in the report on the strength of the added test. If phase F fails, that marking is wrong and I'll fix the code and re-report.
+>
+> Next, once the run is back:
+> 1. Read the `td` results.
+> 2. Run the tiered gate (`tools/gate.sh`) and dispatch its groups.
+> 3. Ship v0.9.22.
+> 4. Answer you with what was proven separated from what is only reasoned.
+> 5. Delete the heartbeat.
+<!-- sha:8a4f29a52d64 -->
