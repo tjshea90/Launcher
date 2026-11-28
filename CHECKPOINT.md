@@ -1,13 +1,17 @@
-# CHECKPOINT 1754 — read me first, then TASKS.md
+# CHECKPOINT 1755 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T21:24:34Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `2f6aaba3` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T21:28:18Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `ebd71c65` (this checkpoint is the commit after it)
 
 ## Just done
-pre-ship: DB2 helper-free tidy: tile / icon return ends foreground-service apps through Settings Force stop without the adb helper
+gated v0.9.22 (code 61) and pushed it: the handoff self-test, the full unit suite + lint
+and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
 
 ## Do this next
-ship.sh gates and releases this
+TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
+android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
+confirm the Release is published (get_release_by_tag is enough) and then run:
+  bash tools/record-release.sh v0.9.22 "DB2 helper-free tidy: tile / icon return ends foreground-service apps through Settings Force stop without the adb helper"
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +20,7 @@ ship.sh gates and releases this
 
 ## Last ten checkpoints
 ```
+  ebd71c65 ckpt 1754: pre-ship: DB2 helper-free tidy: tile / icon return ends foreground-service a
   5e9d87fc ckpt 1753: DB2 gate read: 4 of 5 runs green (820,821,822,824); 823 base,legacy,y2,b4,o,
   809370e9 ckpt 1752: Usage 91%: paused for the reset; gate runs (5, dispatched 19:59Z) finish on 
   f1341702 ckpt 1751: DB2 gate dispatched 19:59Z: 5 runs (n6,uf,cs2,cu,pf | e1,cs,rt,rb,last | x1,
@@ -25,8 +30,4 @@ ship.sh gates and releases this
   f5efa53f ckpt 1747: DB2b review fix: Clear all respects its switch; td phase F (two holding apps
   b88ff037 ckpt 1746: DB2c: Setup 1b turns the Accessibility helper on without the shell helper (A
   8caf30e1 ckpt 1745: DB2b PROVEN on emulator: td run 818 id 46181978098 = 34 PASS 0 FAIL; no help
-  07b1e7c9 ckpt 1744: DB2b: td phase D now expects the no-helper return to END a plain foreground 
 ```
-
-(3 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
