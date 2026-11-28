@@ -2243,3 +2243,18 @@
 ## 2026-11-28T20:06:13Z
 > The heartbeat fired at 20:06Z. It's my own session and I'm mid-job, so there's nothing to take over. The five gate runs dispatched at 19:59Z are still going, and the timer will wake me at about 20:24Z to read them.
 <!-- sha:cb6377aa98d3 -->
+
+## 2026-11-28T20:11:04Z
+> I'm pausing here to stay under the usage cap.
+>
+> - **Gate runs:** the five emulator runs dispatched at 19:59Z finish on their own. I stopped the 20:24 timer so nothing wakes me early.
+> - **Wake-up:** a one-shot wake is set for 21:12Z, about two minutes after the reset. The 2-hourly heartbeat is still armed as a backup.
+> - **Saved state:** the checkpoint is pushed. It holds the exact next steps: read the five runs, rerun any red section alone, ship v0.9.22, then answer you.
+>
+> What's done and proven so far, on the CI emulator:
+> - Without the helper, the tile return now ends a plain foreground service like Kestrel's: the notification, the process and the Recents card are all gone.
+> - Two such apps in a row are both stopped.
+> - The Settings part took about 1.5 to 2 s per app.
+>
+> The first version you'll get is v0.9.22. It only counts as shipped once the five gate runs are read and the release run is green.
+<!-- sha:aefa735184c6 -->
