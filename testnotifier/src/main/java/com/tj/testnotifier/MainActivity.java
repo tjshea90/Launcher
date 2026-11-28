@@ -11,10 +11,12 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     /** DB1 (section td): the extra hold=true makes this copy behave like Kestrel: when the activity is left (onStop, not finishing) a foreground service with an ongoing silent notification starts. */
     private boolean holdOnLeave;
+    private boolean holdTask;   // hold=true with holdtask=true: the service declares stopWithTask (ends when the task is removed)
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         holdOnLeave = getIntent().getBooleanExtra("hold", false);
+        holdTask = getIntent().getBooleanExtra("holdtask", false);
         TextView t = new TextView(this);
         t.setText("Notifier test app " + getPackageName());
         t.setTextSize(20);
@@ -41,10 +43,11 @@ public class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         stopService(new android.content.Intent(this, HoldService.class));   // like Kestrel: the hold ends when the app is back in front
+        stopService(new android.content.Intent(this, HoldTaskService.class));
     }
 
     @Override protected void onStop() {
         super.onStop();
-        if (holdOnLeave && !isFinishing()) startForegroundService(new android.content.Intent(this, HoldService.class));
+        if (holdOnLeave && !isFinishing()) startForegroundService(new android.content.Intent(this, holdTask ? HoldTaskService.class : HoldService.class));
     }
 }

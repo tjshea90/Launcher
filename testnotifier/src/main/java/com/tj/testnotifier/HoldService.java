@@ -9,7 +9,7 @@ import android.os.IBinder;
 
 /**
  * CI-only (DB1, section td): what Kestrel's "keep your page ready" service looks like to the system: a foreground service whose notification is ongoing and silent (IMPORTANCE_MIN: no status-bar icon, only in the shade),
- * started a moment AFTER the app was left. Not sticky, stopWithTask at its default (true).
+ * started a moment AFTER the app was left. Not sticky, stopWithTask at its default (FALSE: a swipe or a Recents "Clear all" does NOT stop it; {@link HoldTaskService} declares true).
  */
 public class HoldService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {

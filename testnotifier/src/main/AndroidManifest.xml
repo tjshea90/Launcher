@@ -17,8 +17,10 @@
         <service android:name="com.tj.testnotifier.TestVpnService" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
         </service>
-        <!-- DB1 (section td): the hold. A foreground service with an ongoing, silent (IMPORTANCE_MIN) notification, started by the activity's onStop. stopWithTask is left at its default (true) like Kestrel's: it ends when its TASK is removed or the app is back in front -->
+        <!-- DB1 (section td): the hold. A foreground service with an ongoing, silent (IMPORTANCE_MIN) notification, started by the activity's onStop. stopWithTask is left at its default (FALSE) like Kestrel's manifest: it survives a swipe / Recents clear, ends when the app is back in front -->
         <service android:name="com.tj.testnotifier.HoldService" android:exported="false" />
+        <!-- DB1 (td run #801): Android stops a service with its task ONLY with stopWithTask="true" (the default is FALSE; Kestrel's manifest believes the opposite). This copy declares it: the no-helper Recents clear must end it. -->
+        <service android:name="com.tj.testnotifier.HoldTaskService" android:exported="false" android:stopWithTask="true" />
         <!-- its own task (a different affinity than the main one, which is the package name): see SecondActivity -->
         <activity android:name="com.tj.testnotifier.SecondActivity" android:exported="true" android:taskAffinity="${applicationId}.two" />
     </application>

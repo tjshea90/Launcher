@@ -135,7 +135,7 @@ public final class TidyRules {
     public static String line(String via, boolean helper, int stoppedCount, int cards, int notifying, int running, List<String> stopped, List<String> left, String note) {
         StringBuilder b = new StringBuilder();
         b.append("via ").append(via).append(helper ? "" : " (no helper)").append(": stopped ").append(stoppedCount)
-                .append(" (cards ").append(cards).append(", notifying ").append(notifying).append(", running ").append(running).append(")");
+                .append(" (cards ").append(count(cards)).append(", notifying ").append(count(notifying)).append(", running ").append(count(running)).append(")");
         if (left != null && !left.isEmpty()) b.append("; LEFT ").append(left.size()).append(' ').append(left);
         if (stopped != null && !stopped.isEmpty()) b.append("; ").append(stopped);
         if (note != null && !note.isEmpty()) b.append("; ").append(note);
@@ -154,9 +154,12 @@ public final class TidyRules {
     /** The honest line when no shell helper answered: what the on-screen path can and cannot do. */
     public static String noHelperLine(String via, boolean accessibilityOn) {
         return cap("via " + via + ": no shell helper (the adb line is not running): " + (accessibilityOn
-                ? "complete Recents clear + background processes only; an app that keeps a foreground service after its card is gone (Kestrel's hold ends with its card) needs the helper"
+                ? "complete Recents clear + background processes only; an app's foreground service (Kestrel's hold) survives both unless its manifest says stopWithTask, only the helper ends it"
                 : "the accessibility helper is off too: only background processes were asked to close"), LINE_MAX);
     }
+
+    /** A list the helper could not read is -1: print "?", never a 0 that looks like "nothing there" (td run #801: notifying 0 beside a notification that was there). */
+    private static String count(int n) { return n < 0 ? "?" : String.valueOf(n); }
 
     static String cap(String s, int max) {
         String t = s.replace('\r', ' ').replace('\n', ' ').trim();

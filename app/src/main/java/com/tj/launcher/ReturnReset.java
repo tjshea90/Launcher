@@ -408,9 +408,9 @@ public final class ReturnReset {
         java.util.Collection<String> cards = r.tasks == null ? null : r.tasks.values();
         if (r.tasks != null) p.seenIds.addAll(r.tasks.keySet());
         p.stop = TidyRules.stopList(origin, cards, r.notified, r.running, p.facts);
-        p.cards = cards == null ? 0 : new java.util.HashSet<>(cards).size();
-        p.notifying = r.notified == null ? 0 : r.notified.size();
-        p.running = r.running == null ? 0 : r.running.size();
+        p.cards = cards == null ? -1 : new java.util.HashSet<>(cards).size();   // -1 = the helper could not read that list (printed "?")
+        p.notifying = r.notified == null ? -1 : r.notified.size();
+        p.running = r.running == null ? -1 : r.running.size();
         if (r.oldHelper) p.note = "the helper is older than this app (no process list): start it again";
         else if (r.none()) p.note = "the helper answered nothing: old rules only";
         return p;
