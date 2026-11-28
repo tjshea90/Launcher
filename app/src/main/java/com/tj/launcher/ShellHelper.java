@@ -171,6 +171,7 @@ public final class ShellHelper {
      */
     public static java.util.Set<String> runningPackages() {
         String r = askLong("PROCPKGS", 20_000);
+        procUnknown = r == null && lastError != null && lastError.contains("ERR unknown command");   // read right after THIS call, not later (another thread's call may overwrite lastError)
         if (r == null) return null;
         java.util.Set<String> out = new java.util.LinkedHashSet<>();
         for (String l : r.split("\\n")) { String t = l.trim(); if (!t.isEmpty() && t.indexOf(' ') < 0) out.add(t); }
@@ -178,7 +179,8 @@ public final class ShellHelper {
     }
 
     /** DB1: true when the last failed call was an older helper that does not know the command. */
-    public static boolean lastWasUnknownCommand() { return lastError != null && lastError.contains("ERR unknown command"); }
+    public static boolean lastWasUnknownCommand() { return procUnknown; }
+    private static volatile boolean procUnknown;
 
     /** CG1f: the text of {@code dumpsys meminfo com.android.launcher3} as the shell user sees it (an app uid is refused), or null when the helper cannot be reached. Blocking: call off the main thread. */
     public static String stockMeminfo() { return askLongAny("STOCKMEM", 25_000); }

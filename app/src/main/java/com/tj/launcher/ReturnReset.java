@@ -158,7 +158,7 @@ public final class ReturnReset {
                     + (first ? " (first run: every non-custom app)" : "") + " in " + (android.os.SystemClock.uptimeMillis() - t0) + " ms; no cover, no shade, no Recents screen; " + oc.note + (m != 0 ? " [task removal answered " + m + "]" : ""));
             report(app, line);
             if (td != null) {   // DB1: what was decided, written BEFORE the second look (a cut-off or a hung call must not lose it); then the second look
-                String tl = TidyRules.line(tidyVia, true, stop.size(), td.cards, td.notifying, td.running, stop, null, td.note);
+                String tl = TidyRules.line(tidyVia, true, Math.max(n, 0), td.cards, td.notifying, td.running, stop, null, n < 0 ? "NOT stopped: the helper stopped answering" : (n < stop.size() ? "the helper stopped " + n + " of " + stop.size() + " planned" : td.note));   // the REAL count, not the plan
                 LockLog.add(app, "TIDY", tl); Features.setStringAsync(app, TIDY_LAST_KEY, tl);
                 if (n >= 0) tidyLook(app, tidyVia, td, t0);
             }
@@ -432,6 +432,7 @@ public final class ReturnReset {
             try { Thread.sleep(Math.min(delays[round], Math.max(0L, TidyRules.TOTAL_CAP_MS - since))); } catch (InterruptedException e) { note = "interrupted"; break; }
             TidyRead r = tidyRead();
             if (r.none()) { note = "the helper stopped answering at look " + (round + 1); break; }
+            if (r.tasks == null) { note = "look " + (round + 1) + " skipped: no task list, so an app opened a moment ago cannot be told from a leftover"; break; }   // review 2026-11-28: never stop on a guess
             java.util.List<String> more = TidyRules.secondLook(p.seenIds, r.tasks, r.notified, r.running, p.facts);
             left = new ArrayList<>();
             if (r.notified != null) for (String n : r.notified) if (!more.contains(n)) left.add(n);   // still notifying and kept on purpose (LinkMeter, the system, an app opened a moment ago)
