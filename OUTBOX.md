@@ -2106,3 +2106,7 @@
 ## 2026-11-28T16:44:50Z
 > Run #803 is on the right commit and should finish around 16:51Z. I'll read the RESULTS block when the timer fires.
 <!-- sha:2b7815d1520b -->
+
+## 2026-11-28T16:54:18Z
+> Gate state: run 807 (`rg`) should finish around 17:00Z, 806 (`cs,cs2`) around 17:07Z, 805 (return/Recents set) around 17:09Z, and 804 (core) around 17:11Z. I'll read each as it lands.
+<!-- sha:1fafbbb7ff40 -->
