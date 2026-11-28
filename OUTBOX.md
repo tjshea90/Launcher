@@ -2142,3 +2142,7 @@
 ## 2026-11-28T17:49:20Z
 > The gate has three green solo reruns so far: `rt` #810, `pf` #811 and `pk,pm` #812. So run 805's `rt` failures were an emulator stall, not a regression. Only the core chain rerun #809 is left, and I'll read it at 17:53Z.
 <!-- sha:466ab31ac37e -->
+
+## 2026-11-28T17:53:24Z
+> Chain run 809 is still running (its log isn't readable until the job ends). I'll check again at 17:56Z.
+<!-- sha:1ca89cae6468 -->
