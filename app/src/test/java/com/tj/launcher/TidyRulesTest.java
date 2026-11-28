@@ -203,6 +203,20 @@ public class TidyRulesTest {
         assertTrue(line, line.contains("Recents"));
         assertFalse(line.contains("\n"));
     }
+    @Test public void anUnreadableListPrintsAQuestionMarkNotZero() {
+        // td run #801: "notifying 0" could not be told from "the helper's notification read failed"
+        String l = TidyRules.line("tile", true, 1, 5, -1, 21, Arrays.asList(KESTREL), null, "");
+        assertTrue(l, l.contains("cards 5") && l.contains("notifying ?") && l.contains("running 21"));
+        assertTrue(TidyRules.line("tile", true, 0, -1, 0, -1, null, null, "").contains("cards ?"));
+    }
+
+    @Test public void theNoHelperLineNamesTheLimitOfForegroundServices() {
+        // td run #801 phase D: without the helper the Recents clear did not end a foreground service. Android stops a service with its task ONLY when the manifest says stopWithTask="true" (the default is false)
+        String l = TidyRules.noHelperLine("tile", true);
+        assertTrue(l, l.contains("stopWithTask"));
+        assertFalse(l, l.contains("ends with its card"));
+    }
+
     @Test public void theSecondLookLineSaysWhatWasFoundAndWhatStaysOnPurpose() {
         String l = TidyRules.lookLine(Arrays.asList(KESTREL), Arrays.asList(PocketRules.LINKMETER_PKG), "");
         assertTrue(l, l.contains("stopped 1 more") && l.contains(KESTREL) && l.contains("kept on purpose") && l.contains(PocketRules.LINKMETER_PKG));
