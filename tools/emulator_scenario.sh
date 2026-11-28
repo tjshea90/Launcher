@@ -1581,6 +1581,7 @@ acfeat true true true; setmode custom; rebindwait; home; sleep 3
 adb shell am force-stop com.android.calendar; sleep 1
 lockpad; sleep 3
 check "AC2 (control): with 'Open Solitaire' ON the locked wake starts the stand-in behind the lock screen" bash -c "[ -n \"\$(adb shell pidof com.android.calendar | tr -d '\r\n')\" ]"
+[ -n "$(adb shell pidof com.android.calendar | tr -d '\r\n')" ] || acdiag AC2c
 pad 1 2 3 4 e; sleep 3
 
 # ---- AC1: a Quickstep session, the old end-on-lock switch stored as FALSE: a plain PIN must still give the custom launcher
