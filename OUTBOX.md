@@ -2130,3 +2130,7 @@
 ## 2026-11-28T17:22:50Z
 > Local unit tests and lint pass (Gradle: BUILD SUCCESSFUL, all up to date for this code). I'm now waiting for the 17:25 UTC timer to read `ac` run 808, then run 805.
 <!-- sha:dbbf52742f17 -->
+
+## 2026-11-28T17:33:19Z
+> Waiting on run 805 (limit at 17:38Z) and the core chain rerun #809 (about 17:50Z). The timer fires at 17:40Z and will wake me.
+<!-- sha:8a730ea54331 -->
