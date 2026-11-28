@@ -1571,6 +1571,7 @@ info "AC2: switch OFF, locked wake: calendar pid='$(cat $OUT/ac-a-off-pid.txt)' 
 check "AC2/AC8: with 'Open Solitaire' OFF the lock-screen preparation starts NO Solitaire stand-in (no process)" bash -c "[ -z \"\$(cat $OUT/ac-a-off-pid.txt)\" ]"
 check "AC2: and it is not in Recents" bash -c "[ \"\$(tr -d ' \r\n' < $OUT/ac-a-off-recents.txt)\" = 0 ]"
 check "AC8: the custom home WAS still prepared behind the lock screen" grep -q "custom home" "$OUT/ac-a-off-log.txt"
+grep -q "custom home" "$OUT/ac-a-off-log.txt" || acdiag AC8
 pad 1 2 3 4 e; sleep 4
 resumed > "$OUT/ac-a-off-resumed.txt"
 check "AC1/AC8: a plain PIN lands on the custom launcher at once" grep -q "com.tj.launcher" "$OUT/ac-a-off-resumed.txt"
