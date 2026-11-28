@@ -262,4 +262,48 @@ public class ShellProtocolTest {
         assertNull(ShellProtocol.setSystem("setsys master_mono 1"));
         assertNull(ShellProtocol.setSystem("FORCESTOP com.example.app"));
     }
+    // ---- DB1: PROCPKGS, the read-only list of running app packages (tidy return: "end processes for all unnecessary apps")
+    @Test public void procPkgsIsAConstantReadOnlyLine() {
+        assertTrue(ShellProtocol.isProcPkgs("PROCPKGS"));
+        assertTrue(ShellProtocol.isProcPkgs("  PROCPKGS \n"));
+        assertFalse("no argument is ever read", ShellProtocol.isProcPkgs("PROCPKGS com.x"));
+        assertFalse(ShellProtocol.isProcPkgs("procpkgs"));
+        assertFalse(ShellProtocol.isProcPkgs("NOTIFPKGS"));
+        assertFalse(ShellProtocol.isProcPkgs(null));
+        assertNull("it is not a FORCESTOP line", ShellProtocol.forceStopTargets("PROCPKGS"));
+    }
+    private static final String PS = "USER           NAME\r\n"
+            + "root           init\r\n"
+            + "system         system_server\r\n"
+            + "u0_a21         com.android.systemui\r\n"
+            + "u0_a97         app.kestrel.browser.gecko\r\n"
+            + "u0_a97         app.kestrel.browser.gecko:tab_0\r\n"
+            + "u0_a97         app.kestrel.browser.gecko:gpu_disable_art_image_\r\n"
+            + "u0_a97         app.kestrel.browser.gecko:crashhelper\r\n"
+            + "u0_a12         [kworker/0:1]\r\n"
+            + "shell          ps\r\n"
+            + "u0_a55         com.tj.testnotifier.ctl\r\n"
+            + "radio          com.android.phone\r\n"
+            + "u0_i3          com.example.sandboxed:sandboxed_process0\r\n"
+            + "u0_a8          android.process.media\r\n"
+            + "u0_a60         /system/bin/something\r\n"
+            + "u0_a61         com.x;reboot\r\n";
+    @Test public void processListGivesTheAppPackagesInOrderWithoutSuffixesOrDuplicates() {
+        assertEquals(Arrays.asList("com.android.systemui", "app.kestrel.browser.gecko", "com.tj.testnotifier.ctl", "android.process.media"), new java.util.ArrayList<>(ShellProtocol.parseProcessPackages(PS)));
+    }
+    @Test public void processListSkipsKernelSystemShellIsolatedAndOddNames() {
+        java.util.Set<String> s = ShellProtocol.parseProcessPackages(PS);
+        for (String bad : new String[] { "init", "system_server", "ps", "com.android.phone", "com.example.sandboxed", "[kworker/0:1]", "/system/bin/something", "com.x;reboot" }) assertFalse(bad, s.contains(bad));
+    }
+    @Test public void processListToleratesNullEmptyAndTheDefaultHeader() {
+        assertTrue(ShellProtocol.parseProcessPackages(null).isEmpty());
+        assertTrue(ShellProtocol.parseProcessPackages("").isEmpty());
+        assertTrue(ShellProtocol.parseProcessPackages("USER PID PPID VSZ RSS WCHAN ADDR S NAME\n").isEmpty());
+        assertEquals(Arrays.asList("com.a.b"), new java.util.ArrayList<>(ShellProtocol.parseProcessPackages("u0_a1 1234 1 100 100 0 0 S com.a.b\n")));   // the default `ps -A` columns: the name is the last one
+    }
+    @Test public void processListIsCapped() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 400; i++) sb.append("u0_a").append(100 + i).append("  com.example.app").append(i).append("\n");
+        assertEquals(200, ShellProtocol.parseProcessPackages(sb.toString()).size());
+    }
 }
