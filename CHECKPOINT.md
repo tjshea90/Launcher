@@ -1,22 +1,23 @@
-# CHECKPOINT 1746 — read me first, then TASKS.md
+# CHECKPOINT 1747 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T19:46:05Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `b1e78f8c` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T19:48:26Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `e15c1dc6` (this checkpoint is the commit after it)
 
 ## Just done
-DB2c: Setup 1b turns the Accessibility helper on without the shell helper (A11yEnable, WRITE_SECURE_SETTINGS); Control wording says what the return does without the helper
+DB2b review fix: Clear all respects its switch; td phase F (two holding apps) added
 
 ## Do this next
-HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Next: JVM tests full, then run /code-review high on 295ef131..HEAD (Skill code-review), fix findings, tools/gate.sh 295ef131 (sections by diff) and dispatch the groups, then ship.sh v0.9.22
+HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Dispatch emulator td, read TD F + all TD checks; then ReportFindings re-report (4 findings: #1 fixed, #4 fixed if F green, #2 #3 skipped); tools/gate.sh 295ef131 then dispatch groups; ship v0.9.22
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M app/src/main/java/com/tj/launcher/ControlActivity.java
+     M tools/emulator_scenario.sh
 
 ## Last ten checkpoints
 ```
+  b88ff037 ckpt 1746: DB2c: Setup 1b turns the Accessibility helper on without the shell helper (A
   8caf30e1 ckpt 1745: DB2b PROVEN on emulator: td run 818 id 46181978098 = 34 PASS 0 FAIL; no help
   07b1e7c9 ckpt 1744: DB2b: td phase D now expects the no-helper return to END a plain foreground 
   cb02eced ckpt 1743: DB2b code: ShadeStopRules + queue Force stop drive + shade read + ReturnRese
@@ -26,8 +27,7 @@ HEARTBEAT trig_018YoH1LNxtFokvRezpWCw1S. Next: JVM tests full, then run /code-re
   295ef131 ckpt 1739: DB2: heartbeat ARMED trig_018YoH1LNxtFokvRezpWCw1S (every 2h at :05)
   6b7d858e ckpt 1738: DB2 request written to TASKS (Tj 19:03: make the launcher work without the a
   76249595 ckpt 1737: DB1 SHIPPED: v0.9.21 (code 60) android.yml run 62 id 46176622544 success, Re
-  a00ed261 ckpt 1736: DB1: ship.sh passed (handoff, unit+lint, version 0.9.21/60) at 24c46939 == m
 ```
 
-(2 automatic checkpoint(s) since the last deliberate one — the
+(1 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)

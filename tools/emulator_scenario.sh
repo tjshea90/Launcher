@@ -6115,6 +6115,26 @@ TD_D21="$(tdstate)"; tdlog "$TD_D2" > "$OUT/td-d2-log.txt"
 info "TD D2 (no helper, a hold that stops with its task): before: $TD_D20; after: $TD_D21"
 tddiag D2 "$TD_D2"
 check "TD7: the complete Recents clear ended the hold that stops with its task: no notification left" bash -c "[ \"$(tdnotif)\" = 0 ]"
+# ---- F (DB2b review): TWO apps hold a service; the helper-free return must stop BOTH, one Settings page after the other (the second page must not be confused with the first)
+SN2=com.tj.testnotifier
+adb install -r -g testnotifier/build/outputs/apk/quick/debug/testnotifier-quick-debug.apk > "$OUT/td-install2.txt" 2>&1
+check "TD8: the second test app is installed" grep -q Success "$OUT/td-install2.txt"
+tdstart true
+adb shell am force-stop $SN; adb shell am force-stop $SN2; sleep 1
+adb shell am start -n $SN2/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell am start -n $SN/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2
+adb shell input keyevent KEYCODE_HOME; sleep 3
+TD_F="$(tdnow)"
+tdnotif2(){ adb shell dumpsys notification 2>/dev/null | grep -c "NotificationRecord(.*pkg=$SN2 "; }
+check "TD8: premise: both holds are up" bash -c "[ \"$(tdnotif)\" -ge 1 ] && [ \"$(tdnotif2)\" -ge 1 ]"
+adb logcat -c
+tdtile; tdwait 30
+tdlog "$TD_F" > "$OUT/td-f-log.txt"
+info "TD F (two holds, no helper): notifications $(tdnotif)+$(tdnotif2), processes '$(tdpid)' '$(adb shell pidof $SN2 | tr -d '\r\n')'; SF lines: $(grep ' SF ' "$OUT/td-f-log.txt" | cut -c14-190 | tr '\n' '|' | cut -c1-900); TIDY: $(grep ' TIDY via' "$OUT/td-f-log.txt" | cut -c14-215 | tr '\n' '|' | cut -c1-400)"
+check "TD8: both apps' notifications are gone" bash -c "[ \"$(tdnotif)\" = 0 ] && [ \"$(tdnotif2)\" = 0 ]"
+check "TD8: both processes are gone" bash -c "[ -z \"$(tdpid)\" ] && [ -z \"$(adb shell pidof $SN2 | tr -d '\r\n')\" ]"
+adb uninstall $SN2 >/dev/null 2>&1
 check "TD6: the launcher did not crash anywhere in this section" bash -c "! adb logcat -d -b crash 2>/dev/null | grep -A3 'FATAL EXCEPTION' | grep -q 'Process: $PKG'"
 adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1
 adb uninstall $SN >/dev/null 2>&1
