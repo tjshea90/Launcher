@@ -1,13 +1,13 @@
-# CHECKPOINT 1717 — read me first, then TASKS.md
+# CHECKPOINT 1718 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T16:11:49Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `a35802ec` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T16:19:03Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `dcb889d6` (this checkpoint is the commit after it)
 
 ## Just done
-DB1b: glue written: ReturnReset.run(c,pocket,tidyVia)+tidyStop+tidyLook (2nd look), ProfileSession tidyVia, ControlActivity tidy_return toggle, TidyRules.lookLine; JVM green (TidyRules 25, ShellProtocol 35, PocketRules 29)
+DB1b: testnotifier hold mode (HoldService, extra hold=true, FOREGROUND_SERVICE perm) + emulator section td (A OFF premise, B ON+helper, C app in front, E double Home, D no helper) + gate-map td row + emulator.yml description; test_handoff 54/0, gate.sh --check ok, testnotifier compiles
 
 ## Do this next
-REVIEW git diff of ReturnReset.java (runInvisible n/t0 vars, deadline), then testnotifier Kestrel-like hold mode + emulator.sh section td + gate-map.txt + emulator.yml description + test_handoff; then /code-review high; research/DB1_RETURN_TIDY_2026-11-28.md has the plan
+dispatch emulator.yml sections=td on branch claude/fervent-bardeen-ursmax (mcp__github__actions_run_trigger run_workflow), read RESULTS block (get_job_logs tail 80), fix td/product from evidence; then /code-review high on the diff; then bash tools/gate.sh <base>; ship v0.9.21
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ REVIEW git diff of ReturnReset.java (runInvisible n/t0 vars, deadline), then tes
 
 ## Last ten checkpoints
 ```
+  63716a23 ckpt 1717: DB1b: glue written: ReturnReset.run(c,pocket,tidyVia)+tidyStop+tidyLook (2nd
   3d77602f ckpt 1716: DB1: research/DB1_RETURN_TIDY_2026-11-28.md written (Kestrel KeepReadyServic
   3c09a442 ckpt 1715: DB1a findings written (Kestrel KeepReadyService = ongoing MIN foreground not
   a470d8c7 ckpt 1714: DB1: Tj's request (tile / icon return must tidy up: stop unnecessary apps + 
@@ -25,8 +26,7 @@ REVIEW git diff of ReturnReset.java (runInvisible n/t0 vars, deadline), then tes
   15eb44cd ckpt 1710: DA1b: run #799 id 46091238924 RESULT: release apk profile pipeline WORKS (pr
   9b11c154 ckpt 1709: DA1: LESSONS.md section for this pass (profiler method, debuggable apk caps 
   7cb3367c ckpt 1708: DA1b: run #798 id 46086858124 FAILED in the workflow step 'Build the release
-  13c38769 ckpt 1707: DA1b: dispatched emulator.yml sections=pr2 shots=true: run #798 id 460868581
 ```
 
-(6 automatic checkpoint(s) since the last deliberate one — the
+(4 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
