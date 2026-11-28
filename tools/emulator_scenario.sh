@@ -1592,7 +1592,7 @@ grep -E "PROFILE|ROUTER" "$OUT/ac9-all.txt" > "$OUT/ac9-log.txt" 2>&1
 info "AC9: $(tail -2 $OUT/ac9-log.txt | cut -c1-200 | tr '\n' '|')"
 check "AC9: with 'switch behind the lock screen' OFF the handshake still started Quickstep behind the lock screen at once" grep -q "ROUTER start stock" "$OUT/ac9-log.txt"
 # DB1 gate triage (2026-11-28, run 804): inside the 8-section core chain (base,e1,x1,n,o,ac,rb,last) this log was EMPTY and AC9 + AC7 failed, the same section ALONE passed (run 808): no sign of WHY survived. When the handshake line
-# is missing, say what the service saw: how long the gesture took (the pad latch lives 8 s), how many of the 10 pad clicks reached it, whether it was bound, what the keyguard and the lock log said.
+# is missing, say what the service saw: how long the gesture took (the service forgets the typed keys whenever the PIN pad is shown or hidden again, so a slow gesture can lose them), how many of the 10 pad clicks reached it, whether it was bound, what the keyguard and the lock log said.
 if ! grep -q "ROUTER start stock" "$OUT/ac9-log.txt"; then
   info "AC9 detail (DB1 triage): lockpad + gesture took $((AC9_T1-AC9_T0)) s; clicks the service saw: $(grep -c UNLOCKCLICK "$OUT/ac9-all.txt") of 10; TjA11y lines in the window: $(grep -c . "$OUT/ac9-all.txt"); mode=$(getmode); keyguard=$(adb shell dumpsys window policy 2>/dev/null | grep -io 'showing=[a-z]*' | head -1); a11y_bound=$(adb shell dumpsys accessibility 2>/dev/null | grep -c 'Bound services.*com.tj.launcher'); services=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-70)"
   grep -E "UNLOCKCLICK|PAD|PROFILE|ROUTER|SERVICE|handshake" "$OUT/ac9-all.txt" | tail -14 | cut -c19-200 | while IFS= read -r L; do info "AC9 log: $L"; done
@@ -1603,7 +1603,7 @@ AC7_T0=$(date +%s)
 sleep 2; pad 1 2 3 4 e; sleep 7
 AC7_T1=$(date +%s)
 getmode > "$OUT/ac7-mode.txt"; resumed > "$OUT/ac7-resumed.txt"
-info "AC7 detail (DB1 triage): the pause + the right PIN took $((AC7_T1-AC7_T0-7)) s after the wrong PIN's report (the gesture latch lives 8 s from the wrong PIN's Enter, so anything near 8 s is a timing problem of the test); mode=$(tr -d '\r\n' < "$OUT/ac7-mode.txt") resumed=$(grep -o 'ActivityRecord{[^}]*}' "$OUT/ac7-resumed.txt" | head -1)"
+info "AC7 detail (DB1 triage): the pause + the right PIN took $((AC7_T1-AC7_T0-7)) s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=$(tr -d '\r\n' < "$OUT/ac7-mode.txt") resumed=$(grep -o 'ActivityRecord{[^}]*}' "$OUT/ac7-resumed.txt" | head -1)"
 check "AC7: a wrong PIN after the gesture, then the right PIN plain: Quickstep (the gesture is not lost)" grep -q quickstep "$OUT/ac7-mode.txt"
 check "AC7: and the stock launcher is on screen" grep -q "$QSHOME_RE" "$OUT/ac7-resumed.txt"
 
