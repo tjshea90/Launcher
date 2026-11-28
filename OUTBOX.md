@@ -2239,3 +2239,7 @@
 ## 2026-11-28T20:01:03Z
 > The gate is dispatched as five parallel emulator runs, and I'm waiting about 25 minutes for them without polling. `td` already passed on this code (38 passed, 0 failed), so it isn't repeated. After the runs land I'll triage any red run by rerunning only that section, then ship v0.9.22.
 <!-- sha:61d9a23b5326 -->
+
+## 2026-11-28T20:06:13Z
+> The heartbeat fired at 20:06Z. It's my own session and I'm mid-job, so there's nothing to take over. The five gate runs dispatched at 19:59Z are still going, and the timer will wake me at about 20:24Z to read them.
+<!-- sha:cb6377aa98d3 -->
