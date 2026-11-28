@@ -1,13 +1,13 @@
-# CHECKPOINT 1723 — read me first, then TASKS.md
+# CHECKPOINT 1724 — read me first, then TASKS.md
 
-**Written:** 2026-11-28T16:51:52Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `565e722f` (this checkpoint is the commit after it)
+**Written:** 2026-11-28T16:54:01Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/fervent-bardeen-ursmax` · **builds on:** `c3bc3492` (this checkpoint is the commit after it)
 
 ## Just done
-DB1b: td run #803 id 46166725243 on 27deb707: 30 PASS 0 FAIL: A hold survives the OLD return (Tj's picture), B/C switch ON + helper: no notification/process/card + TIDY line + second look, E double Home not tidy, D1 no helper: complete Recents clear takes the card (hold of a default service stays = Android rule), D2 no helper + stopWithTask service: hold ends
+DB1: RELEASE GATE dispatched 16:52Z on c3bc3492 (product code == 27deb707): run 804 id 46167448801 = base,e1,x1,n,o,ac,rb,last (core); run 805 id 46167451698 = y2,b4,n6,x,pf,rt,pk,pm; run 806 id 46166... see next = cs,cs2 id 46167454272; run 807 id 46167457680 = rg. Deviation from gate.sh (4 runs/89 min): skipped lq uf ss sr wf vo (additive helper job / test app manifest only; reasons in TASKS DB1c). Tier 0 (unit tests + lint) running locally
 
 ## Do this next
-release gate for v0.9.21: gate.sh 866c1947 wants 4 runs/89 min; chosen: core (base,n,o,ac,e1,x1,rb,last) + related opt (y2,b4,n6,rt,pk,pm,x,td) + clean start (cs,cs2) as 3 runs, see grep of gate-map for rg/wf/ss/sr/pf descriptions; then bash ship.sh note; android.yml full_build; record-release; HANDOFF 0zh + TASKS ticks + answer to Tj (PROVEN vs ONLY REASONED; Kestrel stopWithTask; DB1e question)
+read each run: actions_list list_workflow_jobs resource_id=<run id> filter latest -> get_job_logs tail_lines 60; expected done: 807 ~16:58Z, 806 ~17:07Z, 805 ~17:09Z, 804 ~17:11Z; /tmp/claude-0/tier0.txt has the local unit test + lint result; then bash ship.sh 'DB1 tidy return'; android.yml full_build=true on the branch; get_release_by_tag v0.9.21; bash tools/record-release.sh v0.9.21 'note' only after green
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ release gate for v0.9.21: gate.sh 866c1947 wants 4 runs/89 min; chosen: core (ba
 
 ## Last ten checkpoints
 ```
+  c3bc3492 ckpt 1723: DB1b: td run #803 id 46166725243 on 27deb707: 30 PASS 0 FAIL: A hold survive
   27deb707 ckpt 1722: DB1b: td run #802 (id 46165828462): A/B/C/E PASS again; D1/D2 showed 'Clear 
   f7bd990a ckpt 1721: DB1: LESSONS section written (origin vs facts, stopWithTask default false, ?
   c2bd332a ckpt 1720: DB1b: td run #801 (id 46164510452): A/B/C/E PASS = Tj's picture reproduced w
@@ -25,8 +26,4 @@ release gate for v0.9.21: gate.sh 866c1947 wants 4 runs/89 min; chosen: core (ba
   3d77602f ckpt 1716: DB1: research/DB1_RETURN_TIDY_2026-11-28.md written (Kestrel KeepReadyServic
   3c09a442 ckpt 1715: DB1a findings written (Kestrel KeepReadyService = ongoing MIN foreground not
   a470d8c7 ckpt 1714: DB1: Tj's request (tile / icon return must tidy up: stop unnecessary apps + 
-  5d72e97a ckpt 1713: DA1 FINISHED 2026-11-28: no product code changed, no release. Measured (runs
 ```
-
-(1 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
