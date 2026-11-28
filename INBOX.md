@@ -4277,3 +4277,8 @@ I need to keep some plugins and skills for other repos. How much does this basic
 ```
 Look for any possible ways other than what has already been done, to make this launcher as efficient and fast and lightweight as possible and as well optimized as possible for my hardware, mt8168 Android 10 go 2gb ram. If you find anything, build it
 ```
+
+## 2026-11-28T15:48:00Z
+```
+When i do the quick settings tile or app drawer app to return to the custom launcher and it triggers the "lockdown", i want it to close and end processes for all unnecessary apps. It needs to tidy up. When i pressed it, i saw a notification in the custom launcher for my kestrel browser app from the browser repo which was holding a tab in memory. I want no notifications at all and a proper shutdown of unnecessary apps and processes when i press the return button
+```
