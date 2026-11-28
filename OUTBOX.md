@@ -2114,3 +2114,7 @@
 ## 2026-11-28T17:00:08Z
 > Run 807 (`rg`) finished green. The other three are still booting or running, so I'm waiting about seven minutes on a timer before reading them.
 <!-- sha:39b27234a7ce -->
+
+## 2026-11-28T17:07:15Z
+> Two of four gate runs are green so far (807 `rg`, 806 `cs,cs2`). Runs 805 and 804 are still running, so I'm waiting four more minutes before reading them.
+<!-- sha:2a321dd6487d -->
