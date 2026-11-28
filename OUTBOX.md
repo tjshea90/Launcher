@@ -2231,3 +2231,7 @@
 > 4. Answer you with what was proven separated from what is only reasoned.
 > 5. Delete the heartbeat.
 <!-- sha:8a4f29a52d64 -->
+
+## 2026-11-28T19:51:49Z
+> Everything is committed and pushed. `origin/main` and the branch tip are both `e5c15265`, and the tree is clean. The `td` run with the two-app phase is still in flight, and the timer will wake me when it should be done.
+<!-- sha:a8fd355bb85a -->
