@@ -135,6 +135,7 @@ public final class ProfileSession {
         Context app = c.getApplicationContext();
         if (Mode.isCustom(app)) return;
         final boolean pocket = PocketRules.active(PocketReturn.on(app), pocketVia);
+        final String tidyVia = TidyRules.active(ReturnReset.tidyReturn(app), pocketVia) ? pocketVia : null;   // DB1: the tile / the icon tidy up whatever the Pocket switch says
         CrashGuard.clearTripped(app);
         Mode.set(app, Mode.CUSTOM);
         Features.setString(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));
@@ -142,7 +143,7 @@ public final class ProfileSession {
                 .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
         if (pocketVia != null) { try { TjAccessibilityService prime = TjAccessibilityService.get(); if (prime != null) prime.primePowerMenu(pocketVia); } catch (Throwable t) { android.util.Log.e("TjPrime", "power menu prime request failed", t); } }   // CS2: the tile / the icon also prepare the stock power menu and the patch for the first side-key press (its own switch; quiet conditions only)
         if (pocket) PocketReturn.begin(app, pocketVia);   // CH1: after the mode switch and the home start went through (review): the phone steps run beside the clean-up, nothing waits on the phone
-        ReturnReset.run(app, pocket);
+        ReturnReset.run(app, pocket, tidyVia);
     }
 
     /** Custom -> Quickstep (the master failsafe). Not a Home press: the router must not read it as a double-Home. */

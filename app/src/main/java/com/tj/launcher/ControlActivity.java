@@ -373,6 +373,11 @@ public class ControlActivity extends Activity {
             Features.set(ControlActivity.this, PocketRules.KEY, v);
         } });
 
+        // DB1 (Tj, 2026-11-28): "close and end processes for all unnecessary apps ... no notifications at all ... when I press the return button"
+        toggle("Tidy up on Back to custom (tile and icon)", "ON (recommended): when you go back to the custom launcher with the \"Back to custom\" tile or icon, every app that is open, has a notification or runs a process is force-stopped (never LinkMeter, your keyboards, the system or anything Android has bound for you), and a second later the tablet is checked again, so what an app starts when it is left (Kestrel's \"keeping your page ready\" notification) is stopped too. Needs the adb helper; without it the Recents list is cleared completely and background processes are asked to close. A download in progress ends. Double Home is not changed. OFF = the old return. Last run: " + Features.getString(this, ReturnReset.TIDY_LAST_KEY, "none yet"), ReturnReset.tidyReturn(this), new Chg() { public void on(boolean v) {
+            Features.set(ControlActivity.this, TidyRules.KEY, v);
+        } });
+
         group("safety", "Safety & secret ways to Quickstep", false);
         toggle("Keep Quickstep away unless I use a handshake", "Quickstep opens ONLY after a secret unlock handshake (Lock screen section). If its home screen appears any other way in custom mode, send me back.", Features.get(this, StrayHomeGuard.KEY, true), new Chg() { public void on(boolean v) { Features.set(ControlActivity.this, StrayHomeGuard.KEY, v); } });
         toggle("Keep the custom home away while I am in Quickstep", "If the custom launcher's home screen shows up in the middle of a Quickstep session (for example when you leave an app with Back after unlocking with the handshake), the Quickstep home screen is shown instead. It never acts on the lock screen, right after an unlock, or while the tablet is dark.", Features.get(this, StrayCustomGuard.KEY, StrayCustomGuard.defaultOn(ReturnReset.isDebuggable(this))), new Chg() { public void on(boolean v) { Features.set(ControlActivity.this, StrayCustomGuard.KEY, v); } });

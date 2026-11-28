@@ -43,6 +43,10 @@ public final class ReturnReset {
     static boolean cleanStartDefault(boolean debuggable) { return !debuggable; }
     static boolean isDebuggable(Context c) { return (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0; }
     public static boolean cleanStart(Context c) { return Features.get(c, CLEAN_START_KEY, cleanStartDefault(isDebuggable(c))); }
+    /** DB1 (Tj, 2026-11-28): the switch "Tidy up on Back to custom" (tile and icon). Release default ON, debug default OFF (the older emulator sections keep their expectations). OFF = the return exactly as before. */
+    public static boolean tidyReturn(Context c) { return Features.get(c, TidyRules.KEY, TidyRules.defaultOn(isDebuggable(c))); }
+    /** DB1: the one-line result of the last tidy return (Launcher control, the tablet report). */
+    public static final String TIDY_LAST_KEY = "tidy_last";
     /** Seconds since the epoch when the boot flag was set (it expires after a day: code review 2026-11-07, a flag that outlived its boot would have cleared a later custom-only session). */
     public static final String BOOT_CLEAN_AT_KEY = "clean_pending_boot_at";
     static final int BOOT_CLEAN_MAX_AGE_S = 24 * 3600;
@@ -134,7 +138,7 @@ public final class ReturnReset {
      * Solitaire (or the target app) at once; the Quickstep apps are force-stopped BEHIND it: Recents cards, notifications and processes vanish with no shade, no Recents screen, no cover.
      * BE3: in a clean start nothing is opened at all: the custom home is already the screen, and every Recents task is removed by id behind it (complete clear).
      */
-    private static void runInvisible(final Context app, final boolean clean, final boolean pocket) {
+    private static void runInvisible(final Context app, final boolean clean, final boolean pocket, final String tidyVia) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final java.util.List<String> pkgs = invisibleTargets(app);
         final boolean first = !AppOrigin.tracked(app);
@@ -143,7 +147,8 @@ public final class ReturnReset {
         new Thread(new Runnable() { @Override public void run() {
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
             TaskOrigin.Outcome oc = TaskOrigin.finish(app, pkgs, target, guard, clean);   // AA3: ground truth from the helper's task list when a start-of-session snapshot exists
-            final java.util.List<String> stop = pocket ? pocketStop(app, oc.stop, guard) : oc.stop;   // CH1: every OPEN app (a Recents card or a notification) except LinkMeter, keyboards, system apps
+            final TidyPlan td = tidyVia != null ? tidyStop(app, oc.stop, guard) : null;   // DB1: what is TRUE now (cards, notifications, processes), not only where an app was opened
+            final java.util.List<String> stop = td != null ? td.stop : (pocket ? pocketStop(app, oc.stop, guard) : oc.stop);   // CH1: every OPEN app (a Recents card or a notification) except LinkMeter, keyboards, system apps
             int n = ShellHelper.forceStop(stop);
             int m = (n >= 0 && !oc.removeIds.isEmpty()) ? ShellHelper.removeTasks(oc.removeIds) : 0;
             if (n >= 0) { AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); }
@@ -152,6 +157,11 @@ public final class ReturnReset {
             String line = "INVISIBLE: " + (n < 0 ? "the shell helper stopped answering, " + stop.size() + " apps NOT stopped (next return uses the cover method)" : "force-stopped " + n + " of " + stop.size() + " apps" + (pocket ? " (pocket return: every open app)" : "")
                     + (first ? " (first run: every non-custom app)" : "") + " in " + (android.os.SystemClock.uptimeMillis() - t0) + " ms; no cover, no shade, no Recents screen; " + oc.note + (m != 0 ? " [task removal answered " + m + "]" : ""));
             report(app, line);
+            if (td != null) {   // DB1: what was decided, written BEFORE the second look (a cut-off or a hung call must not lose it); then the second look
+                String tl = TidyRules.line(tidyVia, true, stop.size(), td.cards, td.notifying, td.running, stop, null, td.note);
+                LockLog.add(app, "TIDY", tl); Features.setStringAsync(app, TIDY_LAST_KEY, tl);
+                if (n >= 0) tidyLook(app, tidyVia, td, t0);
+            }
         } }, "tj-reset-invisible").start();
         try { if (clean) settleHome(app); else openApp(app); } catch (Throwable t) { Log.e(TAG, "open app failed", t); }
     }
@@ -192,18 +202,27 @@ public final class ReturnReset {
      * says (no stand-in app: Tj's list ends with the custom launcher, empty Recents), every open app but LinkMeter / the keyboards / system apps is force-stopped, and the radios are left to
      * {@link PocketReturn} (the tablet's Wi-Fi goes off when the phone has its order; Bluetooth stays on, LinkMeter reaches the phone over it). {@code pocket} false = the code below as it always was.
      */
-    public static void run(final Context c, final boolean pocket) {
+    public static void run(final Context c, final boolean pocket) { run(c, pocket, null); }
+
+    /**
+     * DB1: {@code tidyVia} = "tile" / "icon" when the return came from the tile or the icon with the tidy switch ON ({@link TidyRules#active}), else null. A tidy return stops every app that is open, notifying or
+     * running (the facts, not where it was opened) and looks a second time ({@link #tidyStop}, {@link #tidyLook}); without the helper it always does the COMPLETE Recents clear (swiping the cards ends the services
+     * that stop with their task). {@code tidyVia} null = the code below as it always was.
+     */
+    public static void run(final Context c, final boolean pocket, final String tidyVia) {
         if (!enabled(c)) return;
         final Context app = c.getApplicationContext();
-        final boolean clean = cleanStart(app) || pocket;
-        if (invisibleReady(app)) { runInvisible(app, clean, pocket); return; }
+        final boolean tidy = tidyVia != null;
+        final boolean clean = cleanStart(app) || pocket || tidy;
+        if (invisibleReady(app)) { runInvisible(app, clean, pocket, tidyVia); return; }
         // W1: the slow, blocking parts (a binder call per app, Wi-Fi/Bluetooth) run on their own thread, so the main thread starts pressing "Clear all" at once.
         new Thread(new Runnable() { @Override public void run() {
-            try { killApps(app, pocket); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
+            try { killApps(app, pocket || tidy); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
+        if (tidy) { String nl = TidyRules.noHelperLine(tidyVia, svc != null); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {
             // B4: look first. Nothing in the status bar = no shade step; Recents untouched since the last clear = no Recents step. Both skipped = the home at once, nothing else on screen.
             Boolean icons = notif ? svc.hasNotificationIcons() : Boolean.FALSE;
@@ -214,7 +233,7 @@ public final class ReturnReset {
             // BE3 (clean start): complete clear = Recents "Clear all", whenever anything was used since the last clear (no label matching: nothing can be mis-matched or missed)
             final boolean tracked = AppOrigin.tracked(app);
             final java.util.Set<String> pendPkgs = AppOrigin.pending(app);
-            final boolean doRecents = recents && (clean ? recentsNeeded(app) : (!tracked || !pendPkgs.isEmpty()));
+            final boolean doRecents = recents && (tidy || (clean ? recentsNeeded(app) : (!tracked || !pendPkgs.isEmpty())));   // DB1: a tidy return always clears Recents completely (no "nothing used since the last clear" shortcut: the tracking may be blind)
             final java.util.Set<String> labels = (!clean && tracked && !AppOrigin.custom(app).isEmpty()) ? labelsOf(app, pendPkgs) : null;   // selective dismissal only when something must be preserved
             // AI1: why an app was (not) closed is now in the lock log. v0.7.6 (review): LockLog cuts a line at 200 characters, so the decision flags and the COUNTS come first and the unbounded lists last
             LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + "tracked=" + tracked + ", Recents step=" + doRecents + ", shade step=" + doShade + " (icons=" + icons + ", seen=" + seen + "), pending=" + pendPkgs.size() + ", kept(custom)=" + AppOrigin.custom(app).size() + ", cards to close=" + labels + ", opened in Quickstep=" + pendPkgs);
@@ -332,6 +351,100 @@ public final class ReturnReset {
             @Override public boolean mayClose(String pkg) { return guard.mayClose(pkg); }
             @Override public boolean isSystemApp(String pkg) { return ReturnReset.isSystemApp(app, pkg); }
         };
+    }
+
+    // ------------------------------------------------------------------------------------------------ DB1: the tidy return
+
+    /** What the helper says is TRUE right now (a field is null when it could not answer). */
+    private static final class TidyRead {
+        java.util.LinkedHashMap<Integer, String> tasks;
+        java.util.Set<String> notified, running;
+        boolean oldHelper;
+        boolean none() { return tasks == null && notified == null && running == null; }
+    }
+
+    /** Blocking: three helper calls (about 0.3 s on the tablet). */
+    private static TidyRead tidyRead() {
+        TidyRead r = new TidyRead();
+        r.tasks = ShellHelper.listTasks();
+        r.notified = ShellHelper.notifPackages();
+        r.running = ShellHelper.runningPackages();
+        r.oldHelper = r.running == null && ShellHelper.lastWasUnknownCommand();   // a helper started before this app was updated does not know PROCPKGS
+        return r;
+    }
+
+    /** Packages that host something Android bound for the person (an enabled accessibility service or notification listener, the live wallpaper): a force-stop would unbind it until the next boot. */
+    static java.util.Set<String> boundHosts(Context c) {
+        String acc = null, nl = null, wall = null;
+        try { acc = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); } catch (Throwable ignored) { }
+        try { nl = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners"); } catch (Throwable ignored) { }
+        try { android.app.WallpaperInfo wi = android.app.WallpaperManager.getInstance(c).getWallpaperInfo(); if (wi != null) wall = wi.getPackageName(); } catch (Throwable ignored) { }
+        return TidyRules.hostPackages(acc, nl, wall);
+    }
+
+    private static TidyRules.Facts tidyFacts(final Context app, final TaskOrigin.Guard guard) {
+        final java.util.Set<String> bound = boundHosts(app);
+        return new TidyRules.Facts() {
+            @Override public boolean mayClose(String pkg) { return guard.mayClose(pkg); }
+            @Override public boolean isSystemApp(String pkg) { return ReturnReset.isSystemApp(app, pkg); }
+            @Override public boolean hostsBoundService(String pkg) { return bound.contains(pkg); }
+        };
+    }
+
+    /** What {@link #tidyStop} decided and saw: the list to stop, the task ids that existed (the second look leaves an app with a NEWER task alone), the counts for the log. */
+    private static final class TidyPlan {
+        java.util.List<String> stop = new ArrayList<>();
+        java.util.Set<Integer> seenIds = new java.util.LinkedHashSet<>();
+        int cards, notifying, running;
+        String note = "";
+        TidyRules.Facts facts;
+    }
+
+    /** DB1 (blocking): the old decision plus every app that has a card in Recents, a notification, or a live process, minus what must live ({@link TidyRules#stopList}). */
+    private static TidyPlan tidyStop(Context app, java.util.List<String> origin, TaskOrigin.Guard guard) {
+        TidyPlan p = new TidyPlan();
+        p.facts = tidyFacts(app, guard);
+        TidyRead r = tidyRead();
+        java.util.Collection<String> cards = r.tasks == null ? null : r.tasks.values();
+        if (r.tasks != null) p.seenIds.addAll(r.tasks.keySet());
+        p.stop = TidyRules.stopList(origin, cards, r.notified, r.running, p.facts);
+        p.cards = cards == null ? 0 : new java.util.HashSet<>(cards).size();
+        p.notifying = r.notified == null ? 0 : r.notified.size();
+        p.running = r.running == null ? 0 : r.running.size();
+        if (r.oldHelper) p.note = "the helper is older than this app (no process list): start it again";
+        else if (r.none()) p.note = "the helper answered nothing: old rules only";
+        return p;
+    }
+
+    /**
+     * DB1: the second look. An app reacts to being left AFTER the return looked (Kestrel starts its "keep your page ready" foreground service in onStop, a moment after the home start): read what is TRUE again and
+     * stop what is still open, notifying or running by the same rules, never an app that owns a task that did not exist when the tidy began (somebody opened it a moment ago). At most two looks, the deadline is
+     * checked FIRST ({@link TidyRules#lookAllowed}). Blocking: only on the reset thread; the main thread never waits for it.
+     */
+    private static void tidyLook(Context app, String via, TidyPlan p, long t0) {
+        java.util.List<String> found = new ArrayList<>();
+        java.util.List<String> left = new ArrayList<>();
+        String note = "";
+        long[] delays = TidyRules.lookDelaysMs();
+        for (int round = 0; round < delays.length; round++) {
+            long since = android.os.SystemClock.uptimeMillis() - t0;
+            if (!TidyRules.lookAllowed(round, since)) { note = "look " + (round + 1) + " skipped: time is up"; break; }
+            try { Thread.sleep(Math.min(delays[round], Math.max(0L, TidyRules.TOTAL_CAP_MS - since))); } catch (InterruptedException e) { note = "interrupted"; break; }
+            TidyRead r = tidyRead();
+            if (r.none()) { note = "the helper stopped answering at look " + (round + 1); break; }
+            java.util.List<String> more = TidyRules.secondLook(p.seenIds, r.tasks, r.notified, r.running, p.facts);
+            left = new ArrayList<>();
+            if (r.notified != null) for (String n : r.notified) if (!more.contains(n)) left.add(n);   // still notifying and kept on purpose (LinkMeter, the system, an app opened a moment ago)
+            if (more.isEmpty()) break;
+            int n = ShellHelper.forceStop(more);
+            if (n < 0) { note = "the helper stopped answering while stopping " + more.size(); break; }
+            found.addAll(more);
+            if (round == delays.length - 1) note = "last stop not re-read";
+        }
+        String ll = TidyRules.lookLine(found, left, note);
+        LockLog.add(app, "TIDY", ll);
+        Features.setStringAsync(app, TIDY_LAST_KEY, ll);
+        report(app, "TIDY " + ll);
     }
 
     /** CH1 (blocking: two helper calls): the old decision plus every app with a card in Recents or a notification in the shade. */

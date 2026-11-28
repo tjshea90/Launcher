@@ -203,4 +203,14 @@ public class TidyRulesTest {
         assertTrue(line, line.contains("Recents"));
         assertFalse(line.contains("\n"));
     }
+    @Test public void theSecondLookLineSaysWhatWasFoundAndWhatStaysOnPurpose() {
+        String l = TidyRules.lookLine(Arrays.asList(KESTREL), Arrays.asList(PocketRules.LINKMETER_PKG), "");
+        assertTrue(l, l.contains("stopped 1 more") && l.contains(KESTREL) && l.contains("kept on purpose") && l.contains(PocketRules.LINKMETER_PKG));
+        assertEquals("second look: nothing was left", TidyRules.lookLine(null, null, null));
+        List<String> many = new ArrayList<>();
+        for (int i = 0; i < 80; i++) many.add("com.example.application.number" + i);
+        String c = TidyRules.lookLine(many, many, "x\ny");
+        assertTrue(c.length() <= TidyRules.LINE_MAX);
+        assertFalse(c.contains("\n"));
+    }
 }

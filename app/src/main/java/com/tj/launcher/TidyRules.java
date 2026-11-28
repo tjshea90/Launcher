@@ -142,6 +142,15 @@ public final class TidyRules {
         return cap(b.toString(), LINE_MAX);
     }
 
+    /** The line after the second look: what it found and stopped, what still notifies on purpose, a note. */
+    public static String lookLine(List<String> found, List<String> left, String note) {
+        StringBuilder b = new StringBuilder("second look: ");
+        if (found == null || found.isEmpty()) b.append("nothing was left"); else b.append("stopped ").append(found.size()).append(" more ").append(found);
+        if (left != null && !left.isEmpty()) b.append("; still notifying, kept on purpose ").append(left);
+        if (note != null && !note.isEmpty()) b.append("; ").append(note);
+        return cap(b.toString(), LINE_MAX);
+    }
+
     /** The honest line when no shell helper answered: what the on-screen path can and cannot do. */
     public static String noHelperLine(String via, boolean accessibilityOn) {
         return cap("via " + via + ": no shell helper (the adb line is not running): " + (accessibilityOn
