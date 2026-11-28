@@ -77,6 +77,21 @@ public final class NotifSightings {
         return all.substring(cut);
     }
 
+    /** DB2b: how many distinct packages the "posted since the last tidy" list keeps (the newest win). */
+    static final int SINCE_MAX = 12;
+
+    /** DB2b pure: {@code list} (one package per line, oldest first) with {@code pkg} moved to the end, only the newest {@code max} kept. */
+    public static String addUnique(String list, String pkg, int max) {
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        if (list != null) for (String l : list.split("\n")) { String t = l.trim(); if (!t.isEmpty()) set.add(t); }
+        set.remove(pkg); set.add(pkg);
+        java.util.List<String> all = new java.util.ArrayList<>(set);
+        while (all.size() > max) all.remove(0);
+        StringBuilder b = new StringBuilder();
+        for (String t : all) b.append(t).append('\n');
+        return b.toString();
+    }
+
     /**
      * Pure: "package x3 (custom drawer), package x1 (quickstep/lock hidden)": the lines grouped by package + state + drawer, newest group first, at most {@code maxGroups} of them. A line is
      * {@code "MM-dd HH:mm:ss <package> <state> <drawer|hidden>"}; one that does not parse is skipped.
@@ -137,7 +152,7 @@ public final class NotifSightings {
             final String line = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date(now)) + " " + pkg + " " + state + " " + (drawer ? "drawer" : "hidden");
             SharedPreferences sp = p(app);
             synchronized (NotifSightings.class) {
-                sp.edit().putString("recent", append(sp.getString("recent", ""), line, MAX_LINES)).putBoolean("dirty", true).putLong("total", sp.getLong("total", 0) + 1).apply();
+                sp.edit().putString("recent", append(sp.getString("recent", ""), line, MAX_LINES)).putString("since", addUnique(sp.getString("since", ""), pkg, SINCE_MAX)).putBoolean("dirty", true).putLong("total", sp.getLong("total", 0) + 1).apply();
                 String key = pkg + " " + state;
                 Long last = LAST_LOGGED.get(key);
                 if (shouldLog(last == null ? 0 : last, now)) {
@@ -154,6 +169,16 @@ public final class NotifSightings {
 
     /** The clean-up is about to clear the shade: whatever arrives from now on sets the flag again. */
     public static void clearDirty(Context c) { try { p(c).edit().putBoolean("dirty", false).apply(); } catch (Throwable ignored) { } }
+
+    /** DB2b: the apps whose notification was heard since the last {@link #takeSince} (oldest first, newest {@link #SINCE_MAX}); empty when none. Never throws. */
+    public static java.util.List<String> sincePackages(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        try { for (String l : p(c).getString("since", "").split("\n")) { String t = l.trim(); if (!t.isEmpty()) out.add(t); } } catch (Throwable ignored) { }
+        return out;
+    }
+
+    /** DB2b: the tidy has looked: start the list again. */
+    public static void takeSince(Context c) { try { p(c).edit().remove("since").apply(); } catch (Throwable ignored) { } }
 
     /** One line for the tablet report. Never throws. */
     public static String report(Context c) {
