@@ -6014,7 +6014,7 @@ TD_A0="$(tdstate)"
 check "TD1: premise: the test app's hold is up before the return (its notification is posted)" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
 check "TD1: premise: the test app's process is running before the return" bash -c "[ -n \"$(tdpid)\" ]"
 tdtile; sleep 12
-TD_A1="$(tdstate)"; getmode > "$OUT/td-a-mode.txt"; tdlog "$(tdnow)" > /dev/null
+TD_A1="$(tdstate)"; getmode > "$OUT/td-a-mode.txt"
 info "TD A (switch OFF): before: $TD_A0; after: $TD_A1"
 check "TD1: switch OFF: the tile still returns to the custom launcher" grep -q custom "$OUT/td-a-mode.txt"
 check "TD1: switch OFF: the old return leaves the hold (the app was opened from the custom launcher): THIS is what Tj saw" bash -c "[ \"$(tdnotif)\" -ge 1 ]"
