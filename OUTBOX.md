@@ -2118,3 +2118,7 @@
 ## 2026-11-28T17:07:15Z
 > Two of four gate runs are green so far (807 `rg`, 806 `cs,cs2`). Runs 805 and 804 are still running, so I'm waiting four more minutes before reading them.
 <!-- sha:2a321dd6487d -->
+
+## 2026-11-28T17:13:09Z
+> Runs 805 and 804 are still going. They've run about 20 minutes, which is longer than the 12 to 18 minute estimate, but the step limit is 45 minutes. TASKS.md is updated, and I'll read both runs after one more short wait.
+<!-- sha:b8b91abb214f -->
