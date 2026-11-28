@@ -164,6 +164,36 @@ public final class ShellProtocol {
     /** AB3: "NOTIFPKGS" -> the helper answers with one package per line: every app that has a notification in the shade right now (read-only). */
     public static boolean isNotifPkgs(String line) { return line != null && line.trim().equals("NOTIFPKGS"); }
 
+    /**
+     * DB1: "PROCPKGS" -> the helper answers with one package per line: every app that has a live process right now (read-only; a constant command, nothing from the line is ever put into it). The tidy return
+     * stops what runs although it has no Recents card and no notification (a cached process, a service started by the leave itself).
+     */
+    public static boolean isProcPkgs(String line) { return line != null && line.trim().equals("PROCPKGS"); }
+
+    private static final Pattern APP_USER = Pattern.compile("^u0_a[0-9]+$");
+    public static final int MAX_PROCESSES = 200;
+
+    /**
+     * The packages of the app processes in the text of {@code ps -A -o USER,NAME} (toybox on Android 10; the default {@code ps -A} columns work too: the user is the first word, the name the last). Only the
+     * app users of user 0 ({@code u0_a...}): the kernel, root, system, radio, shell and isolated sandboxes are skipped. A secondary process ("pkg:tab_0", "pkg:gpu") counts for its package; names that are not
+     * a package name (paths, brackets, anything with a character a package cannot have) are dropped. First-seen order, no duplicates, at most {@link #MAX_PROCESSES}. The caller applies the keep rules.
+     */
+    public static java.util.Set<String> parseProcessPackages(String ps) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (ps == null) return out;
+        for (String raw : ps.split("\\r?\\n")) {
+            String l = raw.trim();
+            if (l.isEmpty()) continue;
+            String[] w = l.split("\\s+");
+            if (w.length < 2 || !APP_USER.matcher(w[0]).matches()) continue;
+            String name = w[w.length - 1];
+            int c = name.indexOf(':');
+            if (c > 0) name = name.substring(0, c);
+            if (NAME.matcher(name).matches() && out.size() < MAX_PROCESSES) out.add(name);
+        }
+        return out;
+    }
+
     /** CG1f: the stock launcher, the ONLY package "STOCKMEM" ever reads. */
     public static final String STOCK_PKG = "com.android.launcher3";
 

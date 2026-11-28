@@ -155,6 +155,11 @@ public final class ShellServer {
             for (String pkg : ShellProtocol.parseNotifPackages(runShell("dumpsys notification | grep 'NotificationRecord('", 15_000))) out.println(pkg);
             out.flush(); return;
         }
+        if (ShellProtocol.isProcPkgs(line)) {   // DB1: read-only, a constant command
+            out.println("OK");
+            for (String pkg : ShellProtocol.parseProcessPackages(runShell("ps -A -o USER,NAME", 10_000))) out.println(pkg);
+            out.flush(); return;
+        }
         if (ShellProtocol.isStockMem(line)) {   // CG1f: read-only, a constant command
             out.println("OK");
             out.print(runShell("dumpsys meminfo " + ShellProtocol.STOCK_PKG, 20_000));

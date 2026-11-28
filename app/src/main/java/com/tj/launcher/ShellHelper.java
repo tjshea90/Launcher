@@ -165,6 +165,21 @@ public final class ShellHelper {
         return out;
     }
 
+    /**
+     * DB1: every app that has a live process right now (the helper reads {@code ps}), or null if the helper cannot be reached OR is older than this app (a helper started before an update answers "ERR unknown
+     * command": {@link #lastError} then says "refused: ERR unknown command"; start it again). Blocking: call off the main thread.
+     */
+    public static java.util.Set<String> runningPackages() {
+        String r = askLong("PROCPKGS", 20_000);
+        if (r == null) return null;
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (String l : r.split("\\n")) { String t = l.trim(); if (!t.isEmpty() && t.indexOf(' ') < 0) out.add(t); }
+        return out;
+    }
+
+    /** DB1: true when the last failed call was an older helper that does not know the command. */
+    public static boolean lastWasUnknownCommand() { return lastError != null && lastError.contains("ERR unknown command"); }
+
     /** CG1f: the text of {@code dumpsys meminfo com.android.launcher3} as the shell user sees it (an app uid is refused), or null when the helper cannot be reached. Blocking: call off the main thread. */
     public static String stockMeminfo() { return askLongAny("STOCKMEM", 25_000); }
 
