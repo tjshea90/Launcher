@@ -4282,3 +4282,8 @@ Look for any possible ways other than what has already been done, to make this l
 ```
 When i do the quick settings tile or app drawer app to return to the custom launcher and it triggers the "lockdown", i want it to close and end processes for all unnecessary apps. It needs to tidy up. When i pressed it, i saw a notification in the custom launcher for my kestrel browser app from the browser repo which was holding a tab in memory. I want no notifications at all and a proper shutdown of unnecessary apps and processes when i press the return button
 ```
+
+## 2026-11-28T19:03:36Z
+```
+I don't have the helper. Make the launcher work with as many features as possible without the adb helper. Use Android accessibility and whatever else is needed to use all the launcher features possible without the adb helper. The launcher should still be as lightweight, fast, and efficient as possible. The return to custom launcher app and quick settings tile  should close all apps that are unnecessary and do everything else this button already does as quick as possible
+```
