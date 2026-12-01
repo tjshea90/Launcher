@@ -1,17 +1,13 @@
-# CHECKPOINT 1764 — read me first, then TASKS.md
+# CHECKPOINT 1765 — read me first, then TASKS.md
 
-**Written:** 2026-12-01T20:46:01Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/lock-screen-spanish-wallpaper-39k1m8` · **builds on:** `cdf0032c` (this checkpoint is the commit after it)
+**Written:** 2026-12-01T20:47:42Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/lock-screen-spanish-wallpaper-39k1m8` · **builds on:** `36fa5712` (this checkpoint is the commit after it)
 
 ## Just done
-gated v0.9.23 (code 62) and pushed it: the handoff self-test, the full unit suite + lint
-and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
+DD1 v0.9.23 (code 62) shipped, android.yml run 64 id 46741388786 full_build=true dispatched on main
 
 ## Do this next
-TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
-android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
-confirm the Release is published (get_release_by_tag is enough) and then run:
-  bash tools/record-release.sh v0.9.23 "Spanish power-menu texts (lock patch)"
+wait for run 64 green, gh api releases/tags/v0.9.23, bash tools/record-release.sh v0.9.23 'Spanish power-menu texts (lock patch)', tick DD1 in TASKS, give Tj the Release link
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -20,6 +16,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
 
 ## Last ten checkpoints
 ```
+  36fa5712 ckpt 1764: gated v0.9.23 (code 62) and pushed it: the handoff self-test, the full unit 
   cdf0032c ckpt 1763: pre-ship: Spanish power-menu texts (lock patch)
   eda61b34 ckpt 1762: DD1 gate dispatched: emulator.yml runs 827 (id 46738625289) 828 (46738631826
   9d209f69 ckpt 1761: DD1b coded: MenuLabels.java + findMenuText in TjAccessibilityService; unit t
@@ -29,5 +26,4 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
   e2e79ea7 ckpt 1757: DB2 DONE: v0.9.22 (code 61) released and recorded (android.yml run 63 id 461
   85046b34 ckpt 1756: DB2 v0.9.22 shipped from ship.sh (tip d88784c4), android.yml full_build=true
   d88784c4 ckpt 1755: gated v0.9.22 (code 61) and pushed it: the handoff self-test, the full unit 
-  ebd71c65 ckpt 1754: pre-ship: DB2 helper-free tidy: tile / icon return ends foreground-service a
 ```
