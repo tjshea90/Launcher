@@ -2368,3 +2368,19 @@
 >
 > [done 0c7b]
 <!-- sha:bad10ee8cfdd -->
+
+## 2026-12-01T04:35:04Z
+> Yes. The launcher works properly without LinkMeter. It has no hard dependency on it.
+>
+> I checked the code. LinkMeter is the Fast Wi-Fi / phone-link app, and only three things touch it:
+>
+> - **Pocket return:** this is the only feature that actively calls LinkMeter, to put the linked phone to sleep when you return to the custom launcher. The switch is off by default (`pocket_return`). Even if you turn it on, a missing LinkMeter only skips the phone steps. The tablet's own clean-up still runs: it still closes the open apps and turns Wi-Fi off. The launcher's own log then says "LinkMeter did not answer (not installed…)".
+> - **Return clean-up:** the keep-list always spares LinkMeter, along with the keyboards. If LinkMeter isn't installed, that rule never matches and nothing changes.
+> - **VPN-off:** the launcher writes a "world" setting that LinkMeter's Fast Wi-Fi reads, so it can pause itself. The launcher doesn't read anything back, so it works the same with nobody listening. You can also skip the `ACTIVATE_VPN` line in PART 2 if the new tablet has no VPN app.
+>
+> The phone doesn't matter to the launcher. Only the tablet's own LinkMeter, if any, is involved.
+>
+> I have not run the launcher on a tablet without LinkMeter. This comes from reading the code, so I can't say it was seen working on a real device. The CI emulator has no LinkMeter either, and the gate sections pass there.
+>
+> [done 3f71]
+<!-- sha:8ec337e1a5dd -->
