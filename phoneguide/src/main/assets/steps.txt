@@ -1,17 +1,21 @@
 # The phone guide's list. SAME FILE as research/ADB_PHONE_COMMANDS.txt (copy it after editing: tools/test_handoff.sh checks they are identical).
 # Format: "## group" (open) or "##- group" (closed until tapped; the text before the first ":" is the short name on the jump button), "@ card title" (no numbers: the app numbers the cards), then why: / cmd: / alt: / undo: (any number) / note: / mark: must / special: a11y.  "plan:" lines before the first group are the "Your plan" box.  "cmd:" is the line as typed in an ADB OTG shell (no "adb", no "adb shell").
 # SAFETY RULES for this list: read-only, or a change that only affects com.tj.launcher, or reversible with an undo line below. Never: uninstall, wipe, reset, reboot, change the lock, accounts, Wi-Fi, or overwrite a settings list without merging.
+# AUDITED against the code of v0.9.22 on 2026-12-01 (TASKS DC1, Tj: "install the launcher on another tablet"): new tablet = custom launcher at first (Launcher control hidden), Home app step, ACTIVATE_VPN, Android 10 / stock launcher check.
 # ORDER RULE (Tj, 2026-11-05: "limited time with the otg cable"): only what NEEDS the cable comes before "unplug", and of that only ONE line is a must. Everything else is a button on the tablet afterwards (PART 3), then the same steps by hand (FALLBACK), the read-only questions (EXTRAS) and the undo cards (UNDO), all closed until tapped. The tablet's report (PART 3) holds every answer the EXTRAS ask for, so nothing has to be copied by hand.
-plan: PART 1, on the TABLET, no cable (about 3 minutes): install the newest launcher and allow USB debugging.
-plan: PART 2, with the CABLE (about 2 minutes): connect the phone, then type ONE line that starts the helper. Then unplug.
-plan: PART 3, on the TABLET again (about 5 minutes, only buttons): "Do everything", "Collect the tablet report", send the file to Claude.
+plan: PART 1, on the TABLET, no cable (about 3 minutes): install the newest launcher, make it the Home app, allow USB debugging.
+plan: PART 2, with the CABLE (about 2 minutes): connect the phone, check the tablet, type ONE line that starts the helper (one optional VPN line). Then unplug.
+plan: PART 3, on the TABLET again (about 5 minutes, only buttons): open the setup screen, "Do everything", "Collect the tablet report", send the file to Claude.
 plan: FALLBACK, EXTRAS and UNDO at the bottom are closed. Open them only if a step above failed, Claude asks, or something looks odd.
 ## PART 1: BEFORE the cable, on the TABLET (about 3 minutes, no cable needed)
 @ Install the newest launcher
-why: On the tablet open the browser and go to https://github.com/tjshea90/Launcher/releases/latest . Tap the file called Launcher-v....apk (NOT the one called PhoneGuide), open it and tap Install. Then Settings > Accessibility > Launcher power-menu helper: switch it OFF and ON once.
-note: Skip the install if the newest version is already on the tablet. Do it BEFORE you plug in: the helper line in PART 2 starts the version that is installed.
+why: On the tablet open the browser and go to https://github.com/tjshea90/Launcher/releases/latest . Tap the file called Launcher-v....apk (NOT the one called PhoneGuide), open it and tap Install (Android may ask once to allow installs from this browser: allow it).
+note: Skip it if the newest version is already on the tablet. Do it BEFORE you plug in: the helper line in PART 2 starts the version that is installed. Updating a tablet that already runs the launcher? Also Settings > Accessibility > Launcher power-menu helper: switch it OFF and ON once. A new tablet: skip that, PART 3 turns it on.
+@ Make Launcher the Home app (a new tablet only)
+why: Press the Home button. If Android asks which Home app to use, pick Launcher and tap Always. No question? Settings > Apps & notifications > Default apps > Home app > Launcher. A new tablet then starts in the custom launcher: PART 3 says how to reach the setup screen from there.
+note: Skip it if Launcher is already the Home app. Android asks again after a launcher crash: the UNDO part has a cable line for that.
 @ Allow USB debugging
-why: Settings > About tablet > tap "Build number" 7 times > go back > System > Developer options > turn "USB debugging" ON.
+why: Settings > About tablet (or About device) > tap "Build number" 7 times > go back > System > Developer options > turn "USB debugging" ON.
 @ Optional: "ADB over network" (only if the switch exists)
 why: In Developer options, if there is a switch called "ADB over network", turn it ON and leave it on. It changes nothing you can see. It may let a later launcher update restart its own helper after a tablet restart, so the cable is never needed again. No such switch? Skip this card.
 note: Undo: switch it off again in the same place.
@@ -19,9 +23,11 @@ note: Undo: switch it off again in the same place.
 @ Connect the phone to the tablet
 why: On the PHONE install an "ADB OTG" shell app. Plug the OTG cable into the PHONE, then the data cable into the TABLET. In the app tap Connect. On the TABLET tick "Always allow" and tap Allow. Open the app's shell (the place where you type commands). The cards below are typed there, one line at a time: tap Copy here, paste there, press Enter.
 @ Check the connection and the launcher
-why: The first line must print uid=2000(shell). The second must print package:/data/app/.../base.apk (that is the launcher). If either prints something else, stop and fix that first: cable, the Allow box on the tablet, USB debugging, or install the launcher (PART 1).
+why: Read-only. Line 1 must print uid=2000(shell). Line 2 must print package:/data/app/.../base.apk (the launcher is installed). Line 3 must print 10 (Android 10). Line 4 must print package:com.android.launcher3 (the stock launcher it switches to). If 1 or 2 differ, fix that first (cable, the Allow box, USB debugging, PART 1). If 3 or 4 differ, tell Claude before going on.
 cmd: id
 cmd: pm path com.tj.launcher
+cmd: getprop ro.build.version.release
+cmd: pm list packages com.android.launcher3
 @ START THE HELPER (the one line that matters)
 mark: must
 why: Starts a small program that only the launcher can talk to. It prints nothing. It lets the tablet set itself up with buttons (PART 3). It survives unplugging the cable, but not a restart of the tablet.
@@ -33,15 +39,20 @@ undo: pkill -f com.tj.launcher.ShellServer
 why: First copy the next line and run it; it prints package:/data/app/.../base.apk. Then take the second line and replace PATH by what was printed AFTER "package:" (the app does not do this for you).
 cmd: pm path com.tj.launcher
 alt: sh -c 'CLASSPATH=PATH setsid nohup app_process /system/bin com.tj.launcher.ShellServer >/dev/null 2>&1 &'
+@ Optional, one line: let the launcher switch a VPN off
+why: Only if this tablet runs a VPN app. It lets the launcher stop the VPN while the tablet is locked or in the custom launcher. Prints nothing. The buttons in PART 3 cannot do this one, so it needs the cable now. No VPN on this tablet? Skip it.
+cmd: cmd appops set com.tj.launcher ACTIVATE_VPN allow
+undo: cmd appops set com.tj.launcher ACTIVATE_VPN default
 @ Is the helper running?
 mark: must
 why: Must print 1. If it does, UNPLUG the cable now and go to PART 3: the helper keeps running until the tablet restarts. If it prints 0, go back to the card that starts the helper.
 cmd: ps -A -o ARGS | grep -c '[S]hellServer'
 ## PART 3: AFTER unplugging, on the TABLET (about 5 minutes, only buttons)
 @ Open the setup screen
-why: Open Launcher control (it exists only while the tablet is in Quickstep mode) and tap "Tablet setup & report". The top line must say "Shell helper: RUNNING". If it says NOT running, go back to PART 2 and start the helper again.
+why: A new tablet starts in the CUSTOM launcher, which hides Launcher control. Go to Quickstep first: on the home screen swipe left, right, left, right, left, right (six quick swipes, each over 40% of the screen wide, within 8 seconds), or open quick settings and tap the Auto-rotate tile 5 times within 10 seconds. Then open Launcher control (app drawer) > "Tablet setup & report". The top line must say "Shell helper: RUNNING"; if NOT running, go back to PART 2.
+note: Cannot get into Quickstep? Skip PART 3 and use the FALLBACK cards from the phone (the cable again): they do the same.
 @ Tap "1. Do everything that is missing"
-why: It does by itself everything the by-hand cards at the bottom do: the permissions, the background and battery settings, the accessibility helper and the speed compile. Wait until the list turns green (about a minute).
+why: It does by itself everything the by-hand cards at the bottom do: the permissions, the background and battery settings, the accessibility helper and the speed compile. Not the VPN line (PART 2) and not the Browser. Wait until the list turns green (about a minute).
 @ Tap "2. Collect the tablet report"
 mark: must
 why: Saves everything Claude needs into ONE small text file: the tablet's facts, how this launcher is doing, and the launcher's own log. It takes about a minute: wait for the line that says DONE.
@@ -55,6 +66,8 @@ why: Also photographs the stock Settings pages and copies the tablet's own Setti
 mark: must
 why: On the tablet open a file manager > Downloads > launcher-probe and send tablet-report.txt to Claude first (it is small). Cannot attach a file? Tap "2b. Share a SHORT summary as text" on the setup screen and send that text instead. If you pressed "4", zip the whole folder and send it as well. Do not restart the tablet before you have collected: the helper stops at a restart.
 note: Claude saves what you send into the project (serial numbers, addresses and e-mail addresses are removed first) and reads it before anything else.
+@ After a restart of the tablet
+why: The permissions, the background settings and the accessibility helper stay. Only the shell helper stops, and the launcher keeps working without it (the clean-up then runs on screen behind a cover). To bring it back you need the cable once more: the START THE HELPER line in PART 2. Nothing else needs repeating.
 ##- FALLBACK: if "Do everything" failed, do the same steps by hand from the phone (about 5 minutes)
 @ Permissions the launcher needs (5 lines)
 why: Only for this app; they survive updates. Lets the launcher switch the keyboard, the quick-settings tiles per launcher, the animation speed-up, the status-bar hiding, read what is in front, and (for the lock-screen patch) read the wallpaper.
@@ -94,7 +107,7 @@ note: Run the line built above FIRST, then the second line (accessibility_enable
 why: Sideloaded apps run half-optimised until Android has time to compile them; this does it now (about a minute) so the launcher starts faster after an unlock. Should end with Success. Repeat after every launcher update.
 cmd: cmd package compile -m speed -f com.tj.launcher
 @ Optional: switch the old Browser app off
-why: Nothing in Android needs it; links open in your other browser. It is only hidden, not deleted.
+why: Nothing in Android needs it; links open in your other browser. It is only hidden, not deleted. If it answers Unknown package, this tablet has no such app: skip.
 cmd: pm disable-user --user 0 com.android.browser
 undo: pm enable com.android.browser
 ##- EXTRAS: read-only questions for Claude (the report already answers all of these; use them only if the helper would not start or Claude asks)
@@ -109,6 +122,9 @@ alt: getprop ro.build.display.id
 @ Is it LineageOS and how much memory?
 cmd: getprop ro.lineage.version
 alt: getprop ro.config.low_ram
+@ Which keyboards are on? (the launcher only switches between keyboards that are already enabled)
+why: The Quickstep keyboard choice (stock, Gboard, Swoop) can only pick one of these. Prints the enabled keyboards.
+cmd: ime list -s
 @ Encryption (can the helper start before the first unlock after a restart?)
 cmd: getprop ro.crypto.type
 alt: getprop ro.crypto.state
@@ -151,6 +167,9 @@ note: Skip if the app cannot do $( ). The reply is 3 lines; send them to Claude.
 ##- UNDO: take everything back (only if something looks odd)
 @ Stop the helper
 cmd: pkill -f com.tj.launcher.ShellServer
+@ Home app back (Android asks "Choose a Home app" after a launcher crash)
+why: Makes Launcher the Home app again, the same as choosing Launcher > Always in that question.
+cmd: cmd package set-home-activity com.tj.launcher/com.tj.launcher.RouterActivity
 @ Browser back on
 cmd: pm enable com.android.browser
 @ Retail-demo flag off (only if you ever switched the old "hide the pencil natively" option on)
