@@ -2406,3 +2406,15 @@
 >
 > I haven't looked at the rest of the launcher for other English-only text matching (Recents "Clear all", notification buttons). I only fixed the lock-screen patch you reported.
 <!-- sha:3a07f5b58f35 -->
+
+## 2026-12-01T20:55:55Z
+> For English tablets it should behave the same, with one small difference I haven't measured.
+>
+> - **Search:** on an English tablet the system's own text is "Power off", "Restart" and "Screenshot". Those match the English fallback, so each list ends up with one entry and the menu search runs exactly as before. The Spanish backup is only added when the language is Spanish.
+> - **Nothing else changed:** the menu geometry, patch drawing, timing and everything else in the launcher are untouched. The change is three search calls and a few small helper lines.
+> - **One-time cost:** the first time the menu is scanned after a boot or a language change, the launcher reads those three strings from the system and SystemUI. That's a few lookups on the main thread, then cached. I didn't time it. It's probably a few milliseconds, but it lands on the first lock-screen power-menu scan, which is a timing-sensitive path.
+> - **Test evidence:** the three emulator gate runs (lock-safety sections) are green on the English emulator. They would catch a break in English menu detection. They don't measure that first-scan time.
+> - **If it ever misbehaves:** a tablet whose system string differs from "Power off" (say "Shut down") would try that text first and English second. That only adds a search.
+>
+> If you want the first scan to cost nothing, I can read the strings once at startup instead. I'd only do that if you notice a hiccup on the first power-menu press after a restart.
+<!-- sha:319fa6869a77 -->
