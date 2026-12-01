@@ -3906,8 +3906,8 @@ public class TjAccessibilityService extends AccessibilityService {
                     if (root == null) continue;
                     if (getPackageName().contentEquals(root.getPackageName() == null ? "" : root.getPackageName())) { root.recycle(); continue; }
                     try {
-                        List<AccessibilityNodeInfo> off = root.findAccessibilityNodeInfosByText("Power off");
-                        List<AccessibilityNodeInfo> sc = (off != null && !off.isEmpty()) ? root.findAccessibilityNodeInfosByText("Screenshot") : null;   // CG1b E3: the menu needs BOTH entries, so a window without "Power off" (nearly every scan) pays one text walk, not two
+                        List<AccessibilityNodeInfo> off = findMenuText(root, MenuLabels.powerOff(this));   // DD1: the entry texts of the tablet's own language (Apagar, Captura de pantalla ...), English last
+                        List<AccessibilityNodeInfo> sc = (off != null && !off.isEmpty()) ? findMenuText(root, MenuLabels.screenshot(this)) : null;   // CG1b E3: the menu needs BOTH entries, so a window without "Power off" (nearly every scan) pays one text walk, not two
                         if (off != null && !off.isEmpty() && sc != null && !sc.isEmpty()) {
                             menuOpen = true; menuUpAtMs = android.os.SystemClock.uptimeMillis();
                             // the card = the smallest ancestor of "Power off" that also contains the Screenshot entry
@@ -3917,7 +3917,7 @@ public class TjAccessibilityService extends AccessibilityService {
                             clickableAncestor(sc.get(0)).getBoundsInScreen(scr);
                             // AC6: the entry PITCH (not the height of one clickable node: the entries have margins), so our two-entry card is "the stock panel minus its last entry"
                             lastPitch = -1; lastCut = scr.top > ob.top ? scr.top : -1;
-                            List<AccessibilityNodeInfo> rst = root.findAccessibilityNodeInfosByText("Restart");
+                            List<AccessibilityNodeInfo> rst = findMenuText(root, MenuLabels.restart(this));
                             if (rst != null && !rst.isEmpty()) { Rect rb = new Rect(); clickableAncestor(rst.get(0)).getBoundsInScreen(rb); if (rb.top > ob.top) lastPitch = rb.top - ob.top; }
                             if (rst != null) for (AccessibilityNodeInfo rn : rst) { try { rn.recycle(); } catch (Throwable ignored) { } }
                             if (lastPitch <= 0 && scr.top > ob.top) lastPitch = (scr.top - ob.top) / 2;
@@ -3968,6 +3968,16 @@ public class TjAccessibilityService extends AccessibilityService {
         }
     }
 
+
+    /** DD1: the first non-empty answer of a text search over the given labels (see {@link MenuLabels}); one walk on an English tablet. */
+    private static List<AccessibilityNodeInfo> findMenuText(AccessibilityNodeInfo root, List<String> labels) {
+        List<AccessibilityNodeInfo> hit = null;
+        for (String l : labels) {
+            hit = root.findAccessibilityNodeInfosByText(l);
+            if (hit != null && !hit.isEmpty()) return hit;
+        }
+        return hit;
+    }
 
     // ---------------------------------------------------------------- return reset (RESET2): press "Clear all" in the REAL notification shade and the REAL Recents screen
     public static final String RESET_REPORT_KEY = "reset_last";
