@@ -1,22 +1,22 @@
-# CHECKPOINT 1760 — read me first, then TASKS.md
+# CHECKPOINT 1761 — read me first, then TASKS.md
 
-**Written:** 2026-12-01T20:27:04Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/lock-screen-spanish-wallpaper-39k1m8` · **builds on:** `0a1536c3` (this checkpoint is the commit after it)
+**Written:** 2026-12-01T20:31:04Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/lock-screen-spanish-wallpaper-39k1m8` · **builds on:** `b02048e4` (this checkpoint is the commit after it)
 
 ## Just done
-DD1 written: Spanish lock patch (English power-menu text match)
+DD1b coded: MenuLabels.java + findMenuText in TjAccessibilityService; unit tests + lint green
 
 ## Do this next
-implement MenuLabels.java + 3 call sites in TjAccessibilityService ~3909, test MenuLabelsTest, gradle testDebugUnitTest
+run bash tools/gate.sh origin/main to pick sections, dispatch emulator.yml, then ship.sh + android.yml full_build
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  9b09127b ckpt 1760: DD1 written: Spanish lock patch (English power-menu text match)
   505264f9 ckpt 1759: DC1b done: phone guide updated for a second tablet (steps.txt + research cop
   b9ab7a18 ckpt 1758: DC1 written: Tj wants the adb phone guide accurate for a second tablet; audi
   e2e79ea7 ckpt 1757: DB2 DONE: v0.9.22 (code 61) released and recorded (android.yml run 63 id 461
@@ -26,8 +26,7 @@ implement MenuLabels.java + 3 call sites in TjAccessibilityService ~3909, test M
   5e9d87fc ckpt 1753: DB2 gate read: 4 of 5 runs green (820,821,822,824); 823 base,legacy,y2,b4,o,
   809370e9 ckpt 1752: Usage 91%: paused for the reset; gate runs (5, dispatched 19:59Z) finish on 
   f1341702 ckpt 1751: DB2 gate dispatched 19:59Z: 5 runs (n6,uf,cs2,cu,pf | e1,cs,rt,rb,last | x1,
-  0b783578 ckpt 1750: DB2b: td run 819 id 46183229472 = 38 PASS 0 FAIL (two holds both stopped; D1
 ```
 
-(4 automatic checkpoint(s) since the last deliberate one — the
+(3 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
