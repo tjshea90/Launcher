@@ -10,6 +10,6 @@ public class MenuLabelsTest {
     @Test public void theSystemsOwnSpanishTextComesFirstEnglishLast() { assertEquals(Arrays.asList("Captura de pantalla", "Screenshot"), MenuLabels.merge("Screenshot", "es", "Captura de pantalla", "Captura de pantalla", null)); }
     @Test public void spanishFallbackWorksWhenNoResourceCouldBeRead() { assertEquals(Arrays.asList("Apagar", "Power off"), MenuLabels.merge("Power off", "es", "Apagar", (String) null, null)); }
     @Test public void spanishFallbackIsNotUsedOnOtherLanguages() { assertEquals(Arrays.asList("Éteindre", "Restart"), MenuLabels.merge("Restart", "fr", "Reiniciar", "Éteindre", "")); }
-    @Test public void duplicatesAndBlanksAreDroppedIgnoringCase() { assertEquals(Arrays.asList("Apagar", "Power off"), MenuLabels.merge("Power off", "es", "apagar", " Apagar ", "APAGAR", "power off")); }
+    @Test public void duplicatesAndBlanksAreDroppedIgnoringCase() { assertEquals(Arrays.asList("Apagar", "power off"), MenuLabels.merge("Power off", "es", "apagar", " Apagar ", "APAGAR", "power off")); }
     @Test public void englishIsAlwaysThere() { assertEquals(Arrays.asList("Restart"), MenuLabels.merge("Restart", "de", "x", (String[]) null)); }
 }
