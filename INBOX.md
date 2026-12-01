@@ -4333,3 +4333,8 @@ If the other phone and tablet  doesn't have linkmeter, will the launcher still w
 
 (Vigilant Lite message 3f71. When you have completely finished and written your final answer, end it with the line [done 3f71].)
 ```
+
+## 2026-12-01T20:24:44Z
+```
+The lock screen wallpaper patch doesn't work properly if the tablet is set to Spanish language. It may be expecting the word screenshot but it shows Captura de pantalla in scrolling text. It starts out hidden but once it settles the patch is brighter than its surroundings. I only need this Spanish fix once so if it can be a small separate apk to patch the already installed launcher then remove it from the repo or ignore it  that would be ideal 
+```
