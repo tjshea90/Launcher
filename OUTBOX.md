@@ -2305,3 +2305,66 @@
 >
 > Nothing of mine is open now, and I deleted the auto-resume timer. Older items still waiting on you are DB1d, DA1f, CW1g and CX1g.
 <!-- sha:4d4578b1f54b -->
+
+## 2026-12-01T04:27:43Z
+> Tj, I updated the adb guide (`phoneguide/src/main/assets/steps.txt`, copied to `research/ADB_PHONE_COMMANDS.txt`) and pushed it to GitHub (ckpt 1759). The handoff self-test passes (54 of 54) and the guide's 13 unit tests pass. I did not run the guide's commands on an emulator.
+>
+> The PhoneGuide app on the v0.9.22 Release still has the old list. The new list reaches the app with the next release. Until then, use the order below or read `research/ADB_PHONE_COMMANDS.txt` on GitHub.
+>
+> **What was wrong in the old guide**
+> - **VPN permission:** the VPN-off feature needs `ACTIVATE_VPN`, and no guide card had it. The "Do everything" button doesn't set it either, so it needs the cable.
+> - **No way to the setup screen:** a new install starts in the custom launcher, which hides Launcher control. The guide never said how to reach it.
+> - **No Home app step:** nothing made Launcher the Home app, and there was no line for the "Choose a Home app" question that appears after a crash.
+> - **Smaller fixes:**
+>   - It told you to switch the accessibility helper off and on, which only applies when updating.
+>   - It had no check that the new tablet is Android 10 with `com.android.launcher3`.
+>   - It had no keyboard check.
+>   - The Browser card assumed that app exists.
+>
+> **Order for the new tablet**
+>
+> PART 1, on the tablet, no cable:
+> 1. In the browser go to https://github.com/tjshea90/Launcher/releases/latest, install `Launcher-v….apk` (not PhoneGuide).
+> 2. Press Home, pick Launcher and tap Always. (Or Settings > Apps & notifications > Default apps > Home app > Launcher.)
+> 3. Turn on USB debugging (tap Build number 7 times, then Developer options).
+>
+> PART 2, with the cable. Type these in your ADB OTG shell, one at a time:
+> ```
+> id
+> pm path com.tj.launcher
+> getprop ro.build.version.release
+> pm list packages com.android.launcher3
+> ```
+> Expected answers: `uid=2000(shell)`, a `package:/data/app/.../base.apk` path, `10`, and `package:com.android.launcher3`. If the last two differ, tell me first.
+>
+> The one line that matters (it starts the helper and prints nothing):
+> ```
+> CLASSPATH=$(pm path com.tj.launcher | head -1 | cut -d: -f2) setsid nohup app_process /system/bin com.tj.launcher.ShellServer >/dev/null 2>&1 &
+> ```
+> If the app rejects it, wrap it as `sh -c '…'`.
+>
+> Optional, only if the tablet runs a VPN app:
+> ```
+> cmd appops set com.tj.launcher ACTIVATE_VPN allow
+> ```
+> Then check the helper is running (it must print 1) and unplug:
+> ```
+> ps -A -o ARGS | grep -c '[S]hellServer'
+> ```
+>
+> PART 3, on the tablet:
+> 1. Reach Quickstep. On the home screen, swipe left, right, left, right, left, right within 8 seconds. Each swipe should cross more than 40% of the screen. Alternatively, tap the Auto-rotate quick-settings tile 5 times within 10 seconds.
+> 2. Open Launcher control from the app drawer, then Tablet setup & report. The top line must say "Shell helper: RUNNING".
+> 3. Tap "1. Do everything that is missing". It grants the permissions, sets the background and battery options, turns on the accessibility helper and compiles the launcher.
+> 4. Tap "2. Collect the tablet report" and send me `tablet-report.txt`.
+>
+> After a tablet restart, only the shell helper stops. Everything else stays, and you need the cable once more only to restart it.
+>
+> The by-hand fallback cards, extra checks and undo cards are in the guide, closed until you tap them.
+>
+> **Not adb, but worth knowing:** the lock-screen number and the power-menu patch were measured on your current tablet. A different model may need them recalibrated. The tablet report will show it.
+>
+> **Optional follow-up (DC1c, not started):** add the VPN permission to the "Do everything" button, so the cable needs only the one helper line. That needs a release.
+>
+> [done 0c7b]
+<!-- sha:bad10ee8cfdd -->
