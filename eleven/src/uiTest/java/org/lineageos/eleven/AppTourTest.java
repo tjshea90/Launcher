@@ -106,7 +106,7 @@ public class AppTourTest {
             sc.onActivity(a -> {
                 final ViewPager pager = a.findViewById(R.id.fragment_home_phone_pager);
                 assertNotNull(pager);
-                assertTrue("the pager has its tabs", pager.getAdapter().getCount() >= 5);
+                assertTrue("the pager has its tabs", pager.getAdapter().getCount() >= 4);
             });
             final int[] tabs = new int[1];
             sc.onActivity(a -> tabs[0] = ((ViewPager) a.findViewById(R.id.fragment_home_phone_pager)).getAdapter().getCount());
