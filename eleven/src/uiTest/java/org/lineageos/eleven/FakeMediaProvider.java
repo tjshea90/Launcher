@@ -24,6 +24,56 @@ public class FakeMediaProvider extends ContentProvider {
     public static final List<Object[]> MEMBERS = new ArrayList<>();
     public static final List<String> LOG = new ArrayList<>();
     private static long sNextId = 100;
+    /** The music library (TASKS DJ1b): rows by column name; a column a row does not have reads as null. */
+    public static final List<java.util.Map<String, Object>> SONGS = new ArrayList<>();
+    public static final List<java.util.Map<String, Object>> ALBUMS = new ArrayList<>();
+    public static final List<java.util.Map<String, Object>> ARTISTS = new ArrayList<>();
+
+    /** Three artists, three albums, six songs (two per album), the names the lists then show. */
+    public static void seedLibrary() {
+        final String[] artists = {"Alpha Band", "Beta Trio", "Gamma Ensemble"};
+        for (int a = 0; a < 3; a++) {
+            final java.util.Map<String, Object> ar = new java.util.HashMap<>();
+            ar.put("_id", 10L + a); ar.put("artist", artists[a]); ar.put("artist_key", artists[a].toLowerCase());
+            ar.put("number_of_albums", 1); ar.put("number_of_tracks", 2);
+            ARTISTS.add(ar);
+            final java.util.Map<String, Object> al = new java.util.HashMap<>();
+            al.put("_id", 20L + a); al.put("album", "Album " + (a + 1)); al.put("album_key", "album " + (a + 1));
+            al.put("artist", artists[a]); al.put("artist_id", 10L + a); al.put("numsongs", 2);
+            al.put("minyear", 2000 + a); al.put("maxyear", 2000 + a); al.put("album_art", null);
+            ALBUMS.add(al);
+            for (int s = 0; s < 2; s++) {
+                final java.util.Map<String, Object> so = new java.util.HashMap<>();
+                final String title = "Song " + (a * 2 + s + 1);
+                so.put("_id", 30L + a * 2 + s); so.put("title", title); so.put("title_key", title.toLowerCase());
+                so.put("artist", artists[a]); so.put("artist_id", 10L + a); so.put("artist_key", artists[a].toLowerCase());
+                so.put("album", "Album " + (a + 1)); so.put("album_id", 20L + a); so.put("album_key", "album " + (a + 1));
+                so.put("duration", 180000L + s * 1000); so.put("year", 2000 + a); so.put("track", s + 1);
+                so.put("is_music", 1); so.put("date_added", 1700000000L + a * 100 + s); so.put("date_modified", 1700000000L);
+                so.put("mime_type", "audio/mpeg"); so.put("_data", "/storage/emulated/0/Music/song" + (a * 2 + s + 1) + ".mp3");
+                so.put("_display_name", "song" + (a * 2 + s + 1) + ".mp3"); so.put("_size", 4000000L);
+                SONGS.add(so);
+            }
+        }
+    }
+
+    private static Cursor rows(String[] projection, List<java.util.Map<String, Object>> list, Uri uri) {
+        final String[] cols = projection == null ? new String[]{"_id"} : projection;
+        final MatrixCursor c = new MatrixCursor(cols);
+        final List<String> seg = uri.getPathSegments();
+        String idFilter = null;       // .../media/31 or .../albums/21 or .../artists/10
+        String artistFilter = null;   // .../artists/10/albums
+        if (seg.size() == 4) idFilter = seg.get(3);
+        if (seg.size() == 5 && "albums".equals(seg.get(4))) artistFilter = seg.get(3);
+        for (java.util.Map<String, Object> r : list) {
+            if (idFilter != null && !idFilter.equals(String.valueOf(r.get("_id")))) continue;
+            if (artistFilter != null && !artistFilter.equals(String.valueOf(r.get("artist_id")))) continue;
+            final Object[] row = new Object[cols.length];
+            for (int i = 0; i < cols.length; i++) row[i] = r.get(cols[i]);
+            c.addRow(row);
+        }
+        return c;
+    }
 
     public static void reset() {
         PLAYLISTS.clear();
@@ -34,6 +84,9 @@ public class FakeMediaProvider extends ContentProvider {
         LOG.clear();
         bulkInserted = 0;
         sNextId = 100;
+        SONGS.clear();
+        ALBUMS.clear();
+        ARTISTS.clear();
     }
 
     @Override public boolean onCreate() { return true; }
@@ -60,6 +113,12 @@ public class FakeMediaProvider extends ContentProvider {
             if (quotes % 2 != 0) {   // a name with an apostrophe pasted into the SQL: the real provider rejects the statement
                 throw new android.database.sqlite.SQLiteException("unrecognized token: \"" + selection + "\"");
             }
+        }
+        final List<String> segs = uri.getPathSegments();   // external, audio, media|albums|artists [, id [, albums]]
+        if (segs.size() >= 3 && "audio".equals(segs.get(1))) {
+            if ("media".equals(segs.get(2))) return rows(projection, SONGS, uri);
+            if ("albums".equals(segs.get(2)) || ("artists".equals(segs.get(2)) && segs.size() == 5)) return rows(projection, ALBUMS, uri);
+            if ("artists".equals(segs.get(2))) return rows(projection, ARTISTS, uri);
         }
         final String[] cols = projection == null ? new String[]{"_id", "name"} : projection;
         final MatrixCursor c = new MatrixCursor(cols);
