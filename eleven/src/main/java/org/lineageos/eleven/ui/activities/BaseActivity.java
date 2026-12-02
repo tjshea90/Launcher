@@ -110,6 +110,15 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
 
     private Drawable mActionBarBackground;
 
+    // MODIFIED for the Launcher (TASKS DJ1a, Tj: "the first time I opened it, the app crashed"):
+    // init() builds the screen and only runs once the storage permission is there. On a fresh
+    // install it runs AFTER onStart/onResume. Until then the service must not be bound and no
+    // view may be touched (upstream bound in onStart and used the views in onResume: NPE).
+    /** init() has built the screen (views exist). */
+    private boolean mUiReady = false;
+    /** between onStart and onStop */
+    private boolean mStarted = false;
+
     /**
      * Called when all requirements (like permissions) are satisfied and we are ready
      * to initialize the app.
@@ -141,10 +150,21 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
                 ContextCompat.getColor(this, R.color.background_color));
         // Initialize the bottom action bar
         initBottomActionBar();
+
+        mUiReady = true;
+        if (mStarted) {
+            // the permission answer came after onStart: bind and listen now
+            attachToPlayback();
+        }
+    }
+
+    /** The screen was built by init() (it waits for the storage permission on a fresh install). */
+    protected final boolean isUiReady() {
+        return mUiReady;
     }
 
     public boolean isInitialized() {
-        return mToken != null;
+        return mUiReady && mToken != null;
     }
 
     @Override
@@ -195,6 +215,19 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
     protected void onStart() {
         super.onStart();
 
+        mStarted = true;
+        if (mUiReady) {
+            attachToPlayback();
+        }
+    }
+
+    /**
+     * Binds Eleven's service and starts listening to it. Only called when the screen exists.
+     */
+    private void attachToPlayback() {
+        if (mToken != null) {
+            return;
+        }
         // Bind Eleven's service
         mToken = MusicUtils.bindToService(this, this);
 
@@ -215,6 +248,8 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
     @Override
     protected void onStop() {
         super.onStop();
+
+        mStarted = false;
 
         // Unbind from the service
         MusicUtils.unbindFromService(mToken);
