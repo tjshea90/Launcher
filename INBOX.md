@@ -4377,3 +4377,8 @@ Whatever could possibly improve speed and ram and cpu efficiency, try it in the 
 ```
 @"/root/.claude/uploads/c0725859-5fe5-556e-ada1-08de59558ce6/6f739bcd-Launcher_Comprehensive_Review_for_Claude_Code.md" Is anything in this  review worth building
 ```
+
+## 2026-12-02T19:26:53Z
+```
+Don't do any extra logging features such as the ram logging. If anything in the launcher can be improved for speed and efficiency and less ram or cpu use or improving the screenshot or pencil hiding,  but without sacrificing any speed or functionality,  do it. 
+```
