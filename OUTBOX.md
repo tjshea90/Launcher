@@ -1940,3 +1940,11 @@
 >
 > I also deleted the auto-resume heartbeat, since nothing Claude-owned is left. The earlier open items still wait on you: the compile-card decision, a fresh tablet report, the Spanish check of v0.9.23, the second tablet, and the Kestrel music checks.
 <!-- sha:52e90b53a93b -->
+
+## 2026-12-02T21:28:26Z
+> `ship.sh` is still running its local gates (handoff test, unit tests, lint). I'll push v0.9.25 as soon as they pass.
+>
+> The release is blocked at the GitHub step. The permission classifier denied my attempt to start the three emulator gate runs through `gh api`, and no other GitHub tool is available in this session. The Music fix and the version bump are done and pushed. The emulator runs and the `android.yml` build that makes the APK can't start until you allow that dispatch. I won't work around the denial.
+>
+> I'll report back when `ship.sh` finishes.
+<!-- sha:1c0ad2bc3c8e -->
