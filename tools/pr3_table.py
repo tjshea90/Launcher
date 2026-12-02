@@ -15,13 +15,15 @@ def rows(path):
         m = re.match(r"INFO  PR3 RESULT (\w+) ([\w-]+): cold median=\S+ ms, runs:(.*?) \| mem\(KB\)(.*)$", line)
         if not m: continue
         tag, st, runs, rest = m.groups()
+        if any(o["tag"] == tag and o["st"] == st and o["_len"] >= len(line) for o in out): continue   # the same line shows twice in a job log (stream + RESULTS block, which cuts it): keep the longer
+        out = [o for o in out if not (o["tag"] == tag and o["st"] == st)]
         cold = [int(x) for x in re.findall(r"(\d+)\(COLD\)", runs)]
         def g(k):
             mm = re.search(re.escape(k) + r"=(\d+)", rest); return int(mm.group(1)) if mm else None
         cpu = re.search(r"cpu_ticks=(\d+)", rest)
         jank = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", rest); tot = re.search(r"Total frames rendered: (\d+)", rest)
         odex = re.search(r"base\.odex=(\d+)", rest)
-        out.append(dict(tag=tag, st=st, n=len(cold), med=int(statistics.median(cold)) if cold else None, lo=min(cold) if cold else None,
+        out.append(dict(_len=len(line), tag=tag, st=st, n=len(cold), med=int(statistics.median(cold)) if cold else None, lo=min(cold) if cold else None,
                         total=g("TOTAL"), native=g("Native Heap"), code=g("Code"), java=g("Java Heap"), apk=g(".apk_mmap"), dex=g(".dex_mmap"), oat=g(".oat_mmap"), art=g(".art_mmap"),
                         cpu=int(cpu.group(1)) if cpu else None, jank=(jank.group(2) + "% of " + tot.group(1)) if jank and tot else "-", odex=int(odex.group(1)) if odex else None))
     return out, sizes, crash
@@ -34,4 +36,5 @@ for p in sys.argv[1:]:
     print("| :- | :- | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: | :- | -: |")
     for x in r:
         bad = " BAD" if x["n"] < 5 else ""
+        if "CRASHED" in x.get("_raw", ""): bad += " CRASHED"
         print(f"| {x['tag']} | {x['st']}{bad} | {x['n']} | {x['med']} | {x['lo']} | {x['total']} | {x['native']} | {x['code']} | {x['java']} | {x['apk']} | {x['dex']} | {x['oat']} | {x['art']} | {x['cpu']} | {x['jank']} | {x['odex']} |")

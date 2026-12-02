@@ -6733,8 +6733,16 @@ for pair in "base1:$PR3BASE" "exp:$PR3EXP" "base2:$PR3BASE"; do
   info "PR3 $tag profile after first start + use: $(wc -l < "$OUT/pr3-profile-$tag.txt") lines, $(pr3count "$OUT/pr3-profile-$tag.txt")"
   for st in verify speed-profile; do
     pr3adb shell cmd package compile -m "$st" -f "$PKG" > "$OUT/pr3-compile-$tag-$st.txt" 2>&1
-    pr3cold "$tag-$st"; pr3mem "$tag-$st"
-    info "PR3 RESULT $tag $st: cold $PR3_COLD | mem(KB) $PR3_MEM | $(pr3state); files: $(pr3files)"
+    # the emulator's known native crash (libhwui / jemalloc SIGSEGV, DE2 runs 830-835: one to three per pr3 run) makes the numbers of the state it hits meaningless: measure that state once more
+    for attempt in 1 2; do
+      cs0=$CRASHSEEN
+      pr3cold "$tag-$st"; pr3mem "$tag-$st"
+      heal
+      [ "$CRASHSEEN" -gt "$cs0" ] || break
+      info "PR3 $tag $st: a native crash hit attempt $attempt$([ $attempt -eq 1 ] && echo ', measuring this state once more')"
+      ensurehome; rebind; sleep 3
+    done
+    info "PR3 RESULT $tag $st: cold $PR3_COLD | mem(KB) $PR3_MEM | $(pr3state); files: $(pr3files)$([ "$CRASHSEEN" -gt "$cs0" ] && echo ' | CRASHED')"
   done
 done
 # the debug apk back (debuggable, as every other section expects it)
