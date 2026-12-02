@@ -16,11 +16,14 @@ import java.util.List;
 public class FakeMediaProvider extends ContentProvider {
     public static final List<Object[]> PLAYLISTS = new ArrayList<>();   // {id, name}
     public static int bulkInserted = 0;
+    /** The tracks of EVERY playlist: {audio_id, title, artist, album_id, album, duration ms, year}. */
+    public static final List<Object[]> MEMBERS = new ArrayList<>();
     public static final List<String> LOG = new ArrayList<>();
     private static long sNextId = 100;
 
     public static void reset() {
         PLAYLISTS.clear();
+        MEMBERS.clear();
         LOG.clear();
         bulkInserted = 0;
         sNextId = 100;
@@ -44,7 +47,27 @@ public class FakeMediaProvider extends ContentProvider {
         final String[] cols = projection == null ? new String[]{"_id", "name"} : projection;
         final MatrixCursor c = new MatrixCursor(cols);
         if (isMembers(uri)) {
-            return c;   // no tracks
+            int pos = 0;
+            for (Object[] m : MEMBERS) {
+                final Object[] row = new Object[cols.length];
+                for (int i = 0; i < cols.length; i++) {
+                    switch (cols[i]) {
+                        case "_id": row[i] = 1000 + pos; break;
+                        case "audio_id": row[i] = m[0]; break;
+                        case "title": row[i] = m[1]; break;
+                        case "artist": row[i] = m[2]; break;
+                        case "album_id": row[i] = m[3]; break;
+                        case "album": row[i] = m[4]; break;
+                        case "duration": row[i] = m[5]; break;
+                        case "year": row[i] = m[6]; break;
+                        case "play_order": row[i] = pos; break;
+                        default: row[i] = null;
+                    }
+                }
+                c.addRow(row);
+                pos++;
+            }
+            return c;
         }
         if (isPlaylists(uri)) {
             final List<String> s = uri.getPathSegments();

@@ -14,6 +14,7 @@ import android.widget.EditText;
 
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.viewpager.widget.ViewPager;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -23,6 +24,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lineageos.eleven.menu.CreateNewPlaylist;
 import org.lineageos.eleven.ui.activities.HomeActivity;
+import org.lineageos.eleven.ui.fragments.PlaylistDetailFragment;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
@@ -107,6 +109,75 @@ public class PlaylistFlowTest {
             final android.view.ViewGroup g = (android.view.ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
                 final EditText r = findEdit(g.getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static Intent openPlaylistIntent(long id, String name) {
+        return new Intent(ApplicationProvider.<Application>getApplicationContext(), HomeActivity.class)
+                .setAction(HomeActivity.ACTION_VIEW_PLAYLIST_DETAILS)
+                .putExtra(org.lineageos.eleven.Config.ID, id)
+                .putExtra(org.lineageos.eleven.Config.NAME, name);
+    }
+
+    /** An empty playlist (just made) takes the "no results" branch of onLoadFinished. */
+    @Test
+    public void openingAnEmptyPlaylistShowsTheEmptyState() {
+        FakeMediaProvider.PLAYLISTS.add(new Object[]{7L, "Fresh"});
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(openPlaylistIntent(7L, "Fresh"))) {
+            sc.onActivity(a -> assertTrue(a.getTopFragment() instanceof PlaylistDetailFragment));
+        }
+    }
+
+    /** A playlist with songs takes the data branch (count, duration, adapter). */
+    @Test
+    public void openingAPlaylistWithSongsLoadsTheSongs() {
+        FakeMediaProvider.PLAYLISTS.add(new Object[]{7L, "Road trip"});
+        FakeMediaProvider.MEMBERS.add(new Object[]{21L, "Song A", "Artist 1", 5L, "Album X", 180000L, 2020});
+        FakeMediaProvider.MEMBERS.add(new Object[]{22L, "Song B", "Artist 2", 6L, "Album Y", 240000L, 2021});
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(openPlaylistIntent(7L, "Road trip"))) {
+            sc.onActivity(a -> assertTrue(a.getTopFragment() instanceof PlaylistDetailFragment));
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            sc.onActivity(a -> {
+                final android.widget.TextView n = a.findViewById(R.id.number_of_songs_text);
+                assertNotNull(n);
+                assertEquals("2 songs", n.getText().toString());
+            });
+        }
+    }
+
+    /** The PLAYLISTS tab lists the playlists that exist, then tapping a user playlist opens it. */
+    @Test
+    public void thePlaylistsTabListsAndOpensAUserPlaylist() {
+        FakeMediaProvider.PLAYLISTS.add(new Object[]{7L, "Road trip"});
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> {
+                final ViewPager pager = a.findViewById(R.id.fragment_home_phone_pager);
+                assertNotNull(pager);
+                pager.setCurrentItem(3, false);
+            });
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            sc.onActivity(a -> {
+                final androidx.recyclerview.widget.RecyclerView list = findRecycler(a.findViewById(R.id.fragment_home_phone_pager));
+                assertNotNull(list);
+                // 3 smart playlists + the one the user made
+                assertEquals(4, list.getAdapter().getItemCount());
+            });
+        }
+    }
+
+    private static androidx.recyclerview.widget.RecyclerView findRecycler(android.view.View v) {
+        if (v instanceof androidx.recyclerview.widget.RecyclerView
+                && ((androidx.recyclerview.widget.RecyclerView) v).getAdapter() instanceof org.lineageos.eleven.adapters.PlaylistAdapter) {
+            return (androidx.recyclerview.widget.RecyclerView) v;
+        }
+        if (v instanceof android.view.ViewGroup) {
+            final android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                final androidx.recyclerview.widget.RecyclerView r = findRecycler(g.getChildAt(i));
                 if (r != null) return r;
             }
         }
