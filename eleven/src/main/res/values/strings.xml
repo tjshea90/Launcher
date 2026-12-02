@@ -76,6 +76,7 @@
     <string name="clear">Clear</string>
     <string name="new_playlist_name_template">Playlist <xliff:g id="number">%d</xliff:g></string>
     <string name="create_playlist_prompt">Playlist name</string>
+    <string name="playlist_error">Could not update the playlist</string>
     <string name="delete_dialog_title">Delete <xliff:g id="item" example="album">%s</xliff:g>?</string>
     <string name="clear_top_tracks_title">Clear top tracks?</string>
     <string name="clear_recent_title">Clear recently played?</string>

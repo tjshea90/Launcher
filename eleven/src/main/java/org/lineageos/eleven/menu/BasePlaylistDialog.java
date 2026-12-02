@@ -87,6 +87,14 @@ public abstract class BasePlaylistDialog extends DialogFragment implements TextW
 
         initialize(savedInstanceState);
 
+        // MODIFIED for the Launcher (TASKS DH1): a subclass leaves mDefaultName null when it cannot start (no playlist list to read, or the playlist to rename is gone) and
+        // "dismisses" the dialog, but there is no Dialog yet at that point, so upstream went on and died with a NullPointerException on mDefaultName.length().
+        // Show nothing: close the dialog right after it is up.
+        final boolean cannotStart = mDefaultName == null;
+        if (cannotStart) {
+            mDefaultName = "";
+        }
+
         mPlaylist.setText(mDefaultName);
         mPlaylist.setSelection(mDefaultName.length());
         mPlaylist.addTextChangedListener(this);
@@ -96,6 +104,9 @@ public abstract class BasePlaylistDialog extends DialogFragment implements TextW
         mPlaylistDialog.getWindow()
                 .setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         mPlaylistDialog.show();
+        if (cannotStart) {
+            mPlaylist.post(this::dismissAllowingStateLoss);
+        }
         return mPlaylistDialog;
     }
 

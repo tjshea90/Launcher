@@ -968,9 +968,11 @@ public final class MusicUtils {
             final String[] projection = new String[]{
                     PlaylistsColumns.NAME
             };
-            final String selection = PlaylistsColumns.NAME + " = '" + name + "'";
+            // MODIFIED for the Launcher (TASKS DH1): the name is a bound argument now (upstream pasted it into the SQL, so a name with a quote broke the query), and a
+            // refusal by the media provider shows a message instead of closing the app.
+            final String selection = PlaylistsColumns.NAME + " = ?";
             try (Cursor cursor = resolver.query(Playlists.EXTERNAL_CONTENT_URI,
-                    projection, selection, null, null)) {
+                    projection, selection, new String[]{name}, null)) {
                 if (cursor != null) {
                     if (cursor.getCount() <= 0) {
                         final ContentValues values = new ContentValues(1);
@@ -980,8 +982,11 @@ public final class MusicUtils {
                         if (uri != null && uri.getLastPathSegment() != null) {
                             return Long.parseLong(uri.getLastPathSegment());
                         }
+                        playlistFailed(context, "create (no row)", null);
                     }
                 }
+            } catch (final RuntimeException e) {
+                playlistFailed(context, "create", e);
             }
             return -1;
         }
@@ -994,7 +999,24 @@ public final class MusicUtils {
      */
     public static void clearPlaylist(final Context context, final int playlistId) {
         final Uri uri = MediaStore.Audio.Playlists.Members.getContentUri("external", playlistId);
-        context.getContentResolver().delete(uri, null, null);
+        try {
+            context.getContentResolver().delete(uri, null, null);
+        } catch (final RuntimeException e) {
+            playlistFailed(context, "clear", e);
+        }
+    }
+
+    /**
+     * MODIFIED for the Launcher (TASKS DH1, Tj 2026-12-02: the music app crashed on playlists): the media provider can refuse a playlist change (permission, a playlist
+     * that is gone, a full disk). Upstream let that exception end the app; this logs it and tells the user.
+     */
+    public static void playlistFailed(final Context context, final String what, final Exception e) {
+        Log.e(TAG, "playlist " + what + " failed", e);
+        try {
+            Toast.makeText(context, R.string.playlist_error, Toast.LENGTH_SHORT).show();
+        } catch (final RuntimeException ignored) {
+            // no UI to show it on
+        }
     }
 
     /**
@@ -1026,6 +1048,11 @@ public final class MusicUtils {
      */
     public static void addToPlaylist(final Context context, final long[] ids,
                                      final long playlistid) {
+        // MODIFIED for the Launcher (TASKS DH1): a playlist that could not be made (id -1) gets no tracks, and a refusal by the media provider shows a message instead of
+        // closing the app. The lists are refreshed either way, because part of the tracks may be in.
+        if (playlistid < 0 || ids == null) {
+            return;
+        }
         final int size = ids.length;
         final ContentResolver resolver = context.getContentResolver();
         final String[] projection = new String[]{
@@ -1033,21 +1060,25 @@ public final class MusicUtils {
         };
         final Uri uri = MediaStore.Audio.Playlists.Members.getContentUri("external", playlistid);
 
-        int base = 0;
-        try (Cursor cursor = resolver.query(uri, projection, null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                base = cursor.getInt(0) + 1;
-            }
-        }
-
         int numinserted = 0;
-        for (int offSet = 0; offSet < size; offSet += 1000) {
-            makeInsertItems(ids, offSet, 1000, base);
-            numinserted += resolver.bulkInsert(uri, mContentValuesCache);
+        try {
+            int base = 0;
+            try (Cursor cursor = resolver.query(uri, projection, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    base = cursor.getInt(0) + 1;
+                }
+            }
+
+            for (int offSet = 0; offSet < size; offSet += 1000) {
+                makeInsertItems(ids, offSet, 1000, base);
+                numinserted += resolver.bulkInsert(uri, mContentValuesCache);
+            }
+            final String message = context.getResources().getQuantityString(
+                    R.plurals.NNNtrackstoplaylist, numinserted, numinserted);
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+        } catch (final RuntimeException e) {
+            playlistFailed(context, "add tracks", e);
         }
-        final String message = context.getResources().getQuantityString(
-                R.plurals.NNNtrackstoplaylist, numinserted, numinserted);
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
         playlistChanged();
     }
 
@@ -1062,12 +1093,16 @@ public final class MusicUtils {
                                           final long playlistId) {
         final Uri uri = MediaStore.Audio.Playlists.Members.getContentUri("external", playlistId);
         final ContentResolver resolver = context.getContentResolver();
-        resolver.delete(uri, Playlists.Members.AUDIO_ID + " = ? ", new String[]{
-                Long.toString(id)
-        });
-        final String message = context.getResources().getQuantityString(
-                R.plurals.NNNtracksfromplaylist, 1, 1);
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+        try {
+            resolver.delete(uri, Playlists.Members.AUDIO_ID + " = ? ", new String[]{
+                    Long.toString(id)
+            });
+            final String message = context.getResources().getQuantityString(
+                    R.plurals.NNNtracksfromplaylist, 1, 1);
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+        } catch (final RuntimeException e) {
+            playlistFailed(context, "remove track", e);   // MODIFIED for the Launcher (TASKS DH1)
+        }
         playlistChanged();
     }
 

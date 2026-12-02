@@ -71,6 +71,7 @@ public class RenamePlaylist extends BasePlaylistDialog {
                 ? savedInstanceState.getString(EXTRA_DEFAULT_NAME)
                 : originalName;
         if (mRenameId < 0 || originalName == null || mDefaultName == null) {
+            mDefaultName = null;   // the base class closes the dialog (TASKS DH1)
             dismissDialog();
             return;
         }
@@ -90,7 +91,12 @@ public class RenamePlaylist extends BasePlaylistDialog {
                             mRenameId);
         final ContentValues values = new ContentValues(1);
         values.put(Audio.Playlists.NAME, playlistName);
-        resolver.update(uri, values, null, null);
+        try {
+            resolver.update(uri, values, null, null);
+        } catch (final RuntimeException e) {
+            // MODIFIED for the Launcher (TASKS DH1): a refusal by the media provider must not close the app.
+            MusicUtils.playlistFailed(activity, "rename", e);
+        }
         final Dialog dialog = getDialog();
         if (dialog != null) {
             dialog.dismiss();
