@@ -3,6 +3,7 @@
 # drives the home screen / long-press menu / app drawer, and uploads screenshots to compare with research/uploads/2026-11-02/.
 # Later (TASKS P4) it also runs the safety scenarios: forced crashes, mode flips, Restore.
 name: Emulator check
+run-name: Emulator [${{ inputs.sections }}] exp=${{ inputs.exp }}   # the run list then tells which run is which (the inputs are not in the API's run list)
 
 on:
   workflow_dispatch:
