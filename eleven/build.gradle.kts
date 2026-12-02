@@ -68,6 +68,7 @@ android {
     testOptions {
         unitTests {
             isReturnDefaultValues = true
+            isIncludeAndroidResources = true   // DH1: Robolectric playlist tests need the module's resources
             all {
                 // NoAlbumArtGuardTest and MusicIdentityTest read this module's sources, resources and manifest from disk: they are INPUTS of the test task
                 // (without this, Gradle calls the task up to date after a change that only touches a resource, and the guard never looks at it).
@@ -88,4 +89,8 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.2")
     implementation("com.google.android.material:material:1.4.0")
     testImplementation("junit:junit:4.13.2")
+    // DH1 (Tj 2026-12-02, music app playlist crash): Robolectric runs the real fragments / dialogs on the JVM. Test-only, music app module only.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
 }
