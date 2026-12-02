@@ -8,7 +8,7 @@ will be building an Android 10 go launcher apk." The feature list is not written
 ## Decided (foundation session, 2026-11-02)
 | Item | Decision | Why / how to revisit |
 | :- | :- | :- |
-| Platform | `minSdk 29`, `targetSdk 29`, `compileSdk 36` | Target = the real device's runtime, so no newer-Android behaviour is assumed. Lint's Play-only `ExpiredTargetSdkVersion` check is disabled for that reason. Revisit only if the app must run on a newer phone. |
+| Platform | `minSdk 29`, `targetSdk 28` (on purpose; corrected 2026-12-02, this row said 29), `compileSdk 36` | targetSdk 28 is the AOSP Launcher3 Go value and <= 28 lets the kill switch toggle Wi-Fi / Bluetooth (`app/build.gradle.kts:19`). The runtime is the real device's (Android 10), so no newer-Android behaviour is assumed. Lint's Play-only `ExpiredTargetSdkVersion` check is disabled for that reason. Revisit only if the app must run on a newer phone. |
 | Language / UI | Kotlin; the foundation Home screen is a plain `GridView`, **no UI library** | Go devices are RAM-tight, so UI weight matters; Compose is possible but is OPEN (below). |
 | Dependencies | Kotlin stdlib only | Add one only with a reason written here. |
 | ABI | No native code → one APK covers armv7 and arm64 | Re-verify on the real device. |
