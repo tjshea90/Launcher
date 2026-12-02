@@ -1847,3 +1847,28 @@
 >
 > Nothing Claude-owned is left. The only open items wait on you: the compile-card decision (DE1c), a fresh tablet report (DA1f), the Spanish check of v0.9.23 (DD1), the second tablet (DC1), and the tablet checks for DB1d, DB1e and DB2f.
 <!-- sha:4b278869096d -->
+
+## 2026-12-02T19:17:58Z
+> **Short answer: a little, but not much.** The report's own section 1.2 reaches the same conclusion as the DE2 emulator experiments: no big speed, RAM or CPU win is left. Most of it repeats items already decided "no", so I'd skip those again.
+>
+> **Already decided, don't build (report agrees):**
+> - R8 or shrinking the APK. DE2 measured it as no gain at runtime.
+> - Dropping unused libraries or languages. That shrinks the file, not the runtime.
+> - Narrowing accessibility events or adding a notification timeout. This would break the power-menu patch timing.
+> - Rewriting the threads, or switching every `commit()` to `apply()`. The `commit()` calls guard the save-original-first steps, so a blanket change is unsafe.
+> - Splitting the 5,900-line `TjAccessibilityService.java`. It has no measured gain and real lock-safety risk.
+> - The hiding-mechanism sections on the Screenshot button and the pencil icon. They only confirm the current approach is the best available without root.
+>
+> **Worth building, small and safe.** All three are on the Quickstep side, away from lock, patch and pencil code. I checked each against the source:
+> 1. **The `HiddenApps.reloadLauncher` one-line guard.** It currently builds the whole Launcher3 state in a process that never needed it. Switching to `getInstanceNoCreate()` saves about 1–3 MB and 30–60 ms, once.
+> 2. **Opening the "Hidden apps" screen.** It loads the label and icon of every launcher app on the main thread. That is likely a freeze of a second or more on the tablet. Moving it to a worker and reusing row views keeps the look identical.
+> 3. **Memory split in the tablet report.** This only adds report lines (memory by kind, from `/proc/self/smaps`). It changes no behaviour, but it would let us measure RAM on the tablet instead of guessing.
+>
+> **Medium risk, your call.** The report's "G1" item replaces the full app-list reload three seconds after every return to the custom launcher with a targeted update of the Settings row. This is probably the largest recurring cost left, and the home icons likely blink during it today. A mistake could show two Settings rows or none, so it needs its own release and the `ss` emulator gate.
+>
+> **Not worth it:** the pencil-icon polish ideas (they touch timing-critical code), plus the other marginal items (G5, G6, G7, M3).
+>
+> None of these would make the tablet feel faster day to day. They are tidy-ups of rare moments.
+>
+> I've logged your question and this verdict as `DF1` in `TASKS.md`, and it's saved on GitHub. I haven't built anything. Should I build the three small ones, those three plus G1, or nothing? Still waiting on you from before: the compile-card decision, a fresh tablet report, the Spanish check of v0.9.23, the second tablet, and the tablet checks for the Kestrel music item.
+<!-- sha:57c2742ad00a -->
