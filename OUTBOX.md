@@ -1804,3 +1804,40 @@
 ## 2026-12-02T03:13:09Z
 > New request: I'm treating it as an experiment program (try every plausible lever in the emulator, keep only what measurably wins). First the bookkeeping the project requires: hooks check, the request into TASKS.md in your words, and a look at the auto-resume heartbeat recipe, since this will be a long job.
 <!-- sha:e8de326f03f6 -->
+
+## 2026-12-02T07:14:54Z
+> I tried every lever I could find in the emulator, and none of them makes the launcher faster or lighter in a way I can measure. Nothing is shipped, and the release you have is unchanged. You sent this message twice, so this reply answers both.
+>
+> **What I measured**
+>
+> | Lever | Result |
+> | :- | :- |
+> | R8 (shrinks and rewrites the code) | APK 9.8 → 3.5 MB (−65%). Compiled code is 19% smaller. About 2–4 MB less file-backed memory, which Android reclaims easily. Cold start was −3% / 0% averaged over three runs, and CPU was the same. |
+> | Dropping unused library code | Nothing at runtime. Only the APK file gets smaller. |
+> | English + Spanish languages only | Same: nothing at runtime. |
+> | Accessibility service on vs. off while an app scrolls | The whole service costs about 0.24% of one core in our process and 0.4% in `system_server` during continuous scrolling, and 0.07% idle. Frame times were the same, so there is nothing to trim. |
+> | Pre-compiling the launcher (`speed-profile`) | The one real gain: 2–23% faster cold start, once per process start. It needs the adb helper, so it is your call. This is the "compile card" from earlier. |
+>
+> **Proven vs. only reasoned**
+> - **Proven in the emulator:** the table above. Comparisons were only made inside a single run, because the same APK measured twice can differ by up to 21% in cold start. The first R8 run showed −17%, and the next two runs of the same APK showed +9%, so it was noise.
+> - **Only reasoned:** real milliseconds on the ARM tablet. The tablet's slow storage might load the smaller R8 files faster, and the emulator's disk can't show that. I also couldn't measure the per-touch cost of the key-event filter, because `adb input` bypasses it. R8 would also need a mapping file saved per release to make crash traces readable.
+>
+> **Why I don't recommend R8**
+> - It only works with two rule sets: the Launcher3 rules and a keep rule for every `app_process` entry point. Without them the launcher doesn't start, or the helper features break.
+> - Every future entry point or reflection use would need another rule, and only a gate run or the tablet would catch a miss.
+> - The core lock-safety tests passed on R8 (106 passed, 0 failed). About 35 of roughly 62 gate sections were not run on it.
+> - The few failures in the sections I did run also fail on the normal build when run in the same order, or follow a crash of the emulator itself.
+> - One run showed our process using a full core for over a minute, then died in an emulator crash. I couldn't name the thread, and it didn't recur in 7 later runs or 48 earlier measurements.
+>
+> If you want real tablet numbers for R8, I can build a one-off test APK that you install over the normal one and reinstall the normal release afterwards.
+>
+> **Decision for you:** the compile card, i.e. should I add a Setup item so the helper compiles the launcher.
+>
+> **Still waiting on you:**
+> - A fresh tablet report (DA1f).
+> - A Spanish check of v0.9.23 (DD1).
+> - The second tablet (DC1).
+> - The tablet checks from the media-button and Kestrel items (DB1d, DB1e, DB2f).
+>
+> The full write-up is in `research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md`. The experiment switches stay in the repo and are off by default.
+<!-- sha:0d0cbccce970 -->
