@@ -73,3 +73,4 @@ No releases yet.
 | v0.9.23 | code 62 | 2026-12-01T20:51Z | Spanish power-menu texts (lock patch)
 | v0.9.24 | code 63 | 2026-12-02T20:32Z | v0.9.24: Hidden apps screen off the main thread (G3), no Launcher3 state built for a Hidden apps reload in Quickstep (G8), drawer index built on first use (G5); no look or function change
 | v0.9.25 | code 64 | 2026-12-02T21:47Z | v0.9.25: Music playlist crash fix (eleven 402); android.yml run #66 id 46977150593 green
+| v0.9.26 | code 65 | 2026-12-02T22:34Z | v0.9.26: Music first-start crash + whole-app fixes (eleven 403); android.yml run #67 id 46985632605 green
