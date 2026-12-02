@@ -1,13 +1,17 @@
-# CHECKPOINT 1820 — read me first, then TASKS.md
+# CHECKPOINT 1821 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T22:27:42Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `73dad9b5` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T22:30:08Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `b40000c9` (this checkpoint is the commit after it)
 
 ## Just done
-DJ1: whole suite 81 tests green (13 classes, default + opt-in uiTest); emulator mu run #878 id 46983320911 on 73dad9b5 = 29 PASS 0 FAIL (no art pixels, tour never left the app); ship.sh next
+gated v0.9.26 (code 65) and pushed it: the handoff self-test, the full unit suite + lint
+and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
 
 ## Do this next
-bash ship.sh 'v0.9.26: Music first-start crash + whole-app fixes (eleven 403)'; then gh api POST android.yml dispatches ref ccr-234acee5-pbd8kp inputs[full_build]=true; find the run id; gh api releases/tags/v0.9.26; bash tools/record-release.sh v0.9.26 only after green; tell Tj
+TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
+android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
+confirm the Release is published (get_release_by_tag is enough) and then run:
+  bash tools/record-release.sh v0.9.26 "v0.9.26: Music first-start crash + whole-app fixes (eleven 403)"
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +20,7 @@ bash ship.sh 'v0.9.26: Music first-start crash + whole-app fixes (eleven 403)'; 
 
 ## Last ten checkpoints
 ```
+  b40000c9 ckpt 1820: DJ1: whole suite 81 tests green (13 classes, default + opt-in uiTest); emula
   73dad9b5 ckpt 1819: DJ1: eleven 403 / 4.0.1-launcher3 + launcher version lines 65 / 0.9.26 writt
   a7f8f531 ckpt 1818: DJ1b: found+fixed by tests (negative controls done): Settings shake switch N
   27156601 ckpt 1817: DJ1b: AppActionsTest (5) + RowMenuTest (4, every popup entry chosen on artis
@@ -25,5 +30,4 @@ bash ship.sh 'v0.9.26: Music first-start crash + whole-app fixes (eleven 403)'; 
   fad56b84 ckpt 1813: DI1/DJ1 written in TASKS (Tj: builds were always allowed; music first-launch
   df4f4d00 ckpt 1812: DH1e: ship.sh v0.9.25 (code 64) green + pushed, main == branch tip dc5de6a3;
   dc5de6a3 ckpt 1811: gated v0.9.25 (code 64) and pushed it: the handoff self-test, the full unit 
-  80a2e58e ckpt 1810: DH1e: v0.9.25 version lines written (app/build.gradle.kts 63->64, 0.9.24->0.
 ```
