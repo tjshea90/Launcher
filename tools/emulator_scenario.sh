@@ -6802,35 +6802,42 @@ pr4d(){ # pr4d <before> <after>: the difference, "?" when either is not a number
   case "$2" in ''|*[!0-9]*) echo "?"; return;; esac
   if [ "$2" -ge "$1" ]; then echo $(( $2 - $1 )); else echo "?"; fi
 }
-pr4thr(){ # pr4thr <pid> <file>: "tid ticks name" for every thread of the process
-  [ -n "${1:-}" ] || { : > "$2"; return; }
-  adb shell "for t in /proc/$1/task/*; do cat \$t/stat 2>/dev/null; done" 2>/dev/null | tr -d '\r' | awk '{ s=$0; sub(/^[0-9]+ \(/,"",s); i=0; for(k=length(s);k>0;k--) if (substr(s,k,2)==") ") {i=k; break} if (i==0) next; c=substr(s,1,i-1); r=substr(s,i+2); n=split(r,f," "); print $1, f[12]+f[13], c }' > "$2"
+pr4dump(){ # pr4dump <pid>: one `comm|stat` line per thread (the DA1 format; tools/trace_top.py --cpu turns two of them into CPU per thread name)
+  [ -n "${1:-}" ] || return 0
+  adb shell "for t in /proc/$1/task/*; do echo \"\$(cat \$t/comm)|\$(cat \$t/stat)\"; done" 2>/dev/null | tr -d '\r'
 }
 pr4wl_list(){ # the system's All-apps list: 12 x (swipe up, swipe down); two swipes per adb call keeps the shell start-up cost low
   local i; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell "input swipe 300 850 300 250 220; input swipe 300 250 300 850 220" >/dev/null 2>&1; done
 }
 pr4wl_idle(){ sleep 30; }
-pr4run(){ # pr4run <tag> <process in front or ""> <workload function> [threads]: tick deltas around the workload; one INFO line, one values line
-  local tag="$1" fg="$2" wl="$3" lp sp fp gp lq l0 s0 f0 g0 b0 l1 s1 f1 g1 b1 t0 ms note="" gfx=""
+pr4run(){ # pr4run <tag> <process in front or ""> <workload function>: tick deltas around the workload; one RESULT line and one THREADS line (CPU of our process per thread name)
+  local tag="$1" fg="$2" wl="$3" lp sp fp gp lq l0 s0 f0 g0 b0 l1 s1 f1 g1 b1 t0 ms note="" gfx="" bnd
   lp=$(pr4pid "$PKG"); sp=$(pr4pid system_server); fp=""; [ -n "$fg" ] && fp=$(pr4pid "$fg"); gp=$(pr4pid surfaceflinger)
+  bnd=$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -c 'Service\[label=')
   [ -n "$fg" ] && adb shell dumpsys gfxinfo "$fg" reset >/dev/null 2>&1
-  [ "${4:-}" = threads ] && pr4thr "$lp" "$OUT/pr4-thr-$tag-0.txt"
+  pr4dump "$lp" > "$OUT/pr4-$tag-a.txt"
   l0=$(pr4tk "$lp"); s0=$(pr4tk "$sp"); f0=$(pr4tk "$fp"); g0=$(pr4tk "$gp"); b0=$(pr4busy); t0=$(date +%s%N)
   "$wl"
   ms=$(( ($(date +%s%N) - t0) / 1000000 ))
   lq=$(pr4pid "$PKG")
   [ "$lq" = "$lp" ] || note=" | LAUNCHER PROCESS RESTARTED ($lp -> ${lq:-none}): this run is spoiled"
   l1=$(pr4tk "$lq"); s1=$(pr4tk "$(pr4pid system_server)"); f1=$(pr4tk "$([ -n "$fg" ] && pr4pid "$fg")"); g1=$(pr4tk "$(pr4pid surfaceflinger)"); b1=$(pr4busy)
-  [ "${4:-}" = threads ] && { pr4thr "$lq" "$OUT/pr4-thr-$tag-1.txt"
-    note="$note | our busiest threads (ticks): $(awk 'NR==FNR{a[$1]=$2; next} {d=$2-a[$1]; if (d>0) {$1=""; $2=""; sub(/^ +/,""); print d "=" $0}}' "$OUT/pr4-thr-$tag-0.txt" "$OUT/pr4-thr-$tag-1.txt" | sort -t= -k1 -rn | head -5 | tr '\n' ';')"; }
+  pr4dump "$lq" > "$OUT/pr4-$tag-b.txt"
   [ -n "$fg" ] && gfx=$(adb shell dumpsys gfxinfo "$fg" 2>/dev/null | tr -d '\r' | grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile' | tr -s ' ' | sed 's/^ //' | tr '\n' ';')
   local dl ds df dg db; dl=$(pr4d "$l0" "$l1"); ds=$(pr4d "$s0" "$s1"); df=$(pr4d "$f0" "$f1"); dg=$(pr4d "$g0" "$g1"); db=$(pr4d "$b0" "$b1")
-  echo "$tag $dl $ds $df $dg $db $ms" >> "$PR4VAL"
-  info "PR4 RESULT $tag: ${ms} ms | launcher ${dl} ticks | system_server ${ds} | ${fg:-no app in front} ${df} | surfaceflinger ${dg} | device busy ${db} | frames: ${gfx:-n/a}${note}"
+  echo "$tag $dl $ds $df $dg $db $ms $bnd" >> "$PR4VAL"
+  info "PR4 RESULT $tag: ${ms} ms, services bound at start ${bnd} | launcher ${dl} ticks | system_server ${ds} | ${fg:-no app in front} ${df} | surfaceflinger ${dg} | device busy ${db} | frames: ${gfx:-n/a}${note}"
+  python3 -I tools/trace_top.py --cpu "$OUT/pr4-$tag-a.txt" "$OUT/pr4-$tag-b.txt" --phase "$tag" --secs $(( (ms + 500) / 1000 )) | sed 's/^INFO  PR /INFO  PR4 THREADS /' | tee -a "$OUT/results.txt"
 }
-pr4svc(){ # pr4svc on|off: our accessibility service bound (the normal state) or no service at all
-  if [ "$1" = on ]; then rebind; else adb shell settings put secure enabled_accessibility_services ""; adb shell settings put secure accessibility_enabled 0; sleep 3; fi
-  info "PR4 service $1: services bound=$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -c 'Service\[label=') (1 = ours, 0 = none); enabled list='$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-80)'"
+pr4svc(){ # pr4svc on|off: our accessibility service bound (the normal state) or none at all. (`settings put ... ""` through adb shell loses the empty argument: "Bad arguments", nothing happens: use delete)
+  local k=0 bound=0
+  if [ "$1" = on ]; then rebind; else adb shell settings delete secure enabled_accessibility_services >/dev/null 2>&1; adb shell settings put secure accessibility_enabled 0 >/dev/null 2>&1; fi
+  while [ "$k" -lt 8 ]; do   # bounded: at most 8 x 2 s until dumpsys agrees
+    k=$((k+1)); sleep 2
+    bound=$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -c 'Service\[label=')
+    if [ "$1" = on ]; then [ "$bound" -ge 1 ] && break; else [ "$bound" -eq 0 ] && break; fi
+  done
+  info "PR4 service $1: services bound=$bound after $((k*2)) s (on: 1 = ours; off: 0 = none; anything else = this state is NOT what its name says); enabled list='$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-80)'"
 }
 pr4nobounce
 adb install -r -d "$PR4APK" > "$OUT/pr4-install.txt" 2>&1
@@ -6845,14 +6852,14 @@ if grep -q Success "$OUT/pr4-install.txt"; then
   # warm-up of the app in front (JIT, caches), service on, not measured
   adb shell am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS >/dev/null 2>&1; sleep 5; pr4wl_list; adb shell input keyevent KEYCODE_HOME; sleep 3
   # the idle cost once more, service on and off (DA1: 10 ms in 30 s with the service on)
-  pr4svc on;  home; sleep 3; pr4run idle-on  "" pr4wl_idle threads
+  pr4svc on;  home; sleep 3; pr4run idle-on  "" pr4wl_idle
   pr4svc off; home; sleep 3; pr4run idle-off "" pr4wl_idle
   # the scrolling, A B A B
   for v in on off on off; do
     pr4svc "$v"
     adb shell am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS >/dev/null 2>&1; sleep 6
     n=$(grep -c "^list-$v-" "$PR4VAL"); n=$((n+1))
-    if [ "$v:$n" = "on:1" ]; then pr4run "list-$v-$n" com.android.settings pr4wl_list threads; else pr4run "list-$v-$n" com.android.settings pr4wl_list; fi
+    pr4run "list-$v-$n" com.android.settings pr4wl_list
     adb shell input keyevent KEYCODE_HOME; sleep 3
   done
   pr4svc on
