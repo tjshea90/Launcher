@@ -171,6 +171,13 @@ public class PlaylistFlowTest {
                 assertNotNull(list);
                 // 3 smart playlists + the one the user made
                 assertEquals(4, list.getAdapter().getItemCount());
+                // Robolectric gives the list no size, so nothing is bound by itself: bind every row the way the screen does
+                // (the user's own playlist loads its placeholder picture there).
+                for (int i = 0; i < 4; i++) {
+                    final androidx.recyclerview.widget.RecyclerView.ViewHolder h =
+                            list.getAdapter().createViewHolder(list, list.getAdapter().getItemViewType(i));
+                    list.getAdapter().bindViewHolder(h, i);
+                }
             });
         }
     }
