@@ -1776,3 +1776,7 @@
 > **Caveat on the numbers**
 > The measurements behind these verdicts came from the CI emulator, not your tablet. Your newest tablet report is still from v0.9.1, so a fresh report would confirm them.
 <!-- sha:5ca5dd91b841 -->
+
+## 2026-12-02T02:03:52Z
+> Fair challenge. "Nothing" was too flat, and I'll redo the sort. First I'll log your question (project rule), glance at the flagged OUTBOX change, and start a read-only dependency check in the background.
+<!-- sha:4366a73cc923 -->
