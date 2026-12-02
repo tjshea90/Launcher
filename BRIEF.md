@@ -12,7 +12,7 @@ will be building an Android 10 go launcher apk." The feature list is not written
 | Language / UI | Kotlin; the foundation Home screen is a plain `GridView`, **no UI library** | Go devices are RAM-tight, so UI weight matters; Compose is possible but is OPEN (below). |
 | Dependencies | Kotlin stdlib only | Add one only with a reason written here. |
 | ABI | No native code → one APK covers armv7 and arm64 | Re-verify on the real device. |
-| Release build | R8 minify + resource shrink on | Small APK for Go. Add keep rules in `app/proguard-rules.pro` if reflection ever appears. |
+| Release build | R8 minify + resource shrink **OFF on purpose** (corrected 2026-12-02: this row used to say "on"; the build never had them on) | A minifier-only crash is a failure class only the real tablet could show (`app_process ... ShellServer` started by class name, Launcher3 XML class names, hidden-API reflection), and DA1 measured nothing to gain (dex + resources.arsc stored, idle PSS about 49 MB). See `app/build.gradle.kts:38-45`, PERF_AUDIT K1, DA1 X3, `research/DE1_APK_REVIEW_2026-12-02.md` C1. Revisit only with a NEW fact and an emulator gate run on a minified release-variant APK. |
 | Toolchain (pinned, copied from Mirage where it is proven) | AGP 8.13.2, Kotlin 2.3.10, Gradle 8.14.3, JDK 17 target (CI runs 21) | Do not "upgrade" because a dependency demands a newer compileSdk/AGP; lint's version checks are off on purpose. |
 | Building | GitHub Actions (`android.yml`); this container only runs tests/lint/debug | Tj's rule on all repos. |
 | Signing | Not created yet. `app/sideload.jks` is gitignored; builds sign with it only when present | See Keystore. Without the CI secret a build is a **preview** (debug-signed artifact). |
