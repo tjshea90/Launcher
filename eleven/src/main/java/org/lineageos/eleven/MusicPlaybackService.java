@@ -2414,6 +2414,11 @@ public class MusicPlaybackService extends Service
      */
     public void open(final long[] list, final int position, long sourceId, IdType sourceType) {
         synchronized (this) {
+            // MODIFIED for the Launcher (TASKS DJ1b): nothing to open (shuffle of an empty library
+            // asked for a random number below zero)
+            if (list == null || list.length == 0) {
+                return;
+            }
             if (mShuffleMode == SHUFFLE_AUTO) {
                 mShuffleMode = SHUFFLE_NORMAL;
             }
@@ -2432,7 +2437,10 @@ public class MusicPlaybackService extends Service
             if (newlist) {
                 addToPlayList(list, -1, sourceId, sourceType);
             }
-            if (position >= 0) {
+            if (position >= mPlaylist.size()) {
+                // MODIFIED for the Launcher (TASKS DJ1b): a position past the end starts at the top
+                mPlayPos = 0;
+            } else if (position >= 0) {
                 mPlayPos = position;
             } else {
                 mPlayPos = mShuffler.nextInt(mPlaylist.size());
