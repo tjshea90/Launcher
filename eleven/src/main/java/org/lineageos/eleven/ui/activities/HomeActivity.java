@@ -473,6 +473,13 @@ public class HomeActivity extends SlidingPanelActivity implements
             @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_STORAGE) {
+            // MODIFIED for the Launcher (TASKS DJ1b): an interrupted request (rotation while the
+            // dialog is up) is answered with EMPTY arrays, which upstream counted as "granted" and
+            // built a screen that then queried the media store without permission. The new
+            // instance of the activity asks again in onCreate().
+            if (grantResults.length == 0) {
+                return;
+            }
             if (checkPermissionGrantResults(grantResults)) {
                 init(mSavedInstanceState);
             } else {

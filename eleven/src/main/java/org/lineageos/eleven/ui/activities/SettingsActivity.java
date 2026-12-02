@@ -157,10 +157,14 @@ public class SettingsActivity extends AppCompatActivity {
 
                 case PreferenceUtils.SHAKE_TO_PLAY:
                     final boolean enableShakeToPlay = sharedPreferences.getBoolean(key, false);
-                    try {
-                        mService.setShakeToPlayEnabled(enableShakeToPlay);
-                    } catch (final RemoteException exc) {
-                        // do nothing
+                    // MODIFIED for the Launcher (TASKS DJ1b): the service may not be connected
+                    // (yet, or any more): the setting is saved anyway and read when it starts
+                    if (mService != null) {
+                        try {
+                            mService.setShakeToPlayEnabled(enableShakeToPlay);
+                        } catch (final RemoteException exc) {
+                            // do nothing
+                        }
                     }
                     break;
             }
@@ -178,9 +182,17 @@ public class SettingsActivity extends AppCompatActivity {
         public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                                @NonNull int[] grantResults) {
             if (requestCode == PreferenceUtils.PERMISSION_REQUEST_RECORD_AUDIO) {
+                // MODIFIED for the Launcher (TASKS DJ1b): an interrupted request (rotation while the
+                // dialog is up) is answered with EMPTY arrays; upstream read permissions[0] first
+                if (permissions.length == 0 || grantResults.length == 0) {
+                    super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                    return;
+                }
                 boolean showRationale = shouldShowRequestPermissionRationale(permissions[0]);
-                if (grantResults.length == 0 || grantResults[0] != PERMISSION_GRANTED) {
-                    mShowVisualizer.setChecked(false);
+                if (grantResults[0] != PERMISSION_GRANTED) {
+                    if (mShowVisualizer != null) {
+                        mShowVisualizer.setChecked(false);
+                    }
                     if (!showRationale) {
                         new AlertDialog.Builder(getContext())
                                 .setMessage(R.string.visualizer_perm_denied)

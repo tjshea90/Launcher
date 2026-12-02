@@ -128,6 +128,20 @@ public class FirstLaunchTest {
         }
     }
 
+    /** The permission dialog is interrupted (screen rotated): the answer is EMPTY, not "granted". */
+    @Test
+    public void anInterruptedPermissionRequestDoesNotBuildTheScreen() {
+        try (ActivityScenario<HomeActivity> sc = launch()) {
+            sc.onActivity(a -> a.onRequestPermissionsResult(
+                    org.lineageos.eleven.utils.PreferenceUtils.PERMISSION_REQUEST_STORAGE,
+                    new String[0], new int[0]));
+            sc.onActivity(a -> {
+                assertFalse("not finished: the next instance asks again", a.isFinishing());
+                assertFalse("no screen built without the permission", a.isInitialized());
+            });
+        }
+    }
+
     /** The user taps Deny: the app closes, no crash. */
     @Test
     public void denyingThePermissionClosesTheAppWithoutCrash() {
