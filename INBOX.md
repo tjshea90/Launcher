@@ -4387,3 +4387,8 @@ Don't do any extra logging features such as the ram logging. If anything in the 
 ```
 Try github again 
 ```
+
+## 2026-12-02T20:44:56Z
+```
+This is only for the music app. Do not touch or change or interfere at all with the launcher. For the music app, it crashes every time i try to use the playlist feature such as making or opening a playlist 
+```
