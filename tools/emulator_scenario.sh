@@ -6756,6 +6756,121 @@ grep -E 'INFO  PR3 ' "$OUT/results.txt" > "$OUT/pr-summary3.txt"
 setmode custom; home
 fi # section pr3
 
+if want pr4; then # section pr4
+# ---- DE2g (Tj, 2026-12-02: "Whatever could possibly improve speed and ram and cpu efficiency, try it in the emulator and see if it helps"): what does the ACCESSIBILITY SERVICE cost while the screen is in use?
+#      Research only, zero checks. DA1 (research/DA1_PERF_PROBE_2026-11-27.md) already measured the IDLE cost: 10 ms of CPU in 30 s, screen on or off. What was only REASONED so far (research/CG1B_A11Y_PERF_2026-11-17.md)
+#      is the cost of the event stream while another app scrolls. Here: the RELEASE apk (pr3-base.apk, built by emulator.yml when sections contains pr3 or pr4), compiled speed-profile (a tablet after a day of use), the same
+#      scripted scrolling of the system's All-apps list four times: service ON, OFF, ON, OFF (the two pairs show the noise of this run). Per run: the CPU ticks (10 ms) of our process, system_server, the app in front and
+#      surfaceflinger between the first and the last swipe, the device's busy ticks and the frame stats of the app in front. OFF = the secure setting emptied: no service bound, so apps send NO accessibility events at all;
+#      ON minus OFF is therefore the UPPER BOUND of everything the service costs (events, node trees, our onAccessibilityEvent): a variant with fewer event types or a notification timeout can win at most that much.
+#      x86 + software GL: ratios and orders of magnitude carry over to the tablet, milliseconds do not.
+beat "before PR4"
+PR4APK=pr3-base.apk
+PR4VAL="$OUT/pr4-values.txt"; : > "$PR4VAL"
+if [ ! -f "$PR4APK" ]; then
+  info "PR4: $PR4APK is missing (emulator.yml builds it only when sections contains pr3 or pr4): nothing measured"
+else
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+ensurehome; setmode custom; rebind
+pr4adb(){ timeout 600 "$(type -P adb)" "$@"; }
+pr4nobounce(){ # the release apk is not debuggable (no run-as afterwards): mark Launcher3's first-run swipe-up hint as seen BEFORE the swap (same as pr3nobounce)
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  local f="$OUT/pr4-l3prefs.xml"
+  adb shell "run-as $PKG cat shared_prefs/com.android.launcher3.prefs.xml" 2>/dev/null | tr -d '\r' > "$f"
+  grep -q '<map' "$f" || printf '<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<map>\n</map>\n' > "$f"
+  sed -i 's#<map />#<map>\n</map>#' "$f"
+  grep -q 'launcher.apps_view_shown' "$f" || sed -i 's#</map>#    <boolean name="launcher.apps_view_shown" value="true" />\n</map>#' "$f"
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat > shared_prefs/com.android.launcher3.prefs.xml'" < "$f"
+}
+pr4use(){ # the scripted use that fills the profile and the caches (same as pr3use)
+  home; sleep 3
+  adb shell input swipe 300 900 300 200 400; sleep 2.5
+  for i in 1 2 3; do adb shell input swipe 300 800 300 200 150; sleep 1; done
+  adb shell input swipe 300 200 300 800 150; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell am start -n com.android.contacts/.activities.PeopleActivity >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3
+  adb shell input swipe 300 2 300 700 250; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 1.5
+  adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3
+}
+pr4pid(){ adb shell pidof "$1" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
+pr4tk(){ # utime + stime of one process in ticks of 10 ms ("?" when it is not there)
+  [ -n "${1:-}" ] || { echo "?"; return; }
+  adb shell "cat /proc/$1/stat" 2>/dev/null | tr -d '\r' | awk 'NF>=15 {print $14+$15; f=1} END{if(!f) print "?"}'
+}
+pr4busy(){ adb shell "head -1 /proc/stat" 2>/dev/null | tr -d '\r' | awk '{b=0; for(i=2;i<=NF;i++) b+=$i; print b-$5-$6}'; }   # every tick except idle and iowait, whole device
+pr4d(){ # pr4d <before> <after>: the difference, "?" when either is not a number or the process restarted in between
+  case "$1" in ''|*[!0-9]*) echo "?"; return;; esac
+  case "$2" in ''|*[!0-9]*) echo "?"; return;; esac
+  if [ "$2" -ge "$1" ]; then echo $(( $2 - $1 )); else echo "?"; fi
+}
+pr4thr(){ # pr4thr <pid> <file>: "tid ticks name" for every thread of the process
+  [ -n "${1:-}" ] || { : > "$2"; return; }
+  adb shell "for t in /proc/$1/task/*; do cat \$t/stat 2>/dev/null; done" 2>/dev/null | tr -d '\r' | awk '{ s=$0; sub(/^[0-9]+ \(/,"",s); i=0; for(k=length(s);k>0;k--) if (substr(s,k,2)==") ") {i=k; break} if (i==0) next; c=substr(s,1,i-1); r=substr(s,i+2); n=split(r,f," "); print $1, f[12]+f[13], c }' > "$2"
+}
+pr4wl_list(){ # the system's All-apps list: 12 x (swipe up, swipe down); two swipes per adb call keeps the shell start-up cost low
+  local i; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell "input swipe 300 850 300 250 220; input swipe 300 250 300 850 220" >/dev/null 2>&1; done
+}
+pr4wl_idle(){ sleep 30; }
+pr4run(){ # pr4run <tag> <process in front or ""> <workload function> [threads]: tick deltas around the workload; one INFO line, one values line
+  local tag="$1" fg="$2" wl="$3" lp sp fp gp lq l0 s0 f0 g0 b0 l1 s1 f1 g1 b1 t0 ms note="" gfx=""
+  lp=$(pr4pid "$PKG"); sp=$(pr4pid system_server); fp=""; [ -n "$fg" ] && fp=$(pr4pid "$fg"); gp=$(pr4pid surfaceflinger)
+  [ -n "$fg" ] && adb shell dumpsys gfxinfo "$fg" reset >/dev/null 2>&1
+  [ "${4:-}" = threads ] && pr4thr "$lp" "$OUT/pr4-thr-$tag-0.txt"
+  l0=$(pr4tk "$lp"); s0=$(pr4tk "$sp"); f0=$(pr4tk "$fp"); g0=$(pr4tk "$gp"); b0=$(pr4busy); t0=$(date +%s%N)
+  "$wl"
+  ms=$(( ($(date +%s%N) - t0) / 1000000 ))
+  lq=$(pr4pid "$PKG")
+  [ "$lq" = "$lp" ] || note=" | LAUNCHER PROCESS RESTARTED ($lp -> ${lq:-none}): this run is spoiled"
+  l1=$(pr4tk "$lq"); s1=$(pr4tk "$(pr4pid system_server)"); f1=$(pr4tk "$([ -n "$fg" ] && pr4pid "$fg")"); g1=$(pr4tk "$(pr4pid surfaceflinger)"); b1=$(pr4busy)
+  [ "${4:-}" = threads ] && { pr4thr "$lq" "$OUT/pr4-thr-$tag-1.txt"
+    note="$note | our busiest threads (ticks): $(awk 'NR==FNR{a[$1]=$2; next} {d=$2-a[$1]; if (d>0) {$1=""; $2=""; sub(/^ +/,""); print d "=" $0}}' "$OUT/pr4-thr-$tag-0.txt" "$OUT/pr4-thr-$tag-1.txt" | sort -t= -k1 -rn | head -5 | tr '\n' ';')"; }
+  [ -n "$fg" ] && gfx=$(adb shell dumpsys gfxinfo "$fg" 2>/dev/null | tr -d '\r' | grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile' | tr -s ' ' | sed 's/^ //' | tr '\n' ';')
+  local dl ds df dg db; dl=$(pr4d "$l0" "$l1"); ds=$(pr4d "$s0" "$s1"); df=$(pr4d "$f0" "$f1"); dg=$(pr4d "$g0" "$g1"); db=$(pr4d "$b0" "$b1")
+  echo "$tag $dl $ds $df $dg $db $ms" >> "$PR4VAL"
+  info "PR4 RESULT $tag: ${ms} ms | launcher ${dl} ticks | system_server ${ds} | ${fg:-no app in front} ${df} | surfaceflinger ${dg} | device busy ${db} | frames: ${gfx:-n/a}${note}"
+}
+pr4svc(){ # pr4svc on|off: our accessibility service bound (the normal state) or no service at all
+  if [ "$1" = on ]; then rebind; else adb shell settings put secure enabled_accessibility_services ""; adb shell settings put secure accessibility_enabled 0; sleep 3; fi
+  info "PR4 service $1: services bound=$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -c 'Service\[label=') (1 = ours, 0 = none); enabled list='$(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-80)'"
+}
+pr4nobounce
+adb install -r -d "$PR4APK" > "$OUT/pr4-install.txt" 2>&1
+info "PR4 install: $(tr -d '\r' < "$OUT/pr4-install.txt" | tr '\n' ' ' | cut -c1-100); debuggable flag lines: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -c 'DEBUGGABLE') (0 = good)"
+if grep -q Success "$OUT/pr4-install.txt"; then
+  ensurehome; rebind; sleep 3
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1
+  pr4use; sleep 25   # ProfileInstaller writes the profile about 5 s after the first start of a new version
+  pr4adb shell cmd package compile -m speed-profile -f "$PKG" > "$OUT/pr4-compile.txt" 2>&1
+  info "PR4 compile speed-profile: $(tr -d '\r' < "$OUT/pr4-compile.txt" | tr '\n' ' ' | cut -c1-80); $(adb shell dumpsys package dexopt 2>/dev/null | tr -d '\r' | grep -A8 "\[$PKG\]" | grep -E 'status=' | head -1 | tr -s ' ')"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; ensurehome; rebind; home; sleep 5
+  # warm-up of the app in front (JIT, caches), service on, not measured
+  adb shell am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS >/dev/null 2>&1; sleep 5; pr4wl_list; adb shell input keyevent KEYCODE_HOME; sleep 3
+  # the idle cost once more, service on and off (DA1: 10 ms in 30 s with the service on)
+  pr4svc on;  home; sleep 3; pr4run idle-on  "" pr4wl_idle threads
+  pr4svc off; home; sleep 3; pr4run idle-off "" pr4wl_idle
+  # the scrolling, A B A B
+  for v in on off on off; do
+    pr4svc "$v"
+    adb shell am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS >/dev/null 2>&1; sleep 6
+    n=$(grep -c "^list-$v-" "$PR4VAL"); n=$((n+1))
+    if [ "$v:$n" = "on:1" ]; then pr4run "list-$v-$n" com.android.settings pr4wl_list threads; else pr4run "list-$v-$n" com.android.settings pr4wl_list; fi
+    adb shell input keyevent KEYCODE_HOME; sleep 3
+  done
+  pr4svc on
+  # the average of the two runs per state, and the gap
+  awk '$1 ~ /^list-/ { split($1,p,"-"); s=p[2]; for (i=2;i<=7;i++) if ($i != "?") { sum[s,i]+=$i; cnt[s,i]++ } }
+       END { split("launcher system_server settings surfaceflinger busy ms", nm, " ");
+             for (i=2;i<=7;i++) { a=(cnt["on",i]?sum["on",i]/cnt["on",i]:-1); b=(cnt["off",i]?sum["off",i]/cnt["off",i]:-1);
+               if (a<0||b<0) printf "%s: on=? off=? | ", nm[i-1]; else printf "%s: on=%.1f off=%.1f gap=%+.1f (%+.1f%%) | ", nm[i-1], a, b, a-b, (b>0?100*(a-b)/b:0) } print "" }' "$PR4VAL" > "$OUT/pr4-gap.txt"
+  info "PR4 GAP list scroll, mean of 2 runs per state (ticks of 10 ms; ms = run time): $(cat "$OUT/pr4-gap.txt")"
+fi
+adb install -r -d "$APK" > "$OUT/pr4-restore.txt" 2>&1
+info "PR4 restore of the debug apk: $(tr -d '\r' < "$OUT/pr4-restore.txt" | tr '\n' ' ' | cut -c1-100)"
+ensurehome; setmode custom; rebind
+fi
+grep -E 'INFO  PR4 ' "$OUT/results.txt" > "$OUT/pr-summary4.txt"
+setmode custom; home
+fi # section pr4
+
 if want rx; then # section rx
 # ---- DE2: does the EXPERIMENTAL build (workflow input exp, e.g. r8f) START at all, and if not, why? About a minute, zero checks: the home start, then the crash report.
 beat "before RX"
