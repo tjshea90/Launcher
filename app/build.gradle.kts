@@ -59,6 +59,13 @@ android {
             // Same key as release when present, so a debug install can never block a later
             // release install over a certificate mismatch.
             signingConfigs.findByName("sideload")?.let { signingConfig = it }
+            // DE2: with -Pexp=r8s|r8f the DEBUG build is minified too (still debuggable), so the emulator scenario can run on "the code after R8"
+            if (expR8) {
+                isMinifyEnabled = true
+                isShrinkResources = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-exp.pro")
+                if ("r8s" in exp) proguardFiles("proguard-exp-shrinkonly.pro")
+            }
         }
     }
 
