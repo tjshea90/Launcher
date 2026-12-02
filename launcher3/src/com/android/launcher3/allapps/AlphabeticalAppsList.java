@@ -147,6 +147,9 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private ArrayList<ComponentKey> mSearchResults;
     private HashMap<CharSequence, String> mCachedSectionNames = new HashMap<>();
     private AllAppsGridAdapter mAdapter;
+    // G5 (CG1B, Tj 2026-12-02): the ICU index and the collator are built on first use. The work-profile list exists on every device but stays empty where there is no work profile (this tablet), and an empty
+    // list never sorts or names a section, so it no longer pays 5 to 25 ms and about 0.1 to 0.3 MB at every Launcher creation. The main list builds both in its first update, as before.
+    private final Context mContext;
     private AlphabeticIndexCompat mIndexer;
     private AppInfoComparator mAppNameComparator;
     private final int mNumAppsPerRow;
@@ -156,11 +159,20 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     public AlphabeticalAppsList(Context context, AllAppsStore appsStore, boolean isWork) {
         mAllAppsStore = appsStore;
         mLauncher = Launcher.getLauncher(context);
-        mIndexer = new AlphabeticIndexCompat(context);
-        mAppNameComparator = new AppInfoComparator(context);
+        mContext = context;
         mIsWork = isWork;
         mNumAppsPerRow = mLauncher.getDeviceProfile().inv.numColumns;
         mAllAppsStore.addUpdateListener(this);
+    }
+
+    private AlphabeticIndexCompat indexer() {
+        if (mIndexer == null) mIndexer = new AlphabeticIndexCompat(mContext);
+        return mIndexer;
+    }
+
+    private AppInfoComparator appNameComparator() {
+        if (mAppNameComparator == null) mAppNameComparator = new AppInfoComparator(mContext);
+        return mAppNameComparator;
     }
 
     public void updateItemFilter(ItemInfoMatcher itemFilter) {
@@ -251,7 +263,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
             }
         }
 
-        Collections.sort(mApps, mAppNameComparator);
+        if (mApps.size() > 1) Collections.sort(mApps, appNameComparator());   // fewer than two apps need no order (and no collator)
 
         // As a special case for some languages (currently only Simplified Chinese), we may need to
         // coalesce sections
@@ -441,7 +453,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private String getAndUpdateCachedSectionName(CharSequence title) {
         String sectionName = mCachedSectionNames.get(title);
         if (sectionName == null) {
-            sectionName = mIndexer.computeSectionName(title);
+            sectionName = indexer().computeSectionName(title);
             mCachedSectionNames.put(title, sectionName);
         }
         return sectionName;
