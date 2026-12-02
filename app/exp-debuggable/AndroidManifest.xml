@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DE2 EXPERIMENT ONLY (used only with -Pexp=...,dbg ; see the top of app/build.gradle.kts, a default build never reads this file).
+     It makes the MINIFIED RELEASE build debuggable, so the emulator scenario (run-as, shared_prefs writes) can drive "the code after R8": a debuggable
+     VARIANT would make AGP run R8 in its light debug mode (no renaming, no optimising), so the manifest flag is used instead. Never ship such an apk. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:debuggable="true" tools:ignore="HardcodedDebugMode" />
+</manifest>

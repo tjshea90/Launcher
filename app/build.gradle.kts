@@ -10,6 +10,7 @@ plugins {
 //   trim = no kotlinx-coroutines (they arrive via androidx.lifecycle-common 2.6.2; nothing of ours uses them) + packaging leftovers out
 //   r8s  = R8 shrink only (no renaming, no optimising) + resource shrinking     r8f = R8 full (shrink + optimise + rename) + resource shrinking
 //   loc  = only the English and Spanish translations (the second tablet is Spanish)
+//   dbg  = the release build gets android:debuggable="true" from a manifest overlay, ONLY so the emulator scenario can drive the minified code (never ship it)
 val exp: Set<String> = ((findProperty("exp") as String?) ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 val expR8 = "r8s" in exp || "r8f" in exp
 
@@ -85,7 +86,11 @@ android {
     // so they live in the build-type source sets, which rank above main.
     sourceSets {
         getByName("debug") { res.srcDirs("../launcher3/go/res") }
-        getByName("release") { res.srcDirs("../launcher3/go/res") }
+        getByName("release") {
+            res.srcDirs("../launcher3/go/res")
+            // DE2: -Pexp=...,dbg makes the MINIFIED release build debuggable through the manifest (see exp-debuggable/AndroidManifest.xml); off by default
+            if ("dbg" in exp) manifest.srcFile("exp-debuggable/AndroidManifest.xml")
+        }
     }
 
     buildFeatures { buildConfig = true }   // Launcher3 reads BuildConfig.APPLICATION_ID (authority = com.tj.launcher.settings)
