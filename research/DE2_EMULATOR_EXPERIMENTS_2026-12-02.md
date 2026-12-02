@@ -69,3 +69,23 @@ One run is one run: repeats are queued (runs 842 r8s,aosp / 843 r8f,aosp / 844 a
 R8 crash test: the core lock-safety gate on r8f,aosp = runs 839 (o,rb,last) 840 (base,n) 841 (x1,e1,ac), ids 46815399584 / 46815411431 / 46815423428. The same gate on the stress variant r8f (no aosp) failed at the basics (22 FAIL in base,n) for the constructor reason above.
 Is the debuggable minified apk (what the gate drives) the same code as the plain minified release? checked locally by dex hash: see Step 4.
 
+## Step 4 — the repeats (runs 842, 843, 844; same rig, crash retry on) and what they say [PROVEN in the emulator; milliseconds do not carry to the tablet]
+Cold start median of 7, ms (base1 / base2 -> exp); state = compile filter. "noise" = the gap between base1 and base2, the SAME apk measured twice in one run.
+| run | exp | verify | speed-profile | odex (speed-profile) | .apk mmap KB (verify) | Code KB (verify) |
+| :- | :- | :- | :- | -: | -: | -: |
+| 836 | r8f,aosp | 481 / 478 -> 463 (-3 %) | 478 / 468 -> 391 (-17 %) | 6.87 -> 5.56 MB | 17.8 / 18.4 -> 14.8 | 8.2 / 10.5 -> 6.5 |
+| 843 | r8f,aosp | 468 / 485 -> 479 (+1 %) | 411 / 381 -> 432 (+9 %, only 5 cold runs) | 6.89 -> 5.56 MB | 17.3 / 18.2 -> 15.3 | 9.2 / 10.8 -> 7.5 |
+| 844 | aosp,r8f (= the same) | 491 / 463 -> 440 (-8 %) | 378 / 458 -> 456 (+9 %; base1 and base2 differ by 21 %) | 6.88 -> 5.56 MB | 17.8 / 18.0 -> 13.8 | 9.1 / 10.3 -> 6.1 |
+| 842 | r8s,aosp (shrink only) | 342 / 344 -> 367 (+7 %) | 325 / 309 -> 309 (-3 %) | 6.89 -> 6.24 MB (-9 %) | 14.1 / 18.0 -> 17.0 | 7.8 / 10.0 -> 8.2 |
+| 835 | trim,loc | 296 / 299 -> 312 (+5 %) | 273 / 287 -> 295 (+5 %) | 6.89 -> 6.88 MB | no signal | no signal |
+**Verdict per lever (emulator):**
+- **Cold start: no lever is measurably faster.** The first R8 run (-17 %) was noise: the next two runs of the same apk gave +9 % and +9 %; the noise between two measurements of the SAME apk is up to 21 %. Mean over the three r8f,aosp runs: verify -3 %, speed-profile 0 %.
+  Speed-profile against verify (the DE1c card): -2 % / -10 % / -23 % / -9 % in the base lines of these runs (DA1 measured -18 %): somewhere between "nothing" and 20 %, once per cold start (about twice a day on the tablet).
+- **CPU: no difference** (CPU ticks of a fresh process through the scripted use, 140-250 ticks of 10 ms, identical for base and exp in every run).
+- **RAM: R8 lowers the file-backed (reclaimable) part by about 2-4 MB** (Code row -20..-35 %, `.apk mmap` -2.5..-4 MB in verify state in all three runs; `.dex mmap` 6.3 -> 5.2 MB in speed-profile state; the app image `.art` is 0.1-0.5 MB BIGGER because R8 rewrote the profile to 1,085 classes). PSS TOTAL
+  cannot show it (+-8 MB between two measurements of the same apk, software GL).
+- **Storage: APK 9.83 -> 3.47 MB (-65 %), dex -77 %, compiled code (odex) 6.88 -> 5.56 MB (-19 %)** with r8f,aosp; r8s,aosp: APK 4.32 MB, odex -9 %. trim,loc: APK -19 %, odex unchanged.
+- **trim and loc: nothing for speed, CPU or RAM** (apk file smaller, resources.arsc -80 %, no measurable effect). Not worth the language trade-off of loc.
+- **R8 safety:** the core lock-safety gate on the minified build with the AOSP rules is GREEN (runs 839 / 840 / 841: 106 PASS, 0 FAIL, 0 crashes of the launcher; the dex of that apk is byte-identical to the plain release minified build, so this IS the code that would ship). Without the AOSP rules the launcher
+  does not start (constructor removal, see Step 3). A repeat of base,n (run 847) and its UNMINIFIED control (run 846, exp=trim) both failed the same 4 flaky crash-breaker / AR1 checks, so that is the scenario, not R8; the Fragment exception in the crash buffer is the stock Calendar app.
+

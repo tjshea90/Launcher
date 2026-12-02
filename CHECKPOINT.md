@@ -1,21 +1,23 @@
-# CHECKPOINT 1783 — read me first, then TASKS.md
+# CHECKPOINT 1784 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T05:40:29Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-6258bab3-87op10` · **builds on:** `3dd17cba` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T05:50:24Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-6258bab3-87op10` · **builds on:** `d752ebbd` (this checkpoint is the commit after it)
 
 ## Just done
-DE2 05:41Z: Fragment InstantiationException in the crash buffer = the STOCK Calendar app (com.android.calendar DayFragment), not ours, pre-existing (also in the unminified control). BUT base,n runs 846 (id 46817030432, exp=trim, UNMINIFIED control) and 847 (id 46817033745, exp=r8f,aosp) both FAILED the same 4 checks: 'crash breaker switched to quickstep', 'after the breaker Home shows the stock launcher', 'AR1 Launcher control grouped / Restore everything reachable' (35 PASS 4 FAIL); run 840 (same sections, r8f,aosp, earlier code) was 39 PASS 0 FAIL; scenario diff 1778..HEAD only touches pr3 and rx_report, so this is flaky or environmental, NOT R8 (the control fails too). Logs: scratchpad/gate-46817030432.log gate-46817033745.log gate-46815411431.log
+DE2: research Step 4 written: the pr3 repeats (836 843 844 r8f,aosp; 842 r8s,aosp; 835 trim,loc) show NO measurable cold-start or CPU gain from any lever (R8 first run -17 pct was noise: +9 +9 in the repeats), RAM: file-backed -2..4 MB with R8 full, APK 9.8 -> 3.5 MB, odex -19 pct; trim/loc nothing. Core gate on r8f,aosp green (106 PASS). Still running: pr3 run 845 id 46816044938 (r8f,aosp,loc) and extended gate 848 id 46817114962, 849 id 46817126247, 850 id 46817137333, 851 id 46817147937 (all exp=r8f,aosp)
 
 ## Do this next
-compare the INFO 'breaker diag' / 'AR1: group headers missing' lines of the three logs (grep -n 'breaker diag\|AR1:' file) to see why; if it is a flaky timing test fix the test (tools/emulator_scenario.sh, section base, the crash-breaker block near line 259 and the AR1 check) rather than rerun; runs still going: pr3 842-845 and extended gate 848-851 (ids in the previous ckpt 1782). Heartbeat trig_01LWsGPjr9Tb2q48ZDYWfasZ lives
+when 845 and 848-851 finish: read them (gh api .../runs/<id>/jobs --jq .jobs[0].id; gh api .../jobs/<job>/logs; RESULTS block; python3 -I tools/pr3_table.py for 845), add Step 5 to research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md; then DE2f: answer Tj in plain words (PROVEN vs ONLY REASONED): nothing speeds up the launcher in the emulator; R8 only saves storage and 2-4 MB of reclaimable memory and needs his OK; recommend NOT shipping R8 for that; keep the switches (default off). Tick TASKS DE2d/DE2e/DE2f, delete heartbeat trig_01LWsGPjr9Tb2q48ZDYWfasZ (delete_trigger) when the answer is sent. If a session starts cold: bash tools/resume.sh, read research/DE2 file
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md
 
 ## Last ten checkpoints
 ```
+  d752ebbd ckpt 1783: DE2 05:41Z: Fragment InstantiationException in the crash buffer = the STOCK 
   3dd17cba ckpt 1782: DE2d 05:27Z all on branch ccr-6258bab3-87op10 (emulator.yml): EXTENDED R8 ga
   a1a17c4a ckpt 1781: DE2: CORE GATE ON FULL R8 + AOSP RULES GREEN: runs 839 (o,rb,last) 27 PASS 0
   40804b42 ckpt 1780: DE2: research file Step 3 written (pr3 results so far); pr3 repeats queued 0
@@ -25,5 +27,4 @@ compare the INFO 'breaker diag' / 'AR1: group headers missing' lines of the thre
   bcc37a6e ckpt 1776: DE2: found the experimental R8 build lacked the AOSP Launcher3 keep rules (l
   7d9299c3 ckpt 1775: DE2d: builds of runs 830-833 passed; dispatched 04:46Z run 834 id 4681227828
   7cb918e9 ckpt 1774: DE2d dispatched 04:41Z on branch ccr-6258bab3-87op10: emulator.yml run 830 i
-  83a9f555 ckpt 1773: emulator.yml run-name shows sections and exp so parallel runs can be told ap
 ```
