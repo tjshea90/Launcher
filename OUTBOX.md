@@ -1872,3 +1872,32 @@
 >
 > I've logged your question and this verdict as `DF1` in `TASKS.md`, and it's saved on GitHub. I haven't built anything. Should I build the three small ones, those three plus G1, or nothing? Still waiting on you from before: the compile-card decision, a fresh tablet report, the Spanish check of v0.9.23, the second tablet, and the tablet checks for the Kestrel music item.
 <!-- sha:57c2742ad00a -->
+
+## 2026-12-02T19:40:31Z
+> I wrote three small improvements, but I haven't tested them on the emulator or released them. The emulator tests run in GitHub Actions, and my attempt to start them was denied.
+>
+> **Blocked:** the permission system refused my request to start the emulator test runs (`gh api … emulator.yml/dispatches`), and this session has no other way to start them. I did not try to get around that. Please either start these three `emulator.yml` runs on branch `ccr-94fbfcd6-hapgan` yourself, or give me permission to start them:
+> - `o,rb,ss,ul`
+> - `x1,e1,mu,ul2,last`
+> - `base,legacy,n,ac,cs`
+>
+> Together they take about 22 minutes. Once they're green I'll build, ship v0.9.24 and send you the Release link.
+>
+> **What I changed:**
+> 1. **The "Hidden apps" screen no longer freezes on open (G3).** The app list and icons now load in the background, and icons load only for the rows on screen. The look is the same, apart from a brief "Loading the list …" line at the top while it loads.
+> 2. **No Launcher3 state built for nothing (G8).** Editing the Hidden apps screen used to build the whole Launcher3 state in a process that never needed it. That's about 1–3 MB and 30–60 ms, now skipped.
+> 3. **The drawer's alphabet index is built only when needed (G5).** The empty work-profile list used to build its own copy at every launcher start. It now skips it, saving about 5–25 ms and 0.1–0.3 MB each time.
+>
+> The unit tests and lint pass. A code review of the diff found 5 issues: I fixed 4 and judged the 5th (G8 leaving a stale app list) a scenario that can't happen. I did not add the memory-logging rows.
+>
+> **What I skipped:**
+> - **Already shipped:** the review's G1 (the full reload after return to custom) shipped in v0.9.14. Its C6 and C8 items shipped in v0.9.18, so the review is partly stale.
+> - **VPN check every 30 seconds (C4):** I left this alone. It exists because the network callback can't hear a VPN that doesn't route through the launcher, so replacing it would lose a function.
+> - **Pencil and Screenshot hiding:** I changed nothing, because the report's ideas were either already done or would make things worse.
+>   - "Hide the pencil cover at screen-off" would be a regression. An open panel survives screen-off, so the cover has to stay.
+>   - The one-step hide/show is already one system call.
+>   - The window is already kept ready after its first use.
+>   - The "hysteresis" idea (keeping the cover up through a one-off lost look) risks leaving a white box on a closed panel. It can only be judged on your tablet.
+>
+> The reasons are written up in `TASKS.md` under DG1e, and everything is saved on GitHub.
+<!-- sha:bbcb5e26a205 -->
