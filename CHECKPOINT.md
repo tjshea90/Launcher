@@ -1,22 +1,22 @@
-# CHECKPOINT 1769 — read me first, then TASKS.md
+# CHECKPOINT 1770 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T02:07:04Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-6258bab3-87op10` · **builds on:** `c1a4cfbc` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T04:23:56Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-6258bab3-87op10` · **builds on:** `8a9290a5` (this checkpoint is the commit after it)
 
 ## Just done
-DE1d: Tj asked 'none of the report can help?'; second look written (research/DE1 'Second look'): small size-only trims, R8 never measured, a11y data needs a tablet report; four more stale BRIEF rows fixed; coroutines come via androidx.lifecycle-common 2.6.2 (dependencyInsight)
+DE2 request written into TASKS.md (DE2a-DE2c, Tj: try every lever for speed / RAM / CPU in the emulator); heartbeat armed trig_01LWsGPjr9Tb2q48ZDYWfasZ (cron 22 */2 * * *, bound to this session, first firing 06:22Z)
 
 ## Do this next
-answer sent; waits on Tj: which of DE1d (1) drop coroutines + packaging, (2) speed-profile card, (4) R8 measurement he wants; build nothing until he says. If R8: branch, flip isMinifyEnabled/isShrinkResources + keep rules (ShellServer, Launcher3 XML classes), release-variant pr2 measurement + tools/gate.sh core; if (1): exclude org.jetbrains.kotlinx in app/build.gradle.kts, unit tests + gate core. No heartbeat armed (short read-only job)
+DE2c: (1) read .github/workflows/emulator.yml release-apk step (~line 90) + tools/emulator_scenario.sh sections pr / pr2 + tools/trace_top.py + tools/gate-map.txt; (2) add experiment SWITCHES whose DEFAULT IS UNCHANGED: Gradle props exp.* in app/build.gradle.kts (E1 exclude org.jetbrains.kotlinx + packaging excludes, E2 R8 shrink-only, E3 R8 full, E4 locales en+es) + an emulator.yml input 'variant' passed to the pr2 release build; never change a default (MIRROR_MAIN on = main within seconds); (3) dispatch with gh api -X POST repos/tjshea90/Launcher/actions/workflows/emulator.yml/dispatches (github MCP is down this session), one run per variant, wait on a background timer; (4) write research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md (PROVEN vs ONLY REASONED; emulator is x86 + software GL). Heartbeat trig_01LWsGPjr9Tb2q48ZDYWfasZ lives: delete it when shipped or only Tj-blocked
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M research/DE1_APK_REVIEW_2026-12-02.md
 
 ## Last ten checkpoints
 ```
+  c645f786 ckpt 1769: DE1d: Tj asked 'none of the report can help?'; second look written (research
   a18a2b57 ckpt 1768: DE1 answered: all 13 claims of the APK-only review checked against source (r
   85c10e2b ckpt 1767: DE1: Tj uploaded the APK-only review doc; its 13 claims are listed in resear
   e1c530d0 ckpt 1766: DD1 DONE: v0.9.23 released and recorded (run 64); waits on Tj installing it 
@@ -26,8 +26,7 @@ answer sent; waits on Tj: which of DE1d (1) drop coroutines + packaging, (2) spe
   eda61b34 ckpt 1762: DD1 gate dispatched: emulator.yml runs 827 (id 46738625289) 828 (46738631826
   9d209f69 ckpt 1761: DD1b coded: MenuLabels.java + findMenuText in TjAccessibilityService; unit t
   9b09127b ckpt 1760: DD1 written: Spanish lock patch (English power-menu text match)
-  505264f9 ckpt 1759: DC1b done: phone guide updated for a second tablet (steps.txt + research cop
 ```
 
-(8 automatic checkpoint(s) since the last deliberate one — the
+(4 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
