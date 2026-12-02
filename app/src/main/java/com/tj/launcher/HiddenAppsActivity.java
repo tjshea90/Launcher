@@ -46,7 +46,7 @@ public class HiddenAppsActivity extends Activity {
     /** One worker: first the list build, then the icons in the order the rows asked for them. It ends with the screen. */
     private ExecutorService bg;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    /** About three screens (a row is 76 dp): a row scrolled back to is loaded again. Touched on the main thread only. */
+    /** About three screens (a row is 76 dp): a row scrolled back to is loaded again. LruCache is thread-safe (the worker fills it, the main thread reads it). */
     private final LruCache<String, Drawable> icons = new LruCache<>(24);
 
     private String summary() {
@@ -137,6 +137,7 @@ public class HiddenAppsActivity extends Activity {
                 }
                 tv.setText(r.label);
                 sw.setChecked(shown.contains(r.pkg));
+                sw.jumpDrawablesToCurrentState();   // a reused switch shows its row's state at once (no thumb sliding while scrolling)
                 bindIcon(iv, r);
                 row.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -190,6 +191,7 @@ public class HiddenAppsActivity extends Activity {
                     });
                 } catch (Throwable t) {
                     android.util.Log.e("TjHidden", "building the list failed", t);
+                    ui.post(new Runnable() { @Override public void run() { if (!isDestroyed()) head.setText("Apps shown in the custom launcher\nThe list could not be loaded. Go back and open this screen again."); } });
                 }
             }
         });
@@ -206,13 +208,16 @@ public class HiddenAppsActivity extends Activity {
             bg.execute(new Runnable() {
                 @Override public void run() {
                     if (!r.pkg.equals(iv.getTag())) return;   // scrolled past before its turn: not worth loading
-                    final Drawable loadedIcon;
-                    try { loadedIcon = r.ri.loadIcon(pm); } catch (Throwable t) { return; }
+                    Drawable icon = icons.get(r.pkg);          // LruCache is thread-safe: a row scrolled off and back must not decode the same icon again
+                    if (icon == null) {
+                        try { icon = r.ri.loadIcon(pm); } catch (Throwable t) { android.util.Log.w("TjHidden", "icon of " + r.pkg + " failed", t); icon = pm.getDefaultActivityIcon(); }
+                        icons.put(r.pkg, icon);
+                    }
+                    final Drawable shownIcon = icon;
                     ui.post(new Runnable() {
                         @Override public void run() {
                             if (isDestroyed()) return;
-                            icons.put(r.pkg, loadedIcon);
-                            if (r.pkg.equals(iv.getTag())) iv.setImageDrawable(loadedIcon);
+                            if (r.pkg.equals(iv.getTag())) iv.setImageDrawable(shownIcon);
                         }
                     });
                 }

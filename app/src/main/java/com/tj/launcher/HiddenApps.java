@@ -127,7 +127,7 @@ public final class HiddenApps {
     /**
      * G8 (CG1B, Tj 2026-12-02): like {@link #reloadLauncher}, but only when Launcher3's app state already exists in this process. {@code getInstance} CONSTRUCTS it (idp, icon cache, model, package callback,
      * receivers: 1 to 3 MB and 30 to 60 ms), and in a process that was started in Quickstep mode nothing was ever bound, so {@code forceReload} would do nothing but mark the model "not loaded" (no callbacks
-     * = no loader). The first custom Launcher that is created builds the state and loads from the preferences as they are then, so skipping here loses nothing. For the Hidden apps screen, which opens
+     * = no loader). The model loads only when a Launcher registers its callbacks, and then reads the preferences as they are at that moment (a state built earlier by anything else never loads by itself), so skipping here loses nothing. For the Hidden apps screen, which opens
      * only while Quickstep is on.
      */
     public static void reloadLauncherIfPresent(Context c) {
