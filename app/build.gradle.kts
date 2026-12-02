@@ -117,7 +117,8 @@ kotlin {
 }
 
 // DE2 switch "trim": kotlinx-coroutines only ride in on androidx.lifecycle-common 2.6.2 (dependencyInsight 2026-12-02); no code of ours loads them.
-if ("trim" in exp) configurations.configureEach { exclude(group = "org.jetbrains.kotlinx") }
+// (only the app's own class paths, never the Kotlin compiler's)
+if ("trim" in exp) configurations.matching { it.name.endsWith("RuntimeClasspath") || it.name.endsWith("CompileClasspath") }.configureEach { exclude(group = "org.jetbrains.kotlinx") }
 
 protobuf {
     protoc { artifact = "com.google.protobuf:protoc:3.0.0-alpha-3" }
