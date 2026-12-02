@@ -1841,3 +1841,9 @@
 >
 > The full write-up is in `research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md`. The experiment switches stay in the repo and are off by default.
 <!-- sha:0d0cbccce970 -->
+
+## 2026-12-02T07:15:10Z
+> This was the heartbeat's last firing, delivered late. I had already deleted it after finishing the experiments (ckpt 1791, pushed, `main` equals the branch tip), so nothing was re-armed.
+>
+> Nothing Claude-owned is left. The only open items wait on you: the compile-card decision (DE1c), a fresh tablet report (DA1f), the Spanish check of v0.9.23 (DD1), the second tablet (DC1), and the tablet checks for DB1d, DB1e and DB2f.
+<!-- sha:4b278869096d -->
