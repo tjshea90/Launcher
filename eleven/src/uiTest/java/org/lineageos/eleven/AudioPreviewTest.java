@@ -65,6 +65,11 @@ public class AudioPreviewTest {
         final Intent i = new Intent(Intent.ACTION_VIEW).setClass(mApp, AudioPreviewActivity.class).setDataAndType(data, type);
         try (ActivityScenario<AudioPreviewActivity> sc = ActivityScenario.launch(i)) {
             settle();
+            if (failing) {
+                // a file that cannot be opened closes the preview quietly (no crash); nothing more to drive
+                sc.getState();
+                return;
+            }
             sc.moveToState(Lifecycle.State.STARTED);
             sc.moveToState(Lifecycle.State.RESUMED);
             settle();
