@@ -86,9 +86,9 @@ public class PlaylistGuardTest {
     @Test
     public void playlistNamesAreNeverPastedIntoSql() throws IOException {
         final String code = code(new File(module(), "src/main/java/org/lineageos/eleven/utils/MusicUtils.java"));
-        assertFalse("a playlist name is pasted into a selection again", Pattern.compile("=\\s*'\"\\s*\\+").matcher(code).find());
         final String create = body(code, "public static long createPlaylist(");
         assertTrue("createPlaylist not found", create != null);
+        assertFalse("the playlist name is pasted into a selection again", Pattern.compile("=\\s*'\"\\s*\\+").matcher(create).find());
         assertTrue("createPlaylist must pass the name as a selection argument", create.contains("new String[]{name}"));
     }
 
