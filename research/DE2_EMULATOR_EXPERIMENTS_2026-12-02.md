@@ -29,3 +29,22 @@ coroutines classes); on its own it is -1.2 MB of dex (debug table). (3) `loc` -8
 (797 -> 1,055 B for r8f); if R8 did NOT rewrite it, the full-R8 profile would match nothing, so the paired run MUST show `profile hot=` counts for r8f (section pr2 prints them).
 What this does and does NOT prove: smaller files. Whether it is faster or lighter in RAM is the question of steps 3 and up (paired emulator runs); the guess is "yes for odex size and PSS, little for cold start".
 Open worry for r8f only: the renamed code must still boot, lock, unlock and open the power menu. That needs the lock-safety gate (`tools/gate.sh` core) on a MINIFIED debug apk (`exp=r8f`), not just a size number.
+
+## Step 2b — the AOSP keep rules (`aosp` switch) [PROVEN, sizes only] and the R8 hazard audit [static, read from source 2026-12-02]
+`launcher3/proguard.flags` (the AOSP Launcher3 rules: `-keep,allowshrinking,allowoptimization class com.android.launcher3.** { *; }` = unused code may go, names stay; fragment constructors; `ResourceBasedOverride`
+constructors; the proto interfaces; `RecyclerView` whole) was NOT part of the first r8s / r8f builds, because the repo's `proguard-rules.pro` is one comment line. New switch `aosp` adds it. So: **`r8f` alone = the STRESS test**
+(everything renamed, the strictest check of the gate), **`r8s,aosp` / `r8f,aosp` = the candidates that could ship.**
+| variant (release, local `:app:packageRelease`) | classes.dex | resources.arsc | all entries | files | APK file |
+| :- | -: | -: | -: | -: | -: |
+| base | 8,191,352 | 1,010,076 | 9,936,714 | 741 | 9,759,124 |
+| r8s,aosp | 2,790,232 (-65.9 %) | 952,532 | 4,434,627 (-55.4 %) | 667 | 4,262,875 |
+| r8f,aosp | 1,896,876 (-76.8 %) | 985,600 | 3,588,636 (-63.9 %) | 686 | 3,411,636 |
+Static audit of everything R8 could break (grep over app, launcher3, iconloaderlib, wallpaperpicker; nothing run):
+- Reflection (`Class.forName`, `getMethod`, `getDeclaredField`): only on FRAMEWORK classes (ServiceManager, IActivityManager$Stub, IActivityTaskManager$Stub, IInputManager$Stub, SystemProperties, StatusBarManager, AudioManager, PowerManager,
+  UserManager): R8 never renames those. Launcher3's own reflection (`ResourceBasedOverride`, `LoggerUtils` over proto fields) is covered by the AOSP rules; no string resource names an override class (no non-empty `*_class` string).
+- Started by NAME from outside the dex: `ShellServer.main` (`app_process ... com.tj.launcher.ShellServer`): `proguard-exp.pro` keeps it. Manifest / XML classes (activities, services, receivers, providers, views in layouts, `android:onClick`) are kept by the rules AAPT2 generates.
+- Class names used as VALUES: `SettingsSpoof` (`SsPageActivity.class.getName()` against the class name an event reports: both are runtime names, so they stay equal after renaming), `HelperStatus` / `Mode` (manifest classes keep their names),
+  `NotificationDotsPreference.setFragment(NotificationAccessConfirmation.class.getName())` (a Fragment made by name: needs its constructor, which only the AOSP rule keeps = another reason `aosp` is required), `KeepAlivePolicy`
+  (`Throwable.getClass().getName()` of FRAMEWORK exceptions). No `Serializable`, no `Enum.valueOf(string)` from storage, no animator by string property name.
+Verdict of the audit: nothing blocks `r8f,aosp`; what a static read cannot show (a path nobody drives) is what the lock-safety gate on the minified build (runs 831-833, stress variant) and a manual pass over the rare screens would show.
+
