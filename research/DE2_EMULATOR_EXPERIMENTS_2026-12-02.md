@@ -48,3 +48,24 @@ Static audit of everything R8 could break (grep over app, launcher3, iconloaderl
   (`Throwable.getClass().getName()` of FRAMEWORK exceptions). No `Serializable`, no `Enum.valueOf(string)` from storage, no animator by string property name.
 Verdict of the audit: nothing blocks `r8f,aosp`; what a static read cannot show (a path nobody drives) is what the lock-safety gate on the minified build (runs 831-833, stress variant) and a manual pass over the rare screens would show.
 
+## Step 3 — emulator results (CI, emulator.yml, branch ccr-6258bab3-87op10; read with `python3 -I tools/pr3_table.py <job log>`; job log: `gh api repos/tjshea90/Launcher/actions/jobs/<job id>/logs`)
+How to read: section `pr3` = base, exp, base AGAIN (release apk, debug-signed, x86 api 29). Cold = `am start -W` TotalTime of Home, Settings in front, process force-stopped (7 runs, median of the COLD ones). Compile states: verify (what a fresh sideload is) and speed-profile
+(what Android's idle job makes of the shipped profile). **Noise, measured in these runs (base1 vs base2 = the same apk twice):** cold start +-1..3 % within a run, but the runner differs from run to run (base cold start 296 ms in run 835, 338 in 834, 470 in 830): compare ONLY inside one run.
+**PSS TOTAL is NOT usable here: +-8 MB between two measurements of the same apk** (the software-GL native heap moves 8-22 MB). Usable rows: Code, .apk / .dex / .oat / .art mmap and the odex size (deterministic).
+The emulator's known native crash (libhwui / jemalloc SIGSEGV) hit 1-3 times per pr3 run and spoiled some states (run 830, 834, 835: BAD rows); since ckpt 1779 pr3 measures such a state again.
+| run | exp | outcome |
+| :- | :- | :- |
+| 830 (id 46811665865) | r8f (no AOSP rules) | exp crashes at process start (rx run 837: `LauncherProvider.onCreate` -> `MainProcessInitializer`: R8 removed the default constructor that `ResourceBasedOverride.Overrides.getObject` calls by reflection `clazz.newInstance()`). No data. |
+| 834 (id 46812278285) | r8s (no AOSP rules) | exp also unusable (same family). No data. |
+| 835 (id 46812289389) | trim,loc | **no runtime effect**: cold verify 312 vs base 296 / 299 ms, speed-profile 295 vs 273 / 287 (slightly slower, inside the base1-base2 gap + noise); odex 6,875,332 vs 6,887,484 B (-0.2 %, the unused coroutines are not in the compile profile); PSS rows: no signal; apk file -19 %, resources.arsc -80 %. Only the file gets smaller. |
+| 836 (id 46812885885) | **r8f,aosp** | the first VALID R8 run, below |
+Run 836, r8f,aosp (exp) against the same release build twice (base1, base2):
+| state | cold median ms (base1 / base2 -> exp) | odex B | Code KB | .apk mmap KB | .dex mmap KB |
+| :- | :- | -: | -: | -: | -: |
+| verify | 481 / 478 -> **463** (-3 %, noise) | 131,688 -> 45,668 | 8,208 / 10,476 -> 6,520 | 17,773 / 18,356 -> 14,826 | 190 -> 70 |
+| speed-profile | 478 / 468 -> **391** (**-17 %**) | 6,874,208 / 6,879,312 -> 5,555,192 (**-19 %**) | 11,836 / 15,004 -> 11,448 | 6,238 / 16,925 -> 14,521 | 6,426 / 6,174 -> 5,142 |
+Baseline profile after R8: hot methods 15,042 -> 6,538 (the unused code is gone), classes 281 -> 1,085; the profile still matches (it is rewritten by R8), speed-profile compiled fine.
+One run is one run: repeats are queued (runs 842 r8s,aosp / 843 r8f,aosp / 844 aosp,r8f / 845 r8f,aosp,loc, ids 46816011549 / 46816022870 / 46816033440 / 46816044938).
+R8 crash test: the core lock-safety gate on r8f,aosp = runs 839 (o,rb,last) 840 (base,n) 841 (x1,e1,ac), ids 46815399584 / 46815411431 / 46815423428. The same gate on the stress variant r8f (no aosp) failed at the basics (22 FAIL in base,n) for the constructor reason above.
+Is the debuggable minified apk (what the gate drives) the same code as the plain minified release? checked locally by dex hash: see Step 4.
+
