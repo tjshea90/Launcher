@@ -90,6 +90,10 @@ android {
 
     buildFeatures { buildConfig = true }   // Launcher3 reads BuildConfig.APPLICATION_ID (authority = com.tj.launcher.settings)
 
+    // DE2 switches (see the top of this file): off unless -Pexp names them.
+    if ("loc" in exp) androidResources { localeFilters += setOf("en", "es") }
+    if ("trim" in exp) packaging { resources { excludes += setOf("/DebugProbesKt.bin", "/kotlin/**", "/kotlin-tooling-metadata.json", "/META-INF/*.version") } }
+
     lint {
         abortOnError = false   // AOSP Launcher3 code has many upstream lint findings; our own code is checked by tests (revisit)
         warningsAsErrors = false
