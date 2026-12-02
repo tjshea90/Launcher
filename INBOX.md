@@ -4343,3 +4343,12 @@ The lock screen wallpaper patch doesn't work properly if the tablet is set to Sp
 ```
 Does it affect the launcher app at all for English tablets 
 ```
+
+## 2026-12-02T01:17:21Z
+```
+Review this document:
+
+https://docs.google.com/document/u/0/d/1BRSzCrvGlsmL_hbxG97gXao6srjQUNh1/mobilebasic?pli=1
+
+Tell me if anything is worth implementing. Keep in mind it only looked at the apk and not source code 
+```
