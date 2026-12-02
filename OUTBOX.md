@@ -1948,3 +1948,26 @@
 >
 > I'll report back when `ship.sh` finishes.
 <!-- sha:1c0ad2bc3c8e -->
+
+## 2026-12-02T21:33:18Z
+> The Music playlist fix is built and pushed, but you can't install it yet. The Music APK only gets built when GitHub's `android.yml` build runs, and the tool that starts that build was blocked.
+>
+> Claude Code's permission check refused my `gh api` call to start the emulator test runs. This session has no other GitHub tool for starting builds, so I stopped rather than work around the refusal. The same method would start the `android.yml` build, so I didn't try it.
+>
+> **What is done**
+> - **Release commit:** v0.9.25 (code 64) passed the handoff self-test and the full unit suite, and it is pushed. `main` and the branch are at the same commit, `dc5de6a3`.
+> - **Launcher untouched:** the only launcher lines that changed are the two version lines (`versionCode` 64, `versionName` "0.9.25") in `app/build.gradle.kts`. The release process needs those to ship the Music APK, as you approved.
+> - **Music fix:** the version of Music in this release is 4.0.1-launcher2 (code 402).
+> - **Checkpoint 1812** records exactly where this stopped.
+>
+> **What is not done**
+> - The `android.yml` build with `full_build=true` has not started, so there is no signed APK and no Release yet.
+> - The emulator test runs were never dispatched, so they did not run. The launcher code is identical, so I think the release is fine without them. The `mu` section would exercise Music on the emulator, if you want it.
+>
+> **What I need from you:** allow me to dispatch workflows with `gh api` (a Bash permission rule in your settings), or tell me to go ahead. When the build is green I'll publish the Release, record it in `BUILDLOG.md` and send you the link.
+>
+> **What is proven and what is not**
+> - **Opening a playlist:** this crashed every time. The cause was a crash in `PlaylistDetailFragment` when it opened. I reproduced it in a test, fixed it, and the test fails again if I undo the fix.
+> - **Playlist names with an apostrophe:** these broke the database lookup, and that is fixed. A playlist the system refuses to update now shows a short message instead of crashing.
+> - **Making a playlist:** I could not find a separate crash in this flow, and I could not test it on a real Android 10 tablet here. If it still crashes after you install Music 402, send me the crash trace from the tablet report or logcat.
+<!-- sha:8bcf79dc0cf1 -->
