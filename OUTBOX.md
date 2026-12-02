@@ -1800,3 +1800,7 @@
 >
 > Which do you want: the trims, the compile card, the R8 measurement, or a mix? I won't build anything until you say.
 <!-- sha:33af2692a61b -->
+
+## 2026-12-02T03:13:09Z
+> New request: I'm treating it as an experiment program (try every plausible lever in the emulator, keep only what measurably wins). First the bookkeeping the project requires: hooks check, the request into TASKS.md in your words, and a look at the auto-resume heartbeat recipe, since this will be a long job.
+<!-- sha:e8de326f03f6 -->
