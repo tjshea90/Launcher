@@ -51,6 +51,17 @@ public class AudioPreviewTest {
     }
 
     private void open(Uri data, String type) {
+        open(data, type, false);
+    }
+
+    /** failing = the file is gone / unreadable: the player's own prepare() throws IOException, as on the phone. */
+    private void open(Uri data, String type, boolean failing) {
+        final org.robolectric.shadows.util.DataSource ds = org.robolectric.shadows.util.DataSource.toDataSource(mApp, data);
+        if (failing) {
+            org.robolectric.shadows.ShadowMediaPlayer.addException(ds, new java.io.IOException("test: cannot open"));
+        } else {
+            org.robolectric.shadows.ShadowMediaPlayer.addMediaInfo(ds, new org.robolectric.shadows.ShadowMediaPlayer.MediaInfo(180000, 0));
+        }
         final Intent i = new Intent(Intent.ACTION_VIEW).setClass(mApp, AudioPreviewActivity.class).setDataAndType(data, type);
         try (ActivityScenario<AudioPreviewActivity> sc = ActivityScenario.launch(i)) {
             settle();
@@ -73,7 +84,7 @@ public class AudioPreviewTest {
 
     @Test
     public void aFileThatIsNotThereOpens() {
-        open(Uri.parse("file:///storage/emulated/0/Music/nothing.ogg"), "application/ogg");
+        open(Uri.parse("file:///storage/emulated/0/Music/nothing.ogg"), "application/ogg", true);
     }
 
     @Test
