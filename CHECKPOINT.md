@@ -1,13 +1,13 @@
-# CHECKPOINT 1816 — read me first, then TASKS.md
+# CHECKPOINT 1817 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T21:55:54Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `52614bb0` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T22:06:28Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `a3d7166c` (this checkpoint is the commit after it)
 
 ## Just done
-DJ1b: AppTourTest (9: tabs, artist/album detail, 3 smart playlists, settings, panels, rotate) + ServiceTourTest (4) green in Robolectric with a seeded fake library; service hardened in eleven/ (no binder + stop without storage permission, setQueuePosition/open/moveQueueItem/removeTracks range guards)
+DJ1b: AppActionsTest (5) + RowMenuTest (4, every popup entry chosen on artist/album/song/playlist rows, provider saw delete/update) green; MusicUtils.clearQueue null-service guard; fake provider albums get album_id
 
 ## Do this next
-DJ1b next: AppActionsTest (row taps + row overflow menus + sort menus + MusicUtils actions: shuffleAll empty, playAll, addToQueue, delete, ringtone), then the default-suite guard for the service guards, CHANGES.md section 7, bump eleven 403 + launcher 0.9.26 version lines, gate (mu emulator), ship.sh, android.yml (gh api works now, Tj authorized), record-release
+DJ1b next: SettingsActivity toggles test, NowPlaying/queue fragment interaction test (AudioPlayerFragment buttons, QueueFragment menu), then default-suite ServiceGuardTest, CHANGES.md section 7, versions (eleven 403, launcher 0.9.26 code 65), full eleven suite + uiTest suite + lint, gate mu, ship, android.yml via gh api
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ DJ1b next: AppActionsTest (row taps + row overflow menus + sort menus + MusicUti
 
 ## Last ten checkpoints
 ```
+  fbccf158 ckpt 1816: DJ1b: AppTourTest (9: tabs, artist/album detail, 3 smart playlists, settings
   2f08918e ckpt 1815: DJ1a FIXED + PROVEN: eleven/ BaseActivity (mUiReady/mStarted/attachToPlaybac
   235cdc92 ckpt 1814: DJ1a: first-launch crash REPRODUCED (FirstLaunchTest, 6/7 red on old code: N
   fad56b84 ckpt 1813: DI1/DJ1 written in TASKS (Tj: builds were always allowed; music first-launch
@@ -25,8 +26,7 @@ DJ1b next: AppActionsTest (row taps + row overflow menus + sort menus + MusicUti
   0b386451 ckpt 1809: DH1e: Tj said YES to releasing v0.9.25 (Music 402)
   9e06fc9e ckpt 1808: DH1 DONE in code: music app playlist crash fixed + hardened in eleven/ only 
   7112fd98 ckpt 1807: DH1: 6 Robolectric playlist tests green (open empty / with songs / tab+bind 
-  f5e940cc ckpt 1806: DH1b: PlaylistDetailFragment fixed (views first, loader last), 6 Robolectric
 ```
 
-(8 automatic checkpoint(s) since the last deliberate one — the
+(7 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
