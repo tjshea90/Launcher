@@ -1911,3 +1911,7 @@
 ## 2026-12-02T20:13:49Z
 > I've reran `mu` on my branch with screenshots, reran `cs`, and ran `mu` on the unchanged v0.9.23 as a control. That shows whether the `MU-12` failure comes from my change. They finish around 20:25Z, and I'll read all three then.
 <!-- sha:96f3834905de -->
+
+## 2026-12-02T20:29:30Z
+> The signed release build (android.yml run #65) is running, and I'm waiting on it with a timer rather than polling. When it's green I'll confirm the Release exists, record it in `BUILDLOG.md`, delete the heartbeat, and send you the link.
+<!-- sha:7795253cda07 -->
