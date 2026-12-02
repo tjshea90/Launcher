@@ -192,30 +192,6 @@ public class RowMenuTest {
     }
 
     @Test
-    public void zzDebugAlbumTab() throws Exception {
-        final ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(mApp, HomeActivity.class));
-        settle();
-        sc.onActivity(a -> ((ViewPager) a.findViewById(R.id.fragment_home_phone_pager)).setCurrentItem(1, false));
-        settle(); settle();
-        sc.onActivity(a -> {
-            final Fragment f = tab(a, org.lineageos.eleven.ui.fragments.AlbumFragment.class);
-            layoutAll(f.getView());
-            final StringBuilder sb = new StringBuilder("ALBUMDEBUG ");
-            sb.append("view=").append(f.getView()).append(" ");
-            final List<RecyclerView> rv = new ArrayList<>();
-            collect(f.getView(), rv);
-            for (RecyclerView r : rv) sb.append("rv children=").append(r.getChildCount()).append(" items=").append(r.getAdapter() == null ? -1 : r.getAdapter().getItemCount()).append(" lm=").append(r.getLayoutManager()).append(" size=").append(r.getWidth()).append("x").append(r.getHeight());
-            System.out.println(sb);
-            throw new AssertionError(sb.toString());
-        });
-    }
-
-    private static void collect(View v, List<RecyclerView> out) {
-        if (v instanceof RecyclerView) out.add((RecyclerView) v);
-        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) collect(((ViewGroup) v).getChildAt(i), out);
-    }
-
-    @Test
     public void artistRowMenuEntriesWork() throws Exception {
         everyEntry(org.lineageos.eleven.ui.fragments.ArtistFragment.class, 0);
     }

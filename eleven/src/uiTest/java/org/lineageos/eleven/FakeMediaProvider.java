@@ -38,7 +38,7 @@ public class FakeMediaProvider extends ContentProvider {
             ar.put("number_of_albums", 1); ar.put("number_of_tracks", 2);
             ARTISTS.add(ar);
             final java.util.Map<String, Object> al = new java.util.HashMap<>();
-            al.put("_id", 20L + a); al.put("album", "Album " + (a + 1)); al.put("album_key", "album " + (a + 1));
+            al.put("_id", 20L + a); al.put("album_id", 20L + a); al.put("album", "Album " + (a + 1)); al.put("album_key", "album " + (a + 1));
             al.put("artist", artists[a]); al.put("artist_id", 10L + a); al.put("numsongs", 2);
             al.put("minyear", 2000 + a); al.put("maxyear", 2000 + a); al.put("album_art", null);
             ALBUMS.add(al);
