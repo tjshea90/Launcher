@@ -16,4 +16,16 @@ Candidates: **trim** (no kotlinx-coroutines + packaging leftovers), **loc** (Eng
 | r8s (debug mode) | 3,106,508 (-69 %, ONE dex) | 943,644 | 4,741,017 (-60 %) | 656 | tree shaking only |
 | r8f (debug mode) | identical to r8s | | | | AGP runs R8 in a light debug mode for a DEBUGGABLE build (no renaming, no optimising), so full R8 only shows in a RELEASE build: step 2 |
 
-## Step 2 — release-variant sizes (local `:app:packageRelease`, unsigned, nothing leaves the container) — in progress
+## Step 2 — RELEASE-variant sizes (local `bash tools/gradle.sh :app:packageRelease -Pexp=<v>`, unsigned; 2026-12-02 04:30-04:33 UTC) [PROVEN, sizes only]
+This is the build that ships. (The debug rows above are only the "what does R8 do to a debuggable build" side note: AGP runs R8 in a light mode there, so r8s = r8f.)
+| variant | classes.dex | resources.arsc | all entries | files | baseline.prof | APK file (stat) |
+| :- | -: | -: | -: | -: | -: | -: |
+| base (what ships today) | 8,191,352 | 1,010,076 | 9,936,714 | 741 | 797 B | 9,759,124 |
+| r8s (shrink only) | 2,648,464 (-67.7 %) | 915,036 | 4,247,889 (-57.3 %) | 660 | 628 B | 4,079,474 |
+| r8f (shrink + optimise + rename) | 1,398,020 (-82.9 %) | 957,648 | 3,049,643 (-69.3 %) | 674 | 1,055 B | 2,878,047 |
+| r8f + trim + loc | 1,398,136 | 189,172 (-81.3 %) | 2,224,907 (-77.6 %) | 628 | 1,054 B | 2,087,728 |
+Reading: (1) R8 removes two thirds (shrink) to five sixths (full) of the code that is in the APK today and never runs (unused Launcher3 / AndroidX / Kotlin classes). (2) `trim` adds nothing on top of R8 (R8 already drops the unused
+coroutines classes); on its own it is -1.2 MB of dex (debug table). (3) `loc` -810 KB of resources.arsc, in every combination. (4) The baseline profile survives R8: AGP hands it to R8, which rewrites it to the renamed / inlined code
+(797 -> 1,055 B for r8f); if R8 did NOT rewrite it, the full-R8 profile would match nothing, so the paired run MUST show `profile hot=` counts for r8f (section pr2 prints them).
+What this does and does NOT prove: smaller files. Whether it is faster or lighter in RAM is the question of steps 3 and up (paired emulator runs); the guess is "yes for odex size and PSS, little for cold start".
+Open worry for r8f only: the renamed code must still boot, lock, unlock and open the power menu. That needs the lock-safety gate (`tools/gate.sh` core) on a MINIFIED debug apk (`exp=r8f`), not just a size number.
