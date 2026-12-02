@@ -58,6 +58,23 @@ public class FakeMediaProvider extends ContentProvider {
     }
 
     private static Cursor rows(String[] projection, List<java.util.Map<String, Object>> list, Uri uri) {
+        return rows(projection, list, uri, null);
+    }
+
+    /** Honours the two selections the app uses to fetch known songs: "_id=30" and "_id IN (30,31)". */
+    private static Cursor rows(String[] projection, List<java.util.Map<String, Object>> list, Uri uri, String selection) {
+        java.util.Set<String> wanted = null;
+        if (selection != null) {
+            final java.util.regex.Matcher in = java.util.regex.Pattern.compile("_id\\s+IN\\s*\\(([^)]*)\\)").matcher(selection);
+            final java.util.regex.Matcher eq = java.util.regex.Pattern.compile("(?<![a-z_])_id\\s*=\\s*(\\d+)").matcher(selection);
+            if (in.find()) {
+                wanted = new java.util.HashSet<>();
+                for (String s : in.group(1).split(",")) wanted.add(s.trim());
+            } else if (eq.find()) {
+                wanted = new java.util.HashSet<>();
+                wanted.add(eq.group(1));
+            }
+        }
         final String[] cols = projection == null ? new String[]{"_id"} : projection;
         final MatrixCursor c = new MatrixCursor(cols);
         final List<String> seg = uri.getPathSegments();
@@ -66,6 +83,7 @@ public class FakeMediaProvider extends ContentProvider {
         if (seg.size() == 4) idFilter = seg.get(3);
         if (seg.size() == 5 && "albums".equals(seg.get(4))) artistFilter = seg.get(3);
         for (java.util.Map<String, Object> r : list) {
+            if (wanted != null && !wanted.contains(String.valueOf(r.get("_id")))) continue;
             if (idFilter != null && !idFilter.equals(String.valueOf(r.get("_id")))) continue;
             if (artistFilter != null && !artistFilter.equals(String.valueOf(r.get("artist_id")))) continue;
             final Object[] row = new Object[cols.length];
@@ -116,7 +134,7 @@ public class FakeMediaProvider extends ContentProvider {
         }
         final List<String> segs = uri.getPathSegments();   // external, audio, media|albums|artists [, id [, albums]]
         if (segs.size() >= 3 && "audio".equals(segs.get(1))) {
-            if ("media".equals(segs.get(2))) return rows(projection, SONGS, uri);
+            if ("media".equals(segs.get(2))) return rows(projection, SONGS, uri, selection);
             if ("albums".equals(segs.get(2)) || ("artists".equals(segs.get(2)) && segs.size() == 5)) return rows(projection, ALBUMS, uri);
             if ("artists".equals(segs.get(2))) return rows(projection, ARTISTS, uri);
         }
