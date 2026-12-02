@@ -138,6 +138,17 @@ updates monthly. **Minutes are the scarce resource** — never add a `push:` bra
   installs the SDK if missing and refuses a release build without the right keystore). Run **one** Gradle at a
   time; long builds go in the background and are polled with `tail`.
 
+## Starting GitHub builds when the session has NO `mcp__github__*` tools (Tj, 2026-12-02, permanent)
+
+**Tj (verbatim):** "Claude was always allowed to start github builds before. What changed? Fix it." **Standing authorization: Claude may start GitHub Actions runs (emulator.yml, android.yml) on this repo whenever the release / test routine calls for it.**
+**What changed (found 2026-12-02):** earlier sessions had the GitHub MCP tools (`mcp__github__actions_run_trigger`, `actions_get`, `get_job_logs`, `get_release_by_tag`); a session can start without them (the system prompt then says "use `gh api`"). The only route is the REST API through the `gh` CLI, and the permission classifier of that session refused the first `gh api -X POST .../dispatches` (it had no word of Tj's in the transcript); it worked as soon as Tj's authorization was in the conversation. If it is refused again: do not work around it, show Tj this paragraph and the rule he can add (`Bash(gh api -X POST repos/tjshea90/launcher/actions/workflows/*)`).
+**Recipe (all proven 2026-12-02, runs #66 and #67):**
+- start: `gh api -X POST repos/tjshea90/launcher/actions/workflows/android.yml/dispatches -f ref=<branch> -f 'inputs[full_build]=true'` (emulator: `.../emulator.yml/dispatches -f ref=<branch> -f 'inputs[sections]=mu'`); no output = accepted (204).
+- run id: `gh api 'repos/tjshea90/launcher/actions/workflows/android.yml/runs?branch=<branch>&per_page=1' --jq '.workflow_runs[]|"\(.id) #\(.run_number) \(.status) \(.head_sha[0:8])"'`
+- wait without spending tokens: `until [ "$(gh api repos/tjshea90/launcher/actions/runs/<id> --jq .status)" = completed ]; do sleep 20; done` (Bash, run it in the background, one notification).
+- result of an emulator run: `JOB=$(gh api repos/tjshea90/launcher/actions/runs/<id>/jobs --jq '.jobs[0].id'); gh api repos/tjshea90/launcher/actions/jobs/$JOB/logs | grep -E "===== RESULTS|^[0-9TZ:.-]+ FAIL"`
+- the Release: `gh api repos/tjshea90/launcher/releases/tags/vX.Y.Z --jq '.html_url, (.assets[]|.name)'`, then `bash tools/record-release.sh vX.Y.Z "note"` only after the run is green.
+
 ## Credentials — never commit one
 
 `tools/secretscan.sh` blocks autosave from committing anything shaped like a live credential, and
