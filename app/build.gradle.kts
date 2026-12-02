@@ -116,6 +116,9 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
+// DE2 switch "trim": kotlinx-coroutines only ride in on androidx.lifecycle-common 2.6.2 (dependencyInsight 2026-12-02); no code of ours loads them.
+if ("trim" in exp) configurations.configureEach { exclude(group = "org.jetbrains.kotlinx") }
+
 protobuf {
     protoc { artifact = "com.google.protobuf:protoc:3.0.0-alpha-3" }
     generateProtoTasks {
