@@ -1,13 +1,13 @@
-# CHECKPOINT 1815 — read me first, then TASKS.md
+# CHECKPOINT 1816 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T21:49:39Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `48189031` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T21:55:54Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `52614bb0` (this checkpoint is the commit after it)
 
 ## Just done
-DJ1a FIXED + PROVEN: eleven/ BaseActivity (mUiReady/mStarted/attachToPlayback), SlidingPanelActivity (blur guard, back case None), HomeActivity.onNewIntent guard; FirstLaunchTest 7/7 green (6/7 red before), FirstLaunchGuardTest 3 default-suite guards (3/3 red with old code, negative control done); v0.9.25 Release verified (Eleven/Launcher/PhoneGuide apks) + recorded c6859d2c, android.yml run #66 id 46977150593 green; emulator mu run 46977181433 still in progress
+DJ1b: AppTourTest (9: tabs, artist/album detail, 3 smart playlists, settings, panels, rotate) + ServiceTourTest (4) green in Robolectric with a seeded fake library; service hardened in eleven/ (no binder + stop without storage permission, setQueuePosition/open/moveQueueItem/removeTracks range guards)
 
 ## Do this next
-DJ1b whole-app pass: extend uiTest FakeMediaProvider with audio/album/artist rows, tour every tab/detail/settings/queue/now-playing in Robolectric, fix what crashes (eleven/ only); read result of emulator mu run 46977181433 (get jobs logs via gh api); then ship v0.9.26 (version lines only in app/build.gradle.kts, eleven versionCode 403)
+DJ1b next: AppActionsTest (row taps + row overflow menus + sort menus + MusicUtils actions: shuffleAll empty, playAll, addToQueue, delete, ringtone), then the default-suite guard for the service guards, CHANGES.md section 7, bump eleven 403 + launcher 0.9.26 version lines, gate (mu emulator), ship.sh, android.yml (gh api works now, Tj authorized), record-release
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ DJ1b whole-app pass: extend uiTest FakeMediaProvider with audio/album/artist row
 
 ## Last ten checkpoints
 ```
+  2f08918e ckpt 1815: DJ1a FIXED + PROVEN: eleven/ BaseActivity (mUiReady/mStarted/attachToPlaybac
   235cdc92 ckpt 1814: DJ1a: first-launch crash REPRODUCED (FirstLaunchTest, 6/7 red on old code: N
   fad56b84 ckpt 1813: DI1/DJ1 written in TASKS (Tj: builds were always allowed; music first-launch
   df4f4d00 ckpt 1812: DH1e: ship.sh v0.9.25 (code 64) green + pushed, main == branch tip dc5de6a3;
@@ -25,8 +26,7 @@ DJ1b whole-app pass: extend uiTest FakeMediaProvider with audio/album/artist row
   9e06fc9e ckpt 1808: DH1 DONE in code: music app playlist crash fixed + hardened in eleven/ only 
   7112fd98 ckpt 1807: DH1: 6 Robolectric playlist tests green (open empty / with songs / tab+bind 
   f5e940cc ckpt 1806: DH1b: PlaylistDetailFragment fixed (views first, loader last), 6 Robolectric
-  a94c697a ckpt 1805: DH1a: crash REPRODUCED in Robolectric (NPE PlaylistDetailFragment.onCreateLo
 ```
 
-(3 automatic checkpoint(s) since the last deliberate one — the
+(8 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
