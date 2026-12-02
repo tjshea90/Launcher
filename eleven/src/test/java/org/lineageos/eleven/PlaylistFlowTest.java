@@ -38,8 +38,8 @@ public class PlaylistFlowTest {
         final Application app = ApplicationProvider.getApplicationContext();
         final Intent intent = new Intent(app, HomeActivity.class)
                 .setAction(HomeActivity.ACTION_VIEW_PLAYLIST_DETAILS)
-                .putExtra(Config.ID, 7L)
-                .putExtra(Config.NAME, "Road trip");
+                .putExtra(org.lineageos.eleven.Config.ID, 7L)
+                .putExtra(org.lineageos.eleven.Config.NAME, "Road trip");
         try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(intent)) {
             sc.onActivity(a -> assertNotNull(a.getTopFragment()));
         }
