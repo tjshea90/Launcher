@@ -1901,3 +1901,9 @@
 >
 > The reasons are written up in `TASKS.md` under DG1e, and everything is saved on GitHub.
 <!-- sha:bbcb5e26a205 -->
+
+## 2026-12-02T19:50:20Z
+> GitHub works now, and I started the three emulator test runs at 19:49Z on the branch. They are #871 (`o,rb,ss,ul`), #872 (`x1,e1,mu,ul2,last`) and #873 (`base,legacy,n,ac,cs`). They take about 22 minutes.
+>
+> I've saved the run ids to the checkpoint and set a timer to read the results around 20:12Z. If all three pass, I'll ship v0.9.24 and send you the Release link. If any check fails, I'll first see whether it also fails on the unchanged build before touching code.
+<!-- sha:5a1501d3cc4b -->
