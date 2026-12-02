@@ -48,9 +48,11 @@ android {
         release {
             // Go edition: small APK and low RAM matter. R8 shrinks code and resources.
             // R8 off for now: a minifier-only crash on the real tablet is a failure class we cannot test here, and 1.3 GB free is plenty for a ~10 MB APK. Revisit with an emulator run on the minified build.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = expR8        // DE2: false unless -Pexp=r8s|r8f (a measuring switch, never a default)
+            isShrinkResources = expR8
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (expR8) proguardFiles("proguard-exp.pro")
+            if ("r8s" in exp) proguardFiles("proguard-exp-shrinkonly.pro")
             signingConfigs.findByName("sideload")?.let { signingConfig = it }
         }
         debug {
