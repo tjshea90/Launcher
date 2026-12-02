@@ -4392,3 +4392,8 @@ Try github again
 ```
 This is only for the music app. Do not touch or change or interfere at all with the launcher. For the music app, it crashes every time i try to use the playlist feature such as making or opening a playlist 
 ```
+
+## 2026-12-02T21:39:51Z
+```
+Claude was always allowed to start github builds before. What changed? Fix it. Also, do another pass that the music app works well. After i first installed the last version  (before your new changes), the first time i opened it, the app crashed. But it works after the first crash. Look to ensure the app works correctly and all of its features, but without album art
+```
