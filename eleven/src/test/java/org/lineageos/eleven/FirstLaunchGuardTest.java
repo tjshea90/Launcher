@@ -37,6 +37,12 @@ public class FirstLaunchGuardTest {
         return s.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//.*$", " ");
     }
 
+    private static String any(String relativeToEleven) throws IOException {
+        final File f = new File(module(), "src/main/java/org/lineageos/eleven/" + relativeToEleven);
+        final String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        return s.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//.*$", " ");
+    }
+
     private static String body(String code, String header) {
         final int at = code.indexOf(header);
         assertTrue("method not found: " + header, at >= 0);
@@ -92,5 +98,46 @@ public class FirstLaunchGuardTest {
         final String home = squash(body(code("HomeActivity.java"), "protected void onNewIntent("));
         assertTrue("a new intent before init() is kept for init()",
                 home.contains("if (!isUiReady()) { setIntent(intent); return; }"));
+    }
+
+    /**
+     * TASKS DJ1b, the whole-app pass: things found with the Robolectric tour (src/uiTest) that a
+     * plain source scan can keep in place for every release.
+     */
+    @Test
+    public void theServiceStaysQuietWithoutThePermission() throws IOException {
+        final String svc = any("MusicPlaybackService.java");
+        assertTrue("no binder to a half-built service",
+                squash(body(svc, "public IBinder onBind(")).contains("return mReadGranted ? mBinder : null;"));
+        final String start = squash(body(svc, "public int onStartCommand("));
+        assertTrue("a start without the permission stops itself before touching anything",
+                start.indexOf("if (!mReadGranted) { stopSelf(startId); return START_NOT_STICKY; }")
+                        < start.indexOf("handleCommandIntent("));
+    }
+
+    @Test
+    public void queueCallsCannotIndexPastTheList() throws IOException {
+        final String svc = any("MusicPlaybackService.java");
+        assertTrue(squash(body(svc, "public void setQueuePosition(")).contains("index >= mPlaylist.size()"));
+        final String open = squash(body(svc, "public void open("));
+        assertTrue("an empty list opens nothing", open.contains("list.length == 0"));
+        assertTrue("a position past the end starts at the top", open.contains("position >= mPlaylist.size()"));
+        assertTrue(squash(body(svc, "public void moveQueueItem(")).contains("index1 < 0 || index2 < 0"));
+        final String rm = squash(body(svc, "private int removeTracksInternal("));
+        assertFalse("the range clamps must not be chained with else-if", rm.contains("} else if (first < 0)"));
+        assertTrue(rm.contains("if (first < 0) { first = 0; } if (last >= mPlaylist.size())"));
+    }
+
+    @Test
+    public void screensTolerateAMissingServiceAndAnInterruptedPermissionDialog() throws IOException {
+        final String utils = any("utils/MusicUtils.java");
+        assertTrue("clearQueue with no service connected",
+                squash(body(utils, "public static void clearQueue()")).contains("if (service == null) { return; }"));
+        final String settings = any("ui/activities/SettingsActivity.java");
+        assertTrue("shake switch with no service", squash(settings).contains("if (mService != null) { try { mService.setShakeToPlayEnabled("));
+        assertTrue("an interrupted record-audio request answers with empty arrays",
+                squash(body(settings, "public void onRequestPermissionsResult(")).contains("permissions.length == 0 || grantResults.length == 0"));
+        assertTrue("an interrupted storage request is not 'granted'",
+                squash(body(code("HomeActivity.java"), "public void onRequestPermissionsResult(")).contains("if (grantResults.length == 0) { return; }"));
     }
 }
