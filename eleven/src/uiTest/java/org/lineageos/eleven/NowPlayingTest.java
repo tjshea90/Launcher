@@ -224,6 +224,89 @@ public class NowPlayingTest {
         }
     }
 
+    private static android.widget.ListView findList(View v) {
+        if (v instanceof android.widget.ListView) return (android.widget.ListView) v;
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                final android.widget.ListView l = findList(((ViewGroup) v).getChildAt(i));
+                if (l != null) return l;
+            }
+        }
+        return null;
+    }
+
+    /** The popup menu that is open right now (a PopupWindow has its own window root). */
+    private static android.widget.ListView openPopupList() throws Exception {
+        final Class<?> g = Class.forName("android.view.WindowManagerGlobal");
+        final Object inst = g.getMethod("getInstance").invoke(null);
+        final String[] names = (String[]) g.getMethod("getViewRootNames").invoke(inst);
+        for (int i = names.length - 1; i >= 0; i--) {
+            final View root = (View) g.getMethod("getRootView", String.class).invoke(inst, names[i]);
+            final android.widget.ListView l = root == null ? null : findList(root);
+            if (l != null && l.getAdapter() != null && l.getAdapter().getCount() > 0
+                    && l.getAdapter().getItem(0) instanceof MenuItem) return l;
+        }
+        return null;
+    }
+
+    /** Every entry of a queue row's overflow menu: Play next, Add to playlist, Remove from queue, More by artist, Ringtone, Delete. */
+    @Test
+    public void queueRowMenuEntriesWork() throws Exception {
+        try (ActivityScenario<HomeActivity> sc = launch()) {
+            settle();
+            sc.onActivity(a -> a.showPanel(SlidingPanelActivity.Panel.Queue));
+            settle();
+            int chosen = 0;
+            for (int k = 0; k < 10; k++) {
+                final int pick = k;
+                final int[] count = {-1};
+                final Exception[] err = {null};
+                sc.onActivity(a -> {
+                    try {
+                        final Fragment q = a.getSupportFragmentManager().findFragmentById(R.id.queueFragment);
+                        final List<androidx.recyclerview.widget.RecyclerView> rv = new ArrayList<>();
+                        recyclers(q.getView(), rv);
+                        final androidx.recyclerview.widget.RecyclerView r = rv.get(0);
+                        r.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                                View.MeasureSpec.makeMeasureSpec(3000, View.MeasureSpec.EXACTLY));
+                        r.layout(0, 0, 1000, 3000);
+                        final View btn = r.getChildAt(1).findViewById(R.id.popup_menu_button);
+                        assertNotNull("row overflow button", btn);
+                        btn.performClick();
+                        ShadowLooper.idleMainLooper();
+                        final android.widget.ListView list = openPopupList();
+                        assertNotNull("popup opened", list);
+                        count[0] = list.getAdapter().getCount();
+                        if (pick < count[0]) {
+                            list.performItemClick(list.getChildAt(pick), pick, list.getAdapter().getItemId(pick));
+                        } else {
+                            a.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK));
+                        }
+                    } catch (final Exception e) {
+                        err[0] = e;
+                    }
+                });
+                if (err[0] != null) throw err[0];
+                settle();
+                sc.onActivity(a -> {
+                    final android.app.AlertDialog d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+                    if (d != null && d.isShowing()) {
+                        final android.widget.Button pos = d.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+                        if (pos != null && pos.isEnabled()) pos.performClick();
+                    }
+                    dismissAll(a.getSupportFragmentManager().getFragments());
+                });
+                if (pick >= count[0]) break;
+                chosen++;
+                // re-fill the queue for the next entry (Remove / Delete changed it)
+                mService.open(new long[]{30, 31, 32, 33, 34, 35}, 0, -1, 0);
+                settle();
+            }
+            assertTrue("entries chosen: " + chosen, chosen >= 4);
+            sc.onActivity(a -> assertFalse(a.isFinishing()));
+        }
+    }
+
     private static void recyclers(View v, List<androidx.recyclerview.widget.RecyclerView> out) {
         if (v instanceof androidx.recyclerview.widget.RecyclerView) out.add((androidx.recyclerview.widget.RecyclerView) v);
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) recyclers(((ViewGroup) v).getChildAt(i), out);
