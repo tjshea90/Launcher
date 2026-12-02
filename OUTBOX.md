@@ -1907,3 +1907,7 @@
 >
 > I've saved the run ids to the checkpoint and set a timer to read the results around 20:12Z. If all three pass, I'll ship v0.9.24 and send you the Release link. If any check fails, I'll first see whether it also fails on the unchanged build before touching code.
 <!-- sha:5a1501d3cc4b -->
+
+## 2026-12-02T20:13:49Z
+> I've reran `mu` on my branch with screenshots, reran `cs`, and ran `mu` on the unchanged v0.9.23 as a control. That shows whether the `MU-12` failure comes from my change. They finish around 20:25Z, and I'll read all three then.
+<!-- sha:96f3834905de -->
