@@ -1051,9 +1051,13 @@ public class MusicPlaybackService extends Service
         synchronized (this) {
             if (last < first) {
                 return 0;
-            } else if (first < 0) {
+            }
+            // MODIFIED for the Launcher (TASKS DJ1b): upstream chained these with "else if", so a
+            // negative first left last beyond the end and the loop below indexed an empty list
+            if (first < 0) {
                 first = 0;
-            } else if (last >= mPlaylist.size()) {
+            }
+            if (last >= mPlaylist.size()) {
                 last = mPlaylist.size() - 1;
             }
 
@@ -2679,6 +2683,11 @@ public class MusicPlaybackService extends Service
      */
     public void moveQueueItem(int index1, int index2) {
         synchronized (this) {
+            // MODIFIED for the Launcher (TASKS DJ1b): a drag that reports NO_POSITION (-1) while the
+            // list animates must not index the queue
+            if (index1 < 0 || index2 < 0 || mPlaylist.isEmpty()) {
+                return;
+            }
             if (index1 >= mPlaylist.size()) {
                 index1 = mPlaylist.size() - 1;
             }
