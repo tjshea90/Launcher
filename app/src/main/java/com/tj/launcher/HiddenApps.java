@@ -124,6 +124,19 @@ public final class HiddenApps {
         } catch (Throwable ignored) { }
     }
 
+    /**
+     * G8 (CG1B, Tj 2026-12-02): like {@link #reloadLauncher}, but only when Launcher3's app state already exists in this process. {@code getInstance} CONSTRUCTS it (idp, icon cache, model, package callback,
+     * receivers: 1 to 3 MB and 30 to 60 ms), and in a process that was started in Quickstep mode nothing was ever bound, so {@code forceReload} would do nothing but mark the model "not loaded" (no callbacks
+     * = no loader). The first custom Launcher that is created builds the state and loads from the preferences as they are then, so skipping here loses nothing. For the Hidden apps screen, which opens
+     * only while Quickstep is on.
+     */
+    public static void reloadLauncherIfPresent(Context c) {
+        try {
+            com.android.launcher3.LauncherAppState st = com.android.launcher3.LauncherAppState.getInstanceNoCreate();
+            if (st != null) st.getModel().forceReload();
+        } catch (Throwable t) { android.util.Log.e("TjHidden", "reload failed", t); }
+    }
+
     /** Ask Launcher3 to rebuild its app list so a change shows up at once. */
     public static void reloadLauncher(Context c) {
         try { com.android.launcher3.LauncherAppState.getInstance(c).getModel().forceReload(); }

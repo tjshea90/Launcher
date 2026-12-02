@@ -1,6 +1,7 @@
 package com.tj.launcher;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -196,7 +197,7 @@ public class HiddenAppsActivity extends Activity {
 
     /** The icon of a row: from the cache at once, else loaded on the worker and put in when it is still the same row (a reused view may have moved on). */
     private void bindIcon(final ImageView iv, final Row r) {
-        iv.setTag(R.id.hidden_icon_pkg, r.pkg);
+        iv.setTag(r.pkg);
         Drawable d = icons.get(r.pkg);
         if (d != null) { iv.setImageDrawable(d); return; }
         iv.setImageDrawable(null);
@@ -204,14 +205,14 @@ public class HiddenAppsActivity extends Activity {
         try {
             bg.execute(new Runnable() {
                 @Override public void run() {
-                    if (!r.pkg.equals(iv.getTag(R.id.hidden_icon_pkg))) return;   // scrolled past before its turn: not worth loading
+                    if (!r.pkg.equals(iv.getTag())) return;   // scrolled past before its turn: not worth loading
                     final Drawable loadedIcon;
                     try { loadedIcon = r.ri.loadIcon(pm); } catch (Throwable t) { return; }
                     ui.post(new Runnable() {
                         @Override public void run() {
                             if (isDestroyed()) return;
                             icons.put(r.pkg, loadedIcon);
-                            if (r.pkg.equals(iv.getTag(R.id.hidden_icon_pkg))) iv.setImageDrawable(loadedIcon);
+                            if (r.pkg.equals(iv.getTag())) iv.setImageDrawable(loadedIcon);
                         }
                     });
                 }
