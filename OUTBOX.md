@@ -1780,3 +1780,23 @@
 ## 2026-12-02T02:03:52Z
 > Fair challenge. "Nothing" was too flat, and I'll redo the sort. First I'll log your question (project rule), glance at the flagged OUTBOX change, and start a read-only dependency check in the background.
 <!-- sha:4366a73cc923 -->
+
+## 2026-12-02T02:07:27Z
+> Some of it can help, a little. "Nothing" was too flat.
+>
+> **Could help (small and safe, but size only, no speed or RAM gain)**
+> - **Unused Kotlin library:** Your code doesn't use the Kotlin "coroutines" library. It rides in on an Android support library (`androidx.lifecycle`). Removing it, plus about 55 KB of leftover files the report listed, should save roughly 1 MB of APK. That 1 MB is my estimate, not a measurement. It shouldn't change behaviour, but I'd run the unit tests and the lock-safety tests first to prove it.
+> - **Lighter compile step for the second tablet:** The `speed-profile` option uses 2.6 MB less memory at the same speed.
+>
+> **Worth measuring before deciding**
+> - **R8, the report's biggest item:** We said no earlier because of the lock-screen risk, but nobody ever measured what it gives. The emulator setup that can check it now exists. It could shrink the APK a lot. I expect little speed gain. It uses build minutes, and it would only ship if the lock-safety tests pass and the numbers are real.
+> - **Event cost:** The report also asks whether listening to every app's events costs anything. The launcher already counts those events, so a tablet report after a day of normal use would answer it with data. That needs a fresh report from you on v0.9.23.
+>
+> **Already helped**
+> The report exposed four stale lines in `BRIEF.md` (R8, target SDK, language, branch mirroring). I've corrected all four.
+>
+> **Won't help**
+> Swapping saves to `apply()`, rewriting the threads, lower-colour bitmaps and splitting the big class. They risk the lock screen or the patch colours for no measured gain.
+>
+> Which do you want: the trims, the compile card, the R8 measurement, or a mix? I won't build anything until you say.
+<!-- sha:33af2692a61b -->
