@@ -1915,3 +1915,28 @@
 ## 2026-12-02T20:29:30Z
 > The signed release build (android.yml run #65) is running, and I'm waiting on it with a timer rather than polling. When it's green I'll confirm the Release exists, record it in `BUILDLOG.md`, delete the heartbeat, and send you the link.
 <!-- sha:7795253cda07 -->
+
+## 2026-12-02T20:33:56Z
+> v0.9.24 is released. The signed build finished successfully, the Release has the Launcher, Eleven and PhoneGuide APKs, and it's recorded in `BUILDLOG.md`.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.24
+>
+> **What changed (no look or function change):**
+> - **Hidden apps screen:** the app list and icons now load in the background instead of freezing the screen on open. You'll see a brief "Loading the list …" line, then icons fill in as you scroll. If the list ever fails to load, it says so instead of staying on "Loading".
+> - **No extra Launcher3 state in Quickstep:** editing the Hidden apps screen no longer builds the whole Launcher3 state in a process that doesn't need it. This saves about 1–3 MB and 30–60 ms, once.
+> - **Drawer alphabet index:** it is now built on first use, so the empty work-profile list no longer builds its own copy at every launcher start. This saves about 5–25 ms and 0.1–0.3 MB each time.
+>
+> **Testing:**
+> - **Emulator:** every test section passed at least once. Two checks failed once and passed on rerun: `MU-12` in the combined run, and `CS-A3`/`CS-A4`, which failed about 22 seconds after a known emulator crash. `mu` also passed on the unchanged v0.9.23, so I recorded `MU-12` as a timing flake, not a break.
+> - **Tablet:** none of this has run on your tablet. The sizes and times above are estimates from the code, not tablet measurements.
+>
+> **What I left alone:**
+> - **Already shipped:** the review's G1 shipped in v0.9.14, and its C6 and C8 in v0.9.18.
+> - **VPN check:** replacing the 30-second check would lose function.
+> - **Pencil and Screenshot hiding:** nothing changed. Several of the review's ideas would break things or are already done. The rest can only be judged with films from your tablet. The reasons are in `TASKS.md` (DG1e).
+> - **Memory logging:** not added, as you asked.
+>
+> **On your side:** install v0.9.24 and open Launcher control → "Choose the apps shown in the custom launcher" while in Quickstep. The list should appear at once, and the switches and Show all / Hide all should work as before.
+>
+> I also deleted the auto-resume heartbeat, since nothing Claude-owned is left. The earlier open items still wait on you: the compile-card decision, a fresh tablet report, the Spanish check of v0.9.23, the second tablet, and the Kestrel music checks.
+<!-- sha:52e90b53a93b -->
