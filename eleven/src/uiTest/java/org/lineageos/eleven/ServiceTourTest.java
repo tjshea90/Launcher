@@ -58,7 +58,7 @@ public class ServiceTourTest {
         final IElevenService s = IElevenService.Stub.asInterface(svc.onBind(new Intent(mApp, MusicPlaybackService.class)));
         assertNotNull(s);
 
-        s.open(new long[]{30, 31, 32, 33, 34, 35}, 0, -1, Config.IdType.NA.mId);
+        s.open(new long[]{30, 31, 32, 33, 34, 35}, 0, -1, org.lineageos.eleven.Config.IdType.NA.mId);
         idle();
         assertEquals(6, s.getQueueSize());
         assertEquals(0, s.getQueuePosition());
@@ -87,8 +87,8 @@ public class ServiceTourTest {
             assertEquals(mode, s.getRepeatMode());
         }
 
-        s.enqueue(new long[]{31}, MusicPlaybackService.NEXT, -1, Config.IdType.NA.mId); idle();
-        s.enqueue(new long[]{32}, MusicPlaybackService.LAST, -1, Config.IdType.NA.mId); idle();
+        s.enqueue(new long[]{31}, MusicPlaybackService.NEXT, -1, org.lineageos.eleven.Config.IdType.NA.mId); idle();
+        s.enqueue(new long[]{32}, MusicPlaybackService.LAST, -1, org.lineageos.eleven.Config.IdType.NA.mId); idle();
         assertEquals(8, s.getQueueSize());
         s.moveQueueItem(0, 3); idle();
         s.moveQueueItem(3, 0); idle();
