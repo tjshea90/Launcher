@@ -6642,6 +6642,103 @@ grep -E 'INFO  PR2 ' "$OUT/results.txt" > "$OUT/pr-summary2.txt"
 setmode custom; home
 fi # section pr2
 
+if want pr3; then # section pr3
+# ---- DE2 (Tj, 2026-12-02: "Whatever could possibly improve speed and ram and cpu efficiency, try it in the emulator and see if it helps"): PAIRED A/B of a build variant against what ships today. Research only, zero checks.
+#      emulator.yml builds the release variant twice (debug-signed, not debuggable): pr3-base.apk = the normal release build, pr3-exp.apk = the same source with the switches of the workflow input `exp` (trim, loc, r8s, r8f;
+#      app/build.gradle.kts). Same measuring as pr2 (read there why a RELEASE apk and why "cold" = Settings in front + force-stop), for TWO apks in the order base, exp, base AGAIN: the second base line is the noise of this
+#      very run (a shared runner: DA1 saw +-40 ms of cold start and +-1 MB of PSS), so a difference counts only when it is bigger than the gap between the two base lines. Two compile states each: verify (no ahead-of-time
+#      code) and speed-profile (what Android's idle job makes of the shipped profile; with r8f this also shows whether the baseline profile still matches the renamed code). Per state: cold start median of 7
+#      (`am start -W`), the PSS split after the same scripted use, the CPU ticks the process used in that time, frame stats, oat / vdex / art sizes. x86 + software GL + fast host: ratios carry over to the tablet, milliseconds do not.
+beat "before PR3"
+PR3BASE=pr3-base.apk; PR3EXP=pr3-exp.apk
+PR3_COLD=""; PR3_MEM=""
+if [ ! -f "$PR3BASE" ] || [ ! -f "$PR3EXP" ]; then
+  info "PR3: $PR3BASE or $PR3EXP is missing (emulator.yml builds them only when sections contains pr3): nothing measured"
+else
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+ensurehome; setmode custom; rebind
+pr3nobounce(){ # Launcher3's first-run swipe-up hint is marked seen BEFORE the first swap (the release apk is not debuggable: no run-as afterwards; the data survives install -r)
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  local f="$OUT/pr3-l3prefs.xml"
+  adb shell "run-as $PKG cat shared_prefs/com.android.launcher3.prefs.xml" 2>/dev/null | tr -d '\r' > "$f"
+  grep -q '<map' "$f" || printf '<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<map>\n</map>\n' > "$f"
+  sed -i 's#<map />#<map>\n</map>#' "$f"
+  grep -q 'launcher.apps_view_shown' "$f" || sed -i 's#</map>#    <boolean name="launcher.apps_view_shown" value="true" />\n</map>#' "$f"
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat > shared_prefs/com.android.launcher3.prefs.xml'" < "$f"
+}
+pr3adb(){ timeout 600 "$(type -P adb)" "$@"; }   # a full compile can take longer than the scenario's 60 s per adb call
+pr3state(){ adb shell dumpsys package dexopt 2>/dev/null | tr -d '\r' | grep -A8 "\[$PKG\]" | grep -E 'status=' | head -1 | tr -s ' '; }
+pr3files(){ local d i f z; d="$(adb shell pm path "$PKG" | head -1 | cut -d: -f2 | tr -d '\r' | xargs dirname)"
+  for i in x86 x86_64; do for f in base.odex base.vdex base.art; do z=$(adb shell "stat -c %s $d/oat/$i/$f 2>/dev/null" | tr -d '\r'); [ -n "$z" ] && printf '%s/%s=%s ' "$i" "$f" "$z"; done; done; }
+pr3count(){ awk '/^\thot methods:/{s="hot";next} /^\tstartup methods:/{s="st";next} /^\tpost startup methods:/{s="ps";next} /^\tclasses:/{s="cl";next} /^[^\t]/{s=""} /^\t\t/{if(s!="")n[s]++} END{printf "hot=%d startup=%d poststartup=%d classes=%d", n["hot"], n["st"], n["ps"], n["cl"]}' "$1"; }
+pr3size(){ # pr3size <tag> <apk>: what the file holds, exact (host side)
+  info "PR3 size $1: apk file $(stat -c %s "$2") bytes; $(unzip -lv "$2" 2>/dev/null | awk '$8 ~ /^classes[0-9]*\.dex$/ {d+=$1; n++} $8=="resources.arsc" {a=$1} $8 ~ /baseline\.prof$/ {p=$1} END{printf "dex=%d (%d file) arsc=%d baseline.prof=%d", d, n, a, p}'); entries: $(unzip -l "$2" 2>/dev/null | tail -1 | awk '{print $1 " bytes in " $2 " files"}')"
+}
+pr3median(){ printf '%s\n' "$@" | grep -E '^[0-9]+$' | sort -n | awk '{a[NR]=$1} END{if(NR==0) print "?"; else if(NR%2) print a[(NR+1)/2]; else printf "%d\n", (a[NR/2]+a[NR/2+1])/2}'; }
+pr3use(){ # the scripted use that fills the profile and the caches: home, drawer + flings, an app and back, the shade, Recents (same as pr2use)
+  home; sleep 3
+  adb shell input swipe 300 900 300 200 400; sleep 2.5
+  for i in 1 2 3; do adb shell input swipe 300 800 300 200 150; sleep 1; done
+  adb shell input swipe 300 200 300 800 150; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell am start -n com.android.contacts/.activities.PeopleActivity >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3
+  adb shell input swipe 300 2 300 700 250; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 1.5
+  adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 3
+}
+pr3cold(){ # pr3cold <tag>: seven process-cold starts of Home with another app in front (force-stop alone would let the system restart Home by itself); sets PR3_COLD
+  local i t s vals=() runs=""
+  for i in 1 2 3 4 5 6 7; do
+    adb shell am start -n com.android.settings/.Settings >/dev/null 2>&1; sleep 3
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME > "$OUT/pr3-cold-$1-$i.txt" 2>&1
+    t=$(tr -d '\r' < "$OUT/pr3-cold-$1-$i.txt" | grep -m1 TotalTime | grep -o '[0-9]*'); s=$(tr -d '\r' < "$OUT/pr3-cold-$1-$i.txt" | grep -m1 LaunchState | sed 's/.*: *//')
+    vals+=("${t:-?}"); runs="$runs ${t:-?}(${s:-?})"; sleep 4
+  done
+  PR3_COLD="median=$(pr3median "${vals[@]}") ms, runs:$runs"
+}
+pr3cpu(){ # the CPU the (fresh) process has used so far, in clock ticks of 10 ms
+  local p; p=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}')
+  [ -n "$p" ] || { echo "cpu=?"; return; }
+  adb shell "cat /proc/$p/stat" 2>/dev/null | tr -d '\r' | awk '{printf "cpu_ticks=%d (user %d + system %d)", $14+$15, $14, $15}'
+}
+pr3mem(){ # pr3mem <tag>: fresh process, one scripted use, 20 s of quiet, then the PSS split, the CPU ticks and the frame stats; sets PR3_MEM (the whole dumps stay in pr3-meminfo-<tag>.txt, pr3-gfx-<tag>.txt)
+  adb shell am start -n com.android.settings/.Settings >/dev/null 2>&1; sleep 3
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 5
+  rebind; pr3use; sleep 20
+  local f="$OUT/pr3-meminfo-$1.txt" g="$OUT/pr3-gfx-$1.txt"
+  adb shell dumpsys meminfo "$PKG" </dev/null > "$f" 2>&1
+  adb shell dumpsys gfxinfo "$PKG" </dev/null > "$g" 2>&1
+  PR3_MEM="$(sed -nE 's/^ *(Java Heap|Native Heap|Code|Stack|Graphics|Private Other|System|TOTAL( PSS)?): +([0-9]+).*/\1=\3/p' "$f" | tr '\n' ' ') rows: $(sed -nE 's/^ *(\.so mmap|\.jar mmap|\.apk mmap|\.dex mmap|\.oat mmap|\.art mmap|Dalvik Other|Dalvik Heap) +([0-9]+).*/\1=\2/p' "$f" | tr ' ' '_' | tr '\n' ' ') $(pr3cpu); frames: $(grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile' "$g" | tr -s ' ' | tr '\n' ';')"
+}
+pr3nobounce
+pr3size base "$PR3BASE"; pr3size exp "$PR3EXP"
+for pair in "base1:$PR3BASE" "exp:$PR3EXP" "base2:$PR3BASE"; do
+  tag="${pair%%:*}"; apk="${pair#*:}"
+  adb install -r -d "$apk" > "$OUT/pr3-install-$tag.txt" 2>&1
+  info "PR3 $tag install: $(tr -d '\r' < "$OUT/pr3-install-$tag.txt" | tr '\n' ' ' | cut -c1-100); debuggable flag lines: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -c 'DEBUGGABLE') (0 = good)"
+  grep -q Success "$OUT/pr3-install-$tag.txt" || continue
+  ensurehome; rebind; sleep 3
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1
+  info "PR3 $tag start state: $(pr3state); files: $(pr3files)"
+  pr3use; sleep 25   # ProfileInstaller writes the profile about 5 s after the first start of a new version
+  adb shell cmd package dump-profiles "$PKG" > "$OUT/pr3-dump-$tag.txt" 2>&1; sleep 2
+  adb shell "cat /data/misc/profman/$PKG-primary.prof.txt" 2>/dev/null | tr -d '\r' > "$OUT/pr3-profile-$tag.txt"
+  info "PR3 $tag profile after first start + use: $(wc -l < "$OUT/pr3-profile-$tag.txt") lines, $(pr3count "$OUT/pr3-profile-$tag.txt")"
+  for st in verify speed-profile; do
+    pr3adb shell cmd package compile -m "$st" -f "$PKG" > "$OUT/pr3-compile-$tag-$st.txt" 2>&1
+    pr3cold "$tag-$st"; pr3mem "$tag-$st"
+    info "PR3 RESULT $tag $st: cold $PR3_COLD | mem(KB) $PR3_MEM | $(pr3state); files: $(pr3files)"
+  done
+done
+# the debug apk back (debuggable, as every other section expects it)
+adb install -r -d "$APK" > "$OUT/pr3-restore.txt" 2>&1
+info "PR3 restore of the debug apk: $(tr -d '\r' < "$OUT/pr3-restore.txt" | tr '\n' ' ' | cut -c1-100)"
+ensurehome; setmode custom; rebind
+fi
+grep -E 'INFO  PR3 ' "$OUT/results.txt" > "$OUT/pr-summary3.txt"
+setmode custom; home
+fi # section pr3
+
 if want last; then # section last
 beat "before LAST STEP"
 # the step needs the UNLOCKED custom home (v0.8.13 gate: after `fp` it started on the lock screen and the stock menu was open over the PIN pad, no card): unlock first, whatever ran before
