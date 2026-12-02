@@ -11,6 +11,8 @@ plugins {
 //   r8s  = R8 shrink only (no renaming, no optimising) + resource shrinking     r8f = R8 full (shrink + optimise + rename) + resource shrinking
 //   loc  = only the English and Spanish translations (the second tablet is Spanish)
 //   dbg  = the release build gets android:debuggable="true" from a manifest overlay, ONLY so the emulator scenario can drive the minified code (never ship it)
+//   aosp = with r8s / r8f also use the AOSP Launcher3 keep rules (launcher3/proguard.flags: property animators by name, fragment constructors, ResourceBasedOverride, no renaming of com.android.launcher3.**).
+//          r8f WITHOUT aosp is the stress test (everything renamed); r8f,aosp is the candidate that could ship.
 val exp: Set<String> = ((findProperty("exp") as String?) ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 val expR8 = "r8s" in exp || "r8f" in exp
 
@@ -53,6 +55,7 @@ android {
             isShrinkResources = expR8
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (expR8) proguardFiles("proguard-exp.pro")
+            if (expR8 && "aosp" in exp) proguardFiles("../launcher3/proguard.flags")
             if ("r8s" in exp) proguardFiles("proguard-exp-shrinkonly.pro")
             signingConfigs.findByName("sideload")?.let { signingConfig = it }
         }
@@ -65,6 +68,7 @@ android {
                 isMinifyEnabled = true
                 isShrinkResources = true
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-exp.pro")
+                if ("aosp" in exp) proguardFiles("../launcher3/proguard.flags")
                 if ("r8s" in exp) proguardFiles("proguard-exp-shrinkonly.pro")
             }
         }
