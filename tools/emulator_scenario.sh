@@ -89,6 +89,8 @@ rx_report(){ # DE2: after a run on an EXPERIMENTAL build (workflow input exp): w
   info "RX report (exp='${EXP:-}'): crash buffer $(wc -l < "$OUT/pr-rx-crash.txt") lines, crashes of $PKG: ${n:-0}; kinds: $(grep -oE '[A-Za-z0-9_.$]+(Exception|Error)' "$OUT/pr-rx-crash.txt" | sort | uniq -c | sort -rn | head -4 | tr -s ' ' | tr '\n' ';' | cut -c1-200)"
   awk -v pkg="$PKG" 'function flush(  i){ if (keep && shown<2) { for (i=1;i<=nb;i++) print buf[i]; shown++ } nb=0; keep=0 } /FATAL EXCEPTION/{ flush() } { buf[++nb]=$0; if (index($0,"Process: " pkg ",")) keep=1 } END{ flush() }' "$OUT/pr-rx-crash.txt" \
     | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ +[A-Z] //' | head -40 | cut -c1-230 | while IFS= read -r l; do info "RX trace: $l"; done
+  # crashes of OTHER processes (the stock Settings, SystemUI ...) are not ours, but a build experiment must show them too: one line per process and exception
+  grep -E 'Process: |Exception|Error' "$OUT/pr-rx-crash.txt" | grep -v "^.*	at " | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ +[A-Z] //' | grep -v "Process: $PKG," | head -14 | cut -c1-230 | while IFS= read -r l; do info "RX other: $l"; done
 }
 info "sections: ${SECTIONS:-ALL}"
 # helpers that more than one section uses (hoisted here so a section-only run has them)
