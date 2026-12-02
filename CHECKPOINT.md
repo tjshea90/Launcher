@@ -1,21 +1,23 @@
-# CHECKPOINT 1790 — read me first, then TASKS.md
+# CHECKPOINT 1791 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T06:49:55Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-6258bab3-87op10` · **builds on:** `dd96c630` (this checkpoint is the commit after it)
+**Written:** 2026-12-02T07:14:33Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-6258bab3-87op10` · **builds on:** `1656ae2d` (this checkpoint is the commit after it)
 
 ## Just done
-DE2g pr4 v2: first pr4 runs 860 862 (0 launcher ticks idle, service-OFF was never off: adb shell settings put ... "" loses the empty arg = 'Bad arguments', so ON/OFF pairs are really ON/ON = a noise floor: launcher +-0.5 ticks, system_server -7..-2 %, settings +-2 %, device busy +-1 %); run 861: our process burned ~1 core (2994 ticks in 30 s idle, 770 in a 9 s scroll) then died in a native crash of the ART Profile Saver thread (deflateEnd/free, same emulator crash family) - thread breakdown was empty (parse bug) so the spinner is unknown. v2 uses settings delete + a bound check and DA1's comm|stat dumps with trace_top.py --cpu per window
+DE2 DONE 07:20Z: all experiments finished and written (research file BOTTOM LINE + Steps 1-6, LESSONS DE2 section, TASKS DE2a-DE2h ticked). Heartbeat trig_01LWsGPjr9Tb2q48ZDYWfasZ DELETED (none armed now). Findings: no lever speeds up cold start or lowers CPU; R8 r8f,aosp = APK -65 % odex -19 % reclaimable RAM -2..-4 MB only; trim/loc nothing; accessibility service costs 0.24 % + 0.4 % of a core while scrolling, 0.07 % idle. Gate flakes (AA1 pf,im; reset2 legacy alone; startup Clock after native crash) fail on the control too. Tj re-sent his DE2 message 07:12Z (INBOX) = DE2h, answered in the reply
 
 ## Do this next
-dispatch pr4 v2 five times (sections pr4 / pr4,rx / rx,pr4 / pr4,pr4 / rx,pr4,rx, exp empty), then read the INFO PR4 RESULT / THREADS / service lines of each; look for any window with launcher >50 ticks and name its thread; compare ON vs OFF only if 'service off: services bound=0'
+send Tj the DE2 answer (in the reply of this turn, PROVEN vs ONLY REASONED, recommend shipping nothing); then only items that wait on Tj remain: DE1c (compile card), DA1f (fresh tablet report), DD1 (Spanish check of v0.9.23), DC1 (second tablet), DB1d/DB1e/DB2f; no heartbeat to arm unless a new job starts
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  633aaf7f ckpt 1790: DE2g pr4 v2: first pr4 runs 860 862 (0 launcher ticks idle, service-OFF was 
   a43861c3 ckpt 1789: DE2 06:45Z: 856 (n6,x,ka,se,lq,rt,pf,im r8f,aosp) 110 PASS 1 FAIL = AA1 'sec
   d6987d1c ckpt 1788: DE2g: scenario section pr4 (accessibility service ON/OFF/ON/OFF while the sy
   e4f1b369 ckpt 1787: DE2 06:20Z: 853 (base,legacy,ss,gear r8f,aosp) 119 PASS 1 FAIL = 'startup: C
@@ -25,8 +27,7 @@ dispatch pr4 v2 five times (sections pr4 / pr4,rx / rx,pr4 / pr4,pr4 / rx,pr4,rx
   d752ebbd ckpt 1783: DE2 05:41Z: Fragment InstantiationException in the crash buffer = the STOCK 
   3dd17cba ckpt 1782: DE2d 05:27Z all on branch ccr-6258bab3-87op10 (emulator.yml): EXTENDED R8 ga
   a1a17c4a ckpt 1781: DE2: CORE GATE ON FULL R8 + AOSP RULES GREEN: runs 839 (o,rb,last) 27 PASS 0
-  40804b42 ckpt 1780: DE2: research file Step 3 written (pr3 results so far); pr3 repeats queued 0
 ```
 
-(1 automatic checkpoint(s) since the last deliberate one — the
+(5 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
