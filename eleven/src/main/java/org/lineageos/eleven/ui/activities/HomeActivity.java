@@ -180,6 +180,13 @@ public class HomeActivity extends SlidingPanelActivity implements
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
 
+        // MODIFIED for the Launcher (DJ1a): no screen yet (waiting for the storage permission).
+        // Remember the intent: init() reads getIntent() when the answer comes.
+        if (!isUiReady()) {
+            setIntent(intent);
+            return;
+        }
+
         // parse intent to ascertain whether the intent is inter UI communication
         boolean intentHandled = parseIntentForFragment(intent);
         // since this activity is marked 'singleTop' (launch mode), an existing activity instance

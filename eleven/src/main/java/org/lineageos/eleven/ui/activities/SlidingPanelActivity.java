@@ -188,9 +188,13 @@ public abstract class SlidingPanelActivity extends BaseActivity {
         super.onResume();
 
         // recreate activity if blur preference has changed to apply changes
-        final boolean useBlur = PreferenceUtils.getInstance(this).getUseBlur();
-        if (mUseBlur != useBlur) {
-            recreate();
+        // (MODIFIED for the Launcher, DJ1a: not before init() has read the preference: while the
+        // storage permission question is open mUseBlur is still its default)
+        if (isUiReady()) {
+            final boolean useBlur = PreferenceUtils.getInstance(this).getUseBlur();
+            if (mUseBlur != useBlur) {
+                recreate();
+            }
         }
     }
 
@@ -198,6 +202,9 @@ public abstract class SlidingPanelActivity extends BaseActivity {
     public void onBackPressed() {
         Panel panel = getCurrentPanel();
         switch (panel) {
+            case None:
+                // MODIFIED for the Launcher (DJ1a): no screen yet (waiting for the storage
+                // permission): nothing to slide, just leave
             case Browse:
                 super.onBackPressed();
                 break;
