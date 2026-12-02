@@ -139,12 +139,18 @@ public class PlaylistFlowTest {
         FakeMediaProvider.MEMBERS.add(new Object[]{22L, "Song B", "Artist 2", 6L, "Album Y", 240000L, 2021});
         try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(openPlaylistIntent(7L, "Road trip"))) {
             sc.onActivity(a -> assertTrue(a.getTopFragment() instanceof PlaylistDetailFragment));
-            org.robolectric.shadows.ShadowLooper.idleMainLooper();
-            sc.onActivity(a -> {
-                final android.widget.TextView n = a.findViewById(R.id.number_of_songs_text);
-                assertNotNull(n);
-                assertEquals("2 songs", n.getText().toString());
-            });
+            final String[] seen = {""};
+            final long deadline = System.currentTimeMillis() + 8000;
+            while (System.currentTimeMillis() < deadline && !"2 songs".equals(seen[0])) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper();   // the loader runs on a background thread and posts back to the main looper
+                sc.onActivity(a -> {
+                    final android.widget.TextView n = a.findViewById(R.id.number_of_songs_text);
+                    assertNotNull(n);
+                    seen[0] = n.getText().toString();
+                });
+                try { Thread.sleep(50); } catch (InterruptedException e) { break; }
+            }
+            assertEquals("2 songs", seen[0]);
         }
     }
 
