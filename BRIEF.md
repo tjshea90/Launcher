@@ -16,7 +16,7 @@ will be building an Android 10 go launcher apk." The feature list is not written
 | Toolchain (pinned, copied from Mirage where it is proven) | AGP 8.13.2, Kotlin 2.3.10, Gradle 8.14.3, JDK 17 target (CI runs 21) | Do not "upgrade" because a dependency demands a newer compileSdk/AGP; lint's version checks are off on purpose. |
 | Building | GitHub Actions (`android.yml`); this container only runs tests/lint/debug | Tj's rule on all repos. |
 | Signing | Not created yet. `app/sideload.jks` is gitignored; builds sign with it only when present | See Keystore. Without the CI secret a build is a **preview** (debug-signed artifact). |
-| Branches | Work on the assigned branch; `tools/MIRROR_MAIN` = `off` | Turn on only on Tj's word. |
+| Branches | Work on the assigned branch; `tools/MIRROR_MAIN` = **`on`** (Tj approved 2026-11-02; corrected 2026-12-02, this row said `off`) | Every push also fast-forwards `origin/main`. NEVER switch it off without writing why in TASKS.md and switching it back on in the same session (CLAUDE.md "Branches"). |
 
 ## The device and the plan (2026-11-02 second message — full spec in TASKS.md L1-L11, design in `research/DESIGN_2026-11-02.md`)
 Target = Alps 711 `tb8168p1_bsp` tablet, MT8168B, 32-bit, Android 10 Go, locked bootloader, stock launcher Quickstep v10, 600x1024, 1.3 GB free.
