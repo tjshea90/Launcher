@@ -103,9 +103,12 @@ public class PlaylistDetailFragment extends DetailFragment implements
     @Override
     protected void onViewCreated() {
         super.onViewCreated();
-        LoaderManager.getInstance(this).initLoader(0, getArguments(), this);
         setupHero();
         setupSongList();
+        // MODIFIED for the Launcher (TASKS DH1, Tj 2026-12-02: the music app crashed every time he opened a playlist). The loader MUST start after the views exist:
+        // androidx.loader's initLoader calls onCreateLoader() right away, and onCreateLoader() uses mLoadingEmptyContainer, which setupSongList() fills in. Upstream started
+        // it first, so opening any playlist ended in a NullPointerException. AlbumDetailFragment and ArtistDetailFragment already use this order.
+        LoaderManager.getInstance(this).initLoader(0, getArguments(), this);
     }
 
     private void lookupName() {
@@ -255,7 +258,9 @@ public class PlaylistDetailFragment extends DetailFragment implements
     @NonNull
     @Override
     public Loader<List<Song>> onCreateLoader(int i, Bundle bundle) {
-        mLoadingEmptyContainer.showLoading();
+        if (mLoadingEmptyContainer != null) {
+            mLoadingEmptyContainer.showLoading();
+        }
 
         return new PlaylistSongLoader(getActivity(), mPlaylistId);
     }
