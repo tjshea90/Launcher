@@ -1971,3 +1971,34 @@
 > - **Playlist names with an apostrophe:** these broke the database lookup, and that is fixed. A playlist the system refuses to update now shows a short message instead of crashing.
 > - **Making a playlist:** I could not find a separate crash in this flow, and I could not test it on a real Android 10 tablet here. If it still crashes after you install Music 402, send me the crash trace from the tablet report or logcat.
 <!-- sha:8bcf79dc0cf1 -->
+
+## 2026-12-02T22:35:57Z
+> Tj, Music v0.9.26 is released and has the fix for the crash on first open. It also includes the playlist fix from v0.9.25. I couldn't run it on a tablet, so I haven't seen the crash fixed on a real device.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.26
+>
+> Install `Eleven-v0.9.26.apk` from that page. Nothing in the launcher's code changed. Only its two version lines moved (code 65, "0.9.26"), because the Music file is named after the launcher version.
+>
+> **What changed with GitHub builds:** this session had no GitHub build tool, which earlier sessions had. The only route was the `gh` command, and the permission check blocked my first attempt before you had said anything. It worked as soon as you wrote that builds were always allowed. I put the working commands and your standing permission into `CLAUDE.md`. If a later session gets blocked again, it will show you the exact permission rule to add instead of working around it.
+>
+> **Why Music crashed the first time you opened it:**
+> - On a new install the app has no storage permission yet. It asks, and it skips building its screens until you answer.
+> - It still connected to the playback service and ran its resume step, which touched screens that didn't exist, so it crashed. The second time the permission is already granted, so it worked.
+> - Now it connects only once the screens exist. I reproduced the crash first in a test: six of seven first-start tests failed on the old code and all pass now.
+>
+> **Other problems I found and fixed in Music:**
+> - If the permission dialog was interrupted (for example by rotating the screen), the app treated that as "granted" and then crashed.
+> - The "Shake to play" switch crashed if the playback service wasn't connected yet.
+> - The playback service could crash when started without permission, and on out-of-range queue positions. "Shuffle all" on an empty library had the same kind of crash.
+>
+> **How I checked:**
+> - I ran the real Music screens and the real playback service in tests with a fake library: every tab, artist and album pages, the smart playlists, settings, now-playing and queue, every sort menu, and every entry of the row menus (play, add to queue, add to playlist, ringtone, delete, rename and so on). That's 81 tests, all passing together.
+> - The real Android 10 emulator run of the Music section passed 29 of 29. It found no album art anywhere, and I didn't touch any album-art code.
+>
+> **What I could not check:**
+> - Real audio output, since the tests use a fake player.
+> - The real system permission dialog on your tablet.
+> - The playlist fix from v0.9.25: I found no separate crash when making a playlist and couldn't test it on a real Android 10 media provider.
+>
+> If anything in Music still crashes after you install v0.9.26, send me the crash trace from the tablet report and I'll fix it from that.
+<!-- sha:670ca6bd0880 -->
