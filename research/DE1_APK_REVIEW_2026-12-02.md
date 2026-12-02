@@ -3,7 +3,7 @@
 **Source:** Tj uploaded `Launcher_V0922_Claude_Code_Review.md` (244 lines): a static audit of the **v0.9.22 APK** by another tool. It never saw the source, so every claim was
 checked against the code, `BRIEF.md`, `TASKS.md` and the earlier perf passes before it was judged. The file itself is NOT in the repo (upload folder only; Tj can resend it).
 **Tj's ask (verbatim):** "Tell me if anything is worth implementing. Keep in mind it only looked at the apk and not source code".
-**Verdict in one line: NO product change is worth making from it.** Most of it repeats ground the six earlier speed / RAM / CPU passes (BY1, CA1, CG1, CW1, CX1, CY1, DA1) already covered
+**Verdict in one line (CORRECTED 2026-12-02 after Tj asked "So none of the report can help the launcher?"; the first version said "nothing", too flat): nothing in it makes the launcher faster or lighter on RAM on the tablet, a few size-only trims are possible, and one lever (R8) was never measured: see "Second look" at the end.** Most of it repeats ground the six earlier speed / RAM / CPU passes (BY1, CA1, CG1, CW1, CX1, CY1, DA1) already covered
 and measured; the rest is wrong in ways only the source shows. Two small leftovers: the stale BRIEF.md R8 row (fixed 2026-12-02) and an optional guide choice (C4, Tj's call).
 **Honesty note:** the DA1 numbers quoted below were measured on the CI EMULATOR (x86, API 29, release APK), not on Tj's tablet. The tablet figures (PSS split, compile state) wait on a fresh tablet
 report (TASKS DA1f); the newest report in `research/tablet/` is still v0.9.1.
