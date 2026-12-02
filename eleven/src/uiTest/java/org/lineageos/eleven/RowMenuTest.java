@@ -79,10 +79,20 @@ public class RowMenuTest {
         }
     }
 
-    private static View firstMenuButton(View v) {
-        final View b = v.findViewById(R.id.popup_menu_button);
-        if (b != null) return b;
-        return null;
+    private static void buttons(View v, List<View> out) {
+        if (v.getId() == R.id.popup_menu_button) out.add(v);
+        if (v instanceof ViewGroup) {
+            final ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) buttons(g.getChildAt(i), out);
+        }
+    }
+
+    /** The first row's button, or the LAST one's (the Playlists tab lists the smart playlists first: their menu is short). */
+    private static View menuButton(View v, boolean last) {
+        final List<View> all = new ArrayList<>();
+        buttons(v, all);
+        if (all.isEmpty()) return null;
+        return last ? all.get(all.size() - 1) : all.get(0);
     }
 
     private static ListView findList(View v) {
@@ -121,6 +131,10 @@ public class RowMenuTest {
     }
 
     private void everyEntry(Class<?> fragmentClass, int pageIdx, String... mustLog) throws Exception {
+        everyEntry(fragmentClass, pageIdx, false, mustLog);
+    }
+
+    private void everyEntry(Class<?> fragmentClass, int pageIdx, boolean lastRow, String... mustLog) throws Exception {
         final int[] entries = {0};
         final ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(mApp, HomeActivity.class));
         try {
@@ -137,7 +151,7 @@ public class RowMenuTest {
                         final Fragment f = tab(a, fragmentClass);
                         assertNotNull("tab fragment " + fragmentClass.getSimpleName(), f);
                         layoutAll(f.getView());
-                        final View btn = firstMenuButton(f.getView());
+                        final View btn = menuButton(f.getView(), lastRow);
                         assertNotNull("a row with an overflow button in " + fragmentClass.getSimpleName(), btn);
                         btn.performClick();
                         ShadowLooper.idleMainLooper();
@@ -212,6 +226,6 @@ public class RowMenuTest {
 
     @Test
     public void playlistRowMenuEntriesWork() throws Exception {
-        everyEntry(org.lineageos.eleven.ui.fragments.PlaylistFragment.class, 3, "delete ", "update ");
+        everyEntry(org.lineageos.eleven.ui.fragments.PlaylistFragment.class, 3, true, "delete ", "update ");
     }
 }
