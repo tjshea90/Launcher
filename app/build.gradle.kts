@@ -4,6 +4,15 @@ plugins {
     id("com.google.protobuf")
 }
 
+// DE2 (Tj, 2026-12-02: "try it in the emulator and see if it helps"): EXPERIMENT SWITCHES for MEASURING, never defaults.
+// `-Pexp=trim,r8s` (or the env var ORG_GRADLE_PROJECT_exp, which emulator.yml's `exp` input sets) turns them on. With NO property
+// the build is exactly what it was: tools/MIRROR_MAIN is on, so a changed default would be on `main` within seconds. Results: research/DE2_*.md.
+//   trim = no kotlinx-coroutines (they arrive via androidx.lifecycle-common 2.6.2; nothing of ours uses them) + packaging leftovers out
+//   r8s  = R8 shrink only (no renaming, no optimising) + resource shrinking     r8f = R8 full (shrink + optimise + rename) + resource shrinking
+//   loc  = only the English and Spanish translations (the second tablet is Spanish)
+val exp: Set<String> = ((findProperty("exp") as String?) ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+val expR8 = "r8s" in exp || "r8f" in exp
+
 android {
     // Resource namespace stays com.android.launcher3 (the AOSP code imports com.android.launcher3.R);
     // the installed package is com.tj.launcher (applicationId below), so it can sit beside the stock launcher.
