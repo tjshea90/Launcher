@@ -553,7 +553,11 @@ public class MusicPlaybackService extends Service
     public IBinder onBind(final Intent intent) {
         if (D) Log.d(TAG, "Service bound, intent = " + intent);
         mIsBound = true;
-        return mBinder;
+        // MODIFIED for the Launcher (TASKS DJ1b): without the storage permission onCreate() stopped
+        // early and left the player, the stores and the handler null. A binder to that half-built
+        // service would throw on every call, so there is none; the screen binds again once it has
+        // the permission.
+        return mReadGranted ? mBinder : null;
     }
 
     @Override
@@ -802,6 +806,13 @@ public class MusicPlaybackService extends Service
     public int onStartCommand(final Intent intent, final int flags, final int startId) {
         if (D) Log.d(TAG, "Got new intent " + intent + ", startId = " + startId);
         mServiceStartId = startId;
+
+        // MODIFIED for the Launcher (TASKS DJ1b): no storage permission yet (fresh install): the
+        // service never finished onCreate(), so there is nothing to command. Let it go.
+        if (!mReadGranted) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
 
         if (intent != null) {
             final String action = intent.getAction();
@@ -2751,6 +2762,11 @@ public class MusicPlaybackService extends Service
      */
     public void setQueuePosition(final int index) {
         synchronized (this) {
+            // MODIFIED for the Launcher (TASKS DJ1b): a stale tap (the queue changed under the
+            // finger) must not index past the list
+            if (index < 0 || index >= mPlaylist.size()) {
+                return;
+            }
             stop(false);
             mPlayPos = index;
             openCurrentAndNext();
