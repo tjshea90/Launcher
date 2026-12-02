@@ -83,6 +83,13 @@ if [ "$UNIFIED" = 1 ]; then adb shell settings put global tj_unified_launcher 1 
 _SEC=""; _SECT0=0
 _sectime(){ local n; n=$(date +%s); [ -n "$_SEC" ] && info "TIME $_SEC $((n-_SECT0)) s"; _SEC="$1"; _SECT0=$n; }
 want(){ local r=1; if [ -z "$SECTIONS" ]; then r=0; else case ",$SECTIONS," in *",$1,"*) r=0;; esac; fi; [ "$r" -eq 0 ] && _sectime "$1"; return "$r"; }
+rx_report(){ # DE2: after a run on an EXPERIMENTAL build (workflow input exp): what crashed in our process? INFO lines here; the whole crash buffer stays in pr-rx-crash.txt (ci-shots with shots=true). R8 names are renamed: retrace with a local build of the same switches.
+  adb logcat -d -b crash > "$OUT/pr-rx-crash.txt" 2>&1
+  local n; n=$(grep -c "Process: $PKG," "$OUT/pr-rx-crash.txt")
+  info "RX report (exp='${EXP:-}'): crash buffer $(wc -l < "$OUT/pr-rx-crash.txt") lines, crashes of $PKG: ${n:-0}; kinds: $(grep -oE '[A-Za-z0-9_.$]+(Exception|Error)' "$OUT/pr-rx-crash.txt" | sort | uniq -c | sort -rn | head -4 | tr -s ' ' | tr '\n' ';' | cut -c1-200)"
+  awk -v pkg="$PKG" 'function flush(  i){ if (keep && shown<2) { for (i=1;i<=nb;i++) print buf[i]; shown++ } nb=0; keep=0 } /FATAL EXCEPTION/{ flush() } { buf[++nb]=$0; if (index($0,"Process: " pkg ",")) keep=1 } END{ flush() }' "$OUT/pr-rx-crash.txt" \
+    | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ +[A-Z] //' | head -40 | cut -c1-230 | while IFS= read -r l; do info "RX trace: $l"; done
+}
 info "sections: ${SECTIONS:-ALL}"
 # helpers that more than one section uses (hoisted here so a section-only run has them)
 # pa* (sections pa and pt): the automatic-calibration test features, the lock screen, the stored-crop status, the pixel compare
@@ -6739,6 +6746,16 @@ grep -E 'INFO  PR3 ' "$OUT/results.txt" > "$OUT/pr-summary3.txt"
 setmode custom; home
 fi # section pr3
 
+if want rx; then # section rx
+# ---- DE2: does the EXPERIMENTAL build (workflow input exp, e.g. r8f) START at all, and if not, why? About a minute, zero checks: the home start, then the crash report.
+beat "before RX"
+adb logcat -b crash -c >/dev/null 2>&1
+ensurehome; setmode custom; rebind
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME > "$OUT/rx-start.txt" 2>&1
+sleep 8
+info "RX start: $(tr -d '\r' < "$OUT/rx-start.txt" | tr '\n' ' ' | cut -c1-160); resumed: $(resumed | tr -s ' ' | cut -c1-120)"
+fi # section rx
+
 if want last; then # section last
 beat "before LAST STEP"
 # the step needs the UNLOCKED custom home (v0.8.13 gate: after `fp` it started on the lock screen and the stock menu was open over the PIN pad, no card): unlock first, whatever ran before
@@ -6766,6 +6783,7 @@ info "LAST card log tail: $(grep -iE 'card|press|menu' "$OUT/tja11y-full.txt" 2>
 check "card's Restart pressed the real Restart button" grep -q "press 'Restart' -> true" "$OUT/press-restart.txt"
 fi # section last
 _sectime END   # the last section's time
+[ -n "${EXP:-}" ] && rx_report   # DE2: a run on an experimental build says what crashed
 echo "failed checks: $FAILS" | tee -a "$OUT/results.txt"
 ls -la "$OUT"
 exit "$FAILS"
