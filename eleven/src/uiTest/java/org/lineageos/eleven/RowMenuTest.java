@@ -120,7 +120,7 @@ public class RowMenuTest {
         return null;
     }
 
-    private void everyEntry(Class<?> fragmentClass, int pageIdx) throws Exception {
+    private void everyEntry(Class<?> fragmentClass, int pageIdx, String... mustLog) throws Exception {
         final int[] entries = {0};
         final ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(mApp, HomeActivity.class));
         try {
@@ -178,6 +178,10 @@ public class RowMenuTest {
             sc.close();
         }
         assertTrue("entries chosen: " + entries[0], entries[0] >= 2);
+        final String log = String.join("\n", FakeMediaProvider.LOG);
+        for (String must : mustLog) {
+            assertTrue("the provider saw '" + must + "' (an entry really ran); it saw: " + log.substring(0, Math.min(log.length(), 1500)), log.contains(must));
+        }
     }
 
     private static void dismissDialogs(Fragment f) {
@@ -193,21 +197,21 @@ public class RowMenuTest {
 
     @Test
     public void artistRowMenuEntriesWork() throws Exception {
-        everyEntry(org.lineageos.eleven.ui.fragments.ArtistFragment.class, 0);
+        everyEntry(org.lineageos.eleven.ui.fragments.ArtistFragment.class, 0, "delete ");
     }
 
     @Test
     public void albumRowMenuEntriesWork() throws Exception {
-        everyEntry(org.lineageos.eleven.ui.fragments.AlbumFragment.class, 1);
+        everyEntry(org.lineageos.eleven.ui.fragments.AlbumFragment.class, 1, "delete ");
     }
 
     @Test
     public void songRowMenuEntriesWork() throws Exception {
-        everyEntry(org.lineageos.eleven.ui.fragments.SongFragment.class, 2);
+        everyEntry(org.lineageos.eleven.ui.fragments.SongFragment.class, 2, "delete ", "update ");
     }
 
     @Test
     public void playlistRowMenuEntriesWork() throws Exception {
-        everyEntry(org.lineageos.eleven.ui.fragments.PlaylistFragment.class, 3);
+        everyEntry(org.lineageos.eleven.ui.fragments.PlaylistFragment.class, 3, "delete ", "update ");
     }
 }
