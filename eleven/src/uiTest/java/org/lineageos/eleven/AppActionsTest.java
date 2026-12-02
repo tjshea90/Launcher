@@ -81,8 +81,17 @@ public class AppActionsTest {
         final MenuBuilder menu = new MenuBuilder(c);
         new MenuInflater(c).inflate(menuRes, menu);
         final List<MenuItem> out = new ArrayList<>();
-        for (int i = 0; i < menu.size(); i++) out.add(menu.getItem(i));
+        flatten(menu, out);
         return out;
+    }
+
+    /** The sort entries sit in a sub menu: collect every leaf. */
+    private static void flatten(android.view.Menu menu, List<MenuItem> out) {
+        for (int i = 0; i < menu.size(); i++) {
+            final MenuItem it = menu.getItem(i);
+            if (it.hasSubMenu()) flatten(it.getSubMenu(), out);
+            else out.add(it);
+        }
     }
 
     private static void recyclers(View v, List<RecyclerView> out) {

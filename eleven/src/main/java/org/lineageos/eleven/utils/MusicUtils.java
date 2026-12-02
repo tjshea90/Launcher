@@ -1480,6 +1480,10 @@ public final class MusicUtils {
      */
     public static void clearQueue() {
         IElevenService service = getService();
+        // MODIFIED for the Launcher (TASKS DJ1b): no service connected yet = nothing to clear
+        if (service == null) {
+            return;
+        }
         try {
             service.removeTracks(0, Integer.MAX_VALUE);
         } catch (final RemoteException exc) {
