@@ -2,6 +2,7 @@ package org.lineageos.eleven;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
 import android.app.Application;
@@ -48,6 +49,14 @@ public class SettingsTest {
         return null;
     }
 
+    private static void collect(androidx.preference.PreferenceGroup g, java.util.List<TwoStatePreference> out) {
+        for (int i = 0; i < g.getPreferenceCount(); i++) {
+            final Preference p = g.getPreference(i);
+            if (p instanceof androidx.preference.PreferenceGroup) collect((androidx.preference.PreferenceGroup) p, out);
+            else if (p instanceof TwoStatePreference) out.add((TwoStatePreference) p);
+        }
+    }
+
     /** Every switch on the screen is turned on, off and on again. */
     @Test
     public void everySwitchCanBeToggled() {
@@ -56,14 +65,13 @@ public class SettingsTest {
             sc.onActivity(a -> {
                 final PreferenceFragmentCompat f = fragment(a);
                 assertNotNull("settings fragment", f);
-                final int n = f.getPreferenceScreen().getPreferenceCount();
+                final java.util.List<TwoStatePreference> switches = new java.util.ArrayList<>();
+                collect(f.getPreferenceScreen(), switches);
+                assertTrue("the screen has switches: " + switches.size(), switches.size() >= 3);
                 for (int round = 0; round < 3; round++) {
-                    for (int i = 0; i < n; i++) {
-                        final Preference p = f.getPreferenceScreen().getPreference(i);
-                        if (p instanceof TwoStatePreference) {
-                            p.performClick();
-                            ShadowLooper.idleMainLooper();
-                        }
+                    for (TwoStatePreference p : switches) {
+                        p.performClick();
+                        ShadowLooper.idleMainLooper();
                     }
                 }
                 assertFalse(a.isFinishing());
@@ -75,10 +83,10 @@ public class SettingsTest {
     @Test
     public void shakeSwitchWithoutAServiceDoesNotCrash() {
         try (ActivityScenario<SettingsActivity> sc = ActivityScenario.launch(new Intent(mApp, SettingsActivity.class))) {
-            sc.onActivity(a -> PreferenceUtils.getInstance(a).setShakeToPlay(true));
-            ShadowLooper.idleMainLooper();
-            sc.onActivity(a -> PreferenceUtils.getInstance(a).setShakeToPlay(false));
-            ShadowLooper.idleMainLooper();
+            for (int i = 0; i < 2; i++) {
+                sc.onActivity(a -> fragment(a).findPreference(PreferenceUtils.SHAKE_TO_PLAY).performClick());
+                ShadowLooper.idleMainLooper();
+            }
             sc.onActivity(a -> assertFalse(a.isFinishing()));
         }
     }
