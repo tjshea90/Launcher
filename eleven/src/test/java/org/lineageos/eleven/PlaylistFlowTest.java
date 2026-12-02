@@ -23,6 +23,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lineageos.eleven.menu.CreateNewPlaylist;
+import org.lineageos.eleven.menu.RenamePlaylist;
 import org.lineageos.eleven.ui.activities.HomeActivity;
 import org.lineageos.eleven.ui.fragments.PlaylistDetailFragment;
 import org.robolectric.Robolectric;
@@ -195,5 +196,83 @@ public class PlaylistFlowTest {
             }
         }
         return null;
+    }
+
+    private static void typeAndSave(HomeActivity a, String text) {
+        final AlertDialog d = dialogOf(a, "CreatePlaylist");
+        final CreateNewPlaylist f = (CreateNewPlaylist) a.getSupportFragmentManager().findFragmentByTag("CreatePlaylist");
+        final EditText box = findEdit(d.getWindow().getDecorView());
+        box.setText(text);
+        f.afterTextChanged(box.getText());
+        d.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+    }
+
+    /** A playlist called "Tj's mix": upstream pasted the name into the SQL, so the apostrophe broke the statement. */
+    @Test
+    public void aNameWithAnApostropheCanBeSaved() {
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> CreateNewPlaylist.getInstance(new long[]{11L})
+                    .show(a.getSupportFragmentManager(), "CreatePlaylist"));
+            sc.onActivity(a -> typeAndSave(a, "Tj's mix"));
+        }
+        assertEquals(FakeMediaProvider.LOG.toString(), 1, FakeMediaProvider.PLAYLISTS.size());
+        assertEquals("Tj's mix", FakeMediaProvider.PLAYLISTS.get(0)[1]);
+        assertEquals(1, FakeMediaProvider.bulkInserted);
+    }
+
+    /** The provider refuses to create the playlist (permission, full storage): a message, not a crash. */
+    @Test
+    public void aProviderThatRefusesTheNewPlaylistDoesNotCrashTheApp() {
+        FakeMediaProvider.throwOnInsert = true;
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> CreateNewPlaylist.getInstance(new long[]{11L, 12L})
+                    .show(a.getSupportFragmentManager(), "CreatePlaylist"));
+            sc.onActivity(a -> typeAndSave(a, "Mix"));
+            sc.onActivity(a -> assertNotNull(a.getTopFragment()));   // still alive
+        }
+        assertEquals(0, FakeMediaProvider.PLAYLISTS.size());
+        assertEquals("no tracks go to a playlist that was never made: " + FakeMediaProvider.LOG, 0, FakeMediaProvider.bulkInserted);
+    }
+
+    /** The playlist exists but the provider refuses its members (a song it will not let this app change). */
+    @Test
+    public void aProviderThatRefusesTheTracksDoesNotCrashTheApp() {
+        FakeMediaProvider.throwOnBulkInsert = true;
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> CreateNewPlaylist.getInstance(new long[]{11L, 12L})
+                    .show(a.getSupportFragmentManager(), "CreatePlaylist"));
+            sc.onActivity(a -> typeAndSave(a, "Mix"));
+            sc.onActivity(a -> assertNotNull(a.getTopFragment()));
+        }
+        assertEquals(1, FakeMediaProvider.PLAYLISTS.size());   // the playlist itself was made
+    }
+
+    /** The playlist list cannot be read (the provider answers null): upstream died on a null name when the dialog opened. */
+    @Test
+    public void theNewPlaylistDialogSurvivesAnUnreadablePlaylistList() {
+        FakeMediaProvider.nullQueries = true;
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> CreateNewPlaylist.getInstance(new long[0])
+                    .show(a.getSupportFragmentManager(), "CreatePlaylist"));
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            sc.onActivity(a -> assertNotNull(a.getTopFragment()));
+        }
+    }
+
+    /** Rename a playlist that is gone: the dialog closes instead of crashing. */
+    @Test
+    public void renamingAPlaylistThatIsGoneClosesTheDialog() {
+        final Application app = ApplicationProvider.getApplicationContext();
+        try (ActivityScenario<HomeActivity> sc = ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
+            sc.onActivity(a -> RenamePlaylist.getInstance(999L)
+                    .show(a.getSupportFragmentManager(), "RenameDialog"));
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            sc.onActivity(a -> assertEquals(null, a.getSupportFragmentManager().findFragmentByTag("RenameDialog")));
+        }
     }
 }

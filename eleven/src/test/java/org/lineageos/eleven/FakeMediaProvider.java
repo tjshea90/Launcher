@@ -16,6 +16,10 @@ import java.util.List;
 public class FakeMediaProvider extends ContentProvider {
     public static final List<Object[]> PLAYLISTS = new ArrayList<>();   // {id, name}
     public static int bulkInserted = 0;
+    // failure switches (a test turns one on to see how the app copes with a provider that refuses or is unreachable)
+    public static boolean throwOnInsert = false;
+    public static boolean throwOnBulkInsert = false;
+    public static boolean nullQueries = false;
     /** The tracks of EVERY playlist: {audio_id, title, artist, album_id, album, duration ms, year}. */
     public static final List<Object[]> MEMBERS = new ArrayList<>();
     public static final List<String> LOG = new ArrayList<>();
@@ -24,6 +28,9 @@ public class FakeMediaProvider extends ContentProvider {
     public static void reset() {
         PLAYLISTS.clear();
         MEMBERS.clear();
+        throwOnInsert = false;
+        throwOnBulkInsert = false;
+        nullQueries = false;
         LOG.clear();
         bulkInserted = 0;
         sNextId = 100;
@@ -44,6 +51,16 @@ public class FakeMediaProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         LOG.add("query " + uri + " sel=" + selection);
+        if (nullQueries) {
+            return null;   // a provider that cannot be reached answers a query with null
+        }
+        if (selection != null && selectionArgs == null) {
+            int quotes = 0;
+            for (char ch : selection.toCharArray()) if (ch == '\'') quotes++;
+            if (quotes % 2 != 0) {   // a name with an apostrophe pasted into the SQL: the real provider rejects the statement
+                throw new android.database.sqlite.SQLiteException("unrecognized token: \"" + selection + "\"");
+            }
+        }
         final String[] cols = projection == null ? new String[]{"_id", "name"} : projection;
         final MatrixCursor c = new MatrixCursor(cols);
         if (isMembers(uri)) {
@@ -72,7 +89,7 @@ public class FakeMediaProvider extends ContentProvider {
         if (isPlaylists(uri)) {
             final List<String> s = uri.getPathSegments();
             final String wantedName = selectionArgs != null && selectionArgs.length == 1 && selection != null
-                    && selection.contains("name=") ? selectionArgs[0] : null;
+                    && selection.contains("name") && !selection.contains("_id") ? selectionArgs[0] : null;
             for (Object[] p : PLAYLISTS) {
                 if (s.size() == 4 && !String.valueOf(p[0]).equals(s.get(3))) continue;
                 if (selection != null && selection.contains("_id=") && selectionArgs != null
@@ -93,6 +110,9 @@ public class FakeMediaProvider extends ContentProvider {
     @Override
     public Uri insert(Uri uri, ContentValues values) {
         LOG.add("insert " + uri + " " + values);
+        if (throwOnInsert) {
+            throw new SecurityException("test: the provider refuses the insert");
+        }
         if (isPlaylists(uri) && !isMembers(uri)) {
             final long id = sNextId++;
             PLAYLISTS.add(new Object[]{id, values.getAsString("name")});
@@ -104,6 +124,9 @@ public class FakeMediaProvider extends ContentProvider {
     @Override
     public int bulkInsert(Uri uri, ContentValues[] values) {
         LOG.add("bulkInsert " + uri + " n=" + values.length);
+        if (throwOnBulkInsert) {
+            throw new SecurityException("test: the provider refuses the members");
+        }
         bulkInserted += values.length;
         return values.length;
     }
