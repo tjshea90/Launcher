@@ -4,7 +4,15 @@
 (MIRROR_MAIN is on: a changed default would be on `main` within seconds). Keep PROVEN (a measurement, noise stated) apart from ONLY REASONED. The emulator is x86 with software GL, the tablet is 32-bit ARM
 with a Mali GPU: ratios carry over, milliseconds do not. Noise from DA1: cold start +-40 ms, PSS +-1 MB.
 Candidates: **trim** (no kotlinx-coroutines + packaging leftovers), **loc** (English + Spanish translations only; the second tablet is Spanish), **r8s** (R8 shrink only: nothing renamed or rewritten),
-**r8f** (R8 full), E5 (upper bound of the accessibility event cost: not built yet).
+**r8f** (R8 full), E5 (upper bound of the accessibility event cost: measured, Step 6, section `pr4`).
+
+## BOTTOM LINE (2026-12-02, CI runs 830-870, nothing of it is in the shipped default)
+- **PROVEN in the emulator (noise stated, compared only inside one run):** no lever makes cold start faster or CPU lower. R8 full + the AOSP rules + the `main()` rule: APK 9.83 -> 3.47 MB (-65 %), compiled code (odex) -19 %, reclaimable file-backed memory -2..-4 MB, cold start -3 % (verify) / 0 % (speed-profile) averaged over three runs (the first run's -17 % was noise: the SAME apk measured twice differs up to 21 %), CPU equal. `trim` (unused coroutines out) and `loc` (English + Spanish only): only the apk file shrinks, no runtime effect. The accessibility service as a whole: 0.24 % + 0.4 % of one core (our process + system_server) while a list scrolls continuously, 0.07 % idle, frames equal: nothing worth trimming. The one real gain of the whole program is the old DE1c one: `speed-profile` compile = 2-23 % faster cold start once per process start (needs the adb helper: Tj's call).
+- **ONLY REASONED (cannot be seen here):** milliseconds on the ARM tablet; a slow eMMC might page in the smaller R8 files faster (the emulator's disk is host RAM); the per-touch cost of the key-event filter (`adb input` bypasses it, and it is lock-safety design); readable crash traces under R8 would need the mapping file of every release.
+- **Recommendation:** ship nothing from this program. R8 is not worth its keep-rule upkeep (two rule sets found only by the gate, a new `app_process` class or reflection later would need another) for a smaller file and 2-4 MB of reclaimable cache; it needs Tj's OK anyway (DE2b). The switches stay in the repo, default OFF.
+- Gate evidence for R8, the flakes and the one unexplained CPU spin: Steps 5 and 6.
+
+
 
 ## Step 1 — SIZES, local debug builds (2026-12-02 04:2x UTC; no emulator, no Actions minutes) [PROVEN, sizes only]
 `bash tools/gradle.sh :app:assembleDebug -Pexp=<v>`; numbers are the sums of the APK entries (the APK FILE size is useless here: AGP's incremental packaging leaves dead space in the zip).
