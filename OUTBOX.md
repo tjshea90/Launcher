@@ -2052,3 +2052,22 @@
 ## 2026-12-03T22:12:17Z
 > Taking both parts of the new message, I'm starting with the Launcher side, since that part needs evidence before I change anything. First I'll re-read what I already decided in the accessibility-cost write-up, then check the service's real uses in the code. The LinkMeter preview run is still going in the background.
 <!-- sha:da93423a2698 -->
+
+## 2026-12-03T22:49:09Z
+> YT Lite 1.7.0 is built and checkpointed. It isn't released yet, because I'm waiting on a review before I cut the milestone commit and send the APK.
+>
+> - **Verified by commands:**
+>   - 193 unit tests pass, with 1 skipped (that one needs the network).
+>   - Lint shows 0 errors.
+>   - The API-level check finds nothing that would crash on Android 10.
+>   - The release build has all four Compose members the hook needs, under their own names.
+> - **Not verified:** nothing has run on the tablet.
+> - **LinkMeter:** the pipeline run was green and the release is v0.2.214, not v0.2.213 as I had written. I corrected the notes.
+> - **Waiting on three read-only agents:**
+>   - One is reviewing the YT Lite accessibility hook.
+>   - Two are auditing the launcher's service for your "only needed on the lock screen and the custom launcher" question.
+>
+> One finding so far, from the launcher code: that claim isn't quite true. In the unlocked profile the service also remembers which app is open so the next unlock can bring it back, which is a feature that is on by default. The audit will say what else it does there.
+>
+> I'll continue as soon as the agents report.
+<!-- sha:803fba078877 -->
