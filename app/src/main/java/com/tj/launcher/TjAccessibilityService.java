@@ -633,6 +633,7 @@ public class TjAccessibilityService extends AccessibilityService {
         @Override public void onReceive(android.content.Context c, android.content.Intent i) {
             try {
                 String reason = i == null ? null : i.getStringExtra("reason");
+                if (QuietRules.keyWakes(reason)) quietHold("key " + reason, QuietRules.KEY_LINGER_MS);   // DL1: the stray stock home, the hidden-app sweep and the Recents filter need events exactly around these keys (also for the two reasons that return below)
                 if ("recentapps".equals(reason) || "globalactions".equals(reason)) return;
                 if (overlayShown) menuClosedAtMs = android.os.SystemClock.uptimeMillis();   // BN2: the menu we covered is being dismissed: its window lingers while it fades out (see evaluateScan)
                 startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (" + reason + ")");
