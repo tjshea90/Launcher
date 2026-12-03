@@ -323,6 +323,7 @@ public class TjAccessibilityService extends AccessibilityService {
         instance = this;
         try { screenDarkNow = !((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Throwable ignored) { }   // review of CB2 LOW5: a new instance connected in the dark knows it is dark (was false until the next SCREEN_OFF)
         connectedAtMs = android.os.SystemClock.elapsedRealtime(); evSeen = 0; evNoise = 0; scanCount = 0; scanTotalMs = 0; scanMaxMs = 0; evSkipped = 0; penFull = 0; penFullMs = 0; penFullMax = 0; java.util.Arrays.fill(scanWhyN, 0L); java.util.Arrays.fill(scanWhyMs, 0L); padPos = 0; padPosMs = 0; padNegMs = 0; penFullPad = 0; penFullShade = 0; penFullLock = 0; penFullOther = 0; penFast = 0;   // AD8: the report's load numbers count from this connect
+        try { quietNow = false; quietHold("connected", QuietRules.SETTLE_MS); } catch (Throwable t) { Log.e(TAG, "quiet connect failed", t); }   // DL1: a new instance never trusts the info the system kept from an earlier run (it may be the quiet one): the full values are put back explicitly, then the service settles and decides
         try { warmUp(); } catch (Throwable t) { Log.e(TAG, "warm failed", t); }
         try { startLockNumber(); } catch (Throwable t) { Log.e(TAG, "lock number failed", t); }
         try { updateKeyFilter(); } catch (Throwable t) { Log.e(TAG, "key filter failed", t); }
@@ -3966,7 +3967,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     @Override public void onInterrupt() { scrimTeardown(); removeHotspot(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); removeLockNumber(); picker().remove("interrupted"); try { stopShotWatch(); handler.removeCallbacks(shotIngest); handler.removeCallbacks(autoShot); handler.removeCallbacks(shotEnd); Features.setString(this, PatchShot.CAL_UNTIL_KEY, "0"); } catch (Throwable ignored) { } }
 
-    @Override public boolean onUnbind(android.content.Intent i) { instance = null; LockLog.add(this, "SERVICE", "unbound"); VpnOff.unwatch(this); AnimationSpeedup.forgetGrant(); try { AnimationSpeedup.syncNow(this, "helper unbound"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }   // BF1: the helper is what hears the screen go off: without it the animations are real again
+    @Override public boolean onUnbind(android.content.Intent i) { instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } LockLog.add(this, "SERVICE", "unbound"); VpnOff.unwatch(this); AnimationSpeedup.forgetGrant(); try { AnimationSpeedup.syncNow(this, "helper unbound"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }   // BF1: the helper is what hears the screen go off: without it the animations are real again
         cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("unbound"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); try { ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(sensorListener); motionOn = false; } catch (Throwable ignored) { } return super.onUnbind(i); }
 
     /**
@@ -3989,7 +3990,7 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
-    @Override public void onDestroy() { instance = null; VpnOff.unwatch(this); try { AnimationSpeedup.syncNow(this, "helper destroyed"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); } cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("destroyed"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); super.onDestroy(); }
+    @Override public void onDestroy() { instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } VpnOff.unwatch(this); try { AnimationSpeedup.syncNow(this, "helper destroyed"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); } cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("destroyed"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); super.onDestroy(); }
 
     // ---------------------------------------------------------------- AD8: what the helper costs on THIS tablet (plain counters on the main thread; read by the report)
     private long connectedAtMs = 0, evSeen = 0, evNoise = 0, scanCount = 0, scanTotalMs = 0, scanMaxMs = 0;

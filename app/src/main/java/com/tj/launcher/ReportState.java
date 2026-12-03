@@ -98,6 +98,10 @@ public final class ReportState {
             TjAccessibilityService s = TjAccessibilityService.get();
             b.append("accessibility helper load (AD8): ").append(s == null ? "(not bound)" : s.perfLine()).append('\n');
         } catch (Throwable t) { b.append("accessibility helper load (AD8): (unreadable)\n"); }
+        try {   // DL1: what quiet-while-unlocked did on this tablet
+            TjAccessibilityService s = TjAccessibilityService.get();
+            if (s != null) b.append(s.quietLine()).append('\n');
+        } catch (Throwable t) { b.append("Quiet while unlocked: (unreadable)\n"); }
         return b.toString();
     }
 
