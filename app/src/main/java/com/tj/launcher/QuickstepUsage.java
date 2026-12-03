@@ -72,4 +72,40 @@ public final class QuickstepUsage {
             return packages(list);
         } catch (Throwable t) { return new LinkedHashSet<>(); }
     }
+
+    // ------------------------------------------------------------ DL1: what quiet while unlocked needs from the usage record
+
+    /** The RESUMED events of a stretch, oldest first, as parallel arrays (what {@link ResumeTarget#foldQuiet} takes). */
+    public static final class Resumed {
+        public final long[] times; public final String[] pkgs;
+        Resumed(long[] times, String[] pkgs) { this.times = times; this.pkgs = pkgs; }
+    }
+
+    /** Is the usage-access app-op granted? (Without it {@code queryEvents} answers EMPTY, which would look like "nothing was opened".) Never throws. */
+    public static boolean usageAllowed(Context c) {
+        try {
+            android.app.AppOpsManager a = (android.app.AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
+            return a != null && a.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), c.getPackageName()) == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable t) { return false; }
+    }
+
+    /** Android side: every ACTIVITY_RESUMED between {@code fromMs} and {@code toMs}; null = could not be read (no grant, or any failure), which the caller treats as "unknown". */
+    public static Resumed resumedEvents(Context c, long fromMs, long toMs) {
+        try {
+            if (toMs <= fromMs || !usageAllowed(c)) return null;
+            UsageStatsManager um = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
+            if (um == null) return null;
+            UsageEvents ev = um.queryEvents(Math.max(fromMs, toMs - UsageGap.MAX_LOOKBACK_MS), toMs);
+            if (ev == null) return null;
+            java.util.ArrayList<Long> t = new java.util.ArrayList<>(); java.util.ArrayList<String> p = new java.util.ArrayList<>();
+            UsageEvents.Event e = new UsageEvents.Event();
+            while (ev.hasNextEvent() && t.size() < 400) {
+                ev.getNextEvent(e);
+                if (e.getEventType() == RESUMED && e.getPackageName() != null) { t.add(e.getTimeStamp()); p.add(e.getPackageName()); }
+            }
+            long[] times = new long[t.size()];
+            for (int i = 0; i < times.length; i++) times[i] = t.get(i);
+            return new Resumed(times, p.toArray(new String[0]));
+        } catch (Throwable t) { return null; }
+    }
 }
