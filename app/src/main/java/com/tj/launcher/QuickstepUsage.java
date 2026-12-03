@@ -85,7 +85,11 @@ public final class QuickstepUsage {
     public static boolean usageAllowed(Context c) {
         try {
             android.app.AppOpsManager a = (android.app.AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
-            return a != null && a.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), c.getPackageName()) == android.app.AppOpsManager.MODE_ALLOWED;
+            if (a == null) return false;
+            int mode = a.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), c.getPackageName());
+            if (mode == android.app.AppOpsManager.MODE_ALLOWED) return true;
+            // Android's own rule (UsageStatsService.hasPermission): an op left at its default counts as allowed when the permission itself is granted (what `pm grant PACKAGE_USAGE_STATS` gives)
+            return mode == android.app.AppOpsManager.MODE_DEFAULT && c.checkPermission("android.permission.PACKAGE_USAGE_STATS", android.os.Process.myPid(), android.os.Process.myUid()) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         } catch (Throwable t) { return false; }
     }
 
