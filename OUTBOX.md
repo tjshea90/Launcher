@@ -2044,3 +2044,7 @@
 ## 2026-12-03T22:06:04Z
 > Status: the code, docs and 13 new Robolectric tests are in. All 13 passed before a small toast-wording fix. I'm now waiting on two background runs: the full offline suite (`tools/test.sh`) and the whole preview suite. They are the regression check on the Settings and Calls screens I touched. Once they're green I'll run the release build and make the closing save, which publishes v0.2.213.
 <!-- sha:cae3ff266850 -->
+
+## 2026-12-03T22:09:51Z
+> Offline suite is green (24 groups, 0 failed). The whole preview suite is still running; the closing message is drafted. Next is `assembleRelease` once it finishes, then the closing save. I'm waiting for the preview run's notification.
+<!-- sha:e68c798f0d4a -->
