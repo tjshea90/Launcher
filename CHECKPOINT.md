@@ -1,21 +1,23 @@
-# CHECKPOINT 1833 — read me first, then TASKS.md
+# CHECKPOINT 1834 — read me first, then TASKS.md
 
-**Written:** 2026-12-03T22:51:16Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-08246583-9xx85y` · **builds on:** `294fb401` (this checkpoint is the commit after it)
+**Written:** 2026-12-03T23:22:06Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-08246583-9xx85y` · **builds on:** `0dc6a78e` (this checkpoint is the commit after it)
 
 ## Just done
-cross-repo state 2026-12-03 23:10Z: YT Lite 1.7.0 built+docs pushed (tubehaus-go 7d6533d; review agent ad748c58460caa693 running); LinkMeter v0.2.214 verified (run 47217973138 green, HANDOFF fixed 1c6ba6f); launcher DL1a: found the service also feeds the Resume-after-unlock memory (qsApp, TjAccessibilityService.java 3429-3510, default ON) in the unlocked profile; audit agents a0d3840480abc7561 + a51dcb56644db14f0 running
+DL1: confirm answer + new finding (setServiceInfo changes feedbackType at run time: Android 10 bytecode) + QM design written in research/A11Y_COST_2026-12-03.md section DL1; TASKS DL1a ticked, DL1c replanned; YT Lite 1.7.0 milestone 2c162ce pushed, APK sent
 
 ## Do this next
-NEXT 1) read the two audit agents' results (service in unlocked profile; enabling paths, Mode setters, receivers outside the service, KeepAliveService) 2) write section DL1 in research/A11Y_COST_2026-12-03.md: the confirm answer (NOT only lock screen + custom: Resume memory, hidden-app sweep note, key methods, guests) and the deep-sleep design (pure DeepSleepRules + JVM test with exhaustive truth table; DeepSleep host outside the service; A11yEnable disable direction; Resume source = UsageStats or stay awake; switch default ON release / OFF debug; counters; gate-map section) BEFORE any code 3) tubehaus-go: when review ad748c58460caa693 returns apply real findings, then bash tools/checkpoint.sh --tag m9-skip-screen-reader-work 'milestone(m9-skip-screen-reader-work): ...', rebuild release (./gradlew --offline :android:assembleRelease detached), SendUserFile android/build/outputs/apk/release/android-release.apk as YT-Lite-1.7.0.apk 4) final plain-words answer to Tj (YT Lite change; LinkMeter v0.2.214; launcher confirm + what was/was not built; nothing run on the tablet)
+NEXT 1) arm ONE heartbeat (research/HEARTBEAT_PROMPT.md; id into every ckpt) 2) QuietRules.java (pure: KEY quiet_unlocked, defaultOn(debuggable), FULL_EVENT_TYPES/FULL_FEEDBACK constants pinned to res/xml/tj_accessibility.xml, decide(Facts) -> QUIET|FULL + words) + app/src/test/java/com/tj/launcher/QuietRulesTest.java (truth table + XML pin) 3) TjAccessibilityService: applyQuiet(boolean,String why) via getServiceInfo() copy (override only eventTypes+feedbackType), FULL first line of lockReceiver (SCREEN_OFF/ON), synchronously in prefWatch on mode CUSTOM, explicit FULL at the end of onServiceConnected, closeDialogsReceiver homekey/recentapps linger, one-shot postDelayed evaluate after USER_PRESENT; replacements: RecentsDirty.mark + notif flag at quiet entry, foreground capture via getWindows at SCREEN_OFF before qsAppAt line (~3068) else forget qsApp 4) Launcher control switch + tablet report counters 5) tools/gate-map.txt + emulator_scenario.sh section qm (dumpsys accessibility feedbackType[] check) + tools/test_handoff.sh 6) /code-review high, tools/gate.sh once, ship.sh, android.yml full_build via gh api, record-release.sh after green 7) final plain-words answer to Tj (YT Lite 1.7.0 sent; LinkMeter v0.2.214; launcher confirm = NO + what QM does; nothing run on the tablet)
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  9e63d34f ckpt 1833: cross-repo state 2026-12-03 23:10Z: YT Lite 1.7.0 built+docs pushed (tubehau
   21bd8593 ckpt 1832: cross-repo state 2026-12-03 22:35Z: YT Lite plan M9 written in tubehaus-go H
   16d772c1 ckpt 1831: DL1 written: Tj's go-ahead for launcher deep sleep (off in unlocked mode, on
   6b58b820 ckpt 1830: AX1/DK1 round finished 2026-12-03: browser alpha126 released and recorded; c
@@ -27,5 +29,5 @@ NEXT 1) read the two audit agents' results (service in unlocked profile; enablin
   eea98408 ckpt 1824: DK1 written: Tj's accessibility request (launcher part + five other-AI revie
 ```
 
-(1 automatic checkpoint(s) since the last deliberate one — the
+(6 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
