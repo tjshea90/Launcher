@@ -2040,3 +2040,7 @@
 >
 > **Your side:** install alpha126 and use it, optionally install LinkMeter with the permission, and run the A/B/C test. The earlier YT Lite 1.6.0 self-test (its finger step) and the branch merges are unchanged.
 <!-- sha:fda93a645236 -->
+
+## 2026-12-03T22:06:04Z
+> Status: the code, docs and 13 new Robolectric tests are in. All 13 passed before a small toast-wording fix. I'm now waiting on two background runs: the full offline suite (`tools/test.sh`) and the whole preview suite. They are the regression check on the Settings and Calls screens I touched. Once they're green I'll run the release build and make the closing save, which publishes v0.2.213.
+<!-- sha:cae3ff266850 -->
