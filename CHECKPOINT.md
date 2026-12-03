@@ -1,13 +1,13 @@
-# CHECKPOINT 1826 — read me first, then TASKS.md
+# CHECKPOINT 1827 — read me first, then TASKS.md
 
-**Written:** 2026-12-03T20:48:46Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-08246583-9xx85y` · **builds on:** `4dfe546d` (this checkpoint is the commit after it)
+**Written:** 2026-12-03T21:09:14Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-08246583-9xx85y` · **builds on:** `52834e59` (this checkpoint is the commit after it)
 
 ## Just done
-DK1a evidence: YT Lite 1.5.0 report shows the big accessibility cost is Compose semantics-tree work done whenever ANY service is bound; soft mute (event mask) only removes the send/parcel part; deep sleep (no service bound in Quickstep unlocked) is the real lever and needs lockReceiver + volume-code + onServiceConnected guests handled; written to research/A11Y_COST_2026-12-03.md
+cross-repo state 2026-12-03 21:10Z: browser alpha126 gated+pushed+DISPATCHED (run 47202017256 #328, in test-jvm, branch ccr-08246583-9xx85y); linkmeter LM1 coded (Cfg.floatOnDemand, FloatAccessToggle, AccessList, FloatServiceRules, FloatingPhone.demand/showNow/onDemandChanged, controller syncHold/syncService, Settings rows, docs) tools/test.sh green + assembleRelease OK, WIP 119efd9 pushed, Robolectric floating previews running; launcher DK1 reading finished in notes only (no launcher code written yet)
 
 ## Do this next
-DK1a rest: read TjAccessibilityService.startLockNumber/lockReceiver (~3047-3110), TjApplication, Mode.set, KeepAliveService, ProfileSession, RouterActivity, tools/gate-map.txt + emulator_scenario.sh; then decide soft mute + opt-in deep sleep and write A11yProfile.java (pure) + A11yProfileTest. Parallel lanes: browser AX1c code done + tests green locally (core+app+gecko compile), NOT yet shipped: bump geckoapp versionCode 227 / 0.3.0-alpha126, bash tools/sync-ext-version.sh, bash ship.sh gecko with docs/handoff/ALPHA126_RELEASE_NOTE.txt, ONE dispatch; linkmeter branch ccr-08246583-9xx85y has HANDOFF block + LM1 plan (wip c3f0a54), design: dormant controller (CallWatch hold only if floatOn or pinned) + opt-in self-toggle with WRITE_SECURE_SETTINGS grant. Heartbeat trig_017AmLwDveEDrbNwXQeGFHz2
+1) BROWSER: gh api repos/tjshea90/browser/actions/runs/47202017256 --jq '.status+" "+.conclusion' ; when success: gh api repos/tjshea90/browser/releases/tags/kestrel-g-v0.3.0-alpha126 --jq .html_url, then in /home/user/browser: bash tools/record-release.sh kestrel-g-v0.3.0-alpha126 "$(cat docs/handoff/ALPHA126_RELEASE_NOTE.txt)" ; tick AX1b AX1c in its TASKS.md; ckpt. 2) LINKMETER (/home/user/linkmeter): read scratchpad lm-preview.log (FloatingPreviewTest + FloatingExtrasPreviewTest), add 2 preview tests (switch off = no hold; on demand off after linger), NO_RELEASE=1 tools/checkpoint.sh, then plain tools/checkpoint.sh closing save (release v0.2.N), check run, give https://github.com/tjshea90/LinkMeter/releases . 3) LAUNCHER DK1c: write A11yProfile.java (pure) + A11yProfileTest per research/A11Y_COST_2026-12-03.md design (soft mute IDLE=WindowStateChanged|WindowsChanged|NotificationStateChanged only when Mode QUICKSTEP + keyguard not locked + screen on + no pending wake; fail-open), glue via setServiceInfo, switch default ON release/OFF debug, /code-review, tools/gate.sh tiers, ship v0.9.27. 4) AX1e plain-words report to Tj; delete heartbeat trig_017AmLwDveEDrbNwXQeGFHz2 when AX1/DK1 done.
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,9 +16,7 @@ DK1a rest: read TjAccessibilityService.startLockNumber/lockReceiver (~3047-3110)
 
 ## Last ten checkpoints
 ```
+  52834e59 ckpt 1826: DK1a evidence: YT Lite 1.5.0 report shows the big accessibility cost is Comp
   884c0fea ckpt 1825: DK1a: launcher service facts verified against code + Tj's own tablet report;
   eea98408 ckpt 1824: DK1 written: Tj's accessibility request (launcher part + five other-AI revie
 ```
-
-(1 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
