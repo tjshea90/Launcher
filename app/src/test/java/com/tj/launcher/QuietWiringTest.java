@@ -24,9 +24,11 @@ public class QuietWiringTest {
 
     private static int count(String s, String needle) { int n = 0, i = 0; while ((i = s.indexOf(needle, i)) >= 0) { n++; i += needle.length(); } return n; }
 
-    @Test public void theScreenOffIsFullBeforeTheAnimationsAreSynced() throws Exception {
+    @Test public void theScreenOffKeepsTheAnimationSyncFirstThenIsFullBeforeThePatchAndLockWork() throws Exception {
         String s = read("TjAccessibilityService.java");
-        assertTrue("the quiet hold of the screen off must come before the animation sync of the same broadcast", at(s, "quietHold(\"screen off\"") < at(s, "AnimationSpeedup.onScreenOff(getApplicationContext())"));
+        int sync = at(s, "AnimationSpeedup.onScreenOff(getApplicationContext())"), hold = at(s, "quietHold(\"screen off\"");
+        assertTrue("review of DL1: the animation restore (BF1) stays the first work of the screen-off broadcast; the quiet hold with its usage query comes right after it", sync < hold);
+        assertTrue("... and before the patch window and the lock-screen preparation of the same broadcast", hold < at(s, "handler.post(layerRefresh);   // BE1"));
         assertTrue(at(s, "quietHold(\"screen on\"") > 0);
         assertTrue(at(s, "quietHold(\"unlocked\"") > 0);
     }
