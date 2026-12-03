@@ -75,11 +75,12 @@ public final class QuickstepUsage {
 
     // ------------------------------------------------------------ DL1: what quiet while unlocked needs from the usage record
 
-    /** The RESUMED events of a stretch, oldest first, as parallel arrays (what {@link ResumeTarget#foldQuiet} takes). */
+    /** The RESUMED events of a stretch, oldest first, as parallel arrays (what {@link ResumeTarget#foldQuiet} takes). Only the NEWEST {@link #RESUMED_MAX} are kept; {@code overflow} says older ones were dropped. */
     public static final class Resumed {
-        public final long[] times; public final String[] pkgs;
-        Resumed(long[] times, String[] pkgs) { this.times = times; this.pkgs = pkgs; }
+        public final long[] times; public final String[] pkgs, classes; public final boolean overflow;
+        Resumed(long[] times, String[] pkgs, String[] classes, boolean overflow) { this.times = times; this.pkgs = pkgs; this.classes = classes; this.overflow = overflow; }
     }
+    public static final int RESUMED_MAX = 400;
 
     /** Is the usage-access app-op granted? (Without it {@code queryEvents} answers EMPTY, which would look like "nothing was opened".) Never throws. */
     public static boolean usageAllowed(Context c) {
@@ -93,7 +94,7 @@ public final class QuickstepUsage {
         } catch (Throwable t) { return false; }
     }
 
-    /** Android side: every ACTIVITY_RESUMED between {@code fromMs} and {@code toMs}; null = could not be read (no grant, or any failure), which the caller treats as "unknown". */
+    /** Android side: the ACTIVITY_RESUMED events between {@code fromMs} and {@code toMs} (the newest {@link #RESUMED_MAX}); null = could not be read (no grant, or any failure), which the caller treats as "unknown". */
     public static Resumed resumedEvents(Context c, long fromMs, long toMs) {
         try {
             if (toMs <= fromMs || !usageAllowed(c)) return null;
@@ -101,15 +102,18 @@ public final class QuickstepUsage {
             if (um == null) return null;
             UsageEvents ev = um.queryEvents(Math.max(fromMs, toMs - UsageGap.MAX_LOOKBACK_MS), toMs);
             if (ev == null) return null;
-            java.util.ArrayList<Long> t = new java.util.ArrayList<>(); java.util.ArrayList<String> p = new java.util.ArrayList<>();
+            java.util.ArrayList<Long> t = new java.util.ArrayList<>(); java.util.ArrayList<String> p = new java.util.ArrayList<>(), k = new java.util.ArrayList<>();
+            boolean overflow = false;
             UsageEvents.Event e = new UsageEvents.Event();
-            while (ev.hasNextEvent() && t.size() < 400) {
+            while (ev.hasNextEvent()) {
                 ev.getNextEvent(e);
-                if (e.getEventType() == RESUMED && e.getPackageName() != null) { t.add(e.getTimeStamp()); p.add(e.getPackageName()); }
+                if (e.getEventType() != RESUMED || e.getPackageName() == null) continue;
+                if (t.size() >= RESUMED_MAX) { t.remove(0); p.remove(0); k.remove(0); overflow = true; }   // the end of the stretch decides what is remembered: keep the newest, say that older ones are gone
+                t.add(e.getTimeStamp()); p.add(e.getPackageName()); k.add(e.getClassName());
             }
             long[] times = new long[t.size()];
             for (int i = 0; i < times.length; i++) times[i] = t.get(i);
-            return new Resumed(times, p.toArray(new String[0]));
+            return new Resumed(times, p.toArray(new String[0]), k.toArray(new String[0]), overflow);
         } catch (Throwable t) { return null; }
     }
 }

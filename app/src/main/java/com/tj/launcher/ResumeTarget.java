@@ -55,10 +55,10 @@ public final class ResumeTarget {
     /** Does this package have a launcher icon (the service answers from the package manager, with a small cache)? */
     public interface Launchable { boolean is(String pkg); }
 
-    /** The remembered app and its time. {@code pkg} null = nothing to come back to. */
+    /** The remembered app and its time ({@code pkg} null = nothing to come back to), and the last package that came to the front (what the service's foreground tracking would hold: any window but the system UI and the keyboards; null = none). */
     public static final class Folded {
-        public final String pkg; public final long at;
-        public Folded(String pkg, long at) { this.pkg = pkg; this.at = at; }
+        public final String pkg; public final long at; public final String lastPkg;
+        public Folded(String pkg, long at, String lastPkg) { this.pkg = pkg; this.at = at; this.lastPkg = lastPkg; }
     }
 
     /** Windows the service ignores before it asks anything else (the same list as TjAccessibilityService.trackForeground): the system UI and keyboards. */
@@ -67,21 +67,25 @@ public final class ResumeTarget {
     }
 
     /**
-     * DL1: what the service would have remembered had it heard the windows. The same per-window rules as its {@code rememberQuickstepApp}, applied in time order to the packages that were RESUMED during the
-     * quiet stretch ({@code resumed}: pairs of time and package, oldest first): the stock home or our own launcher = he went home (nothing to come back to); the system UI, keyboards, "android", and
-     * windows without an icon change nothing; any other app with an icon becomes the remembered one at that event's time. Starts from what was remembered when the stretch began.
+     * DL1: what the service would have remembered had it heard the windows. The same per-window rules as its {@code rememberQuickstepApp} and {@code quickstepHomeReached}, applied in time order to the activities that were
+     * RESUMED during the quiet stretch ({@code times}, {@code packages}, {@code classes}: parallel arrays, oldest first): the stock home = Tj went home (nothing to come back to); OUR launcher home activity
+     * ({@code ownHomeClass}) resuming = the same (TjHooks tells the service so); our other activities change nothing (the event path ignores them); the system UI, keyboards, "android" and windows without an icon
+     * change nothing; any other app with an icon becomes the remembered one at that event's time. Starts from what was remembered when the stretch began.
      */
-    public static Folded foldQuiet(String remembered, long rememberedAtMs, long[] times, String[] packages, String ownPkg, String stockHomePkg, Launchable launchable) {
-        String qs = remembered; long at = rememberedAtMs;
+    public static Folded foldQuiet(String remembered, long rememberedAtMs, long[] times, String[] packages, String[] classes, String ownPkg, String ownHomeClass, String stockHomePkg, Launchable launchable) {
+        String qs = remembered, last = null; long at = rememberedAtMs;
         int n = Math.min(times == null ? 0 : times.length, packages == null ? 0 : packages.length);
         for (int i = 0; i < n; i++) {
             String pk = packages[i];
             if (pk == null || pk.isEmpty() || isNoise(pk)) continue;
-            if (isStockHome(pk, stockHomePkg) || pk.equals(ownPkg)) { qs = null; continue; }
+            last = pk;
+            String cls = classes != null && i < classes.length ? classes[i] : null;
+            if (isStockHome(pk, stockHomePkg)) { qs = null; continue; }
+            if (pk.equals(ownPkg)) { if (ownHomeClass != null && ownHomeClass.equals(cls)) qs = null; continue; }
             if (!remember(pk, ownPkg, stockHomePkg, false, false)) continue;
             if (launchable != null && !launchable.is(pk)) continue;
             qs = pk; at = times[i];
         }
-        return new Folded(qs, at);
+        return new Folded(qs, at, last);
     }
 }
