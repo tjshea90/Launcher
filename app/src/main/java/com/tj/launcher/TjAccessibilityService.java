@@ -600,6 +600,10 @@ public class TjAccessibilityService extends AccessibilityService {
     private final Runnable patchRedraw = new Runnable() { @Override public void run() { if (patchView != null) patchView.invalidate(); } };
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener prefWatch = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String key) {
+            try {   // DL1: a mode change is full AT ONCE and settled (this runs on the committing main thread, so before ReturnReset reads the service); the switches ask for a fresh look
+                if ("mode".equals(key)) quietHold("mode changed", QuietRules.SETTLE_MS);
+                else if (QuietRules.KEY.equals(key) || ResumeTarget.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { quietEvaluate("a switch changed"); } });
+            } catch (Throwable t) { Log.e(TAG, "quiet pref hook failed", t); }
             if ("mode".equals(key) || Features.POWER_MODE.equals(key)) { handler.post(layerRefresh); handler.post(lockEval); }
             if ("mode".equals(key) || Features.POWER_MODE.equals(key) || HomePatchRules.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { homeCalInterrupted("the mode or the switch changed"); } });   // BI1: a calibration needs the custom home screen, the switch on, hide-Screenshot mode, until its end
             if (PatchShot.CAL_UNTIL_KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { try { calibrationChanged(); } catch (Throwable t) { Log.e(TAG, "calibration change failed", t); } } });   // AM1
