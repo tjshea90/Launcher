@@ -1822,6 +1822,151 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
+    // ================================================================ DL1: QUIET WHILE UNLOCKED (Tj, 2026-12-03 late; the rules: QuietRules; evidence and design: research/A11Y_COST_2026-12-03.md section DL1)
+    /**
+     * While Quickstep is unlocked and settled this service puts eventTypes 0 and feedbackType 0 on its OWN live info (setServiceInfo; Android 10 lists a bound service by the LIVE feedback type and sends events only to a
+     * service with both). It stays BOUND: the receivers, the guests, the animation hold and the process priority are untouched and nothing in Android's enabled-services setting changes. Other apps that read "which
+     * services are on" (Compose, WebView) then see none. Every doubt means FULL (the values of tj_accessibility.xml, pinned by QuietRulesTest). Everything here runs on the main thread.
+     */
+    private boolean quietNow = false;
+    private long quietHoldUntil = 0;                       // uptime ms: full until then (a wake, a Home / Recents key, the connect)
+    private long quietStateUp = 0, quietEnteredWall = 0;   // uptime of the last state change (the report's two clocks); wall clock when this quiet stretch began (the usage events of the stretch)
+    private long quietMs = 0, fullMs = 0;
+    private int quietEntries = 0, quietWakes = 0, quietRepairs = 0, quietCaptures = 0, quietCaptureFails = 0, quietTries = 0, quietGen = 0;
+    private String quietWhy = "not looked at yet";
+    private final Runnable quietLook = new Runnable() { @Override public void run() { quietEvaluate("look again"); } };
+
+    /** The facts, read fresh; a failure anywhere makes the caller treat the answer as FULL (fail-open). */
+    private QuietRules.Facts quietFacts() {
+        android.content.Context app = getApplicationContext();
+        QuietRules.Facts f = new QuietRules.Facts();
+        f.switchOn = Features.get(app, QuietRules.KEY, QuietRules.defaultOn(debuggable()));
+        f.quickstepMode = !Mode.isCustom(app);
+        f.automationOff = CrashGuard.automationOff(app);
+        f.failOpen = Mode.failOpenUntil(app) > System.currentTimeMillis();
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        f.screenOn = pm != null && pm.isInteractive();
+        f.keyguardLocked = keyguardLocked();
+        f.lockCycleOpen = AnimationSpeedup.lockCycleOpen();
+        f.handshakeArmed = unlock.armedMethod() != null;
+        f.usageMissing = Features.get(app, ResumeTarget.KEY, true) && !QuickstepUsage.usageAllowed(app);   // the remembered app is followed from the usage events while quiet: no grant = no quiet
+        f.holdLeftMs = QuietRules.holdLeft(quietHoldUntil, android.os.SystemClock.uptimeMillis());
+        return f;
+    }
+
+    /** Puts the quiet or the full values on the live info (the copy of what the system holds, so the flags the key filter set stay as they are). True = the call went through or was not needed. */
+    private boolean quietSet(boolean quiet) {
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null) return false;
+            int ev = quiet ? 0 : QuietRules.FULL_EVENT_TYPES, fb = quiet ? 0 : QuietRules.FULL_FEEDBACK;
+            if (info.eventTypes != ev || info.feedbackType != fb) { info.eventTypes = ev; info.feedbackType = fb; setServiceInfo(info); }
+            return true;
+        } catch (Throwable t) { Log.e(TAG, "quiet: setServiceInfo failed", t); return false; }
+    }
+
+    private void quietTick() {   // the report's two clocks: the time since the last change goes to the state that just ended
+        long up = android.os.SystemClock.uptimeMillis();
+        if (quietStateUp > 0) { long d = Math.max(0, up - quietStateUp); if (quietNow) quietMs += d; else fullMs += d; }
+        quietStateUp = up;
+    }
+
+    private void quietEnter(String why) {
+        if (quietNow) return;
+        android.content.Context app = getApplicationContext();
+        try { RecentsDirty.mark(app); NotifSightings.raiseDirty(app); } catch (Throwable t) { Log.e(TAG, "quiet: dirty marks failed", t); }   // no window or notification events from here on: "unknown counts as dirty" (the lock-time clean-up looks as it did before)
+        quietTick();
+        if (!quietSet(true)) { LockLog.add(app, "QUIET", "could not go quiet (" + why + "): staying full"); return; }
+        quietNow = true; quietEntries++; quietEnteredWall = System.currentTimeMillis();
+        quietCheckSoon(true);
+        LockLog.add(app, "QUIET", "entered (" + why + ")");
+        Log.i(TAG, "QUIET entered (" + why + ")");
+    }
+
+    /** Back to the full values NOW. {@code why} goes to the lock log. The remembered app is brought up to date from the usage events of the stretch (unreadable = forgotten, never stale). */
+    private void quietLeave(String why) {
+        boolean was = quietNow;
+        quietTick();
+        quietSet(false);
+        quietNow = false;   // fail-open: from here on the service ACTS as full whatever the call said; the read-back below and every later wake set the values again
+        quietCheckSoon(false);
+        if (!was) return;
+        quietWakes++;
+        try { quietFold(); } catch (Throwable t) { Log.e(TAG, "quiet: fold failed, remembered app forgotten", t); qsApp = null; }
+        LockLog.add(getApplicationContext(), "QUIET", "left (" + why + "), quiet for " + Math.max(0, (System.currentTimeMillis() - quietEnteredWall) / 1000) + " s");
+        Log.i(TAG, "QUIET left (" + why + ")");
+    }
+
+    /** What the window events would have told rememberQuickstepApp during the quiet stretch: the apps that were RESUMED in it (see ResumeTarget.foldQuiet). */
+    private void quietFold() {
+        android.content.Context app = getApplicationContext();
+        if (Mode.isCustom(app)) { qsApp = null; return; }   // review RV1's rule: a custom session has no Quickstep app to come back to
+        quietCaptures++;
+        QuickstepUsage.Resumed r = QuickstepUsage.resumedEvents(app, quietEnteredWall, System.currentTimeMillis());
+        if (r == null) { quietCaptureFails++; if (qsApp != null) LockLog.add(app, "QUIET", "the remembered app " + qsApp + " is forgotten: the usage events could not be read"); qsApp = null; return; }
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet(qsApp, qsAppAt, r.times, r.pkgs, getPackageName(), stockPkg(), new ResumeTarget.Launchable() { @Override public boolean is(String pkg) { return isLaunchable(pkg); } });
+        qsApp = f.pkg; qsAppAt = f.at;
+        if (f.pkg != null) fgPkg = f.pkg;   // the app that was last in front: refreshedAt() at the screen off starts its 6 h clock now, as with events
+    }
+
+    /** One look, a little later, at what the system holds: a call that was dropped or overtaken is repaired once, then left alone (the next wake sets the values again). */
+    private void quietCheckSoon(final boolean wantedQuiet) {
+        final int gen = ++quietGen;
+        handler.postDelayed(new Runnable() { @Override public void run() { quietReadBack(gen, wantedQuiet, true); } }, 500);
+    }
+
+    private void quietReadBack(int gen, boolean wantedQuiet, boolean mayRepair) {
+        if (gen != quietGen) return;   // a later switch has its own look
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null || QuietRules.readBackOk(wantedQuiet, info.eventTypes, info.feedbackType)) return;
+            quietRepairs++;
+            String held = "events " + info.eventTypes + ", feedback " + info.feedbackType;
+            Log.w(TAG, "QUIET read-back: wanted " + (wantedQuiet ? "quiet" : "full") + ", the system holds " + held);
+            LockLog.add(getApplicationContext(), "QUIET", "read-back mismatch (wanted " + (wantedQuiet ? "quiet" : "full") + ", system holds " + held + "): " + (mayRepair ? "setting it again" : "giving up until the next wake"));
+            if (mayRepair) { quietSet(wantedQuiet); final int g2 = ++quietGen; handler.postDelayed(new Runnable() { @Override public void run() { quietReadBack(g2, wantedQuiet, false); } }, 500); }
+            else if (wantedQuiet) { quietTick(); quietNow = false; }   // the system never went quiet: we ARE full, say so
+        } catch (Throwable t) { Log.e(TAG, "quiet read-back failed", t); }
+    }
+
+    /** The one decision point: reads the facts and goes quiet or full; a reason that passes by itself gets a few one-shot looks (never a poll). */
+    private void quietEvaluate(String trigger) {
+        handler.removeCallbacks(quietLook);
+        try {
+            QuietRules.Facts f = quietFacts();
+            String why = QuietRules.why(f);
+            quietWhy = why.isEmpty() ? "quiet" : why;
+            if (why.isEmpty()) { quietTries = 0; if (!quietNow) quietEnter(trigger); return; }
+            if (quietNow) quietLeave(why);
+            if (QuietRules.passesBySelf(f) && quietTries < QuietRules.RETRY_MAX) {
+                quietTries++;
+                handler.postDelayed(quietLook, f.holdLeftMs > 0 ? QuietRules.lookAgainInMs(f.holdLeftMs) : QuietRules.RETRY_MS);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "quiet evaluate failed", t);
+            try { if (quietNow) quietLeave("an exception"); } catch (Throwable ignored) { }
+        }
+    }
+
+    /** Something that needs events just happened (the screen on / off, the unlock, a mode change, the Home or Recents key, the connect): FULL at once and for {@code forMs} more, then one look. */
+    private void quietHold(String why, long forMs) {
+        try {
+            long up = android.os.SystemClock.uptimeMillis();
+            quietHoldUntil = QuietRules.holdUntil(quietHoldUntil, up, forMs);
+            quietTries = 0;
+            if (quietNow) quietLeave(why); else quietSet(false);   // (not quiet: a cheap look that also repairs a copy the system kept from an earlier run)
+            handler.removeCallbacks(quietLook);
+            handler.postDelayed(quietLook, QuietRules.lookAgainInMs(QuietRules.holdLeft(quietHoldUntil, up)));
+        } catch (Throwable t) { Log.e(TAG, "quiet hold failed", t); }
+    }
+
+    /** The tablet report's line (ReportState). */
+    String quietLine() {
+        long up = android.os.SystemClock.uptimeMillis();
+        long since = quietStateUp > 0 ? Math.max(0, up - quietStateUp) : 0;
+        return QuietRules.reportLine(Features.get(this, QuietRules.KEY, QuietRules.defaultOn(debuggable())), quietNow, quietWhy, quietMs + (quietNow ? since : 0), fullMs + (quietNow ? 0 : since), quietEntries, quietWakes, quietRepairs, quietCaptures, quietCaptureFails);
+    }
+
     private String now() { return TimeFmt.hms(System.currentTimeMillis()); }   // CA1 M9: one formatter per thread
 
     private void profileNote(String s) {
