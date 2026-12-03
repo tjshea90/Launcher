@@ -54,6 +54,18 @@ public class QuietRulesTest {
         f = ok(); f.screenOn = false; assertFalse(QuietRules.wanted(f));
     }
 
+    @Test public void onlyTheReasonsThatPassByThemselvesAreLookedAtAgain() {
+        QuietRules.Facts f = ok(); f.lockCycleOpen = true; assertTrue(QuietRules.passesBySelf(f));
+        f = ok(); f.handshakeArmed = true; assertTrue(QuietRules.passesBySelf(f));
+        f = ok(); f.holdLeftMs = 900; assertTrue(QuietRules.passesBySelf(f));
+        f = ok(); f.usageMissing = true; f.holdLeftMs = 900; assertFalse("usage access is steady: no looks", QuietRules.passesBySelf(f));
+        f = ok(); f.keyguardLocked = true; f.holdLeftMs = 900; assertFalse(QuietRules.passesBySelf(f));
+        f = ok(); f.switchOn = false; f.lockCycleOpen = true; assertFalse(QuietRules.passesBySelf(f));
+        f = ok(); f.quickstepMode = false; f.holdLeftMs = 900; assertFalse(QuietRules.passesBySelf(f));
+        assertFalse("nothing keeps it full: nothing to look at again", QuietRules.passesBySelf(ok()));
+        assertEquals(5, QuietRules.RETRY_MAX); assertEquals(2_000L, QuietRules.RETRY_MS);
+    }
+
     @Test public void theHoldLengthensButNeverShortens() {
         assertEquals(15_000, QuietRules.holdUntil(10_000, 9_000, 6_000));
         assertEquals(20_000, QuietRules.holdUntil(20_000, 9_000, 6_000));
