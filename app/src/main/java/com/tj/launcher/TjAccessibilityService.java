@@ -1854,15 +1854,18 @@ public class TjAccessibilityService extends AccessibilityService {
         return f;
     }
 
-    /** Puts the quiet or the full values on the live info (the copy of what the system holds, so the flags the key filter set stay as they are). True = the call went through or was not needed. */
-    private boolean quietSet(boolean quiet) {
+    private static final int SET_FAILED = 0, SET_SAME = 1, SET_SENT = 2;
+
+    /** Puts the quiet or the full values on the live info (the copy of what the system holds, so the flags the key filter set stay as they are). SET_SAME = the system already held them; SET_SENT = a call was made (check it later). */
+    private int quietSet(boolean quiet) {
         try {
             android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
-            if (info == null) return false;
+            if (info == null) return SET_FAILED;
             int ev = quiet ? 0 : QuietRules.FULL_EVENT_TYPES, fb = quiet ? 0 : QuietRules.FULL_FEEDBACK;
-            if (info.eventTypes != ev || info.feedbackType != fb) { info.eventTypes = ev; info.feedbackType = fb; setServiceInfo(info); }
-            return true;
-        } catch (Throwable t) { Log.e(TAG, "quiet: setServiceInfo failed", t); return false; }
+            if (info.eventTypes == ev && info.feedbackType == fb) return SET_SAME;
+            info.eventTypes = ev; info.feedbackType = fb; setServiceInfo(info);
+            return SET_SENT;
+        } catch (Throwable t) { Log.e(TAG, "quiet: setServiceInfo failed", t); return SET_FAILED; }
     }
 
     private void quietTick() {   // the report's two clocks: the time since the last change goes to the state that just ended
@@ -1876,9 +1879,10 @@ public class TjAccessibilityService extends AccessibilityService {
         android.content.Context app = getApplicationContext();
         try { RecentsDirty.mark(app); NotifSightings.raiseDirty(app); } catch (Throwable t) { Log.e(TAG, "quiet: dirty marks failed", t); }   // no window or notification events from here on: "unknown counts as dirty" (the lock-time clean-up looks as it did before)
         quietTick();
-        if (!quietSet(true)) { LockLog.add(app, "QUIET", "could not go quiet (" + why + "): staying full"); return; }
+        int r = quietSet(true);
+        if (r == SET_FAILED) { LockLog.add(app, "QUIET", "could not go quiet (" + why + "): staying full"); return; }
         quietNow = true; quietEntries++; quietEnteredWall = System.currentTimeMillis();
-        quietCheckSoon(true);
+        if (r == SET_SENT) quietCheckSoon(true);
         LockLog.add(app, "QUIET", "entered (" + why + ")");
         Log.i(TAG, "QUIET entered (" + why + ")");
     }
@@ -1887,9 +1891,9 @@ public class TjAccessibilityService extends AccessibilityService {
     private void quietLeave(String why) {
         boolean was = quietNow;
         quietTick();
-        quietSet(false);
+        int r = quietSet(false);
         quietNow = false;   // fail-open: from here on the service ACTS as full whatever the call said; the read-back below and every later wake set the values again
-        quietCheckSoon(false);
+        if (r != SET_SAME) quietCheckSoon(false);
         if (!was) return;
         quietWakes++;
         try { quietFold(); } catch (Throwable t) { Log.e(TAG, "quiet: fold failed, remembered app forgotten", t); qsApp = null; }
@@ -1954,7 +1958,8 @@ public class TjAccessibilityService extends AccessibilityService {
             long up = android.os.SystemClock.uptimeMillis();
             quietHoldUntil = QuietRules.holdUntil(quietHoldUntil, up, forMs);
             quietTries = 0;
-            if (quietNow) quietLeave(why); else quietSet(false);   // (not quiet: a cheap look that also repairs a copy the system kept from an earlier run)
+            if (quietNow) quietLeave(why);
+            else if (quietSet(false) != SET_SAME) quietCheckSoon(false);   // (not quiet: one cheap look that also repairs a copy the system kept from an earlier run)
             handler.removeCallbacks(quietLook);
             handler.postDelayed(quietLook, QuietRules.lookAgainInMs(QuietRules.holdLeft(quietHoldUntil, up)));
         } catch (Throwable t) { Log.e(TAG, "quiet hold failed", t); }
