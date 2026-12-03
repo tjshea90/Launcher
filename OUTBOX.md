@@ -2002,3 +2002,41 @@
 >
 > If anything in Music still crashes after you install v0.9.26, send me the crash trace from the tablet report and I'll fix it from that.
 <!-- sha:670ca6bd0880 -->
+
+## 2026-12-03T21:36:50Z
+> Kestrel alpha126 and LinkMeter v0.2.212 are released. I did not change or rebuild the launcher, and I explain why below. Nothing was run on your tablet: Kestrel had its unit tests and the build run, and LinkMeter had its offline tests plus new simulated tests.
+>
+> **Kestrel browser**
+> - It does not need Firefox's page accessibility engine. Only a screen reader, Voice Access, Switch Access or an app that reads page text does.
+> - alpha125 decided whether to keep the engine off only if a service was already on at start. A helper service switching on later could still have started it. alpha126 keeps it off at every start unless a screen reader is on at that moment.
+> - I did not patch GeckoView itself. The off switch is the engine's own setting, and Settings, Network lab, Page accessibility has Always off if you want it unconditional. Hiding the page from services would add nothing, because with the engine off a service already sees one empty node.
+> - Not proven: whether the engine really stays off when a service comes on later. Use alpha126 for a day and I can read the `a11y_engine` word in your next diagnostics upload.
+>
+> https://github.com/tjshea90/Browser/releases/tag/kestrel-g-v0.3.0-alpha126
+>
+> **LinkMeter floating phone**
+> - Running it only while you use it is possible, as an opt-in switch: Settings, Floating phone, "Switch Accessibility on only while I use the floating phone". It is off by default.
+>   - With it on, Accessibility turns on when a call rings or is on while LinkMeter is open, or when you press "Show the phone now". It turns off about 90 seconds after the last call.
+>   - The price is that a call ringing while LinkMeter is closed won't pop the card up.
+>   - It needs a one-time permission. The button under the switch gives it if Shizuku is running; otherwise run `adb shell pm grant com.tj.linkmeter android.permission.WRITE_SECURE_SETTINGS` once. Without the permission nothing changes.
+> - CPU and RAM were not measured. By the code, the service asks for no events and does nothing per event. The real cost was one long connection held open to the phone all day, even with the pop-up switched off. That is fixed for everyone: it now listens only when the pop-up is on or you ask for the card.
+> - Its memory use is unmeasured. Compare `adb shell dumpsys meminfo com.tj.linkmeter` with the service on and off.
+> - By itself it does not slow the tablet. The catch is that any enabled accessibility service makes other apps do extra work, as described next.
+> - If you rarely use the floating phone, turn the service off or use the new switch. If you use it on every call, keep the old way.
+>
+> https://github.com/tjshea90/LinkMeter/releases
+> (v0.2.212 directly: https://github.com/tjshea90/LinkMeter/releases/tag/v0.2.212)
+>
+> **Launcher**
+> - Its own cost is negligible. Your tablet report covers 121 minutes: 45,521 events, 85% dropped at once, and about 55 seconds of scanning in total (under 1% of the time). Its process, about 69 MB, stays loaded anyway as the home app. Nothing polls
+> [... 1651 characters omitted ...]
+> number.
+>   - "Config prefs are ignored in release builds" is false: your tablet reads back 84 of them.
+>   - Trimming the launcher's accessibility settings would break its power-menu and PIN-pad lookups, and would not stop "a service is on".
+>   - "Double Home is detected in the service" is false.
+> - I did not do the unproven or lock-risky suggestions. The full table is `research/A11Y_REVIEWS_2026-12-03.md` in the browser repo.
+>
+> **Not verified:** the actual CPU, RAM and battery numbers, and whether Android turns LinkMeter's service on within a second or two of the permission-based settings write. The launcher's own self-enable does this on your tablet, but LinkMeter's has not been tried.
+>
+> **Your side:** install alpha126 and use it, optionally install LinkMeter with the permission, and run the A/B/C test. The earlier YT Lite 1.6.0 self-test (its finger step) and the branch merges are unchanged.
+<!-- sha:fda93a645236 -->
