@@ -20,6 +20,7 @@ y2     :: 13  :: opt  :: AnimationSpeedup|ReturnReset|TileProfile :: - :: the re
 b4     :: 10  :: opt  :: ReturnReset|RecentsDirty|AppOrigin :: - :: nothing to clear in Recents = that step is skipped
 b6     :: 5   :: opt  :: - :: pencil|Pencil :: the quick-settings pencil cover
 n6     :: 21  :: opt  :: ShellServer|ShellHelper|TaskOrigin|ReturnReset|AppOrigin|QuickstepUsage :: - :: the invisible clean-up helper
+qm     :: 75  :: opt  :: QuietRules|ResumeTarget|QuickstepUsage|NotifSightings|tj_accessibility\.xml :: quietHold|quietEvaluate|quietSet|quietLeave|quietEnter|quietFold|QuietRules|foldQuiet|quiet_unlocked|setServiceInfo|getServiceInfo :: DL1: the helper is quiet (eventTypes 0, feedbackType 0 on its own live info, still bound) while Quickstep is unlocked and settled, and full again at the screen off, at a mode change, at its connect and at a Home / Recents key (read from dumpsys accessibility)
 t      :: 40  :: opt  :: TileProfile|KeyboardSwitch|Mode\.java :: - :: different quick-settings tiles per launcher
 x      :: 15  :: opt  :: ReportState|TabletReport|ShellServer|tablet-intake|adb-all|Features\.java :: - :: the tablet report and its intake (PG3 size cap, red flags)
 v      :: 57  :: opt  :: PatchRest|PatchCalibrator|PowerMenuRule|PowerMenuDump|LockNumber :: patchShow|addPatch|patchResting|lockShot|lockBmp|wallpaperBmp|restDim|openScrim|DIM_OPEN|DIM_KEYGUARD :: the lock-screen wallpaper patch (position, dim) and the unlock stopwatch
