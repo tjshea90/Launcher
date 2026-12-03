@@ -58,6 +58,21 @@ public final class QuietRules {
 
     public static boolean wanted(Facts f) { return why(f).isEmpty(); }
 
+    /** After a "full" answer: how often, and how soon, the service looks again when the reason passes by itself (a settle hold, a lock cycle, a handshake): a handful of one-shot looks, never a poll. */
+    public static final int RETRY_MAX = 5;
+    public static final long RETRY_MS = 2_000L;
+
+    /**
+     * Is the FIRST reason that keeps the service full one that goes away by itself (the settle hold, the lock cycle, the unlock handshake)? Then a few more looks are worth it. A steady reason (switch off, custom
+     * launcher, lock screen, screen off, pause, fail-open, usage access missing) waits for its own trigger: the wake, the unlock, the mode change, the switch. Same order as {@link #why}.
+     */
+    public static boolean passesBySelf(Facts f) {
+        if (!f.switchOn || f.automationOff || f.failOpen || !f.screenOn || f.keyguardLocked || !f.quickstepMode) return false;
+        if (f.lockCycleOpen || f.handshakeArmed) return true;
+        if (f.usageMissing) return false;
+        return f.holdLeftMs > 0;
+    }
+
     /** True when the CLOSE_SYSTEM_DIALOGS reason is a press of the Home key or the Recents key (or the assistant): events are needed for a while. "globalactions" (the power menu) is the lock-adjacent case: full anyway. */
     public static boolean keyWakes(String reason) { return "homekey".equals(reason) || "recentapps".equals(reason) || "assist".equals(reason) || "globalactions".equals(reason); }
 
