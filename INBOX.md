@@ -4397,3 +4397,8 @@ This is only for the music app. Do not touch or change or interfere at all with 
 ```
 Claude was always allowed to start github builds before. What changed? Fix it. Also, do another pass that the music app works well. After i first installed the last version  (before your new changes), the first time i opened it, the app crashed. But it works after the first crash. Look to ensure the app works correctly and all of its features, but without album art
 ```
+
+## 2026-12-03T21:45:56Z
+```
+Change linkmeter so that any accessibility service is off permanently by default. If I want to use the floating phone, simply include a pop up prompt or link that brings me to the accessibility Android settings so i can turn it on manually. However, keep the new setting you made, which requires adb, as a toggle in the settings of the app, so that i can turn it on when I do the adb command. It should be off by default. All accessibility services for this app should be off by default  
+```
