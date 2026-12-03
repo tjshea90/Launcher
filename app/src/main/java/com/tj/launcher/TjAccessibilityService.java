@@ -3197,6 +3197,12 @@ public class TjAccessibilityService extends AccessibilityService {
     private final android.content.BroadcastReceiver lockReceiver = new android.content.BroadcastReceiver() {
         @Override public void onReceive(android.content.Context c, android.content.Intent i) {
             kgAt = -10_000;   // AB2: screen on/off and unlock change the keyguard: never answer these from the 250 ms memo
+            try {   // DL1: the screen going off or on and the unlock start a stretch the service must SEE: FULL at once, before anything else of this broadcast (a quiet stretch ends here and its remembered app is folded in first), then settled
+                String qa = i == null ? null : i.getAction();
+                if (android.content.Intent.ACTION_SCREEN_OFF.equals(qa)) quietHold("screen off", QuietRules.SETTLE_MS);
+                else if (android.content.Intent.ACTION_SCREEN_ON.equals(qa)) quietHold("screen on", QuietRules.SETTLE_MS);
+                else if (android.content.Intent.ACTION_USER_PRESENT.equals(qa)) quietHold("unlocked", QuietRules.SETTLE_MS);
+            } catch (Throwable t) { Log.e(TAG, "quiet hold failed", t); }
             try {   // BF1 (Tj: animations back on "immediately" on the lock screen): the screen going OFF is handled before anything else of this broadcast, so the lock screen never shows with them off (the screen is dark: no patch work waits for it)
                 if (android.content.Intent.ACTION_SCREEN_OFF.equals(i == null ? null : i.getAction())) AnimationSpeedup.onScreenOff(getApplicationContext());
             } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }
