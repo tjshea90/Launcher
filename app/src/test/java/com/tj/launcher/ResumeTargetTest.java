@@ -59,4 +59,38 @@ public class ResumeTargetTest {
         assertEquals(1_000, ResumeTarget.refreshedAt(null, "a.b", 1_000, 9_000));
         assertEquals(1_000, ResumeTarget.refreshedAt("", "", 1_000, 9_000));
     }
+
+    // ---- DL1: the fold of the usage events of a quiet stretch
+    private static final ResumeTarget.Launchable ALL = new ResumeTarget.Launchable() { @Override public boolean is(String pkg) { return !pkg.startsWith("no.icon."); } };
+
+    @Test public void theLastAppResumedDuringTheQuietStretchIsTheRememberedOne() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet("old.app", 100, new long[] {1000, 2000, 3000}, new String[] {"first.app", "second.app", "third.app"}, OWN, STOCK, ALL);
+        assertEquals("third.app", f.pkg); assertEquals(3000, f.at);
+    }
+    @Test public void noEventsKeepWhatWasRememberedAtTheStart() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet("old.app", 100, new long[0], new String[0], OWN, STOCK, ALL);
+        assertEquals("old.app", f.pkg); assertEquals(100, f.at);
+        f = ResumeTarget.foldQuiet(null, 0, null, null, OWN, STOCK, ALL);
+        assertEquals(null, f.pkg);
+    }
+    @Test public void goingHomeForgetsAndTheNextAppRemembersAgain() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet("old.app", 100, new long[] {1000, 2000}, new String[] {OWN, "next.app"}, OWN, STOCK, ALL);
+        assertEquals("next.app", f.pkg);
+        f = ResumeTarget.foldQuiet("old.app", 100, new long[] {1000, 2000}, new String[] {"next.app", STOCK}, OWN, STOCK, ALL);
+        assertNull(f.pkg);
+        f = ResumeTarget.foldQuiet("old.app", 100, new long[] {1000}, new String[] {OWN}, OWN, STOCK, ALL);
+        assertNull(f.pkg);
+    }
+    @Test public void systemWindowsKeyboardsAndAppsWithoutAnIconChangeNothing() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet("old.app", 100, new long[] {1, 2, 3, 4, 5, 6}, new String[] {"com.android.systemui", "android", "com.google.android.inputmethod.latin", "some.keyboard.app", "no.icon.dialog", ""}, OWN, STOCK, ALL);
+        assertEquals("old.app", f.pkg); assertEquals(100, f.at);
+    }
+    @Test public void aLaunchableCheckThatIsMissingDoesNotBlockTheApp() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet(null, 0, new long[] {7}, new String[] {"no.icon.app"}, OWN, STOCK, null);
+        assertEquals("no.icon.app", f.pkg);
+    }
+    @Test public void unevenArraysAreReadAsFarAsBothGo() {
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet(null, 0, new long[] {1, 2, 3}, new String[] {"a.b"}, OWN, STOCK, ALL);
+        assertEquals("a.b", f.pkg); assertEquals(1, f.at);
+    }
 }

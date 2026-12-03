@@ -49,4 +49,39 @@ public final class ResumeTarget {
         if (rememberedAtMs <= 0 || nowMs < rememberedAtMs || nowMs - rememberedAtMs > MAX_AGE_MS) return null;
         return remembered;
     }
+
+    // ------------------------------------------------------------ DL1: quiet while unlocked hears no window events; the usage events of that stretch say what they would have said
+
+    /** Does this package have a launcher icon (the service answers from the package manager, with a small cache)? */
+    public interface Launchable { boolean is(String pkg); }
+
+    /** The remembered app and its time. {@code pkg} null = nothing to come back to. */
+    public static final class Folded {
+        public final String pkg; public final long at;
+        public Folded(String pkg, long at) { this.pkg = pkg; this.at = at; }
+    }
+
+    /** Windows the service ignores before it asks anything else (the same list as TjAccessibilityService.trackForeground): the system UI and keyboards. */
+    public static boolean isNoise(String pkg) {
+        return pkg == null || "com.android.systemui".equals(pkg) || pkg.startsWith("com.google.android.inputmethod") || pkg.contains("inputmethod") || pkg.contains("keyboard") || pkg.contains("swiftkey");
+    }
+
+    /**
+     * DL1: what the service would have remembered had it heard the windows. The same per-window rules as its {@code rememberQuickstepApp}, applied in time order to the packages that were RESUMED during the
+     * quiet stretch ({@code resumed}: pairs of time and package, oldest first): the stock home or our own launcher = he went home (nothing to come back to); the system UI, keyboards, "android", and
+     * windows without an icon change nothing; any other app with an icon becomes the remembered one at that event's time. Starts from what was remembered when the stretch began.
+     */
+    public static Folded foldQuiet(String remembered, long rememberedAtMs, long[] times, String[] packages, String ownPkg, String stockHomePkg, Launchable launchable) {
+        String qs = remembered; long at = rememberedAtMs;
+        int n = Math.min(times == null ? 0 : times.length, packages == null ? 0 : packages.length);
+        for (int i = 0; i < n; i++) {
+            String pk = packages[i];
+            if (pk == null || pk.isEmpty() || isNoise(pk)) continue;
+            if (isStockHome(pk, stockHomePkg) || pk.equals(ownPkg)) { qs = null; continue; }
+            if (!remember(pk, ownPkg, stockHomePkg, false, false)) continue;
+            if (launchable != null && !launchable.is(pk)) continue;
+            qs = pk; at = times[i];
+        }
+        return new Folded(qs, at);
+    }
 }
