@@ -603,7 +603,7 @@ public class TjAccessibilityService extends AccessibilityService {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String key) {
             try {   // DL1: a mode change is full AT ONCE and settled (this runs on the committing main thread, so before ReturnReset reads the service); the switches ask for a fresh look
                 if ("mode".equals(key)) quietHold("mode changed", QuietRules.SETTLE_MS);
-                else if (QuietRules.KEY.equals(key) || ResumeTarget.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { quietEvaluate("a switch changed"); } });
+                else if (QuietRules.KEY.equals(key) || ResumeTarget.KEY.equals(key) || "failOpenUntil".equals(key) || CrashGuard.isStateKey(key)) handler.post(new Runnable() { @Override public void run() { quietEvaluate("a switch or a guard changed"); } });   // (the fail-open window starts, the crash breaker trips or the pause is set / cleared: the rule says FULL for each)
             } catch (Throwable t) { Log.e(TAG, "quiet pref hook failed", t); }
             if ("mode".equals(key) || Features.POWER_MODE.equals(key)) { handler.post(layerRefresh); handler.post(lockEval); }
             if ("mode".equals(key) || Features.POWER_MODE.equals(key) || HomePatchRules.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { homeCalInterrupted("the mode or the switch changed"); } });   // BI1: a calibration needs the custom home screen, the switch on, hide-Screenshot mode, until its end
@@ -646,6 +646,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (patchWatching) return;
         getSharedPreferences("tj_mode", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefWatch);
         getSharedPreferences("tj_features", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefWatch);
+        try { CrashGuard.stateFile(this).registerOnSharedPreferenceChangeListener(prefWatch); } catch (Throwable t) { Log.e(TAG, "crash guard watch failed", t); }   // DL1: the breaker / the pause end quiet
         registerReceiver(wallpaperReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_WALLPAPER_CHANGED));
         try { android.content.IntentFilter pf = new android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED); pf.addDataScheme("package"); registerReceiver(packageAddedReceiver, pf); } catch (Throwable t) { Log.e(TAG, "package receiver failed", t); }   // CA1 S7 review LOW7
         try { registerReceiver(closeDialogsReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable t) { Log.e(TAG, "close dialogs receiver not registered", t); }   // BC2
@@ -657,6 +658,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (!patchWatching) return;
         try { getSharedPreferences("tj_mode", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefWatch); } catch (Throwable ignored) { }
         try { getSharedPreferences("tj_features", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefWatch); } catch (Throwable ignored) { }
+        try { CrashGuard.stateFile(this).unregisterOnSharedPreferenceChangeListener(prefWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(wallpaperReceiver); } catch (Throwable ignored) { }
         try { unregisterReceiver(packageAddedReceiver); } catch (Throwable ignored) { }   // CA1 S7
         try { unregisterReceiver(closeDialogsReceiver); } catch (Throwable ignored) { }   // BC2
@@ -1914,9 +1916,11 @@ public class TjAccessibilityService extends AccessibilityService {
         quietCaptures++;
         QuickstepUsage.Resumed r = QuickstepUsage.resumedEvents(app, quietEnteredWall, System.currentTimeMillis());
         if (r == null) { quietCaptureFails++; if (qsApp != null) LockLog.add(app, "QUIET", "the remembered app " + qsApp + " is forgotten: the usage events could not be read"); qsApp = null; return; }
-        ResumeTarget.Folded f = ResumeTarget.foldQuiet(qsApp, qsAppAt, r.times, r.pkgs, getPackageName(), stockPkg(), new ResumeTarget.Launchable() { @Override public boolean is(String pkg) { return isLaunchable(pkg); } });
+        // older events dropped (more than RESUMED_MAX in one stretch): the starting point is unknown, so only what the newest ones say counts
+        ResumeTarget.Folded f = ResumeTarget.foldQuiet(r.overflow ? null : qsApp, r.overflow ? 0 : qsAppAt, r.times, r.pkgs, r.classes, getPackageName(), com.android.launcher3.Launcher.class.getName(), stockPkg(),
+                new ResumeTarget.Launchable() { @Override public boolean is(String pkg) { return isLaunchable(pkg); } });
         qsApp = f.pkg; qsAppAt = f.at;
-        if (f.pkg != null) fgPkg = f.pkg;   // the app that was last in front: refreshedAt() at the screen off starts its 6 h clock now, as with events
+        if (f.lastPkg != null) fgPkg = f.lastPkg;   // what the window events would have left in fgPkg (trackForeground skips a window of the package it already holds); refreshedAt() at the screen off then starts the remembered app's 6 h clock, as with events
     }
 
     /** One look, a little later, at what the system holds: a call that was dropped or overtaken is repaired once, then left alone (the next wake sets the values again). */
@@ -3203,15 +3207,15 @@ public class TjAccessibilityService extends AccessibilityService {
     private final android.content.BroadcastReceiver lockReceiver = new android.content.BroadcastReceiver() {
         @Override public void onReceive(android.content.Context c, android.content.Intent i) {
             kgAt = -10_000;   // AB2: screen on/off and unlock change the keyguard: never answer these from the 250 ms memo
-            try {   // DL1: the screen going off or on and the unlock start a stretch the service must SEE: FULL at once, before anything else of this broadcast (a quiet stretch ends here and its remembered app is folded in first), then settled
+            try {   // BF1 (Tj: animations back on "immediately" on the lock screen): the screen going OFF is handled before anything else of this broadcast, so the lock screen never shows with them off (the screen is dark: no patch work waits for it)
+                if (android.content.Intent.ACTION_SCREEN_OFF.equals(i == null ? null : i.getAction())) AnimationSpeedup.onScreenOff(getApplicationContext());
+            } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }
+            try {   // DL1: the screen going off or on and the unlock start a stretch the service must SEE: FULL now, right after the animation sync above (that one stays the first thing of the broadcast; the screen is dark anyway), before the patch and lock work below. A quiet stretch ends here and its remembered app is folded in (a usage query, a few ms)
                 String qa = i == null ? null : i.getAction();
                 if (android.content.Intent.ACTION_SCREEN_OFF.equals(qa)) quietHold("screen off", QuietRules.SETTLE_MS);
                 else if (android.content.Intent.ACTION_SCREEN_ON.equals(qa)) quietHold("screen on", QuietRules.SETTLE_MS);
                 else if (android.content.Intent.ACTION_USER_PRESENT.equals(qa)) quietHold("unlocked", QuietRules.SETTLE_MS);
             } catch (Throwable t) { Log.e(TAG, "quiet hold failed", t); }
-            try {   // BF1 (Tj: animations back on "immediately" on the lock screen): the screen going OFF is handled before anything else of this broadcast, so the lock screen never shows with them off (the screen is dark: no patch work waits for it)
-                if (android.content.Intent.ACTION_SCREEN_OFF.equals(i == null ? null : i.getAction())) AnimationSpeedup.onScreenOff(getApplicationContext());
-            } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }
             handler.post(layerRefresh);   // BE1: the patch window first (a no-op when it was prepared while the screen was dark); the PIN-pad scan of lockEval comes after it
             handler.post(lockEval); handler.postDelayed(lockEval, 400);
             if (android.content.Intent.ACTION_SCREEN_ON.equals(i == null ? null : i.getAction())) {   // BF1: the wake is handled AFTER the patch work above (code review: the settings writes of a no-lock wake must not delay the patch window); a lock screen needs nothing written (the animations came back at screen off)

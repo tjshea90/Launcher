@@ -92,6 +92,12 @@ public final class CrashGuard {
      */
     public static boolean automationOff(boolean tripped, boolean paused, boolean customMode) { return tripped || (paused && !customMode); }
 
+    /** DL1: is this a key of the crash guard's own preferences whose change flips {@link #automationOff(Context)} (the breaker tripped / cleared, the pause set / cleared)? */
+    public static boolean isStateKey(String key) { return "tripped".equals(key) || PAUSED_KEY.equals(key); }
+
+    /** DL1: the guard's preferences file, so the service can listen for those keys. */
+    static SharedPreferences stateFile(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
     public static boolean isPaused(Context c) {
         return reads(c).getBoolean(PAUSED_KEY, false);
     }
