@@ -2048,3 +2048,7 @@
 ## 2026-12-03T22:09:51Z
 > Offline suite is green (24 groups, 0 failed). The whole preview suite is still running; the closing message is drafted. Next is `assembleRelease` once it finishes, then the closing save. I'm waiting for the preview run's notification.
 <!-- sha:e68c798f0d4a -->
+
+## 2026-12-03T22:12:17Z
+> Taking both parts of the new message, I'm starting with the Launcher side, since that part needs evidence before I change anything. First I'll re-read what I already decided in the accessibility-cost write-up, then check the service's real uses in the code. The LinkMeter preview run is still going in the background.
+<!-- sha:da93423a2698 -->
