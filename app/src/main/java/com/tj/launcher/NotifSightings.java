@@ -170,6 +170,9 @@ public final class NotifSightings {
     /** The clean-up is about to clear the shade: whatever arrives from now on sets the flag again. */
     public static void clearDirty(Context c) { try { p(c).edit().putBoolean("dirty", false).apply(); } catch (Throwable ignored) { } }
 
+    /** DL1: the helper goes quiet while unlocked and hears no notification events for a while: "unknown counts as dirty", so the next clean-up looks in the shade as it did before. */
+    public static void raiseDirty(Context c) { try { p(c).edit().putBoolean("dirty", true).apply(); } catch (Throwable ignored) { } }
+
     /** DB2b: the apps whose notification was heard since the last {@link #takeSince} (oldest first, newest {@link #SINCE_MAX}); empty when none. Never throws. */
     public static java.util.List<String> sincePackages(Context c) {
         java.util.List<String> out = new java.util.ArrayList<>();
