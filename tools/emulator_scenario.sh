@@ -877,6 +877,55 @@ check "N6: the helper stops with the documented line" bash -c "[ \"\$(tr -d ' \r
 setfeat; setmode custom; home
 
 fi # section n6
+if want qm; then # section qm
+ensurehome
+# ---- DL1 (Tj, 2026-12-03 late: "keep it turned off in the unlocked mode and turn it back on ... as soon as I press the side key"): the helper stays BOUND but puts eventTypes 0 / feedbackType 0 on its own live
+#      info while Quickstep is unlocked and settled (Android then lists it as no service in use and sends it nothing) and puts the full values back at the screen off, at a mode change, at its own connect and at a
+#      Home / Recents key (8 s). What ANDROID holds is read from `dumpsys accessibility` (Bound services: Service[label=..., feedbackType[...], capabilities=N, eventTypes=...]); the helper's own lines are QUIET entered / left.
+beat "before QM"
+adb shell appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+qmfeat(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"quiet_unlocked\\\" value=\\\"true\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
+qmdump(){ adb shell dumpsys accessibility 2>/dev/null | grep -m1 'Bound services' | cut -c1-600 | tr -d '\r'; }
+qmquiet(){ grep -qE 'feedbackType\[\], capabilities=[0-9]+, eventTypes=, ' "$1"; }
+qmfull(){ grep -q 'feedbackType\[FEEDBACK_GENERIC\]' "$1" && grep -q 'TYPE_' "$1"; }
+qmlog(){ adb logcat -d -s TjA11y:I 2>/dev/null | grep -a 'QUIET' | cut -c1-200; }
+qmfeat; setmode quickstep; adb logcat -c; rebind; home; sleep 10
+qmdump > "$OUT/qm-1-quiet.txt"; qmlog > "$OUT/qm-1-log.txt"
+info "QM: what Android holds for the helper after the settle time: $(cut -c1-230 "$OUT/qm-1-quiet.txt")"
+info "QM: the helper's own lines: $(tr '\n' '|' < "$OUT/qm-1-log.txt" | cut -c1-300)"
+check "QM1: the helper goes quiet by itself once Quickstep is unlocked and settled (QUIET entered)" grep -q 'QUIET entered' "$OUT/qm-1-log.txt"
+check "QM2: and ANDROID then holds no feedback type and no event types for it (dumpsys accessibility)" qmquiet "$OUT/qm-1-quiet.txt"
+check "QM3: it stays enabled in Android's setting and bound (quiet is not off)" bash -c "adb shell settings get secure enabled_accessibility_services | grep -q TjAccessibilityService && grep -q 'Service\[' $OUT/qm-1-quiet.txt"
+# the Home key: full at once (the stray-home guard, the sweep and the Recents filter need events there), quiet again 8 s later
+adb shell input keyevent KEYCODE_HOME; sleep 2
+qmdump > "$OUT/qm-2-home.txt"; qmlog > "$OUT/qm-2-log.txt"
+check "QM4: the Home key brings the full values back at once (QUIET left by the key)" bash -c "grep -q 'QUIET left (key ' $OUT/qm-2-log.txt && $(declare -f qmfull) && qmfull $OUT/qm-2-home.txt"
+sleep 11
+qmdump > "$OUT/qm-3-again.txt"
+check "QM5: and about 8 s after the key it is quiet again (no polling: one look at the end of the hold)" qmquiet "$OUT/qm-3-again.txt"
+# a mode change is full AT ONCE and stays full in the custom launcher
+adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" >/dev/null 2>&1; sleep 3
+qmdump > "$OUT/qm-4-custom.txt"; qmlog > "$OUT/qm-4-log.txt"
+check "QM6: back to the custom launcher = full at once (QUIET left by the mode change)" bash -c "grep -q 'QUIET left (mode changed)' $OUT/qm-4-log.txt && $(declare -f qmfull) && qmfull $OUT/qm-4-custom.txt"
+sleep 10
+qmdump > "$OUT/qm-5-custom-later.txt"
+check "QM7: and it stays full for as long as the custom launcher is in front" bash -c "$(declare -f qmfull) && qmfull $OUT/qm-5-custom-later.txt"
+# a new instance (rebind) starts full whatever the system kept, then goes quiet; the screen off is full at once
+qmfeat; setmode quickstep; adb logcat -c; rebind
+qmdump > "$OUT/qm-6-connect.txt"
+check "QM8: a freshly connected helper holds the full values (the system's copy is never trusted)" bash -c "$(declare -f qmfull) && qmfull $OUT/qm-6-connect.txt"
+sleep 16
+qmdump > "$OUT/qm-7-quiet2.txt"
+check "QM9: and it is quiet again after the settle time" qmquiet "$OUT/qm-7-quiet2.txt"
+adb shell input keyevent KEYCODE_SLEEP; sleep 2
+qmdump > "$OUT/qm-8-off.txt"; qmlog > "$OUT/qm-8-log.txt"
+info "QM: after the screen off: $(cut -c1-230 "$OUT/qm-8-off.txt")"
+check "QM10: the screen off brings the full values back at once (QUIET left (screen off))" bash -c "grep -q 'QUIET left (screen off)' $OUT/qm-8-log.txt && $(declare -f qmfull) && qmfull $OUT/qm-8-off.txt"
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1; sleep 2; adb shell wm dismiss-keyguard >/dev/null 2>&1
+setfeat; setmode custom; home
+
+fi # section qm
 if want o; then # section o
 ensurehome
 # ---- O1 / O3 / O4 (v0.5.0): more lock-screen methods, closing at lock, instant unlock to custom
