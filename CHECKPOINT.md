@@ -1,31 +1,19 @@
-# CHECKPOINT 1823 — read me first, then TASKS.md
+# CHECKPOINT 1824 — read me first, then TASKS.md
 
-**Written:** 2026-12-02T22:35:41Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-234acee5-pbd8kp` · **builds on:** `0059d0f9` (this checkpoint is the commit after it)
+**Written:** 2026-12-03T20:23:04Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-08246583-9xx85y` · **builds on:** `3ea074ba` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.26 RELEASED + recorded (android.yml #67 id 46985632605, Eleven-v0.9.26.apk); DI1 and DJ1 done: CLAUDE.md now has the gh api dispatch recipe + Tj's standing authorization
+DK1 written: Tj's accessibility request (launcher part + five other-AI reviews) in TASKS.md; branch ccr-08246583-9xx85y; hooks installed
 
 ## Do this next
-nothing Claude-owned is open. Tj to do: install v0.9.26 from the Release, open Music FIRST TIME after the update on a cleared app (or fresh install) to see the permission question without a crash; send crash trace if anything still crashes (DH1f/DJ1).
+DK1a: read tj_accessibility.xml, TjAccessibilityService (onServiceConnected, onAccessibilityEvent, updateKeyFilter, lockReceiver), EventNoise, Mode, A11yEnable, ShellProtocol.mergeA11y, RouterActivity, ReturnMethods; LESSONS v0.8.1-v0.9.5 first; then research/A11Y_COST_2026-12-03.md. Heartbeat trig_017AmLwDveEDrbNwXQeGFHz2 (browser+launcher+linkmeter job AX1)
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M CLAUDE.md
-     M TASKS.md
 
 ## Last ten checkpoints
 ```
-  0e43f1eb ckpt 1822: v0.9.26 shipped to GitHub: ship.sh green, main = 49a62b1c, android.yml run #
-  49a62b1c ckpt 1821: gated v0.9.26 (code 65) and pushed it: the handoff self-test, the full unit 
-  b40000c9 ckpt 1820: DJ1: whole suite 81 tests green (13 classes, default + opt-in uiTest); emula
-  73dad9b5 ckpt 1819: DJ1: eleven 403 / 4.0.1-launcher3 + launcher version lines 65 / 0.9.26 writt
-  a7f8f531 ckpt 1818: DJ1b: found+fixed by tests (negative controls done): Settings shake switch N
-  27156601 ckpt 1817: DJ1b: AppActionsTest (5) + RowMenuTest (4, every popup entry chosen on artis
-  fbccf158 ckpt 1816: DJ1b: AppTourTest (9: tabs, artist/album detail, 3 smart playlists, settings
-  2f08918e ckpt 1815: DJ1a FIXED + PROVEN: eleven/ BaseActivity (mUiReady/mStarted/attachToPlaybac
-  235cdc92 ckpt 1814: DJ1a: first-launch crash REPRODUCED (FirstLaunchTest, 6/7 red on old code: N
-  fad56b84 ckpt 1813: DI1/DJ1 written in TASKS (Tj: builds were always allowed; music first-launch
 ```
