@@ -4402,3 +4402,11 @@ Claude was always allowed to start github builds before. What changed? Fix it. A
 ```
 Change linkmeter so that any accessibility service is off permanently by default. If I want to use the floating phone, simply include a pop up prompt or link that brings me to the accessibility Android settings so i can turn it on manually. However, keep the new setting you made, which requires adb, as a toggle in the settings of the app, so that i can turn it on when I do the adb command. It should be off by default. All accessibility services for this app should be off by default  
 ```
+
+## 2026-12-03T22:09:56Z
+```
+If yt lite can be improved or made faster by anything you've learned so far, including but not limited to any accessibility settings changes that don't break any of my other apps, implement and release it 
+"The cost that is not negligible comes from "a service is on", not from the launcher's own work.
+
+If this is the case, can you make the launcher not advertise that accessibility service is on? Or just keep it turned off in the unlocked mode and turn it back on either with the back to custom launcher buttons and qs tile or as soon as I press the side key to turn the screen off and go to lock screen? I don't use the volume code so that is no concern. Basically the accessibility service only needs to be on for the lock screen and custom launcher, but confirm this 
+```
