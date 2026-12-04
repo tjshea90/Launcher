@@ -920,8 +920,12 @@ check "QU8: a freshly connected helper holds the full values (the system's copy 
 sleep 16
 qudump > "$OUT/qu-7-quiet2.txt"
 check "QU9: and it is quiet again after the settle time" ququiet "$OUT/qu-7-quiet2.txt"
+QU_W0="$(adb shell dumpsys power 2>/dev/null | tr -d '\r' | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"; QU_T0="$(adb shell date +%T 2>/dev/null | tr -d '\r')"
 adb logcat -c; adb shell input keyevent KEYCODE_SLEEP; sleep 2
+QU_W1="$(adb shell dumpsys power 2>/dev/null | tr -d '\r' | grep -m1 -oE 'mWakefulness=[A-Za-z]+')"
 qudump > "$OUT/qu-8-off.txt"; qulog > "$OUT/qu-8-log.txt"
+adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | tail -6 | cut -c1-110 > "$OUT/qu-8-lock.txt"
+info "QU: the screen before the key was $QU_W0 (device clock $QU_T0), 2 s after it $QU_W1; the lock log, newest 6 lines: $(tr '\n' '|' < "$OUT/qu-8-lock.txt")"   # run 880: the only helper line was 'QUIET left (screen on)', no 'screen off' line: this says in which order the helper saw SCREEN_OFF and SCREEN_ON
 info "QU: after the screen off: $(cut -c1-230 "$OUT/qu-8-off.txt")"
 info "QU: the helper's own lines since the screen off key: $(tr '\n' '|' < "$OUT/qu-8-log.txt" | cut -c1-420)"
 check "QU10: the screen off brings the full values back at once (Android holds them two seconds after the key)" qufull "$OUT/qu-8-off.txt"
