@@ -808,7 +808,7 @@ else
   getmode > "$OUT/n5-konami-mode.txt"; resumed > "$OUT/n5-konami-resumed.txt"
   check "N5: the Konami key code switches the custom launcher to Quickstep (master failsafe)" grep -q quickstep "$OUT/n5-konami-mode.txt"
   check "N5: and the stock launcher is on screen" grep -q "$QSHOME_RE" "$OUT/n5-konami-resumed.txt"
-  setfeat; setmode custom; rebind; home; sleep 2
+  setfeat_konami; setmode custom; rebind; home; sleep 2
   ekey 115 115 114 114; sleep 2
   getmode > "$OUT/n5-half-mode.txt"
   check "N5: half of the key code does nothing" grep -q custom "$OUT/n5-half-mode.txt"
