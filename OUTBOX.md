@@ -2221,3 +2221,19 @@
 > - the tablet report after a laggy PIN moment;
 > - your call on this switch.
 <!-- sha:af2ccb1c993f -->
+
+## 2026-12-04T02:27:19Z
+> Update on the Konami key code. It's in progress, and nothing is needed from you yet.
+>
+> **Correction to my last answer.** I told you the key filter is on in custom mode because the Konami code is on by default. That is what the code does by default. Your own tablet report from 10 Nov shows you already had it switched off, and the return "volume code" off as well. So at that time it was not the cause of your PIN lag. A "Restore everything" or a crash-breaker reset puts every switch back to its default. So I can't tell what your tablet has today, because I have no report newer than 10 Nov.
+>
+> **What I'm doing:**
+> - **Default OFF:** I'm making OFF the built-in default in v0.9.28, so a reset can't turn it back on.
+> - **Unit test:** it passes.
+> - **Emulator check:** it's running now. It checks that with nothing stored, the helper asks Android for no key filter.
+> - **Next:** a reviewer is checking the diff, then comes the usual gate and release.
+>
+> **Not verified:** whether your PIN lag changes. The "PIN typing" line in your next tablet report will say whether the filter is on or off.
+>
+> I'll message you when v0.9.28 is out.
+<!-- sha:38d7f67c5457 -->
