@@ -1872,6 +1872,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private static final int SET_FAILED = 0, SET_SAME = 1, SET_SENT = 2;
 
     /** Puts the quiet or the full values on the live info (the copy of what the system holds, so the flags the key filter set stay as they are). SET_SAME = the system already held them; SET_SENT = a call was made (check it later). */
+    @android.annotation.SuppressLint("WrongConstant")   // feedbackType 0 (= listed for no feedback type) is the whole point of the quiet state; lint only knows the FEEDBACK_ bits
     private int quietSet(boolean quiet) {
         try {
             android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
