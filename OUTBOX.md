@@ -2090,3 +2090,9 @@
 ## 2026-12-04T00:08:35Z
 > Tj's message about lag when typing the PIN is a new request. The launcher's rule is to write it into `TASKS.md` in Tj's words and checkpoint before any code. So I'll do that first, and the DL1 gate and release carry on after.
 <!-- sha:38e57f07fac1 -->
+
+## 2026-12-04T00:43:51Z
+> The review fixes are in and checkpointed (ckpt 1845). The whole app suite passes (1368 tests, 0 failures) and the shell self-test passes (54). Lint shows no new errors beyond the existing upstream ones, and I suppressed the one new warning, which is intentional.
+>
+> Three emulator runs are now going on CI (#882, #883, #884, about 30 minutes). Run #882 includes the corrected `qu` check, and #883 includes `b6` for the pencil cover. I'll read the results when they finish. If all are green, I'll cut v0.9.27 and then give you the plain-words answer. Nothing has been run on your tablet; the emulator is not your tablet.
+<!-- sha:56541e878445 -->
