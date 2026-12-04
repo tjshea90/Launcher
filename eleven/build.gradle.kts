@@ -90,7 +90,7 @@ dependencies {
     implementation("androidx.palette:palette:1.0.0")
     implementation("androidx.preference:preference:1.1.1")
     implementation("androidx.recyclerview:recyclerview:1.2.1")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.2")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("com.google.android.material:material:1.4.0")
     testImplementation("junit:junit:4.13.2")
     // DH1 (Tj 2026-12-02, music app playlist crash): Robolectric runs the real fragments / dialogs on the JVM (src/uiTest). OPT-IN, test-only, music app only:
