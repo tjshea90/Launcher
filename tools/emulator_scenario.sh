@@ -803,7 +803,7 @@ else
   ekey 114 114 115 115; sleep 5
   getmode > "$OUT/n4-volcode-mode.txt"
   check "N4: the volume code (Down, Down, Up, Up) switches Quickstep to custom" grep -q custom "$OUT/n4-volcode-mode.txt"
-  setfeat; setmode custom; rebind; home; sleep 2
+  setfeat_konami; setmode custom; rebind; home; sleep 2
   ekey 115 115 114 114 158 158 115 114; sleep 4
   getmode > "$OUT/n5-konami-mode.txt"; resumed > "$OUT/n5-konami-resumed.txt"
   check "N5: the Konami key code switches the custom launcher to Quickstep (master failsafe)" grep -q quickstep "$OUT/n5-konami-mode.txt"
