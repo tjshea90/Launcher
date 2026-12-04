@@ -2767,7 +2767,6 @@ public class TjAccessibilityService extends AccessibilityService {
             final long lookStart = android.os.SystemClock.uptimeMillis();   // review of BQ1b: the pencil's place is as old as the START of the look that read it
             Rect r = findPencil(allowFull);
             final long lookEnd = android.os.SystemClock.uptimeMillis();
-            if (penSearched) pinStats.onCall(PinTypingStats.PENCIL, lookStart, lookEnd);   // DM1b: a whole-tree search of SystemUI's shade window
             if (r == null) {
                 // BN4 (Tj, 2026-11-09 03:02 UTC: "as soon as I slide the notification panel back up I see a white box on the lock screen"): a pencil that was being followed and is gone (hidden, collapsed, INVISIBLE views
                 // cannot be refreshed) takes the cover away AT ONCE; before, only a whole-tree search that found nothing did, and that one waits for its spacing gap: the opaque white cover stayed on the lock screen.
