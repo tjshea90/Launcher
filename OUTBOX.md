@@ -2168,3 +2168,30 @@
 >
 > I removed the auto-resume heartbeat. What's left waits on you: install v0.9.27, send a report after a lag, and tell me whether other apps feel lighter.
 <!-- sha:35a3e4afca75 -->
+
+## 2026-12-04T02:02:25Z
+> Here are the releases published in the last 24 hours (since 2026-12-03 02:00 UTC), newest first.
+>
+> **Launcher v0.9.27**, published 2026-12-04 01:57 UTC. The same page also has the Eleven music app and PhoneGuide APKs.
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.27
+>
+> **LinkMeter 0.2.214**, published 2026-12-03 22:33 UTC.
+> https://github.com/tjshea90/LinkMeter/releases/tag/v0.2.214
+>
+> **LinkMeter 0.2.212**, published 2026-12-03 21:32 UTC. It is older than 0.2.214, so you only need that one.
+> https://github.com/tjshea90/LinkMeter/releases/tag/v0.2.212
+>
+> **Kestrel G 0.3.0-alpha126**, published 2026-12-03 21:14 UTC (prerelease).
+> https://github.com/tjshea90/Browser/releases/tag/kestrel-g-v0.3.0-alpha126
+>
+> **Kestrel G 0.3.0-alpha125**, published 2026-12-03 20:04 UTC. It is superseded by alpha126.
+> https://github.com/tjshea90/Browser/releases/tag/kestrel-g-v0.3.0-alpha125
+>
+> **Kestrel G 0.3.0-alpha124**, published 2026-12-03 09:38 UTC. It is also superseded by alpha126.
+> https://github.com/tjshea90/Browser/releases/tag/kestrel-g-v0.3.0-alpha124
+>
+> **YT Lite 1.7.0** has no release page. The GitHub release only publishes once the branch is merged to main, which is your pending task #9. I sent the APK in chat earlier. The code, pushed 2026-12-03 23:16 UTC, is at:
+> https://github.com/tjshea90/yt-lite/commit/2c162ce
+>
+> Tube and kestrel-private had no releases in that window.
+<!-- sha:23e5ab7faa5c -->
