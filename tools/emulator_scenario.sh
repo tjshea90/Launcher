@@ -116,13 +116,13 @@ panote(){ adb shell "run-as $PKG cat shared_prefs/tj_features.xml" 2>/dev/null |
 pamae(){ compare -metric MAE -extract "$3" "$OUT/$1.png" "$OUT/$2.png" null: 2>&1 | grep -o '([0-9.e+-]*)' | tr -d '()'; }
 panums(){ echo "$1" | grep -o "$2=[^ ]*" | head -1 | grep -o '[0-9]*' | tr '\n' ' '; }
 # tap an app icon in the OPEN drawer by its label (found with uiautomator), falling back to fixed coordinates: the drawer order is not the same on every emulator boot
-# DM1e: the Konami key code is OFF unless stored ON (FailsafeKeys.KONAMI_DEFAULT), so every step that needs the helper's key filter in the custom launcher stores it: same file as setfeat plus failsafe_konami=true
-setfeat_konami(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"failsafe_konami\\\" value=\\\"true\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
 tapapp(){ local l="$1" fx="$2" fy="$3" b; adb shell uiautomator dump /sdcard/tjui.xml >/dev/null 2>&1
   b=$(adb shell cat /sdcard/tjui.xml 2>/dev/null | tr '>' '\n' | grep -F "text=\"$l\"" | grep -o 'bounds="[^"]*"' | head -1 | grep -o '[0-9]\+' | tr '\n' ' ')
   set -- $b
   if [ "$#" -ge 4 ]; then adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); else adb shell input tap "$fx" "$fy"; fi; }
 setfeat(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
+# DM1e: the Konami key code is OFF unless stored ON (FailsafeKeys.KONAMI_DEFAULT), so every step that needs the helper's key filter in the custom launcher stores it: same file as setfeat plus failsafe_konami=true
+setfeat_konami(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"failsafe_konami\\\" value=\\\"true\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
 # vfeat <lock_patch true|false> [skew]: feature file for the lock-patch emulator tests (sections v and x; defined up here so a section-only run has it)
 vfeat(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"power_card\\\" value=\\\"true\\\" /><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"patch_auto_cal\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"lock_patch\\\" value=\\\"$1\\\" /><int name=\\\"patch_test_skew\\\" value=\\\"${2:-0}\\\" /><string name=\\\"power_mode\\\">hide_screenshot</string></map>\" > shared_prefs/tj_features.xml'"; }
 pad(){ # keys: 1 2 3 4 d(delete) e(enter) on the emulator's 600x1024 PIN pad
@@ -787,7 +787,7 @@ beat "before N"
 # `adb shell input keyevent` is INJECTED and bypasses the accessibility key filter, so hardware keys are sent through the emulator console (a real input device) instead.
 ekey(){ for c in "$@"; do adb emu event send "EV_KEY:$c:1" "EV_SYN:0:0" "EV_KEY:$c:0" "EV_SYN:0:0" >> "$OUT/n-emu-keys.txt" 2>&1; sleep 0.45; done; }
 setfeat2(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"unlock_m_taperase\\\" value=\\\"true\\\" /><string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"; }
-setfeat; setmode quickstep; rebind; home; sleep 2
+setfeat_konami; setmode quickstep; rebind; home; sleep 2   # DM1e: the key probe below runs in the custom launcher, where the helper asks for the key filter only if the Konami key code is stored ON
 adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" > "$OUT/n4-icon-start.txt" 2>&1; sleep 5
 getmode > "$OUT/n4-icon-mode.txt"
 check "N4: the Back-to-custom icon switches Quickstep to custom" grep -q custom "$OUT/n4-icon-mode.txt"
@@ -816,13 +816,17 @@ fi
 
 # DM1e (Tj, 2026-12-04: "Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram"): the key code is OFF unless it is stored ON, and OFF means the custom launcher's helper asks Android for NO key-event input filter (with it every touch passes through system_server). The line is the helper's own read of its live service info (updateKeyFilter).
 keyfilter_last(){ adb logcat -d -s TjA11y:I | grep "key filter want=" | tail -n 1; }
-adb logcat -c; setfeat; setmode custom; rebind; sleep 2
+keyfilter_end(){ adb logcat -d -s TjA11y:I | grep "key filter" | tail -n 1; }
+# has= is what the system kept from the previous instance of the service (the earlier N4/N5 steps stored the key code ON), so check 1 reads the helper's WISH (want=false) and, separately, where the filter ENDS UP (already off, or switched off by the helper).
+adb logcat -c; setfeat; setmode custom; rebindwait; sleep 2
 keyfilter_last > "$OUT/dm1e-keyfilter-default.txt" 2>&1
-check "DM1e: nothing stored = the Konami key code is OFF and the custom launcher's helper asks for NO key filter (want=false has=false)" grep -q "key filter want=false has=false custom=true" "$OUT/dm1e-keyfilter-default.txt"
-adb logcat -c; setfeat_konami; setmode custom; rebind; sleep 2
+keyfilter_end > "$OUT/dm1e-keyfilter-default-end.txt" 2>&1
+check "DM1e: nothing stored = the Konami key code is OFF and the custom launcher's helper asks for NO key filter (want=false)" grep -q "key filter want=false .*custom=true" "$OUT/dm1e-keyfilter-default.txt"
+check "DM1e: and the filter ends up off (it was not on, or the helper switched it off)" grep -qE "key filter OFF|key filter want=false has=false" "$OUT/dm1e-keyfilter-default-end.txt"
+adb logcat -c; setfeat_konami; setmode custom; rebindwait; sleep 2
 keyfilter_last > "$OUT/dm1e-keyfilter-on.txt" 2>&1
 check "DM1e: control: with the Konami key code stored ON the helper asks for the key filter in the custom launcher (want=true)" grep -q "key filter want=true .*custom=true" "$OUT/dm1e-keyfilter-on.txt"
-info "DM1e key filter lines: nothing stored [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-default.txt | cut -c1-100)] stored ON [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-on.txt | cut -c1-100)]"
+info "DM1e key filter lines: nothing stored [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-default.txt | cut -c1-100)] ends [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-default-end.txt | cut -c1-60)] stored ON [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-on.txt | cut -c1-100)]"
 
 # N2/N3 on the lock screen: tap-and-erase handshake = Quickstep, the screen wake puts the custom stack behind the keyguard, a plain PIN = custom
 setfeat2; setmode custom; rebind; home
