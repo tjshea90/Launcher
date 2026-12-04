@@ -1823,7 +1823,7 @@ public class TjAccessibilityService extends AccessibilityService {
             if (want) info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             else info.flags &= ~android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             setServiceInfo(info);
-            keyFilterOn = want;
+            keyFilter = want ? PinTypingStats.FILTER_ON : PinTypingStats.FILTER_OFF;
             Log.i(TAG, "key filter " + (want ? "ON" : "OFF"));
         } catch (Throwable t) { Log.e(TAG, "key filter update failed", t); }
     }
