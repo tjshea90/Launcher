@@ -4563,3 +4563,10 @@ Sometimes on the lock screen, it is laggy when I'm typing the pin
 ```
 Send me links to the newest apps that were updated in the last 24 hours 
 ```
+
+## 2026-12-04T02:04:45Z
+```
+the Konami failsafe is on by default.
+
+What is this 
+```
