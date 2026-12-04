@@ -2123,3 +2123,7 @@
 >
 > I bumped the version to 0.9.27 and ticked the TASKS boxes with the run ids. `ship.sh` is now running the handoff test, the full unit suite and lint, then it commits and pushes. Once that finishes I'll start the signed GitHub build and record the release.
 <!-- sha:aedcaa8014fd -->
+
+## 2026-12-04T01:56:14Z
+> v0.9.27 is shipped to GitHub, and the signed build (android.yml run #68) is in progress. I'm waiting for it to finish. When it's green, I'll confirm the Release exists, record it in BUILDLOG, and then give you the plain-words answer.
+<!-- sha:b8c4111b6df6 -->
