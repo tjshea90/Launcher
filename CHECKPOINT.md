@@ -1,13 +1,13 @@
-# CHECKPOINT 1843 — read me first, then TASKS.md
+# CHECKPOINT 1844 — read me first, then TASKS.md
 
-**Written:** 2026-12-04T00:23:22Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-08246583-9xx85y` · **builds on:** `3db3f881` (this checkpoint is the commit after it)
+**Written:** 2026-12-04T00:30:33Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-08246583-9xx85y` · **builds on:** `dfd5822a` (this checkpoint is the commit after it)
 
 ## Just done
-DM1a audit written: research/PIN_LAG_2026-12-04.md (P1 pad confirm per event, P2 pencil whole-tree search per content change while the pad is up = CG1B E1 never built, P3 trackUnlockKey, P4 input filter on all day via Konami default, P5 extra windows, P6 CPU clock, P7 other services); run 881 (qu with lock-log diagnostics) pending
+DM1b+DM1c built and JVM-tested: PinTypingStats (new, 6 tests), EventNoise.pencilSearchOnEvent also drops content changes while the pad is up and no cover is shown + new padConfirmOnEvent (EventNoiseTest 17), service wiring (pinStatsClick first in onAccessibilityEvent, onCall in bouncerShown/updatePencil/evaluate, keyFilterOn, perfLine) + PinTypingWiringTest 4; QU12 loosened after run 881's lock log (SCREEN_ON arrives 24 ms before SCREEN_OFF on the CI emulator); TASKS DL1/DM1 updated honestly (no ticks without the gate)
 
 ## Do this next
-HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. NEXT IN ORDER: (1) read run 47235076776 (qu #881): JOB=$(gh api repos/tjshea90/launcher/actions/runs/47235076776/jobs --jq .jobs[0].id); gh api repos/tjshea90/launcher/actions/jobs/$JOB/logs | grep -aE '===== RESULTS|FAIL|INFO  QU' -> read the INFO 'QU: the screen before the key' line (lock log order of SCREEN_OFF/SCREEN_ON): if the helper really never leaves at SCREEN_OFF fix TjAccessibilityService.lockReceiver (DL1 block :3213-3218, quietHold/quietLeave :1899-1976); if the emulator orders it differently loosen QU12 to what is seen and say so; (2) DM1b+DM1c in the SAME release as DL1 (one gate): DM1c = CG1B E1 in EventNoise.pencilSearchOnEvent (drop the CLICK restriction: no pencil search while pad up and no cover) + new pure EventNoise.padConfirmOnEvent(type, fromSystemUi, pinPadUp) used in onAccessibilityEvent before scheduleLockUpdate (TAS:94) + trackUnlockKey first for a pad click (TAS:95-96); DM1b = report line 'PIN typing' (per key click: event age, CPU clock via /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq, our SystemUI calls within 150 ms after it) in perfLine TAS:4012; JVM tests in EventNoiseTest + a pin in QuietWiringTest style; (3) TASKS DL1c-e + DM1 ticks, research doc status log; (4) /code-review high, bash tools/gate.sh v0.9.26 (3 runs), ship.sh, android.yml full_build, record-release; (5) answer Tj in plain words: confirm=NO list, quiet-while-unlocked, PIN-lag findings + what the next tablet report must show; delete heartbeat
+HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. NEXT IN ORDER: (1) /code-review high on the DM1 diff only (EventNoise.java, PinTypingStats.java, TjAccessibilityService.java hunks marked DM1b/DM1c) then apply real findings; (2) bash tools/test_handoff.sh + bash tools/gradle.sh ':app:testDebugUnitTest' (whole app suite, detached, until-loop on exit=) and ':app:lintDebug' as ship.sh does; (3) bash tools/gate.sh v0.9.26 -> dispatch the printed runs with gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=ccr-08246583-9xx85y -f 'inputs[sections]=<list>' (3 runs, ~30 min each; include qu so the corrected QU12 runs; fl/b6 film the pencil after a cancelled pad: they are the residual risk of CG1B E1); read each with gh api .../runs/<id>/jobs then .../jobs/<job>/logs | grep -aE '===== RESULTS|FAIL'; (4) only when green: tick DL1c/d + DM1b/c in TASKS.md, bash ship.sh 'v0.9.27 quiet while unlocked + PIN typing counters', android.yml full_build via gh api, record-release; (5) plain-words answer to Tj (confirm=NO list; quiet-while-unlocked what/limits; PIN lag: what was found P1-P7, what changed, what the next tablet report must show: the 'PIN typing (DM1b)' line, ask Tj to send it after a lag; P4 input filter = his call, Konami failsafe/volume methods in Launcher control; nothing run on the tablet); delete heartbeat after
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. NEXT IN ORDER: (1) read run 47235076776
 
 ## Last ten checkpoints
 ```
+  a949a10e ckpt 1843: DM1a audit written: research/PIN_LAG_2026-12-04.md (P1 pad confirm per event
   d4d63501 ckpt 1842: DL1d: run 880 (qu) = 15 PASS / 1 FAIL: QU12 only (the helper's one line afte
   fca3221f ckpt 1841: DM1 written: Tj's PIN-lag message (verbatim) in TASKS.md with boxes DM1a-d; 
   98553e0c ckpt 1840: DL1d: review fixes applied (newest-400 usage window with overflow, fold afte
@@ -25,8 +26,7 @@ HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. NEXT IN ORDER: (1) read run 47235076776
   405862b0 ckpt 1836: DL1c: QuietRulesTest (12) + ResumeTargetTest (20) green, JVM only; service i
   460c3000 ckpt 1835: DL1c in progress: QuietRules.java + QuietRulesTest.java written, ResumeTarge
   3043d5f1 ckpt 1834: DL1: confirm answer + new finding (setServiceInfo changes feedbackType at ru
-  9e63d34f ckpt 1833: cross-repo state 2026-12-03 23:10Z: YT Lite 1.7.0 built+docs pushed (tubehau
 ```
 
-(1 automatic checkpoint(s) since the last deliberate one — the
+(7 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
