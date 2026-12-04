@@ -105,7 +105,9 @@ public class EventNoiseTest {
         assertFalse(EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, true, false));
         assertTrue(EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, true, true));     // a cover is up: follow it
         assertTrue(EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, false, false));   // no pad: as before
-        assertTrue(EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, true, false));   // the panel coming down is a content burst / window change: still searched
+        assertFalse("DM1c: the content changes of a key press are not searched either while the pad is up and no cover is shown", EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, true, false));
+        assertTrue("... but a cover that is up is followed", EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, true, true));
+        assertTrue("... and without the pad nothing changed", EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, false, false));   // the panel coming down with the pad gone is a content burst: still searched
         assertTrue(EventNoise.pencilSearchOnEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, true, false));
         assertTrue(EventNoise.pencilSearchOnEvent(0, true, false));   // an event-less follow-up
     }
@@ -134,5 +136,15 @@ public class EventNoiseTest {
         assertEquals(200L, EventNoise.minPencilSearchGapMs(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED));
         assertEquals(40L, EventNoise.minPencilSearchGapMs(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED));
         assertEquals(40L, EventNoise.minPencilSearchGapMs(AccessibilityEvent.TYPE_VIEW_CLICKED));
+    }
+
+    @Test public void aKeyClickOfSystemUiWithThePadUpDoesNotStartAPadConfirmation() {
+        assertFalse(EventNoise.padConfirmOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, true, true));
+        assertTrue("another app's click", EventNoise.padConfirmOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, false, true));
+        assertTrue("the pad is not known to be up: the click may be what shows it", EventNoise.padConfirmOnEvent(AccessibilityEvent.TYPE_VIEW_CLICKED, true, false));
+        assertTrue("content changes keep confirming (the pad-hide detection)", EventNoise.padConfirmOnEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, true, true));
+        assertTrue(EventNoise.padConfirmOnEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, true, true));
+        assertTrue(EventNoise.padConfirmOnEvent(EventNoise.TYPE_WINDOWS_CHANGED, true, true));
+        assertTrue("an event-less call", EventNoise.padConfirmOnEvent(0, true, true));
     }
 }

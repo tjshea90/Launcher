@@ -69,7 +69,16 @@ public final class EventNoise {
      * settings (the panel opening is a window change and a burst of content changes, which still start the search with their own spacing). A cover that is up is followed as before.
      */
     public static boolean pencilSearchOnEvent(int eventType, boolean pinPadUp, boolean coverShown) {
-        return !(eventType == TYPE_VIEW_CLICKED && pinPadUp && !coverShown);
+        return !(pinPadUp && !coverShown && (eventType == TYPE_VIEW_CLICKED || eventType == TYPE_WINDOW_CONTENT_CHANGED));   // DM1c (CG1B E1): the content changes that every key press causes (ripple, dots) were still searched: a whole-tree walk of SystemUI's shade window, avg 33 ms and up to 1.3 s on the tablet, by the thread that draws the next key press
+    }
+
+    /**
+     * DM1c (Tj, 2026-12-04: "Sometimes on the lock screen, it is laggy when I'm typing the pin"; CG1B E1): may this event start the "is the PIN pad up" confirmation (getWindows + getRoot + a node search, run by SystemUI's UI
+     * thread; eleven whole-tree walks when the pad is NOT found)? Not for a click of SystemUI while the pad is already known to be up: a key of the pad cannot change whether the pad is up. Every other trigger of the
+     * pad-hide detection stays exactly as it was: window events, the content changes after a key (they confirm it at their own spacing), the screen broadcasts and the trailing look.
+     */
+    public static boolean padConfirmOnEvent(int eventType, boolean fromSystemUi, boolean pinPadUp) {
+        return !(eventType == TYPE_VIEW_CLICKED && fromSystemUi && pinPadUp);
     }
 
     /** AN1: the shortest gap between two FULL pencil searches (a whole-tree walk in SystemUI's shade window): 40 ms after a window change or a click, 200 ms inside a burst of content changes. Following a pencil that is already known is one node, not a tree, and is not limited by this. */
