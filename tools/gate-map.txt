@@ -6,7 +6,7 @@
 # NOT in the gate (kept in the scenario for manual runs): u s p rs rs2 rs3 rs4 (research: info lines, ZERO checks) and g gc (the phone guide: Tj has done the adb steps).
 # Wall time of a run is about 3 min (emulator boot) + 2.5 x the fixed waits of its sections (fits runs 173, 179, 183, 184, 185).
 base   :: 76  :: core :: - :: - :: manifest cannot touch the lock screen, HOME resolves to the router, mode switching, crash breaker, uninstall falls back to the stock launcher
-n      :: 41  :: core :: - :: - :: ways back to custom, the master failsafe, lock-screen profile switch
+n      :: 45  :: core :: - :: - :: ways back to custom, the master failsafe, lock-screen profile switch
 o      :: 60  :: core :: - :: - :: lock-screen unlock methods (handshakes), closing at lock, instant unlock
 ac     :: 78  :: core :: - :: - :: AC1-AC9: a plain PIN is ALWAYS the custom launcher, the handshake, battery saver (AC3, AG1), the lock log holds no digit
 bs     :: 100 :: opt  :: BatterySaverGuard|BatterySaverPolicy|Mode\.java :: low_power|BatterySaver|batterySaver|battery_saver :: AZ2: the REAL Settings screen can switch battery saver on and off after the launcher's switch-off (Android 10's state machine is not left out of step)
