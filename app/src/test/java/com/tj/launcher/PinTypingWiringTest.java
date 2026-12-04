@@ -32,7 +32,7 @@ public class PinTypingWiringTest {
         String s = service();
         int rule = at(s, "EventNoise.padConfirmOnEvent("), update = at(s, "scheduleLockUpdate();   // DM1c");
         assertTrue("the rule decides whether scheduleLockUpdate runs for the event", rule < update);
-        assertEquals("scheduleLockUpdate is started by the event path only through the rule", 1, count(s, "scheduleLockUpdate();"));
+        assertEquals("the per-event path asks the rule once (the other scheduleLockUpdate call is the follow-up of a window burst, not a click)", 1, count(s, "EventNoise.padConfirmOnEvent("));
     }
 
     @Test public void everyCallIntoSystemUiTheReportTalksAboutIsTimed() throws Exception {
@@ -46,6 +46,7 @@ public class PinTypingWiringTest {
     @Test public void theReportLineAndTheFilterFlagAreWired() throws Exception {
         String s = service();
         assertTrue(s.contains("pinStats.line(keyFilterOn)"));
-        assertEquals("keyFilterOn follows the system's flag (read) and what was asked (set)", 2, count(s, "keyFilterOn = "));
+        assertEquals("keyFilterOn follows the system's flag (read) ...", 1, count(s, "keyFilterOn = has;"));
+        assertEquals("... and what was asked (set)", 1, count(s, "keyFilterOn = want;"));
     }
 }
