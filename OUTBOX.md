@@ -2086,3 +2086,7 @@
 >
 > Nothing has run on Tj's tablet.
 <!-- sha:26812662868b -->
+
+## 2026-12-04T00:08:35Z
+> Tj's message about lag when typing the PIN is a new request. The launcher's rule is to write it into `TASKS.md` in Tj's words and checkpoint before any code. So I'll do that first, and the DL1 gate and release carry on after.
+<!-- sha:38e57f07fac1 -->
