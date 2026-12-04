@@ -4553,3 +4553,8 @@ If this is the case, can you make the launcher not advertise that accessibility 
   - FACT ordering: ReturnReset.run reads get() right after Mode.set (ProfileSession.java:139-146, ControlActivity.java:125-127, RouterActivity.java:71/110), so clears are skipped if unbound. onServiceConnected catches up "connected while locked" (lockQuietNow :344, reconcile :343, patch) but not lockPrepare, and misses the SCREEN_OFF that woke it.
 </agent-message>
 ```
+
+## 2026-12-04T00:08:02Z
+```
+Sometimes on the lock screen, it is laggy when I'm typing the pin 
+```
