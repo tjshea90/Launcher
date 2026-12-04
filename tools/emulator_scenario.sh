@@ -814,6 +814,16 @@ else
   check "N5: half of the key code does nothing" grep -q custom "$OUT/n5-half-mode.txt"
 fi
 
+# DM1e (Tj, 2026-12-04: "Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram"): the key code is OFF unless it is stored ON, and OFF means the custom launcher's helper asks Android for NO key-event input filter (with it every touch passes through system_server). The line is the helper's own read of its live service info (updateKeyFilter).
+keyfilter_last(){ adb logcat -d -s TjA11y:I | grep "key filter want=" | tail -n 1; }
+adb logcat -c; setfeat; setmode custom; rebind; sleep 2
+keyfilter_last > "$OUT/dm1e-keyfilter-default.txt" 2>&1
+check "DM1e: nothing stored = the Konami key code is OFF and the custom launcher's helper asks for NO key filter (want=false has=false)" grep -q "key filter want=false has=false custom=true" "$OUT/dm1e-keyfilter-default.txt"
+adb logcat -c; setfeat_konami; setmode custom; rebind; sleep 2
+keyfilter_last > "$OUT/dm1e-keyfilter-on.txt" 2>&1
+check "DM1e: control: with the Konami key code stored ON the helper asks for the key filter in the custom launcher (want=true)" grep -q "key filter want=true .*custom=true" "$OUT/dm1e-keyfilter-on.txt"
+info "DM1e key filter lines: nothing stored [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-default.txt | cut -c1-100)] stored ON [$(tr -d '\r\n' < $OUT/dm1e-keyfilter-on.txt | cut -c1-100)]"
+
 # N2/N3 on the lock screen: tap-and-erase handshake = Quickstep, the screen wake puts the custom stack behind the keyguard, a plain PIN = custom
 setfeat2; setmode custom; rebind; home
 adb shell locksettings set-pin 1234 > "$OUT/n2-setpin.txt" 2>&1
