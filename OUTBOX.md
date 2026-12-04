@@ -2273,3 +2273,37 @@
 > - The deep-sleep A/B test.
 > - The YT Lite repo rename and merge to main.
 <!-- sha:5dda208a5c8a -->
+
+## 2026-12-04T04:05:12Z
+> The yt-lite repo is merged and cleaned up, except for the repo description and topics, which I couldn't set. GitHub refuses repository-settings changes from here (HTTP 403), so you need to paste them yourself.
+>
+> https://github.com/tjshea90/yt-lite/releases/tag/m9-skip-screen-reader-work
+>
+> **Merge**
+> - `main` was behind by 153 commits and now holds all your work up to YT Lite 1.7.0.
+> - I fast-forwarded it, with no squash and no pull request, so the commit ids quoted in HANDOFF.md and AUDIT.md still exist.
+> - GitHub built `main` on a clean runner: tests and the release build passed.
+> - That run published the Release linked above, which carries the 1.7.0 APK (7.87 MB).
+> - The in-app "Check for YouTube fixes" works now, because `clients.json` is live on `main`. Before the merge it got a 404.
+>
+> **Cleanup (docs only, no app code)**
+> - `HANDOFF.md` went from 153 KB to 54 KB, so each new session reads much less.
+> - The finished history (milestones M1–M7) moved word for word to `docs/history/HANDOFF-archive-M1-M7.md`. A check script confirmed no line was lost.
+> - `README.md`, `CLAUDE.md`, `NOTICE.md` and the saved session notes now say the branch is merged. `CLAUDE.md` has a new "Branches and releases" section explaining how a release works now.
+> - Those docs went to `main` too. Both builds passed and neither published a new Release.
+>
+> **For you to do**
+> - **Description and topics:** on github.com, open the repo page, click the gear next to "About" and paste this. The old description still says AGPL-3.0, but the licence is GPL-3.0.
+>   - Description: `YT Lite: a light YouTube client for low-RAM Android Go tablets (2 GB, 32-bit ARM) with optional account sign-in. A modified copy of biolend83/tubehaus (GPL-3.0). Not affiliated with YouTube or Google.`
+>   - Topics: `android, youtube, youtube-client, kotlin, jetpack-compose, media3, android-go, low-end-devices`
+> - **Optional deletions:** I left the three early Releases (`m1-slim`, `m2-signin`, `m2c-quickjs`) and the merged working branch `ccr-08246583-9xx85y` alone. You can delete them whenever you like.
+>
+> Nothing was run on your tablet, and no app code changed, so YT Lite 1.7.0 is the same code you already have. Nothing from 1.6.0 or 1.7.0 has been seen on the tablet yet.
+>
+> Still waiting on you from earlier:
+> - Run the 1.7.0 Performance test and paste the report.
+> - Install Launcher v0.9.28 and Kestrel alpha127, then try the Back-to-custom-launcher tile.
+> - Send a tablet report right after a laggy PIN moment.
+> - Run the deep-sleep A/B test.
+> - Decide whether to turn the volume-code return method off by default (my pending offer).
+<!-- sha:f7907c272cd5 -->
