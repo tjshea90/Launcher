@@ -2195,3 +2195,29 @@
 >
 > Tube and kestrel-private had no releases in that window.
 <!-- sha:23e5ab7faa5c -->
+
+## 2026-12-04T02:09:11Z
+> It's a hidden emergency exit from your custom launcher back to the stock one. I haven't tried the key code on your tablet.
+>
+> **The code:** with the custom launcher showing and the tablet unlocked, press Volume Up, Up, Down, Down, Back, Back, Up, Down within 20 seconds. The tablet buzzes once and switches to the stock (Quickstep) launcher. It doesn't work on the lock screen.
+>
+> **What it's for:** your normal way into the stock launcher is the lock-screen handshakes. If those ever fail, or you get stuck in the custom launcher, this gets you out without touching the lock screen. It's the second of five exits, in this order:
+> 1. The lock-screen handshakes.
+> 2. This key code.
+> 3. The hidden Solitaire corner, which is off by default.
+> 4. Three quick Home presses, which work only when the helper is off.
+> 5. Android's own routes: Settings → Apps → Default apps → Home app, Safe mode, or adb.
+>
+> **Where the switch is:** Launcher control → "Safety & secret ways to Quickstep" → "Key code anywhere in the custom launcher". It's on by default.
+>
+> **Not the same as your "volume code":** the volume code you said you don't use takes you from the stock launcher back to custom. I'm assuming that's the one you meant. This one goes the other way.
+>
+> **Why I brought it up for the PIN lag:** to see volume and Back presses, the helper has to ask Android for key access. Android then sends every touch through the helper's input filter first, not just key presses. That's how I read Android's source, and I haven't measured it on your tablet. Because this key code is on by default, that filter is on whenever you're in custom mode, including at the PIN pad. It's one of my suspects for the lag, and it isn't proven.
+>
+> **What I'd do:** leave it on for now. It's your safety net, and the new "PIN typing" line in the next tablet report will say whether the filter is on and whether taps arrive late. If the report points at the filter, switching this off is the test. The filter would also stay on if any lock-screen handshake that uses the volume or Back keys is switched on. I can't tell which ones you have on, because the latest report doesn't list them. If you'd rather test now, flip the switch. You can flip it back any time.
+>
+> I've checkpointed this answer and pushed it. Nothing of mine is pending. I'm waiting on you for:
+> - installing v0.9.27;
+> - the tablet report after a laggy PIN moment;
+> - your call on this switch.
+<!-- sha:af2ccb1c993f -->
