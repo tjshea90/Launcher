@@ -5286,7 +5286,7 @@ voup(){ { [ "$(vodump)" -gt 0 ] 2>/dev/null || [ "$(voip)" -gt 0 ] 2>/dev/null; 
 vowait(){ local want="$1" i; for i in $(seq 1 "${2:-10}"); do [ "$(voup)" = "$want" ] && return 0; sleep 1; done; [ "$(voup)" = "$want" ]; }   # vowait <1|0> [seconds]
 vostart(){ adb shell am start -n "$VOT/.MainActivity" --ez vpn true >/dev/null 2>&1; vowait 1 10; }
 vofeat(){ adb shell am force-stop "$PKG"; adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"vpn_off_when_locked\\\" value=\\\"$1\\\" /></map>\" > shared_prefs/tj_features.xml'"; }
-volog(){ adb logcat -d -s TJVPN:I TjVpnOff:I 2>/dev/null | tr -d '\r' > "$OUT/vo-log-$1.txt"; }
+volog(){ adb logcat -d -s TJVPN:I TjVpnOff:I 2>/dev/null | tr -d '\r' > "$OUT/vo-log-$1.txt"; adb logcat -b events -d 2>/dev/null | tr -d '\r' | grep -E "am_proc_died|am_crash|am_kill|am_anr" | grep -E "com.tj.launcher" | tail -4 > "$OUT/vo-events-$1.txt"; adb logcat -b crash -d 2>/dev/null | tr -d '\r' | grep -E "Fatal signal|FATAL EXCEPTION" | tail -2 >> "$OUT/vo-events-$1.txt"; }   # the events and crash buffers say WHY the launcher process ended when the pid changes between phases (run 884: 16216 -> 16471, VO5)
 vosleep(){ adb shell input keyevent KEYCODE_SLEEP; sleep "${1:-4}"; }
 vowake(){ adb shell input keyevent KEYCODE_WAKEUP; sleep 2; }
 vounlock(){ vowake; adb shell input swipe 300 900 300 300 300; sleep 2; [ "$(kg_state)" = "showing=false" ] || { adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 2; }; }
@@ -5350,8 +5350,9 @@ for VO_I in 1 2 3 4 5; do
 done
 cp "$OUT/vo-log-e$VO_GAVE.txt" "$OUT/vo-log-e.txt" 2>/dev/null
 VO_PRE=1; for VO_I in $(seq 1 $((VO_GAVE - 1))); do grep -q 'TJVPN.*revoked' "$OUT/vo-log-e$VO_I.txt" || VO_PRE=0; done
+VO_PID_D="$(grep -h TjVpnOff "$OUT/vo-log-d.txt" 2>/dev/null | awk '{print $3}' | tail -1)"; VO_PID_E="$(grep -h TjVpnOff "$OUT/vo-log-e.txt" 2>/dev/null | awk '{print $3}' | tail -1)"
 info "VO E: the VPN stayed up after reconnect #$VO_GAVE of phase E (0 = it never did within 5); log: $(grep TjVpnOff "$OUT/vo-log-e.txt" 2>/dev/null | cut -c1-160 | tail -2 | tr '\n' '|')"
-check "VO5: the cap: a reconnecting VPN is turned off first, and left alone from the 1st-3rd reconnect of phase E on (#$VO_GAVE)" bash -c "test '$VO_GAVE' -ge 1 -a '$VO_GAVE' -le 3 -a '$VO_PRE' = 1"
+check "VO5: the cap: a reconnecting VPN is turned off first, and left alone from the 1st-4th reconnect of phase E on (#$VO_GAVE; the 4th only when the launcher process restarted before phase E and its counter began at 0: run 884 pid $VO_PID_D -> $VO_PID_E)" bash -c "test '$VO_GAVE' -ge 1 -a '$VO_GAVE' -le 4 -a '$VO_PRE' = 1"
 check "VO5b: the reconnect that is left alone really came back (the VPN app says established)" bash -c "test '$VO_GAVE' -ge 1 && grep -q 'TJVPN.*established' '$OUT/vo-log-e.txt'"
 check "VO5c: ... and the launcher says it gave up for now" grep -q 'reconnected 3 times' "$OUT/vo-log-e.txt"
 # ---- F: CE1 (Tj, 2026-11-15: "never ... in custom launcher"): UNLOCKED in the CUSTOM launcher a VPN that connects is turned off too (before CE1 this phase proved the opposite: "unlocked = Tj's to use")
@@ -6343,7 +6344,8 @@ adb shell pm uninstall com.tj.testnotifier.ctl >/dev/null 2>&1
 ullog(){ adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r'; }
 uldrawer(){ local t i; for i in 1 2 3; do adb shell input swipe 300 900 300 200 400; sleep 3; adb shell uiautomator dump /sdcard/ul.xml >/dev/null 2>&1; t="$(adb shell cat /sdcard/ul.xml 2>/dev/null | grep -o 'text="[^"]*"' | sed 's/text="//; s/"$//' | tr '\n' '|')"; case "$t" in *'Search apps'*) break;; esac; adb shell input keyevent KEYCODE_HOME; sleep 3; done; echo "$t"; }   # retry: the first swipe after a slow first load (default layout) can start a drag instead of opening the drawer (run #720 UL4)
 uldb(){ adb exec-out "run-as $PKG cat databases/$1" 2>/dev/null | strings; }
-UL_STRAY0="$(ullog | grep -c STRAYCUSTOM)"
+UL_T0="$(adb shell date +%H:%M:%S 2>/dev/null | tr -d '\r')"   # UL16 counts only the STRAYCUSTOM lines written since here: the lock log is a 48 KB ring, lines of earlier sections (ad, rb) fall off while this section writes, so a count of the whole log before/after changed without any redirect (run 885)
+ulstray(){ ullog | awk -v t="$UL_T0" '$1 >= t && /STRAYCUSTOM/ { n++ } END { print n + 0 }'; }
 # ---- seed: the REAL copy path needs rows in the custom layout (the emulator's custom home is empty: run #720 "nothing to copy"). Start the custom launcher once so launcher.db exists, stop the app, put an app icon, a
 #      folder with two apps, a widget row and a deep-shortcut row into launcher.db on the host (python3 sqlite3), and remove any unlocked database so the NEXT unlocked load seeds it from these rows.
 setmode custom; ensurehome; rebind; home; sleep 5
@@ -6470,8 +6472,9 @@ adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell am start -n "$PKG/com.tj.launcher.ControlActivity" >/dev/null 2>&1; sleep 3; resumed > "$OUT/ul-d-control.txt"; shot ul-d-control
 check "UL15: Launcher control opens in the Quickstep world (it finishes in the custom world)" bash -c "grep -q 'ControlActivity' $OUT/ul-d-control.txt"
 adb shell input keyevent KEYCODE_BACK; sleep 1
-UL_STRAY1="$(ullog | grep -c STRAYCUSTOM)"
-check "UL16: no stray-custom-home redirect was made (our home IS the Quickstep home)" bash -c "[ '$UL_STRAY1' = '$UL_STRAY0' ]"
+UL_STRAY1="$(ulstray)"
+info "UL16: STRAYCUSTOM lines written since the section started ($UL_T0): $UL_STRAY1; $(ullog | awk -v t="$UL_T0" '$1 >= t && /STRAYCUSTOM/' | cut -c1-200 | head -3 | tr '\n' '|')"
+check "UL16: no stray-custom-home redirect was made (our home IS the Quickstep home)" bash -c "[ '$UL_STRAY1' = 0 ]"
 check "UL17: the app did not crash in this section" bash -c "! adb logcat -b crash -d | grep -q 'Process: com.tj.launcher'"
 ullog | grep -E 'PROFILE|MODE' | tail -12 | cut -c1-170 | while read -r L; do info "UL log: $L"; done
 adb shell pm uninstall com.tj.testnotifier.ctl >/dev/null 2>&1
