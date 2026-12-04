@@ -40,13 +40,18 @@ public class PinTypingWiringTest {
         assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.PAD"));
         assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.PENCIL"));
         assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.SCAN"));
-        assertTrue("the pencil call is timed only when a whole-tree search really ran", at(s, "if (penSearched) pinStats.onCall(PinTypingStats.PENCIL") > at(s, "final long lookEnd"));
+        int pencil = at(s, "pinStats.onCall(PinTypingStats.PENCIL");
+        assertTrue("the pencil call is timed inside findPencil (review: penSearched is also true for the one-node refresh)", pencil > at(s, "private Rect findPencil(boolean allowFull)") && pencil < at(s, "private Rect findPencilFull()"));
+        assertTrue("... next to the whole-tree search's own counter, so a one-node refresh is never counted as a search", s.indexOf("penFull++", pencil) - pencil < 120);
+        assertTrue("... and not in updatePencil any more", !s.contains("if (penSearched) pinStats.onCall"));
     }
 
     @Test public void theReportLineAndTheFilterFlagAreWired() throws Exception {
         String s = service();
-        assertTrue(s.contains("pinStats.line(keyFilterOn)"));
-        assertEquals("keyFilterOn follows the system's flag (read) ...", 1, count(s, "keyFilterOn = has;"));
-        assertEquals("... and what was asked (set)", 1, count(s, "keyFilterOn = want;"));
+        assertTrue(s.contains("pinStats.line(keyFilter)"));
+        assertEquals("keyFilter follows the system's flag (read) ...", 1, count(s, "keyFilter = has ? PinTypingStats.FILTER_ON : PinTypingStats.FILTER_OFF;"));
+        assertEquals("... and what was asked (set)", 1, count(s, "keyFilter = want ? PinTypingStats.FILTER_ON : PinTypingStats.FILTER_OFF;"));
+        assertEquals("the counters start over when the helper connects (the report's other numbers do)", 1, count(s, "pinStats.reset();"));
+        assertTrue("... before the key filter is read again", at(s, "pinStats.reset();") < at(s, "try { updateKeyFilter(); }"));
     }
 }
