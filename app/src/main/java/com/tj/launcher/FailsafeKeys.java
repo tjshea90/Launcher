@@ -12,7 +12,13 @@ import android.content.Context;
  * Switches live in Launcher control (Quickstep mode).
  */
 public final class FailsafeKeys {
-    public static final String KONAMI_KEY = "failsafe_konami";        // default ON
+    public static final String KONAMI_KEY = "failsafe_konami";
+    /**
+     * DM1e (Tj, 2026-12-04: "Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram"): OFF unless switched on. While it is on, the helper asks Android for the key-event input
+     * filter in the custom launcher (updateKeyFilter), and every touch then passes through that filter in system_server. The stored switch alone was not enough: "Restore everything" and a crash-breaker trip
+     * clear every stored switch back to its default (Features.allOff), so an OFF that only lives in the preferences came back as ON; the default itself has to be OFF.
+     */
+    public static final boolean KONAMI_DEFAULT = false;
     public static final String HOTSPOT_KEY = "failsafe_hotspot";      // default OFF: the square covers a bit of the game
     public static final String CORNER_KEY = "failsafe_corner";        // 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right (default 2)
     public static final String LAST_KEY = "failsafe_last";
