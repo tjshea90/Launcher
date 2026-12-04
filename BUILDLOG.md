@@ -75,3 +75,4 @@ No releases yet.
 | v0.9.25 | code 64 | 2026-12-02T21:47Z | v0.9.25: Music playlist crash fix (eleven 402); android.yml run #66 id 46977150593 green
 | v0.9.26 | code 65 | 2026-12-02T22:34Z | v0.9.26: Music first-start crash + whole-app fixes (eleven 403); android.yml run #67 id 46985632605 green
 | v0.9.27 | code 66 | 2026-12-04T01:58Z | v0.9.27: quiet while unlocked (the helper is unlisted for other apps while the stock launcher is unlocked and settled, no unbind) + PIN typing counters + no pad check or pencil search for a key press with the pad up; android.yml run #68 id 47247425403 green
+| v0.9.28 | code 67 | 2026-12-04T03:13Z | v0.9.28: the Konami key code is OFF by default and a reset cannot turn it back on (the custom launcher's helper asks Android for the key-event input filter only when a key method is switched on); Launcher control says so; android.yml run #69 id 47256176840 green
