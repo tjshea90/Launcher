@@ -46,6 +46,20 @@ public class ReturnAndFailsafeTest {
         for (int i = 0; i < konami.length; i++) if (i != 4) hit |= k.onKey(konami[i], 1000 + i * 300);
         assertFalse(hit);
     }
+    /**
+     * DM1e (Tj, 2026-12-04: "Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram"): the key code is OFF unless switched on. While it is on, the custom launcher's helper asks Android
+     * for the key-event input filter (every touch then passes through system_server). "Restore everything" and a crash-breaker trip clear every stored switch back to its default (Features.allOff), so the DEFAULT has to be OFF
+     * and konami() has to read it (the behaviour itself: emulator section n, the two DM1e checks).
+     */
+    @Test public void konamiIsOffUnlessSwitchedOn() throws Exception {
+        assertFalse(FailsafeKeys.KONAMI_DEFAULT);
+        java.io.File f = new java.io.File("src/main/java/com/tj/launcher/FailsafeKeys.java");
+        if (!f.exists()) f = new java.io.File("app/src/main/java/com/tj/launcher/FailsafeKeys.java");
+        assertTrue("FailsafeKeys.java not found from " + new java.io.File(".").getAbsolutePath(), f.exists());
+        String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("konami() reads the default constant, not a literal", s.contains("Features.get(c, KONAMI_KEY, KONAMI_DEFAULT)"));
+        assertFalse("no literal ON default left behind", s.contains("Features.get(c, KONAMI_KEY, true)"));
+    }
 
     // ---- both volume keys, flurry
     @Test public void bothVolumeKeysAtTheSameMoment() {
