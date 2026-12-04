@@ -5,7 +5,7 @@ import android.content.Context;
 /**
  * N5 (Tj, 2026-11-04): the MASTER FAILSAFE into Quickstep that does not depend on the lock-screen handshake. Ladder, easiest first (full text: research/PROFILES_2026-11-04.md):
  *  1. the lock-screen handshakes (UnlockMethods),
- *  2. the KONAMI key code, anywhere in the custom launcher, with the screen unlocked: Volume Up, Up, Down, Down, Back, Back, Up, Down within 20 s (helper key access),
+ *  2. the KONAMI key code, anywhere in the custom launcher, with the screen unlocked: Volume Up, Up, Down, Down, Back, Back, Up, Down within 20 s (helper key access; OFF unless switched on, DM1e),
  *  3. the hidden Solitaire hotspot: five quick taps then a hold on an invisible square in a corner of Solitaire ({@link TapCode}),
  *  4. helper OFF: three quick Home presses ({@link ProfileSession#homeFailsafe}),
  *  5. Android's own: Settings > Apps > Default apps > Home app; Safe mode (stock launcher only); adb `cmd package set-home-activity`.
