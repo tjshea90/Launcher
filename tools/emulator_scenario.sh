@@ -889,7 +889,7 @@ qufeat(){ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml ve
 qudump(){ adb shell dumpsys accessibility 2>/dev/null | grep -m1 'Bound services' | cut -c1-600 | tr -d '\r'; }
 ququiet(){ grep -qE 'feedbackType\[\], capabilities=[0-9]+, eventTypes=, ' "$1"; }
 qufull(){ grep -q 'feedbackType\[FEEDBACK_GENERIC\]' "$1" && grep -q 'TYPE_' "$1"; }
-qulog(){ adb logcat -d -s TjA11y:I 2>/dev/null | grep -a 'QUIET' | cut -c1-200; }
+qulog(){ adb logcat -d -s TjA11y:I 2>/dev/null | grep -ai 'quiet' | cut -c1-200; }   # case-insensitive: a failure line of the quiet code ("quiet hold failed", "quiet: fold failed") must show up too
 quleft(){ grep -qF "$1" "$2" && qufull "$3"; }   # quleft "<helper log line>" <log file> <dump file>: the helper said it left quiet AND Android holds the full values
 qufeat; setmode quickstep; adb logcat -c; rebind; home; sleep 10
 qudump > "$OUT/qu-1-quiet.txt"; qulog > "$OUT/qu-1-log.txt"
