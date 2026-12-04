@@ -2104,3 +2104,12 @@
 ## 2026-12-04T01:09:42Z
 > Run #882 is green (166 PASS, 0 FAIL), including the corrected `qu` check. Run #883 failed only because the runner's ffmpeg setup step timed out, so none of its sections ran. I re-dispatched those same sections as #885. Run #884 is still going, and a background watcher will wake me when #884 and #885 finish.
 <!-- sha:b7ffadc8d3dc -->
+
+## 2026-12-04T01:40:29Z
+> Three targeted re-runs are going on CI: #886 (`vo`), #887 (`e1`) and #888 (`ad,rb,ul`). The failures from the first gate pass came down to three things:
+> - **E1:** the known emulator native crash, in libc's malloc called from libhwui. It cleared the default home and put up the "Choose a Home app" chooser.
+> - **VO5:** the launcher process restarted between VPN phases D and E, which reset the VPN cap counter. I don't know yet what killed the process.
+> - **UL16:** the test compared stray-home counts across a 48 KB log that trims old lines, so the count can change without any redirect. I made the check count only new lines and print any it finds.
+>
+> I changed only the test script, not the app code. I'll read the three runs when they finish.
+<!-- sha:c6dc01986b6d -->
