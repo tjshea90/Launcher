@@ -2100,3 +2100,7 @@
 ## 2026-12-04T00:44:08Z
 > The heartbeat fired while I was already mid-job, so there was nothing to take over. Hooks are installed, and the three gate runs (#882, #883, #884) are still in progress. I'm waiting for them to finish and will read the results once they do.
 <!-- sha:0bb800ddc975 -->
+
+## 2026-12-04T01:09:42Z
+> Run #882 is green (166 PASS, 0 FAIL), including the corrected `qu` check. Run #883 failed only because the runner's ffmpeg setup step timed out, so none of its sections ran. I re-dispatched those same sections as #885. Run #884 is still going, and a background watcher will wake me when #884 and #885 finish.
+<!-- sha:b7ffadc8d3dc -->
