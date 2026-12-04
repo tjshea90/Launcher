@@ -4570,3 +4570,8 @@ the Konami failsafe is on by default.
 
 What is this 
 ```
+
+## 2026-12-04T02:10:58Z
+```
+Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram 
+```
