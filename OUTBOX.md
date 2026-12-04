@@ -2127,3 +2127,44 @@
 ## 2026-12-04T01:56:14Z
 > v0.9.27 is shipped to GitHub, and the signed build (android.yml run #68) is in progress. I'm waiting for it to finish. When it's green, I'll confirm the Release exists, record it in BUILDLOG, and then give you the plain-words answer.
 <!-- sha:b8c4111b6df6 -->
+
+## 2026-12-04T02:00:32Z
+> Tj, v0.9.27 is released, but it has only been tested on the CI emulator. Nothing has run on your tablet.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.27
+>
+> **1. Confirm: should the service only be on for the lock screen and the custom launcher?**
+> No. In the unlocked stock-launcher mode the service still does five jobs:
+> - It holds the animation speed.
+> - It keeps the Resume memory of the last app.
+> - It guards against a stray custom home appearing.
+> - It marks apps for the lock-time clean-up.
+> - It receives the lock and guest broadcasts.
+>
+> Turning it off while unlocked would break those. You were right that its cost comes from "a service is on".
+>
+> **2. What I built: quiet while unlocked**
+> - **What it does:** while the stock launcher is unlocked and settled, the service stays bound but tells Android it has no feedback type and listens to no events. Other apps then see no accessibility service listed, which is the cost you meant.
+> - **When it wakes:** it goes back to full at screen on or off, unlock, a mode change, and the Home, Recents, assistant and power-menu keys.
+> - **Limits:** apps that read the service list before it went quiet keep what they read. I didn't test the volume code while quiet, since you don't use it. A gesture-bar Home or Recents press that sends no close-dialogs broadcast also wasn't tested.
+>
+> **3. PIN lag: I haven't found the cause**
+> I found seven candidates by reading the code, and no measurement of your tablet backs any of them. The ones I could safely cut are in this release:
+> - **Pad checks:** a PIN key press no longer starts a check of whether the pad is up.
+> - **Pencil searches:** key presses no longer start the pencil search of the notification panel.
+> - **Still there:** the screen changes around each key press can still start pad checks, so some may still run while you type.
+> - **New counters:** the tablet report now has a "PIN typing (DM1b)" line. It shows how late key events arrive, whether our calls into the lock screen overlap your taps, the CPU clock, and whether the key-event input filter is on.
+>
+> Please use the tablet normally, and right after a laggy moment send me the report. That line decides the next step.
+>
+> **4. Your decision: the key-event filter**
+> It stays on all day because the Konami failsafe is on by default, and every touch passes through the system with it on. I left it alone since it's your call. The switch is in Launcher control.
+>
+> **5. What the CI emulator tests showed**
+> - **Run #882:** all green (166 passed, 0 failed), including the quiet check, which saw the service listed as quiet and then restored.
+> - **Runs #884 and #885:** three failures that weren't the app. One was a known emulator crash in Android's own graphics library. One was the launcher process restarting mid-test, which I don't know the cause of. One was a stray-home check that compared a log which trims old lines, so I fixed the check.
+> - **Re-runs #886 to #888:** the three affected test sections all passed.
+> - **Run #883:** died at the runner's ffmpeg install, before any test ran.
+>
+> I removed the auto-resume heartbeat. What's left waits on you: install v0.9.27, send a report after a lag, and tell me whether other apps feel lighter.
+<!-- sha:35a3e4afca75 -->
