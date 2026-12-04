@@ -327,6 +327,7 @@ public class TjAccessibilityService extends AccessibilityService {
         instance = this;
         try { screenDarkNow = !((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Throwable ignored) { }   // review of CB2 LOW5: a new instance connected in the dark knows it is dark (was false until the next SCREEN_OFF)
         connectedAtMs = android.os.SystemClock.elapsedRealtime(); evSeen = 0; evNoise = 0; scanCount = 0; scanTotalMs = 0; scanMaxMs = 0; evSkipped = 0; penFull = 0; penFullMs = 0; penFullMax = 0; java.util.Arrays.fill(scanWhyN, 0L); java.util.Arrays.fill(scanWhyMs, 0L); padPos = 0; padPosMs = 0; padNegMs = 0; penFullPad = 0; penFullShade = 0; penFullLock = 0; penFullOther = 0; penFast = 0;   // AD8: the report's load numbers count from this connect
+        pinStats.reset(); cpuMinKhz = -1; cpuMinTries = 0; keyFilter = PinTypingStats.FILTER_UNKNOWN;   // DM1b: the PIN typing line counts from this connect too (review: it showed hours of clicks under 'connected 3 min'); the filter state is read again right below (updateKeyFilter)
         try { quietNow = false; quietHold("connected", QuietRules.SETTLE_MS); } catch (Throwable t) { Log.e(TAG, "quiet connect failed", t); }   // DL1: a new instance never trusts the info the system kept from an earlier run (it may be the quiet one): the full values are put back explicitly, then the service settles and decides
         try { warmUp(); } catch (Throwable t) { Log.e(TAG, "warm failed", t); }
         try { startLockNumber(); } catch (Throwable t) { Log.e(TAG, "lock number failed", t); }
@@ -4046,7 +4047,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 + (penFull == 0 ? "" : "; pencil tree searches by state (CG1b E5): pad up " + penFullPad + ", panel open " + penFullShade + ", lock screen " + penFullLock + ", unlocked " + penFullOther)
                 + "; scans by trigger (CG1b E5): " + scansByTrigger();
         String fade = "; patch fade (AZ1): " + (patchFadeOn() ? "on" : "off") + ", the last menu opening was noticed " + (fadeLagLast < 0 ? "(no opening yet)" : fadeLagLast + " ms after the stock fade began (" + (fadeLagLast >= PatchFade.OPEN_MS ? "no fade needed" : "the patch followed it") + ")") + "; last fade seen from the patch (BJ1): " + (fadeSummary.isEmpty() ? "(none yet)" : fadeSummary) + "; FIRST fade since this process started (BK1a): " + (fadeFirstSummary.isEmpty() ? "(none yet)" : fadeFirstSummary);
-        return "connected " + up + " min, " + evSeen + " events (" + evNoise + " dropped as noise, " + evSkipped + " shade redraws without a scan), " + n + " power-menu scans" + (n == 0 ? "" : ", avg " + (scanTotalMs / n) + " ms, max " + scanMaxMs + " ms") + pen + "; " + pinStats.line(keyFilterOn) + fade;
+        return "connected " + up + " min, " + evSeen + " events (" + evNoise + " dropped as noise, " + evSkipped + " shade redraws without a scan), " + n + " power-menu scans" + (n == 0 ? "" : ", avg " + (scanTotalMs / n) + " ms, max " + scanMaxMs + " ms") + pen + "; " + pinStats.line(keyFilter) + fade;
     }
 
     /** CG1b E5: the callers of {@link #evaluate(int)}, for the report: which trigger starts how many power-menu scans and how long they take (the tablet's 984 scans in 121 min had no breakdown). */
