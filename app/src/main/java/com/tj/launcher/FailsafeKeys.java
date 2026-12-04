@@ -29,7 +29,7 @@ public final class FailsafeKeys {
 
     private FailsafeKeys() {}
 
-    public static boolean konami(Context c) { return Features.get(c, KONAMI_KEY, true); }
+    public static boolean konami(Context c) { return Features.get(c, KONAMI_KEY, KONAMI_DEFAULT); }
     public static boolean hotspot(Context c) { return Features.get(c, HOTSPOT_KEY, false); }
     public static int corner(Context c) { int v = Features.getInt(c, CORNER_KEY, 2); return v < 0 || v > 3 ? 2 : v; }
 }
