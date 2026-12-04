@@ -2075,3 +2075,14 @@
 ## 2026-12-03T22:51:28Z
 > Waiting on the three agents (one reviewing YT Lite 1.7.0, two auditing the launcher service). Everything is saved and pushed in all four repos, and the launcher checkpoint (1833) records exactly what comes next.
 <!-- sha:cd7f1ade1a3e -->
+
+## 2026-12-04T00:07:57Z
+> The `qu` emulator run (#880) is still building the app on CI. The background watcher will wake me when it finishes, and I'll read the result then. Everything so far is saved and pushed. That covers the review fixes, the corrected research doc, and the LinkMeter HANDOFF line (checkpoint 1840 on the launcher branch, `ce45a04` on LinkMeter).
+>
+> Next, in order:
+> 1. Read run #880. The screen-off check (QU10) failed in the earlier run, and the scenario now prints the reason the helper gave for leaving quiet.
+> 2. Run the tiered gate. The planner asks for three parallel emulator runs, about 90 runner minutes in total.
+> 3. Release, but only after the gate is green.
+>
+> Nothing has run on Tj's tablet.
+<!-- sha:26812662868b -->
