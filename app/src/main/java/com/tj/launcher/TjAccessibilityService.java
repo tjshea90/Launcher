@@ -2866,7 +2866,7 @@ public class TjAccessibilityService extends AccessibilityService {
         penSearched = true;
         long t0 = android.os.SystemClock.uptimeMillis(); lastPenFullMs = t0;
         try { return findPencilFull(); }
-        finally { long d = android.os.SystemClock.uptimeMillis() - t0; penFull++; penFullMs += d; if (d > penFullMax) penFullMax = d; if (lastBouncer) penFullPad++; else if (lockShadeOpen) penFullShade++; else if (keyguardLockedFast()) penFullLock++; else penFullOther++; }   // CG1b E5: in which state the whole-tree pencil searches run (pad up / panel open / lock screen with the panel closed / unlocked)
+        finally { long d = android.os.SystemClock.uptimeMillis() - t0; pinStats.onCall(PinTypingStats.PENCIL, t0, t0 + d); penFull++; penFullMs += d; if (d > penFullMax) penFullMax = d; if (lastBouncer) penFullPad++; else if (lockShadeOpen) penFullShade++; else if (keyguardLockedFast()) penFullLock++; else penFullOther++; }   // CG1b E5: in which state the whole-tree pencil searches run (pad up / panel open / lock screen with the panel closed / unlocked)
     }
 
     /** The whole-tree search: bounds of the visible Edit pencil (framework id android:id/edit, description "Edit order of settings."), or null. Remembers the node it found (see {@link #penNode}). */
