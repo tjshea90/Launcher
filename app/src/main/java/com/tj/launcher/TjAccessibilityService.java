@@ -70,6 +70,7 @@ public class TjAccessibilityService extends AccessibilityService {
             try { CharSequence cn = event.getClassName(); if (cn != null && "android.app.Notification".contentEquals(cn)) NotifSightings.onNotification(getApplicationContext(), event.getPackageName()); } catch (Throwable t) { Log.e(TAG, "notification sighting failed", t); }
             return;
         }
+        pinStatsClick(event);   // DM1b: counters only (a few field writes); first, so the event's age is what it was when this thread got to it
         try { diagEvent(event); } catch (Throwable ignored) { }
         try { if (event != null && EventNoise.windowsJustChanged(event.getEventType())) { noteWindowEvent(event.getEventTime()); fastMenuOpen(event); } } catch (Throwable t) { Log.e(TAG, "fast menu check failed", t); }   // AZ1: FIRST, before any other work of this event
         try { if (event != null) fastMenuClose(event); } catch (Throwable t) { Log.e(TAG, "fast menu close check failed", t); }
@@ -91,7 +92,10 @@ public class TjAccessibilityService extends AccessibilityService {
         final boolean coverOn = !Features.POWER_OFF.equals(Features.powerMode(this)) && coverWorld();
         boolean scanned = false;
         if (overlayShown && !quiet && coverOn) { leadingEdge(event); scanned = true; }   // AZ1: the menu is open: noticing that it CLOSED (the patch must un-dim) comes before the PIN-pad scan and the other per-event work, which can take 100+ ms in a busy SystemUI (run 245: the patch stayed dark 85 ms after the surround was bright again)
-        if (!quiet) { scheduleLockUpdate(); scheduleLayerRefresh(); schedulePencil(event); }
+        if (!quiet) {
+            if (EventNoise.padConfirmOnEvent(event == null ? 0 : event.getEventType(), isSystemUiEvent(event), lastBouncer)) scheduleLockUpdate();   // DM1c (CG1B E1): a key of the PIN pad cannot change whether the pad is up; the content changes after it keep the pad-hide detection
+            scheduleLayerRefresh(); schedulePencil(event);
+        }
         trackDirty(event);
         trackUnlockKey(event);
         if (probeWanted()) { try { probeEvent(event); } catch (Throwable t) { Log.e(TAG, "probe failed", t); } }
@@ -1813,11 +1817,13 @@ public class TjAccessibilityService extends AccessibilityService {
             boolean want = UnlockMethods.needsKeys(storedEnabled)
                     || (Mode.isCustom(app) ? FailsafeKeys.konami(app) : ReturnMethods.needsKeys(app));
             boolean has = (info.flags & android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
+            keyFilterOn = has;   // DM1b: the report says whether Android's input filter (every touch through system_server) is installed for this helper
             Log.i(TAG, "key filter want=" + want + " has=" + has + " custom=" + Mode.isCustom(app));
             if (want == has) return;
             if (want) info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             else info.flags &= ~android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             setServiceInfo(info);
+            keyFilterOn = want;
             Log.i(TAG, "key filter " + (want ? "ON" : "OFF"));
         } catch (Throwable t) { Log.e(TAG, "key filter update failed", t); }
     }
@@ -2761,6 +2767,7 @@ public class TjAccessibilityService extends AccessibilityService {
             final long lookStart = android.os.SystemClock.uptimeMillis();   // review of BQ1b: the pencil's place is as old as the START of the look that read it
             Rect r = findPencil(allowFull);
             final long lookEnd = android.os.SystemClock.uptimeMillis();
+            if (penSearched) pinStats.onCall(PinTypingStats.PENCIL, lookStart, lookEnd);   // DM1b: a whole-tree search of SystemUI's shade window
             if (r == null) {
                 // BN4 (Tj, 2026-11-09 03:02 UTC: "as soon as I slide the notification panel back up I see a white box on the lock screen"): a pencil that was being followed and is gone (hidden, collapsed, INVISIBLE views
                 // cannot be refreshed) takes the cover away AT ONCE; before, only a whole-tree search that found nothing did, and that one waits for its spacing gap: the opaque white cover stayed on the lock screen.
@@ -3308,7 +3315,7 @@ public class TjAccessibilityService extends AccessibilityService {
         long t0 = android.os.SystemClock.uptimeMillis();
         boolean up = false;
         try { up = bouncerShownScan(); return up; }
-        finally { long d = android.os.SystemClock.uptimeMillis() - t0; padChecks++; padChecksMs += d; if (d > padChecksMax) padChecksMax = d; if (up) { padPos++; padPosMs += d; } else { padNegMs += d; } }   // BY1a B3: counted for perfLine; CG1b E5: split by answer (a negative one walks every signal = the expensive and common one)
+        finally { long d = android.os.SystemClock.uptimeMillis() - t0; padChecks++; padChecksMs += d; if (d > padChecksMax) padChecksMax = d; if (up) { padPos++; padPosMs += d; } else { padNegMs += d; } pinStats.onCall(PinTypingStats.PAD, t0, t0 + d); }   // DM1b   // BY1a B3: counted for perfLine; CG1b E5: split by answer (a negative one walks every signal = the expensive and common one)
     }
     private long padChecks = 0, padChecksMs = 0, padChecksMax = 0, padPos = 0, padPosMs = 0, padNegMs = 0;
 
@@ -3996,6 +4003,28 @@ public class TjAccessibilityService extends AccessibilityService {
 
     @Override public void onDestroy() { instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } VpnOff.unwatch(this); try { AnimationSpeedup.syncNow(this, "helper destroyed"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); } cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("destroyed"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); super.onDestroy(); }
 
+    // ---------------------------------------------------------------- DM1b: what happens around a key of the PIN pad (research/PIN_LAG_2026-12-04.md); counters only, read by the report
+    private final PinTypingStats pinStats = new PinTypingStats();
+    private volatile boolean keyFilterOn = false;
+    private long cpuMinKhz = -2;   // -2 = not read yet, -1 = unreadable
+
+    /** One click of SystemUI while the PIN pad is known to be up = a key of the pad (or its Enter): its age on arrival, the CPU clock at that moment. Never throws. */
+    private void pinStatsClick(AccessibilityEvent e) {
+        try {
+            if (e == null || e.getEventType() != AccessibilityEvent.TYPE_VIEW_CLICKED || !lastBouncer || !isSystemUiEvent(e)) return;
+            if (cpuMinKhz == -2) cpuMinKhz = readKhz("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_min_freq");
+            pinStats.onClick(e.getEventTime(), android.os.SystemClock.uptimeMillis(), readKhz("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq"), cpuMinKhz);
+        } catch (Throwable t) { Log.e(TAG, "pin typing stats failed", t); }
+    }
+
+    /** A kHz figure from a one-line sysfs file; -1 when it cannot be read (the report then says "unreadable"). */
+    private static long readKhz(String path) {
+        java.io.FileInputStream in = null;
+        try { in = new java.io.FileInputStream(path); byte[] b = new byte[24]; int n = in.read(b); return n <= 0 ? -1 : Long.parseLong(new String(b, 0, n, "US-ASCII").trim()); }
+        catch (Throwable t) { return -1; }
+        finally { if (in != null) { try { in.close(); } catch (Throwable ignored) { } } }
+    }
+
     // ---------------------------------------------------------------- AD8: what the helper costs on THIS tablet (plain counters on the main thread; read by the report)
     private long connectedAtMs = 0, evSeen = 0, evNoise = 0, scanCount = 0, scanTotalMs = 0, scanMaxMs = 0;
     /** AN1: shade events that started NO scan; the pencil: full tree searches (count / total ms / slowest) and one-node refreshes; when a power menu was last seen up (uptime ms). */
@@ -4017,7 +4046,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 + (penFull == 0 ? "" : "; pencil tree searches by state (CG1b E5): pad up " + penFullPad + ", panel open " + penFullShade + ", lock screen " + penFullLock + ", unlocked " + penFullOther)
                 + "; scans by trigger (CG1b E5): " + scansByTrigger();
         String fade = "; patch fade (AZ1): " + (patchFadeOn() ? "on" : "off") + ", the last menu opening was noticed " + (fadeLagLast < 0 ? "(no opening yet)" : fadeLagLast + " ms after the stock fade began (" + (fadeLagLast >= PatchFade.OPEN_MS ? "no fade needed" : "the patch followed it") + ")") + "; last fade seen from the patch (BJ1): " + (fadeSummary.isEmpty() ? "(none yet)" : fadeSummary) + "; FIRST fade since this process started (BK1a): " + (fadeFirstSummary.isEmpty() ? "(none yet)" : fadeFirstSummary);
-        return "connected " + up + " min, " + evSeen + " events (" + evNoise + " dropped as noise, " + evSkipped + " shade redraws without a scan), " + n + " power-menu scans" + (n == 0 ? "" : ", avg " + (scanTotalMs / n) + " ms, max " + scanMaxMs + " ms") + pen + fade;
+        return "connected " + up + " min, " + evSeen + " events (" + evNoise + " dropped as noise, " + evSkipped + " shade redraws without a scan), " + n + " power-menu scans" + (n == 0 ? "" : ", avg " + (scanTotalMs / n) + " ms, max " + scanMaxMs + " ms") + pen + "; " + pinStats.line(keyFilterOn) + fade;
     }
 
     /** CG1b E5: the callers of {@link #evaluate(int)}, for the report: which trigger starts how many power-menu scans and how long they take (the tablet's 984 scans in 121 min had no breakdown). */
@@ -4029,7 +4058,7 @@ public class TjAccessibilityService extends AccessibilityService {
         long t0 = android.os.SystemClock.uptimeMillis();
         try { evaluateScan(); }
         finally {
-            long d = android.os.SystemClock.uptimeMillis() - t0; scanCount++; scanTotalMs += d; if (d > scanMaxMs) scanMaxMs = d; scanWhyN[why]++; scanWhyMs[why] += d;
+            long d = android.os.SystemClock.uptimeMillis() - t0; scanCount++; scanTotalMs += d; if (d > scanMaxMs) scanMaxMs = d; scanWhyN[why]++; scanWhyMs[why] += d; pinStats.onCall(PinTypingStats.SCAN, t0, t0 + d);   // DM1b
             if (d >= 15 && debuggable()) Log.i(TAG, "PATCH scan took " + d + " ms t=" + (t0 + d));   // BJ1 diagnostic (debug builds only, EVERY caller: the immediate scan, the deferred one, the recheck): how long the main thread was blocked, which delays the dialog's own event and the patch's redraw (review 2026-11-08: the deferred scan must be timed too)
         }
     }
