@@ -4004,14 +4004,15 @@ public class TjAccessibilityService extends AccessibilityService {
 
     // ---------------------------------------------------------------- DM1b: what happens around a key of the PIN pad (research/PIN_LAG_2026-12-04.md); counters only, read by the report
     private final PinTypingStats pinStats = new PinTypingStats();
-    private volatile boolean keyFilterOn = false;
-    private long cpuMinKhz = -2;   // -2 = not read yet, -1 = unreadable
+    private volatile int keyFilter = PinTypingStats.FILTER_UNKNOWN;   // not read yet until updateKeyFilter has seen the service info
+    private long cpuMinKhz = -1;   // the CPU's lowest clock; <= 0 = not read or unreadable (tried at most three times, then the report says it is unknown)
+    private int cpuMinTries = 0;
 
-    /** One click of SystemUI while the PIN pad is known to be up = a key of the pad (or its Enter): its age on arrival, the CPU clock at that moment. Never throws. */
+    /** One click of SystemUI while the PIN pad is known to be up = a key of the pad (or its Enter): its age on arrival, the CPU clock when this thread handles it. Never throws. */
     private void pinStatsClick(AccessibilityEvent e) {
         try {
             if (e == null || e.getEventType() != AccessibilityEvent.TYPE_VIEW_CLICKED || !lastBouncer || !isSystemUiEvent(e)) return;
-            if (cpuMinKhz == -2) cpuMinKhz = readKhz("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_min_freq");
+            if (cpuMinKhz <= 0 && cpuMinTries < 3) { cpuMinTries++; cpuMinKhz = readKhz("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_min_freq"); }
             pinStats.onClick(e.getEventTime(), android.os.SystemClock.uptimeMillis(), readKhz("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq"), cpuMinKhz);
         } catch (Throwable t) { Log.e(TAG, "pin typing stats failed", t); }
     }
