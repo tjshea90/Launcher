@@ -2113,3 +2113,13 @@
 >
 > I changed only the test script, not the app code. I'll read the three runs when they finish.
 <!-- sha:c6dc01986b6d -->
+
+## 2026-12-04T01:50:11Z
+> The three re-runs all came back green, and the full gate is now covered:
+> - **Run #882:** all green, including the corrected `qu` check.
+> - **Run #886 (`vo`):** green.
+> - **Run #887 (`e1`):** green.
+> - **Run #888 (`ad,rb,ul`):** green, and the new `UL16` check shows no stray-home lines written during that section.
+>
+> I bumped the version to 0.9.27 and ticked the TASKS boxes with the run ids. `ship.sh` is now running the handoff test, the full unit suite and lint, then it commits and pushes. Once that finishes I'll start the signed GitHub build and record the release.
+<!-- sha:aedcaa8014fd -->
