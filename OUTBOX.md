@@ -2096,3 +2096,7 @@
 >
 > Three emulator runs are now going on CI (#882, #883, #884, about 30 minutes). Run #882 includes the corrected `qu` check, and #883 includes `b6` for the pencil cover. I'll read the results when they finish. If all are green, I'll cut v0.9.27 and then give you the plain-words answer. Nothing has been run on your tablet; the emulator is not your tablet.
 <!-- sha:56541e878445 -->
+
+## 2026-12-04T00:44:08Z
+> The heartbeat fired while I was already mid-job, so there was nothing to take over. Hooks are installed, and the three gate runs (#882, #883, #884) are still in progress. I'm waiting for them to finish and will read the results once they do.
+<!-- sha:0bb800ddc975 -->
