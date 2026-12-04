@@ -1817,7 +1817,7 @@ public class TjAccessibilityService extends AccessibilityService {
             boolean want = UnlockMethods.needsKeys(storedEnabled)
                     || (Mode.isCustom(app) ? FailsafeKeys.konami(app) : ReturnMethods.needsKeys(app));
             boolean has = (info.flags & android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
-            keyFilterOn = has;   // DM1b: the report says whether Android's input filter (every touch through system_server) is installed for this helper
+            keyFilter = has ? PinTypingStats.FILTER_ON : PinTypingStats.FILTER_OFF;   // DM1b: the report says whether Android's input filter (every touch through system_server) is installed for this helper
             Log.i(TAG, "key filter want=" + want + " has=" + has + " custom=" + Mode.isCustom(app));
             if (want == has) return;
             if (want) info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
