@@ -65,8 +65,9 @@ public final class EventNoise {
     }
 
     /**
-     * CA1 U1: may this event start a FULL pencil search (a whole-tree walk of SystemUI's shade window)? Not for a click while the PIN pad is up and no pencil cover is shown: a PIN key cannot open the quick
-     * settings (the panel opening is a window change and a burst of content changes, which still start the search with their own spacing). A cover that is up is followed as before.
+     * CA1 U1 / DM1c: may this event start a FULL pencil search (a whole-tree walk of SystemUI's shade window)? Not for a click or a content change while the PIN pad is up and no pencil cover is shown: a PIN key
+     * cannot open the quick settings, and the ripple and the dots of a key press are content changes. A panel pulled over the pad is still seen through its window events (window state / windows changed), a cover
+     * that is up is followed as before, and a {@code pinPadUp} that is stale (true after the pad went away) only hides the CONTENT changes from the pencil until the next window event.
      */
     public static boolean pencilSearchOnEvent(int eventType, boolean pinPadUp, boolean coverShown) {
         return !(pinPadUp && !coverShown && (eventType == TYPE_VIEW_CLICKED || eventType == TYPE_WINDOW_CONTENT_CHANGED));   // DM1c (CG1B E1): the content changes that every key press causes (ripple, dots) were still searched: a whole-tree walk of SystemUI's shade window, avg 33 ms and up to 1.3 s on the tablet, by the thread that draws the next key press
