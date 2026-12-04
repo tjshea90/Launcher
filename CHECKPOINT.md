@@ -1,13 +1,13 @@
-# CHECKPOINT 1839 — read me first, then TASKS.md
+# CHECKPOINT 1840 — read me first, then TASKS.md
 
-**Written:** 2026-12-03T23:52:17Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-08246583-9xx85y` · **builds on:** `786ad6f0` (this checkpoint is the commit after it)
+**Written:** 2026-12-04T00:06:10Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-08246583-9xx85y` · **builds on:** `5ed25a2e` (this checkpoint is the commit after it)
 
 ## Just done
-DL1d: QuietWiringTest (7) + QuietRulesTest (13) + ResumeTargetTest (20) green; usageAllowed follows Android's rule (op default + permission granted); about to dispatch emulator.yml sections=qu (trig_017utQUN61FrvnN5BgFShWzw)
+DL1d: review fixes applied (newest-400 usage window with overflow, fold after the BF1 sync, own-activity class rule, fgPkg from lastPkg, fail-open/crash-guard/pause re-evaluation triggers), scenario qu screen-off diagnostics, research-doc pronouns
 
 ## Do this next
-HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. Dispatching emulator.yml sections=qu on ccr-08246583-9xx85y (run id in the next ckpt). Then read RESULTS (get job log tail 80: gh api repos/tjshea90/launcher/actions/runs/<id>/jobs --jq .jobs[0].id ; gh api .../jobs/<job>/logs | grep -E '===== RESULTS|FAIL|INFO  QU'), calibrate dumpsys regex, then /code-review high, gate.sh, ship.
+HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. NEXT: dispatch emulator.yml sections=qu on ccr-08246583-9xx85y (gh api POST .../workflows/emulator.yml/dispatches), run id into the next ckpt; read INFO QU lines (why did QU10 fail in run 879: which 'QUIET left (...)' reason fired at KEYCODE_SLEEP); then TASKS DL1c/d/e ticks, gate.sh, ship.sh, android.yml full_build, record-release, delete heartbeat, plain answer to Tj
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. Dispatching emulator.yml sections=qu on
 
 ## Last ten checkpoints
 ```
+  97b6a1e1 ckpt 1839: DL1d: QuietWiringTest (7) + QuietRulesTest (13) + ResumeTargetTest (20) gree
   6d37c9a2 ckpt 1838: DL1d: emulator section qu (NOT qm: qm exists = CG1f) + gate-map line + workf
   6a9faa5c ckpt 1837: DL1c: quiet-while-unlocked integrated in TjAccessibilityService (hold/evalua
   405862b0 ckpt 1836: DL1c: QuietRulesTest (12) + ResumeTargetTest (20) green, JVM only; service i
@@ -25,8 +26,7 @@ HEARTBEAT trig_017utQUN61FrvnN5BgFShWzw. Dispatching emulator.yml sections=qu on
   21bd8593 ckpt 1832: cross-repo state 2026-12-03 22:35Z: YT Lite plan M9 written in tubehaus-go H
   16d772c1 ckpt 1831: DL1 written: Tj's go-ahead for launcher deep sleep (off in unlocked mode, on
   6b58b820 ckpt 1830: AX1/DK1 round finished 2026-12-03: browser alpha126 released and recorded; c
-  f9ee7b08 ckpt 1829: cross-repo state 2026-12-03 21:30Z: browser alpha126 shipped + recorded (run
 ```
 
-(1 automatic checkpoint(s) since the last deliberate one — the
+(5 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
