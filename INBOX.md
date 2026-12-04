@@ -4575,3 +4575,9 @@ What is this
 ```
 Switch the Konami key code off and test. I don't use it so it shouldn't waste any cpu or ram 
 ```
+
+## 2026-12-04T02:27:23Z
+```
+Do i have any new settings i need to change in linkmeter, yt lite, launcher, or kestrel to implement the new changes such as the accessibility service off?
+When i do the back to custom launcher quick settings tile, the kestrel notification which keeps web pages Alive stays in the notification panel even in the locked custom launcher. See if there is a way to force stop kestrel on the back to custom launcher button or otherwise hide the notification 
+```
