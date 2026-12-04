@@ -1,0 +1,51 @@
+package com.tj.launcher;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import org.junit.Test;
+
+/** DM1b / DM1c: source pins for where the PIN-typing counters and the quiet PIN entry rules are wired into the service (the behaviour itself: EventNoiseTest, PinTypingStatsTest, the emulator gate). */
+public class PinTypingWiringTest {
+    private static String service() throws Exception {
+        File f = new File("src/main/java/com/tj/launcher/TjAccessibilityService.java");
+        if (!f.exists()) f = new File("app/src/main/java/com/tj/launcher/TjAccessibilityService.java");
+        assertTrue("TjAccessibilityService.java not found from " + new File(".").getAbsolutePath(), f.exists());
+        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+    }
+
+    private static int at(String s, String needle) { int i = s.indexOf(needle); assertTrue("missing in source: " + needle, i >= 0); return i; }
+
+    private static int count(String s, String needle) { int n = 0, i = 0; while ((i = s.indexOf(needle, i)) >= 0) { n++; i += needle.length(); } return n; }
+
+    @Test public void theClickIsCountedBeforeAnyOtherWorkOfTheEvent() throws Exception {
+        String s = service();
+        int click = at(s, "pinStatsClick(event);"), diag = at(s, "try { diagEvent(event); }");
+        assertTrue("the age of the click is what it was when the thread got to it: counted before the event's own work", click < diag);
+        assertEquals("one call site (the definition is a different text)", 1, count(s, "pinStatsClick(event);"));
+    }
+
+    @Test public void aKeyClickOfThePadStartsNoPadConfirmation() throws Exception {
+        String s = service();
+        int rule = at(s, "EventNoise.padConfirmOnEvent("), update = at(s, "scheduleLockUpdate();   // DM1c");
+        assertTrue("the rule decides whether scheduleLockUpdate runs for the event", rule < update);
+        assertEquals("scheduleLockUpdate is started by the event path only through the rule", 1, count(s, "scheduleLockUpdate();"));
+    }
+
+    @Test public void everyCallIntoSystemUiTheReportTalksAboutIsTimed() throws Exception {
+        String s = service();
+        assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.PAD"));
+        assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.PENCIL"));
+        assertEquals(1, count(s, "pinStats.onCall(PinTypingStats.SCAN"));
+        assertTrue("the pencil call is timed only when a whole-tree search really ran", at(s, "if (penSearched) pinStats.onCall(PinTypingStats.PENCIL") > at(s, "final long lookEnd"));
+    }
+
+    @Test public void theReportLineAndTheFilterFlagAreWired() throws Exception {
+        String s = service();
+        assertTrue(s.contains("pinStats.line(keyFilterOn)"));
+        assertEquals("keyFilterOn follows the system's flag (read) and what was asked (set)", 2, count(s, "keyFilterOn = "));
+    }
+}
