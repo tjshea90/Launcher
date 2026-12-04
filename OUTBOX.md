@@ -2237,3 +2237,39 @@
 >
 > I'll message you when v0.9.28 is out.
 <!-- sha:38d7f67c5457 -->
+
+## 2026-12-04T03:18:58Z
+> Both releases are published. Nothing here was run on your tablet.
+>
+> Launcher v0.9.28 (Konami off):
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.28
+>
+> Kestrel G alpha127 (notification fix):
+> https://github.com/tjshea90/Browser/releases/tag/kestrel-g-v0.3.0-alpha127
+>
+> **Konami key code**
+> - It is now off unless you switch it on, and "Restore everything" or a crash reset can't turn it back on.
+> - With it off, the Launcher's helper asks Android for no key filter in the custom launcher. That filter is what sends every touch through the system.
+> - A unit test covers it. The CI emulator also checked that with nothing stored the helper wants no filter and switches off one it already had, and that with it stored on the helper asks for it. The three gate runs passed (42, 31 and 43 checks, none failed).
+> - Correction: I told you the filter stayed on all day because the code default was on. Your Nov 10 tablet reports already had the Konami code stored off, so on that date it wasn't the cause.
+> - Not proven: whether your PIN lag changes. The "PIN typing" line in your next tablet report says whether that filter is on.
+> - Still on: the volume-code way back to the stock launcher keeps the same filter on while the stock launcher is active. Say the word and I'll turn that off by default too.
+>
+> **Settings to change**
+> - **LinkMeter 0.2.214:** nothing. The update switches its accessibility service off once. When you want the floating phone, tap the handset button on the Calls tab. It opens Android's Accessibility settings.
+> - **YT Lite 1.7.0:** nothing. Install the file I sent over 1.6.0.
+> - **Launcher v0.9.28:** keep its helper on, since it runs the lock screen and return features. Check Settings, Apps & notifications, Special app access, Usage access, and make sure Launcher is allowed. Without that, "keep the helper quiet while Quickstep is unlocked" does nothing.
+> - **Kestrel:** nothing required. Page accessibility already stays off unless a screen reader is on.
+>
+> **Kestrel's notification after the Back to custom tile**
+> - **Cause:** Android only ends a service like Kestrel's "keeping your page ready" one when the app is cleared from Recents if the app asks for that. Kestrel never asked, and a comment in our code claimed the opposite. The tile clears Recents, but the service and its notification stayed until the hour ran out. The Launcher's emulator test showed the same with a stand-in service.
+> - **Fix:** alpha127 makes the service end when Kestrel's card is cleared, so the notification goes and Kestrel frees its memory.
+> - **Workaround until you install it:** in Kestrel, Settings, Appearance, "Keep the page ready when I leave", Off. The cost is that a page may reload after you've been away.
+> - **Small risk I can't rule out:** if the card is cleared within a fraction of a second of leaving Kestrel, Android can end the service before it finishes starting. The app then logs a crash in a process that is closing anyway.
+>
+> **Waiting on you**
+> - Install v0.9.28 and alpha127, then press the tile with Kestrel open and a page loaded. If the notification is still there after a few seconds, send a tablet report right after.
+> - A tablet report after a laggy PIN moment.
+> - The deep-sleep A/B test.
+> - The YT Lite repo rename and merge to main.
+<!-- sha:5dda208a5c8a -->
