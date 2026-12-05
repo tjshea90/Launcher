@@ -1,13 +1,13 @@
-# CHECKPOINT 1865 — read me first, then TASKS.md
+# CHECKPOINT 1866 — read me first, then TASKS.md
 
-**Written:** 2026-12-04T04:04:52Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-08246583-9xx85y` · **builds on:** `c5f466f8` (this checkpoint is the commit after it)
+**Written:** 2026-12-05T02:47:56Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-dd2341a0-r4qn1p` · **builds on:** `6806d3fa` (this checkpoint is the commit after it)
 
 ## Just done
-DO1 closed: yt-lite main tip 471bed4, CI runs #19 #20 #21 all GREEN, Releases list unchanged apart from m9; plain-words report to Tj written next
+DP1: Tj asked if the Phase A prompt + v0.9.28 audit are worth building; verdict written, nothing built (T3 was dropped by Tj 12-02; N1 optional/tiny; N2 wrong; rest shipped or known)
 
 ## Do this next
-nothing Claude-owned is open. The report to Tj for 'Merge and clean up the yt lite repo' goes out now (Release link on its own line; description+topics text for Tj to paste is in yt-lite HANDOFF NEXT STEPS M10 item 2; old Releases + session branch left alone; nothing run on the tablet). WAITING ON Tj only: paste the yt-lite description + topics on github.com; install YT Lite 1.7.0 and run its Performance test; install Launcher v0.9.28 + Kestrel alpha127 and test the Back-to-custom-launcher tile; a tablet report after a laggy PIN moment (bash tools/tablet-intake.sh); the deep-sleep A/B (DK1f); the pending offer to turn the volume-code return method off by default. No heartbeat armed.
+nothing Claude-owned open; if Tj says build N1: setStringIfChanged at TjAccessibilityService:4140-4141, measure pm before/after, gate core+pm,hp,hf; else wait on Tj items listed in the DO1 ckpt. No heartbeat armed.
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -17,6 +17,7 @@ nothing Claude-owned is open. The report to Tj for 'Merge and clean up the yt li
 
 ## Last ten checkpoints
 ```
+  69af4286 ckpt 1865: DO1 closed: yt-lite main tip 471bed4, CI runs #19 #20 #21 all GREEN, Release
   c5f466f8 ckpt 1864: DO1 ticked: yt-lite merged (main 4fe2f83 -> 2c162ce fast-forward, CI run #19
   ed1c5a00 ckpt 1863: DO1 (yt-lite merge): MERGED: git push origin 2c162ce:refs/heads/main fast-fo
   f2646891 ckpt 1862: DO1 written (Tj: Merge and clean up the yt lite repo): inspected yt-lite rea
@@ -26,5 +27,7 @@ nothing Claude-owned is open. The report to Tj for 'Merge and clean up the yt li
   5dc4bc51 ckpt 1858: gated v0.9.28 (code 67) and pushed it: the handoff self-test, the full unit 
   e946ae23 ckpt 1857: DM1e: reviewer report applied to the emulator scenario: N5 key probe now sto
   0d81a922 ckpt 1856: version 67 / 0.9.28 set; emulator run #889 id 47251367208 (section n, head 2
-  21f54cda ckpt 1855: DM1e built: FailsafeKeys.KONAMI_DEFAULT=false (konami() reads it), Launcher 
 ```
+
+(3 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
