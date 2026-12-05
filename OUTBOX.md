@@ -2307,3 +2307,32 @@
 > - Run the deep-sleep A/B test.
 > - Decide whether to turn the volume-code return method off by default (my pending offer).
 <!-- sha:f7907c272cd5 -->
+
+## 2026-12-05T02:48:14Z
+> **Nothing in either document is worth building right now.** I only read and checked code; I built nothing. I logged the verdict as `DP1` in `TASKS.md` and checkpointed it (ckpt 1866, pushed).
+>
+> **The Phase A prompt (T3)**
+> - **The smaps/RAM-report rows:** You dropped these on 2026-12-02: "Don't do any extra logging features such as the ram logging" (`DG1f`). Both documents propose them again as the next step. I'd leave them out unless you reverse that.
+> - **The relaunch/night log lines:** These are part of the same dropped logging idea, and they aren't in the tree.
+> - **The `proguard-rules.pro` pointer comment:** The file is already a one-line comment. A longer comment would be harmless, but it isn't worth its own release.
+>
+> **The v0.9.28 audit**
+> - **Correct, but already done:**
+>   - T1/G1 shipped as CI1.
+>   - The `getMemoryStats` split is in `ReportState`.
+>   - Quiet mode (DL1) is shipped.
+>   - `IdleExecutor` is shipped.
+> - **N1, the two `Features.setString` commits at `TjAccessibilityService.java:4140-4141`:** The code is real, and the fix is a one-word change to `setStringIfChanged`. The gain is probably tiny, though. These commits run after the instant cached overlay is already showing (`:4094`). I also think Android 10 skips the disk write when the value hasn't changed, but I'm going from memory of `SharedPreferencesImpl`, because the AOSP source isn't in this container. It's only worth doing if you want it, with a before/after measurement on the `pm` gate section.
+> - **N2, the sysfs read on each PIN click:** The report has this wrong. In `pinStatsClick` (`:4018`), `uptimeMillis()` is evaluated before `readKhz()`, so the event-age figure isn't affected. The read takes tens of microseconds. Moving it to a worker thread would make the CPU-clock reading later, which hurts the PIN-lag measurement it's meant to protect. Skip it.
+> - **§4.3, the guests hosted in the accessibility service:** This is already known (`research/A11Y_COST_2026-12-03.md`). It only matters if you ever want the full hard-off, which waits on your deep-sleep test (DK1f).
+> - **§4.4, `getWindows()` per burst:** It claims no gain and would need a new counter, which is more logging. DL1 already quiets the unlocked case.
+> - **Already answered in the repo:**
+>   - Pencil polish was kept warm or rejected (LESSONS DG1).
+>   - The hidden-icon cache fix (C8) shipped.
+>   - A `VpnOff` network callback exists, and the 30 s poll stays on purpose because the callback can't hear a VPN that doesn't route the launcher.
+>   - The helper-life file is capped at 48 KB, so R-a is closed.
+>
+> The audit's §7 questions are really your open decisions: the compile card, the dark-panel pencil colour, notification dots and L3. They need no code from me.
+>
+> Do you want N1 done anyway as a small, measured change, or should I leave the repo as it is? Still waiting on you from before: the YT Lite 1.7.0 Performance test, Launcher v0.9.28 with Kestrel alpha127 and the Back-to-custom-launcher tile, a tablet report after a laggy PIN moment, the deep-sleep A/B test, and the volume-code default.
+<!-- sha:2402668bbd66 -->
