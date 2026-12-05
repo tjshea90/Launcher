@@ -4615,3 +4615,8 @@ Merge and clean up the yt lite repo
 ```
 @"/root/.claude/uploads/7aa448fb-bb44-569b-83bb-081709d0cfbe/a34d2451-v0.9.28_audit_report" 
 ```
+
+## 2026-12-05T02:52:15Z
+```
+Does the launcher accessibility service in the unlocked mode still slow other apps down? Or is it put to sleep, even without adb
+```
