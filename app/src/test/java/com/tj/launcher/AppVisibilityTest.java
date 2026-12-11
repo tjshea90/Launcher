@@ -120,4 +120,49 @@ public class AppVisibilityTest {
         assertFalse(AppVisibility.noHomeIconOnInstall("com.some.other"));
         assertFalse(AppVisibility.noHomeIconOnInstall(null));
     }
+
+    // ---------------------------------------------------------------- DT1 H2: Show all / Hide all = handSet once per package, in order (the fold of HiddenApps.setShownAll)
+    private static AppVisibility.Marks sequential(AppVisibility.Marks m, java.util.List<String> pkgs, boolean shown, java.util.Map<String, Long> stamps) {
+        for (String p : pkgs) m = AppVisibility.handSet(m, p, shown, AppVisibility.AUTO_ALLOWED_PACKAGES.contains(p) ? stamps.getOrDefault(p, 0L) : 0);
+        return m;
+    }
+    private static AppVisibility.Stamps stampsOf(final java.util.Map<String, Long> stamps, final java.util.List<String> asked) {
+        return new AppVisibility.Stamps() { @Override public long of(String pkg) { asked.add(pkg); return stamps.getOrDefault(pkg, 0L); } };
+    }
+    @Test public void showAllEqualsOneHandSetPerPackageWithDuplicatesAndTheMusicApp() {
+        java.util.List<String> pkgs = Arrays.asList("c", MUSIC, "a", "c", "d", MUSIC);
+        java.util.Map<String, Long> st = new java.util.HashMap<>(); st.put(MUSIC, T1);
+        for (boolean shown : new boolean[] { true, false }) {
+            for (AppVisibility.Marks m0 : new AppVisibility.Marks[] { start(), AppVisibility.asked(start(), MUSIC, T2), AppVisibility.handSet(start(), MUSIC, !shown, T1) }) {
+                java.util.List<String> asked = new java.util.ArrayList<>();
+                AppVisibility.Marks all = AppVisibility.handSetAll(m0, pkgs, shown, stampsOf(st, asked));
+                AppVisibility.Marks seq = sequential(m0, pkgs, shown, st);
+                assertEquals(seq.allowed, all.allowed);
+                assertEquals(seq.done, all.done);
+                assertEquals("the stamp is asked for the auto-allowed package only (no package-manager call per app)", Arrays.asList(MUSIC, MUSIC), asked);
+                for (String p : pkgs) assertEquals(p, shown, shown(all, p));
+                assertEquals(set(AppVisibility.doneEntry(MUSIC, T1)), all.done);   // this install written down: the automatic rule never undoes the hand choice
+            }
+        }
+    }
+    @Test public void showAllWithoutTheMusicAppKeepsTheSameDoneObject() {
+        AppVisibility.Marks m0 = AppVisibility.asked(start(), MUSIC, T1);
+        AppVisibility.Marks all = AppVisibility.handSetAll(m0, Arrays.asList("a", "b", "x"), false, stampsOf(new java.util.HashMap<String, Long>(), new java.util.ArrayList<String>()));
+        assertSame("no AUTO_DONE write when nothing auto-allowed is in the list (HiddenApps compares by identity)", m0.done, all.done);
+        assertFalse(shown(all, "a") || shown(all, "b") || shown(all, "x"));
+        assertTrue(shown(all, MUSIC));
+    }
+    @Test public void showAllWithAnUnreadableStampDoesNotWriteTheInstallDown() {
+        AppVisibility.Marks m0 = start();
+        AppVisibility.Marks all = AppVisibility.handSetAll(m0, Arrays.asList(MUSIC, "a"), true, stampsOf(new java.util.HashMap<String, Long>(), new java.util.ArrayList<String>()));
+        AppVisibility.Marks seq = sequential(m0, Arrays.asList(MUSIC, "a"), true, new java.util.HashMap<String, Long>());
+        assertEquals(seq.allowed, all.allowed);
+        assertSame(m0.done, all.done);   // stamp 0 = handSet writes nothing down, as setShown
+        assertTrue(shown(all, MUSIC));
+    }
+    @Test public void showAllOfNothingIsTheSameMarks() {
+        AppVisibility.Marks m0 = start();
+        assertSame(m0, AppVisibility.handSetAll(m0, new java.util.ArrayList<String>(), true, stampsOf(new java.util.HashMap<String, Long>(), new java.util.ArrayList<String>())));
+        assertSame(m0, AppVisibility.handSetAll(m0, null, true, null));
+    }
 }
