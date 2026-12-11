@@ -3,7 +3,13 @@
 # Not for local use. Screenshot steps tolerate failure; the SAFETY checks (marked CHECK) decide the exit code.
 set -uo pipefail
 # every adb call is bounded: a hung command must cost seconds, not the whole run (an earlier run hung for 15+ minutes)
-adb(){ timeout 60 "$(command -v adb)" "$@"; }
+# DT1 (run #921): a logcat clear also cleared the count heal() compares against, so a native crash AFTER a clear was never reported (rt cleared the log, the launcher died in the handshake, 6 FAILs with no
+# NATIVE CRASH line). Now: look for a crash first, clear, then count from 0 again (CRASHTOTAL keeps the numbering). Only where heal exists (not in bash -c subshells) and not for the events buffer alone.
+adb(){
+  if [ "${1:-}" = logcat ] && [ "${!#}" = -c ] && ! { [ "${2:-}" = -b ] && [ "${3:-}" = events ]; } && declare -F heal >/dev/null; then
+    heal; timeout 60 "$(command -v adb)" "$@"; local rc=$?; CRASHSEEN=0; return $rc
+  fi
+  timeout 60 "$(command -v adb)" "$@"; }
 export -f adb
 OUT=emulator-out; mkdir -p "$OUT"
 APK=app/build/outputs/apk/debug/app-debug.apk
@@ -33,21 +39,21 @@ getmode(){ adb shell "run-as $PKG cat shared_prefs/tj_mode.xml 2>/dev/null" | gr
 # Native (SIGSEGV) crash of OUR process inside Android's own libraries (libz / libhwui heap faults seen on this emulator in full runs 59 and 60, never a Java exception):
 # Android then clears our default-home setting (AppErrors.clearPackagePreferredForHomeActivities, the accepted cost of the B1 HOME-type launch) and the accessibility helper
 # restarts late, which made EVERY later check fail. heal() notices such a crash, says so in results.txt (never silently) and puts the default home + helper back.
-CRASHSEEN=0
+CRASHSEEN=0; CRASHTOTAL=0   # CRASHSEEN: crashes already reported among those in the CURRENT log buffer (reset by a clear, see adb()); CRASHTOTAL: all of this run
 ensurehome(){ adb shell cmd package set-home-activity "$PKG/com.tj.launcher.RouterActivity" >/dev/null 2>&1; }   # section-only runs and the crash-breaker block can leave no default home (the "Choose a Home app" chooser, run 66)
 heal(){ local n; n=$(command adb logcat -d -b all 2>/dev/null | grep -c "Fatal signal.*($PKG)")
-  if [ "${n:-0}" -gt "$CRASHSEEN" ]; then CRASHSEEN=$n
-    echo "INFO  NATIVE CRASH #$n of $PKG inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash." | tee -a "$OUT/results.txt"
-    command adb logcat -d -b all 2>/dev/null | grep -A14 "Fatal signal.*($PKG)" | tail -30 > "$OUT/native-crash-$n.txt"
+  if [ "${n:-0}" -gt "$CRASHSEEN" ]; then CRASHTOTAL=$((CRASHTOTAL + n - CRASHSEEN)); CRASHSEEN=$n; local k=$CRASHTOTAL
+    echo "INFO  NATIVE CRASH #$k of $PKG inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash." | tee -a "$OUT/results.txt"
+    command adb logcat -d -b all 2>/dev/null | grep -A14 "Fatal signal.*($PKG)" | tail -30 > "$OUT/native-crash-$k.txt"
     # the first frames in the RESULTS block itself (run 462: the saved file is only in the artifact, so a crash could not be told apart from a product bug without downloading it)
     # run 466: the frames are logged by debuggerd under its own DEBUG tag, far from the Fatal signal line: take them from the whole log.
     # run 474 (three crashes in one run, every one inside jemalloc, so the first two frames say nothing about WHO allocated): up to 12 frames of the LAST backtrace block, paths shortened,
     # 3 per INFO line (the results block cuts a line at about 330 characters)
     local NCFR; NCFR=$(command adb logcat -d -b all 2>/dev/null | awk '/ F DEBUG +: +backtrace:/{n=0; buf=""} / F DEBUG +: +#[0-9]+ +pc /{ if (n<12) { buf = buf $0 "\n"; n++ } } END{printf "%s", buf}' | sed -E 's/^.* F DEBUG +: +//; s/ +\(BuildId.*$//; s#/apex/com\.android\.runtime/lib/bionic/##; s#/apex/com\.android\.art/lib/##; s#/system/lib/##; s#/data/app/[^ ]*/##; s#/data/dalvik-cache/[^ ]*/##' | cut -c1-84)
-    echo "INFO  NATIVE CRASH #$n detail: $(grep -m1 'Fatal signal' "$OUT/native-crash-$n.txt" | sed 's/^.*Fatal signal/Fatal signal/' | cut -c1-150)" | tee -a "$OUT/results.txt"
+    echo "INFO  NATIVE CRASH #$k detail: $(grep -m1 'Fatal signal' "$OUT/native-crash-$k.txt" | sed 's/^.*Fatal signal/Fatal signal/' | cut -c1-150)" | tee -a "$OUT/results.txt"
     local NCK=0 NCCH="" NCL
-    while IFS= read -r NCL; do [ -n "$NCL" ] || continue; NCCH="$NCCH$NCL;"; NCK=$((NCK+1)); if [ $((NCK % 3)) -eq 0 ]; then echo "INFO  NATIVE CRASH #$n frames up to #$((NCK-1)): $NCCH" | tee -a "$OUT/results.txt"; NCCH=""; fi; done <<< "$NCFR"
-    if [ -n "$NCCH" ]; then echo "INFO  NATIVE CRASH #$n frames up to #$((NCK-1)): $NCCH" | tee -a "$OUT/results.txt"; fi
+    while IFS= read -r NCL; do [ -n "$NCL" ] || continue; NCCH="$NCCH$NCL;"; NCK=$((NCK+1)); if [ $((NCK % 3)) -eq 0 ]; then echo "INFO  NATIVE CRASH #$k frames up to #$((NCK-1)): $NCCH" | tee -a "$OUT/results.txt"; NCCH=""; fi; done <<< "$NCFR"
+    if [ -n "$NCCH" ]; then echo "INFO  NATIVE CRASH #$k frames up to #$((NCK-1)): $NCCH" | tee -a "$OUT/results.txt"; fi
     adb shell cmd package set-home-activity "$PKG/com.tj.launcher.RouterActivity" >/dev/null 2>&1
     declare -F rebind >/dev/null && rebind
   fi; }
@@ -6814,14 +6820,14 @@ for pair in "base1:$PR3BASE" "exp:$PR3EXP" "base2:$PR3BASE"; do
     pr3adb shell cmd package compile -m "$st" -f "$PKG" > "$OUT/pr3-compile-$tag-$st.txt" 2>&1
     # the emulator's known native crash (libhwui / jemalloc SIGSEGV, DE2 runs 830-835: one to three per pr3 run) makes the numbers of the state it hits meaningless: measure that state once more
     for attempt in 1 2; do
-      cs0=$CRASHSEEN
+      cs0=$CRASHTOTAL
       pr3cold "$tag-$st"; pr3mem "$tag-$st"
       heal
-      [ "$CRASHSEEN" -gt "$cs0" ] || break
+      [ "$CRASHTOTAL" -gt "$cs0" ] || break
       info "PR3 $tag $st: a native crash hit attempt $attempt$([ $attempt -eq 1 ] && echo ', measuring this state once more')"
       ensurehome; rebind; sleep 3
     done
-    info "PR3 RESULT $tag $st: cold $PR3_COLD | mem(KB) $PR3_MEM | $(pr3state); files: $(pr3files)$([ "$CRASHSEEN" -gt "$cs0" ] && echo ' | CRASHED')"
+    info "PR3 RESULT $tag $st: cold $PR3_COLD | mem(KB) $PR3_MEM | $(pr3state); files: $(pr3files)$([ "$CRASHTOTAL" -gt "$cs0" ] && echo ' | CRASHED')"
   done
 done
 # the debug apk back (debuggable, as every other section expects it)
