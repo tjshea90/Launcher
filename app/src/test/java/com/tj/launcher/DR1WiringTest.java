@@ -38,7 +38,7 @@ public class DR1WiringTest {
         String s = read("ShellHelper.java");
         assertTrue("G-F1: forceStop goes through the chunked sender", s.contains("forceStop(Collection<String> pkgs) { return sendInChunks(\"FORCESTOP\", pkgs); }"));
         assertTrue(s.contains("removeTasks(Collection<Integer> ids) { return sendInChunks(\"RMTASKS\", ids); }"));
-        assertTrue(s.contains("ShellProtocol.chunkLines(verb, items, ShellProtocol.MAX_PACKAGES)"));
+        assertTrue("code review: de-duplicated before chunking (the helper drops a repeat only within a line)", s.contains("ShellProtocol.chunkLines(verb, new java.util.LinkedHashSet<Object>(items), ShellProtocol.MAX_PACKAGES)"));
         assertFalse("no single unbounded FORCESTOP line any more", s.contains("TextUtils.join(\" \", pkgs)"));
     }
 
@@ -60,17 +60,25 @@ public class DR1WiringTest {
         String m = method(read("TjAccessibilityService.java"), "private void lockRadiosCheck(String why) {");
         int post = at(m, "handler.post(new Runnable()");
         assertTrue("G-F7: retryDelayMs is read where lqLastWrite / lqWrites are written (inside the main-thread post)", at(m, "LockQuiet.retryDelayMs(") > post);
-        assertTrue("... after the locked / switch / automation re-check", at(m, "if (!keyguardLockedFast() || !LockQuiet.enabled(app) || CrashGuard.automationOff(app)) return;", post) < at(m, "LockQuiet.retryDelayMs("));
+        assertTrue("... after the live-instance / locked / switch / automation re-check", at(m, "if (instance != TjAccessibilityService.this || !keyguardLockedFast() || !LockQuiet.enabled(app) || CrashGuard.automationOff(app)) return;", post) < at(m, "LockQuiet.retryDelayMs("));
         assertTrue(at(m, "lqLastWrite = now; lqWrites++;") > at(m, "LockQuiet.retryDelayMs("));
     }
 
     @Test public void onlyTheLiveServiceKeepsTheMotionSensorOn() throws Exception {
         String s = read("TjAccessibilityService.java");
         assertTrue("G-F6: a stale call after unbind can only switch the sensor off", method(s, "private void updateMotion() {").contains("boolean want = instance == this && interactive"));
-        String destroy = s.substring(at(s, "@Override public void onDestroy() {"), at(s, "super.onDestroy(); }"));
+        int d0 = at(s, "@Override public void onDestroy() {");
+        String destroy = s.substring(d0, at(s, "super.onDestroy(); }", d0));   // code review: the end is searched FROM the method, not from the top of the file
         assertTrue("G-F6: onDestroy unregisters the sensor as onUnbind does", destroy.contains("unregisterListener(sensorListener)"));
         assertTrue(destroy.startsWith("@Override public void onDestroy() { if (instance == this) instance = null;"));
         assertTrue(s.contains("@Override public boolean onUnbind(android.content.Intent i) { if (instance == this) instance = null;"));
+    }
+
+    @Test public void theMainThreadNeverWaitsForTheDumpFile() throws Exception {
+        String s = read("PowerMenuDump.java");
+        String w = s.substring(at(s, "public static void write(Context c"), at(s, "public static String read(Context c)"));
+        assertTrue("code review: due() takes LOCK on the main thread, so the file work holds FILE_LOCK only", at(w, "synchronized (FILE_LOCK)") < at(w, "read(c)"));
+        assertTrue(at(w, "synchronized (LOCK) { if (locked) lastWriteLockedMs = now; else lastWriteOpenMs = now; }") < at(w, "synchronized (FILE_LOCK)"));
     }
 
     @Test public void thePowerMenuDumpIsWrittenOffTheMainThread() throws Exception {
