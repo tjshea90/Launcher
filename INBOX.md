@@ -4625,3 +4625,8 @@ Does the launcher accessibility service in the unlocked mode still slow other ap
 ```
 Now do a full audit of launcher app. Do not change any settings or features, but look for improvements in code and speed and battery and cpu and ram efficiency without sacrificing any speed or functionality
 ```
+
+## 2026-12-11T02:02:55Z
+```
+When you are done, give me a comprehensive prompt for muse and gemini for second opinions and findings to improve the speed and efficiency and code of the launcher app, while ignoring the companion music app, and look for bugs or ways to improve the speed and features and battery efficiency of the launcher. Explain my exact hardware and that the launcher must be optimized for that hardware. Tell it to put its findings in a single file i can download and upload to claude for review
+```
