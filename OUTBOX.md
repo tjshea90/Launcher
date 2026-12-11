@@ -1756,3 +1756,7 @@
 ## 2026-12-11T06:48:53Z
 > The version bump is manual: 68 → 69, 0.9.29 → 0.9.30. I'll make it only after the triage verdict. Waiting for the last gate run (#903) and the two `td` comparison runs (#906 head, #907 v0.9.29). The background watcher will wake me when all three finish.
 <!-- sha:ef0dda9fde65 -->
+
+## 2026-12-11T07:01:32Z
+> The release build (android.yml #72) is running. I'll record the release and send the link when it finishes.
+<!-- sha:81caaede953d -->
