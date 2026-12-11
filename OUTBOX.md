@@ -1797,3 +1797,7 @@
 ## 2026-12-11T21:35:40Z
 > The emulator gate is running: 4 parallel runs, #920–#923, on commit 1d89be9a. The version is bumped to 0.9.32 (code 71) and checkpointed. When the runs finish I'll read the results and, if they're green, ship.
 <!-- sha:eb40bb69b61a -->
+
+## 2026-12-11T22:17:33Z
+> The scenario fix and the lesson are pushed. Waiting on run #920 and the two reruns (#926 `x1,n,ps,rt,sf`, #927 `rt` alone). I'll pick it up when they finish.
+<!-- sha:74b4fe60c6de -->
