@@ -81,6 +81,20 @@ public final class AppVisibility {
         return new Marks(withShown(m.allowed, pkg, shown), done);
     }
 
+    /** DT1 H2: the install stamp of a package (only asked for an auto-allowed package, as {@code HiddenApps.setShown} does). */
+    public interface Stamps { long of(String pkg); }
+
+    /**
+     * DT1 H2 (DS1 G2): "Show all" / "Hide all": {@link #handSet} applied package after package, in order, to ONE copy. The result equals calling {@code handSet} once per package; {@code done} stays the very same
+     * object when no auto-allowed package is in the list (the caller writes AUTO_DONE only when it changed). JVM-tested against the sequential calls.
+     */
+    public static Marks handSetAll(Marks m, Iterable<String> pkgs, boolean shown, Stamps stamps) {
+        Marks next = m;
+        if (pkgs == null) return next;
+        for (String pkg : pkgs) next = handSet(next, pkg, shown, pkg != null && AUTO_ALLOWED_PACKAGES.contains(pkg) ? stamps.of(pkg) : 0);
+        return next;
+    }
+
     /** The package was uninstalled (Launcher3's removal event): forgotten completely, so a reinstall counts as a new app. */
     public static Marks removed(Marks m, String pkg) {
         return new Marks(withoutRemoved(m.allowed, pkg), withoutDone(m.done, pkg));

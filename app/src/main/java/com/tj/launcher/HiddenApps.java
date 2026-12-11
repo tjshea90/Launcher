@@ -117,12 +117,11 @@ public final class HiddenApps {
      * DS1 G2: "Show all" / "Hide all" on the Hidden apps screen. The same {@link AppVisibility#handSet} as {@link #setShown}, applied package after package to ONE copy of the marks, then ONE commit
      * (it used to be one commit, an fsync on the main thread, per app). The final sets are exactly those of calling setShown once per package in the same order.
      */
-    public static void setShownAll(Context c, java.util.Collection<String> pkgs, boolean shown) {
+    public static void setShownAll(final Context c, java.util.Collection<String> pkgs, boolean shown) {
         if (pkgs == null || pkgs.isEmpty()) return;
         synchronized (LOCK) {
             AppVisibility.Marks now = new AppVisibility.Marks(allowed(c), done(c));
-            AppVisibility.Marks next = now;
-            for (String pkg : pkgs) next = AppVisibility.handSet(next, pkg, shown, AppVisibility.AUTO_ALLOWED_PACKAGES.contains(pkg) ? installStamp(c, pkg) : 0);
+            AppVisibility.Marks next = AppVisibility.handSetAll(now, pkgs, shown, new AppVisibility.Stamps() { @Override public long of(String pkg) { return installStamp(c, pkg); } });   // DT1 H2: the fold is pure and JVM-tested
             SharedPreferences.Editor e = p(c).edit().putStringSet(ALLOWED, next.allowed);
             if (next.done != now.done) e.putStringSet(AUTO_DONE, next.done);
             e.commit();
