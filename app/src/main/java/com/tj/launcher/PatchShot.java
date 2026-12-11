@@ -145,14 +145,18 @@ public final class PatchShot {
 
     /** Stores the crop (PNG, private files) for this rotation with its signature and the screen position of its top-left corner. */
     public static boolean save(Context c, int rot, Bitmap crop, String signature, int left, int top) {
+        File f, tmp = null;
         try {
-            File f = file(c, rot), tmp = new File(f.getPath() + ".tmp");
+            f = file(c, rot); tmp = new File(f.getPath() + ".tmp");
             FileOutputStream o = new FileOutputStream(tmp);
-            try { crop.compress(Bitmap.CompressFormat.PNG, 100, o); } finally { o.close(); }
-            if (!tmp.renameTo(f)) return false;
+            boolean written;
+            try { written = crop.compress(Bitmap.CompressFormat.PNG, 100, o); } finally { o.close(); }
+            // DT1 F5: the HomeShot.save rule: a failed write must never become "the crop" (has() would say yes, load() null, for ever) nor leave a .tmp behind
+            if (!written || tmp.length() <= 0) { tmp.delete(); Log.e(TAG, "the patch shot could not be written (disk full?)"); return false; }
+            if (!tmp.renameTo(f)) { tmp.delete(); return false; }
             Features.setString(c, metaKey(rot), signature + "#" + left + "#" + top);
             return true;
-        } catch (Throwable t) { Log.e(TAG, "saving the patch shot failed", t); return false; }
+        } catch (Throwable t) { if (tmp != null) tmp.delete(); Log.e(TAG, "saving the patch shot failed", t); return false; }
     }
 
     /** The stored crop for this rotation if it is valid for {@code signature} (same wallpaper picture, rotation and display size), else null. Never throws. */

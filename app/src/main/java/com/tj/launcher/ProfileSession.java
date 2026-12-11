@@ -138,7 +138,7 @@ public final class ProfileSession {
         final String tidyVia = TidyRules.active(ReturnReset.tidyReturn(app), pocketVia) ? pocketVia : null;   // DB1: the tile / the icon tidy up whatever the Pocket switch says
         CrashGuard.clearTripped(app);
         Mode.set(app, Mode.CUSTOM);
-        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));
+        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));   // DT1 F3 / H1: display text only (Launcher control, report): no fsync right before the HOME start; Mode.set above stays a commit
         app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
                 .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
         if (pocketVia != null) { try { TjAccessibilityService prime = TjAccessibilityService.get(); if (prime != null) prime.primePowerMenu(pocketVia); } catch (Throwable t) { android.util.Log.e("TjPrime", "power menu prime request failed", t); } }   // CS2: the tile / the icon also prepare the stock power menu and the patch for the first side-key press (its own switch; quiet conditions only)
