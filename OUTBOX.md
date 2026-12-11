@@ -1793,3 +1793,7 @@
 >
 > The full reasoning for every claim is in `research/DR1_VERDICT_2026-12-11.md`. Nothing else is open on my side. The auto-resume heartbeat I set up for this job has been removed.
 <!-- sha:9d6447b15524 -->
+
+## 2026-12-11T21:35:40Z
+> The emulator gate is running: 4 parallel runs, #920–#923, on commit 1d89be9a. The version is bumped to 0.9.32 (code 71) and checkpointed. When the runs finish I'll read the results and, if they're green, ship.
+<!-- sha:eb40bb69b61a -->
