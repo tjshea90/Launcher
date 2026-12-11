@@ -30,7 +30,7 @@ android {
         }
         debug { signingConfigs.findByName("sideload")?.let { signingConfig = it } }
     }
-    lint { abortOnError = false }
+    lint { abortOnError = false; xmlReport = true }   // DT1 F4: xmlReport is read by tools/lint-newapi.sh --strict in android.yml
 }
 
 dependencies {

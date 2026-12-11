@@ -63,6 +63,7 @@ android {
 
     lint {
         abortOnError = false
+        xmlReport = true   // DT1 F4: read by tools/lint-newapi.sh --strict in android.yml
         warningsAsErrors = false
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "ExpiredTargetSdkVersion", "OldTargetApi")
         disable += setOf("MissingTranslation", "ExtraTranslation")   // as upstream
