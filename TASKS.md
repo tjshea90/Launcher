@@ -1565,7 +1565,7 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] DS1d SHIPPED v0.9.31 (code 70): android.yml #48870030213 green (unit tests, lint, NewApi gate, signed, published), Release https://github.com/tjshea90/Launcher/releases/tag/v0.9.31, recorded in BUILDLOG. Tablet checks: install over 0.9.30; Hidden apps Show all / Hide all; battery saver guard on lock; crash-breaker note after an update.
   - [ ] DS1e (follow-up, not a release blocker): emulator sections bl then lq: after bl, Wi-Fi and the Quickstep tile list do not stick before lq's lock (also on v0.9.30). Find what bl leaves behind, or keep bl and lq apart in gate.sh.
 - [ ] DT1 Tj, 2026-12-11 (verbatim, with two uploads, "Launcher Audit V0 9 31 Gemini" and "Launcher v0.9.31 audit"): "Review the attached reports. Do not assume they are correct. Implement and build any good claims." Copies: research/DT1_REVIEW_GEMINI_2026-12-11.md (F1..F6), research/DT1_REVIEW_MICA_2026-12-11.md (H1..H5 + G re-checks). Plan: verify EVERY claim against main 3da173ce; verdict file research/DT1_VERDICT_2026-12-11.md; build only verified, behaviour-identical fixes with JVM tests; tiered gate; ship one version (v0.9.32).
-  - [ ] DT1a verdict per claim written (research/DT1_VERDICT_2026-12-11.md)
+  - [x] DT1a verdict per claim written (research/DT1_VERDICT_2026-12-11.md): BUILD F1 (worker refresh), F2 (outcome-identical lazy helper ask), F3/H1, F4/H4 (+ eleven/phoneguide lint, both 0 NewApi locally), F5, F6a (volatile), F6b, H2, H3; NOT H5
   - [ ] DT1b agreed fixes built + tests green
   - [ ] DT1c gate green
   - [ ] DT1d shipped v0.9.32
