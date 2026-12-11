@@ -306,4 +306,40 @@ public class ShellProtocolTest {
         for (int i = 0; i < 400; i++) sb.append("u0_a").append(100 + i).append("  com.example.app").append(i).append("\n");
         assertEquals(200, ShellProtocol.parseProcessPackages(sb.toString()).size());
     }
+
+    // DR1 (Gemini review F1): 85 packages sent as ONE FORCESTOP line lost the last 45 at the helper; the client now sends lines the helper takes whole.
+    @Test public void longListsAreSentInLinesTheHelperTakesWhole() {
+        java.util.List<String> pkgs = new java.util.ArrayList<>();
+        for (int i = 0; i < 85; i++) pkgs.add("com.example.app" + i);
+        java.util.List<String> lines = ShellProtocol.chunkLines("FORCESTOP", pkgs, ShellProtocol.MAX_PACKAGES);
+        assertEquals(3, lines.size());
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        int[] sizes = new int[lines.size()];
+        for (int i = 0; i < lines.size(); i++) {
+            java.util.List<String> t = ShellProtocol.forceStopTargets(lines.get(i));   // what the helper itself keeps of the line
+            sizes[i] = t.size();
+            seen.addAll(t);
+        }
+        assertArrayEquals(new int[] { 40, 40, 5 }, sizes);
+        assertEquals(pkgs, seen);   // every package, in order, none lost
+    }
+
+    @Test public void taskIdLinesAreChunkedTheSameWay() {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        for (int i = 1; i <= 41; i++) ids.add(i);
+        java.util.List<String> lines = ShellProtocol.chunkLines("RMTASKS", ids, ShellProtocol.MAX_PACKAGES);
+        assertEquals(2, lines.size());
+        assertEquals(40, ShellProtocol.removeTaskIds(lines.get(0)).size());
+        assertEquals(Arrays.asList(41), ShellProtocol.removeTaskIds(lines.get(1)));
+    }
+
+    @Test public void chunkingEdgeCases() {
+        assertTrue(ShellProtocol.chunkLines("FORCESTOP", null, 40).isEmpty());
+        assertTrue(ShellProtocol.chunkLines("FORCESTOP", new java.util.ArrayList<String>(), 40).isEmpty());
+        assertEquals(Arrays.asList("FORCESTOP com.a.b"), ShellProtocol.chunkLines("FORCESTOP", Arrays.asList("com.a.b"), 40));
+        java.util.List<String> forty = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) forty.add("com.a.b" + i);
+        assertEquals(1, ShellProtocol.chunkLines("FORCESTOP", forty, 40).size());   // exactly MAX: one line, no empty trailing line
+        assertTrue(ShellProtocol.chunkLines("FORCESTOP", forty, 0).isEmpty());
+    }
 }
