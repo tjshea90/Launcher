@@ -133,10 +133,13 @@ public class SetupActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- is it done?
-    private boolean done(Item it) {
+    private boolean done(Item it) { return done(it, null); }
+
+    /** @param helper the helper's state when the caller already asked (DR1, second review F6: {@link #build} pinged it twice, each a thread + join of up to 700 ms on the main thread); null = ask now. */
+    private boolean done(Item it, Boolean helper) {
         try {
             String job = it.job;
-            if (job == null) return ShellHelper.reachable();
+            if (job == null) return helper != null ? helper : ShellHelper.reachable();
             PackageManager pm = getPackageManager();
             switch (job) {
                 case "GRANT_WSS": return checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
@@ -179,7 +182,7 @@ public class SetupActivity extends Activity {
         if (!helper) page.addView(text("Why some buttons below are grey (UX1): 1 (do everything), 3 (side-key test), 4 (collect everything) and \"Disable the old Browser\" need the shell helper. 2 and 2b (the tablet report) work without it; the report then marks the lines that needed the helper.", 13, MUTED, false));
         List<Item> missing = new ArrayList<>();
         for (Item it : items) {
-            boolean ok = done(it);
+            boolean ok = done(it, helper);
             if (!ok && it.job != null) missing.add(it);
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);

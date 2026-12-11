@@ -18,7 +18,7 @@ public class TjApplication extends Application {
         super.onCreate();
         final boolean main = getPackageName().equals(Application.getProcessName());   // the short-lived :wallpaper_chooser / :wallpaper_picker processes have no business with the watchers below
         try { if (main) CrashGuard.install(this); } catch (Throwable ignored) { }   // AO1b: only the launcher's OWN process counts toward the crash breaker: a crash inside the wallpaper picker's process just closes the picker
-        try { CrashGuard.clearIfNewer(this); } catch (Throwable ignored) { }   // CBR1: a tripped breaker is cleared by the first start of a NEWER version (a fair try)
+        try { if (main) CrashGuard.clearIfNewer(this); } catch (Throwable ignored) { }   // CBR1: a tripped breaker is cleared by the first start of a NEWER version (a fair try); DR1 (second review F2): by the launcher's OWN process, like the breaker itself (a picker process must not write its preferences)
         try { if (main) ProcessLife.noteStart(this); } catch (Throwable ignored) { }   // BG1: how often does Android restart this process on the tablet? (one preference write with apply())
         try { if (main) AnimationSpeedup.reconcileAsync(this); } catch (Throwable ignored) { }   // an interrupted reset must never leave the animations off; BF1: and the Quickstep hold is re-decided from the facts (after a kill, a reboot, an update). Main process only: a picker process starting in the middle of a reset must not end it
         try { if (main) SettingsSpoof.syncSoon(this, "process start"); } catch (Throwable ignored) { }   // BN1: the Settings look-alike's drawer entry follows the switch and the mode (after a kill, an update or Clear data); 3 s late, background thread
