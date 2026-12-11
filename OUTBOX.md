@@ -1815,3 +1815,7 @@
 ## 2026-12-11T22:29:33Z
 > Rerun #926, in #921's exact order, is green (55/0). The only failure left in the gate is gone. Just #928 (`pa, uf, pk, td`) remains before shipping.
 <!-- sha:8f9318a1b2a3 -->
+
+## 2026-12-11T22:39:32Z
+> `td` is running alone (#929, about 5 min). If it's green, I ship v0.9.32.
+<!-- sha:7f137a239309 -->
