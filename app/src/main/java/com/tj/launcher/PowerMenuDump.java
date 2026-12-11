@@ -14,7 +14,8 @@ import java.io.FileOutputStream;
 public final class PowerMenuDump {
     static final String FILE = "power-menu-dump.txt";
     static final int MAX_NODES = 80, MAX_DEPTH = 9, MAX_CHARS = 12 * 1024;
-    private static final Object LOCK = new Object();
+    private static final Object LOCK = new Object();        // the two times below only: held for nanoseconds, the main thread takes it in due()
+    private static final Object FILE_LOCK = new Object();   // DR1 (code review): the file read + rewrite, on the dump thread; never held together with LOCK's callers waiting on the main thread
     private static long lastWriteLockedMs = 0, lastWriteOpenMs = 0;
 
     private PowerMenuDump() {}
@@ -97,8 +98,8 @@ public final class PowerMenuDump {
     public static void write(Context c, boolean locked, String header, String tree) {
         try {
             long now = android.os.SystemClock.elapsedRealtime();
-            synchronized (LOCK) {
-                if (locked) lastWriteLockedMs = now; else lastWriteOpenMs = now;
+            synchronized (LOCK) { if (locked) lastWriteLockedMs = now; else lastWriteOpenMs = now; }
+            synchronized (FILE_LOCK) {
                 String mine = "=== " + (locked ? "LOCK SCREEN" : "UNLOCKED") + "\n" + header + tree;
                 if (mine.length() > MAX_CHARS / 2) mine = mine.substring(0, MAX_CHARS / 2);
                 String other = read(c);

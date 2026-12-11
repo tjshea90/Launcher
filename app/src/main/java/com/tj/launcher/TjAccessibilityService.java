@@ -3936,7 +3936,7 @@ public class TjAccessibilityService extends AccessibilityService {
                         try {
                             // DR1 (Gemini F7): the gap is decided HERE, on the main thread, where lqLastWrite / lqWrites are written: two checks started close together (the Wi-Fi and the Bluetooth
                             // broadcast) both read the old values on their workers and both switched the radios off, past the 4 s gap and spending two slots. Still locked, still switched on?
-                            if (!keyguardLockedFast() || !LockQuiet.enabled(app) || CrashGuard.automationOff(app)) return;
+                            if (instance != TjAccessibilityService.this || !keyguardLockedFast() || !LockQuiet.enabled(app) || CrashGuard.automationOff(app)) return;   // code review: a worker in flight at unbind must not switch radios off or re-arm the recheck on a dead instance
                             long now = System.currentTimeMillis();
                             long delay = LockQuiet.retryDelayMs(true, true, false, now, lqLastWrite, lqWrites);
                             if (delay < 0) { Log.i(TAG, "LOCKRADIOS gave up for this lock: " + lqWrites + " switch-offs spent"); return; }

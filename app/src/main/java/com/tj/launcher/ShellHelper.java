@@ -203,7 +203,8 @@ public final class ShellHelper {
     private static int sendInChunks(String verb, Collection<?> items) {
         if (items == null || items.isEmpty()) return 0;
         int total = 0;
-        for (String line : ShellProtocol.chunkLines(verb, items, ShellProtocol.MAX_PACKAGES)) {
+        // de-duplicated first (code review): the helper drops a repeat only WITHIN a line, so a name in two chunks would be stopped and counted twice; one long line never had that
+        for (String line : ShellProtocol.chunkLines(verb, new java.util.LinkedHashSet<Object>(items), ShellProtocol.MAX_PACKAGES)) {
             String r = ask(line, 25_000);
             if (r == null || !r.startsWith("OK")) return -1;
             try { total += Integer.parseInt(r.substring(2).trim().split("\\s+")[0]); } catch (NumberFormatException e) { /* counted as 0 */ }

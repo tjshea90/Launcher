@@ -299,7 +299,7 @@ public final class ShellServer {
             t.start();
             t.join(timeoutMs);
             // DR1 (Gemini F9): after a timeout the reader may still be appending; both sides now hold the buffer's lock (a StringBuilder written by two threads can throw, and the job's output was lost).
-            // Zombies / open pipes are NOT a problem here: Android's UNIXProcess reaps every child and closes its pipes when it exits.
+            // (Children are reaped and their pipes closed by Android's UNIXProcess when the shell exits; a background grandchild that keeps stdout open would still hold the reader: none of the fixed lines starts one.)
             if (t.isAlive()) { pr.destroy(); t.join(500); synchronized (sb) { sb.append("(cut off after ").append(timeoutMs / 1000).append(" s)\n"); } }
             synchronized (sb) { return sb.toString(); }
         } catch (Throwable e) { return "(failed: " + e + ")\n"; }
