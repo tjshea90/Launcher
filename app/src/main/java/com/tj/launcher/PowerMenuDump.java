@@ -80,6 +80,19 @@ public final class PowerMenuDump {
         synchronized (LOCK) { long last = locked ? lastWriteLockedMs : lastWriteOpenMs; return last == 0 || now - last >= 20_000; }
     }
 
+    /**
+     * DR1 (Gemini review F3): the same write on a short background thread, so the read + rewrite of the file never runs on the main thread between finding the stock menu and showing our card. The 20 s gap
+     * is reserved at once on the caller's thread ({@link #due} then says no to the next scans), and the tree was walked by the caller (the nodes never leave its thread). Never throws.
+     */
+    public static void writeAsync(Context c, final boolean locked, final String header, final String tree) {
+        try {
+            final Context app = c.getApplicationContext();
+            long now = android.os.SystemClock.elapsedRealtime();
+            synchronized (LOCK) { if (locked) lastWriteLockedMs = now; else lastWriteOpenMs = now; }
+            new Thread(new Runnable() { @Override public void run() { write(app, locked, header, tree); } }, "tj-menu-dump").start();
+        } catch (Throwable ignored) { }
+    }
+
     /** Writes the dump (header + tree). The file holds the LAST dump of each state, lock screen first. Safe from any thread. */
     public static void write(Context c, boolean locked, String header, String tree) {
         try {

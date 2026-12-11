@@ -4778,7 +4778,7 @@ public class TjAccessibilityService extends AccessibilityService {
             h.append("our card would be [").append(card[0]).append(',').append(card[1]).append("][").append(card[2]).append(',').append(card[3]).append("] (").append(card[2] - card[0]).append('x').append(card[3] - card[1]).append(")\n");
             h.append("patch: ").append(Features.getString(this, PATCH_STATUS_KEY, "?")).append(" | calibration: ").append(Features.getString(this, CAL_STATUS_KEY, "?")).append(" | brightness nudge ").append(Features.getInt(this, PATCH_DIM_KEY, 0)).append(" % | patch nudges dx ").append(Features.getInt(this, PATCH_DX_KEY, 0)).append(" dy ").append(Features.getInt(this, PATCH_DY_KEY, 0)).append(" size ").append(Features.getInt(this, PATCH_SCALE_KEY, 0)).append(" %\n");
             h.append("tree of the menu window (class #id 'label' [left,top][right,bottom] click):\n");
-            PowerMenuDump.write(this, locked, h.toString(), PowerMenuDump.walk(root));
+            PowerMenuDump.writeAsync(this, locked, h.toString(), PowerMenuDump.walk(root));   // DR1 (Gemini F3): the walk stays here (the root is recycled right after this scan); the file read + rewrite runs off the main thread, before showOverlay no more
         } catch (Throwable t) { Log.e(TAG, "power menu dump failed", t); }
     }
 
