@@ -1564,3 +1564,8 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] DS1c gate green: #48858083329 113/0 (rerun after an apt mirror failure), #48858109432 137/0, #48858122916 rg 7/0, #48858097907 142/2 = LQ + TD5d, both GREEN solo (#48864263950, #48864277207); bl,lq fails identically on v0.9.30 (#48866903553), see LESSONS DS1
   - [x] DS1d SHIPPED v0.9.31 (code 70): android.yml #48870030213 green (unit tests, lint, NewApi gate, signed, published), Release https://github.com/tjshea90/Launcher/releases/tag/v0.9.31, recorded in BUILDLOG. Tablet checks: install over 0.9.30; Hidden apps Show all / Hide all; battery saver guard on lock; crash-breaker note after an update.
   - [ ] DS1e (follow-up, not a release blocker): emulator sections bl then lq: after bl, Wi-Fi and the Quickstep tile list do not stick before lq's lock (also on v0.9.30). Find what bl leaves behind, or keep bl and lq apart in gate.sh.
+- [ ] DT1 Tj, 2026-12-11 (verbatim, with two uploads, "Launcher Audit V0 9 31 Gemini" and "Launcher v0.9.31 audit"): "Review the attached reports. Do not assume they are correct. Implement and build any good claims." Copies: research/DT1_REVIEW_GEMINI_2026-12-11.md (F1..F6), research/DT1_REVIEW_MICA_2026-12-11.md (H1..H5 + G re-checks). Plan: verify EVERY claim against main 3da173ce; verdict file research/DT1_VERDICT_2026-12-11.md; build only verified, behaviour-identical fixes with JVM tests; tiered gate; ship one version (v0.9.32).
+  - [ ] DT1a verdict per claim written (research/DT1_VERDICT_2026-12-11.md)
+  - [ ] DT1b agreed fixes built + tests green
+  - [ ] DT1c gate green
+  - [ ] DT1d shipped v0.9.32
