@@ -43,6 +43,24 @@ public final class ShellProtocol {
         return out;
     }
 
+    /**
+     * DR1 (Gemini review F1): the command lines that carry {@code items}, at most {@code max} per line, in order. The helper keeps only the first {@link #MAX_PACKAGES} of a FORCESTOP / RMTASKS line
+     * ({@link #forceStopTargets}, {@link #removeTaskIds}), so a longer list sent as ONE line lost its tail without a word (a first run lists every launchable app). Empty or null = no line.
+     */
+    public static List<String> chunkLines(String verb, Collection<?> items, int max) {
+        List<String> out = new ArrayList<>();
+        if (items == null || max < 1) return out;
+        StringBuilder sb = null;
+        int inLine = 0;
+        for (Object o : items) {
+            if (sb == null) sb = new StringBuilder(verb);
+            sb.append(' ').append(o);
+            if (++inLine >= max) { out.add(sb.toString()); sb = null; inLine = 0; }
+        }
+        if (sb != null) out.add(sb.toString());
+        return out;
+    }
+
     private static final Pattern BALANCE_VALUE = Pattern.compile("^-?(0|1)(\\.[0-9]{1,3})?$");
 
     /**
