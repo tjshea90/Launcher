@@ -192,9 +192,14 @@ jobs:
             gh release upload "$TAG" "$APK" "$GUIDE" "$MUSIC" --clobber
           else
             # DT1 H3: GitHub ignores --target for a tag that already exists (a deleted Release, a tag pushed by hand): the APKs of this commit would sit behind another commit's tag.
-            # Only a SUCCESSFUL lookup counts: for a missing tag gh prints the 422 JSON on stdout and exits 1, and then this is a new tag as always.
-            if TAGSHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/$TAG" --jq .sha 2>/dev/null)" && [ "$TAGSHA" != "$GITHUB_SHA" ]; then
-              echo "::error::tag $TAG already exists for commit $TAGSHA, this build is $GITHUB_SHA: bump the version (ship.sh) or remove the stale tag"
+            # A missing tag = gh exits 1 and prints GitHub's 422 / 404 JSON on stdout (tested): a new tag, as always. Any other failure (5xx, rate limit) refuses: re-run the job.
+            if TAGSHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/$TAG" --jq .sha 2>/dev/null)"; then
+              if [ "$TAGSHA" != "$GITHUB_SHA" ]; then
+                echo "::error::tag $TAG already exists for commit $TAGSHA, this build is $GITHUB_SHA: bump the version (ship.sh) or remove the stale tag"
+                exit 1
+              fi
+            elif ! printf '%s' "$TAGSHA" | grep -Eq '"status": ?"(404|422)"'; then
+              echo "::error::could not check whether tag $TAG already exists (${TAGSHA:-no answer}): nothing published, re-run the job"
               exit 1
             fi
             gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"
