@@ -3844,7 +3844,7 @@ public class TjAccessibilityService extends AccessibilityService {
             boolean interactive = pm != null && pm.isInteractive();
             boolean lockWant = UnlockMethods.needsMotion(storedEnabled) && keyguardLocked();
             boolean returnWant = !Mode.isCustom(app) && ReturnMethods.needsMotion(app) && !keyguardLocked();     // R1: only while Quickstep is active
-            boolean want = interactive && (lockWant || returnWant);
+            boolean want = instance == this && interactive && (lockWant || returnWant);   // DR1 (Gemini F6): a call still posted when this instance was unbound may only switch the sensor OFF (no receiver is left to do it later)
             android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
             if (sm == null) return;
             if (want && !motionOn) {
@@ -3979,7 +3979,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     @Override public void onInterrupt() { scrimTeardown(); removeHotspot(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); removeLockNumber(); picker().remove("interrupted"); try { stopShotWatch(); handler.removeCallbacks(shotIngest); handler.removeCallbacks(autoShot); handler.removeCallbacks(shotEnd); Features.setString(this, PatchShot.CAL_UNTIL_KEY, "0"); } catch (Throwable ignored) { } }
 
-    @Override public boolean onUnbind(android.content.Intent i) { instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } LockLog.add(this, "SERVICE", "unbound"); VpnOff.unwatch(this); AnimationSpeedup.forgetGrant(); try { AnimationSpeedup.syncNow(this, "helper unbound"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }   // BF1: the helper is what hears the screen go off: without it the animations are real again
+    @Override public boolean onUnbind(android.content.Intent i) { if (instance == this) instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } LockLog.add(this, "SERVICE", "unbound"); VpnOff.unwatch(this); AnimationSpeedup.forgetGrant(); try { AnimationSpeedup.syncNow(this, "helper unbound"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); }   // BF1: the helper is what hears the screen go off: without it the animations are real again
         cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("unbound"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); try { ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(sensorListener); motionOn = false; } catch (Throwable ignored) { } return super.onUnbind(i); }
 
     /**
@@ -4002,7 +4002,7 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable ignored) { }
     }
 
-    @Override public void onDestroy() { instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } VpnOff.unwatch(this); try { AnimationSpeedup.syncNow(this, "helper destroyed"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); } cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("destroyed"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); super.onDestroy(); }
+    @Override public void onDestroy() { if (instance == this) instance = null; try { handler.removeCallbacks(quietLook); quietNow = false; } catch (Throwable ignored) { } VpnOff.unwatch(this); try { AnimationSpeedup.syncNow(this, "helper destroyed"); } catch (Throwable t) { Log.e(TAG, "animation sync failed", t); } cancelPatchWork(); removeOverlay(); removePatch(); removePencil(); hideResetCover(); curtainStop(); picker().remove("destroyed"); stopPatchWatch(); stopLockNumber(); stopRadioGuard(); stopTileGuard(); removeHotspot(); try { ((android.hardware.SensorManager) getSystemService(SENSOR_SERVICE)).unregisterListener(sensorListener); motionOn = false; } catch (Throwable ignored) { } super.onDestroy(); }   // DR1: the sensor goes here too, as in onUnbind
 
     // ---------------------------------------------------------------- DM1b: what happens around a key of the PIN pad (research/PIN_LAG_2026-12-04.md); counters only, read by the report
     private final PinTypingStats pinStats = new PinTypingStats();
