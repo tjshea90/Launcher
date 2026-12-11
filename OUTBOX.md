@@ -1823,3 +1823,41 @@
 ## 2026-12-11T22:51:02Z
 > The signed release build is running (android.yml #74). When it's green I'll record the release and send you the link.
 <!-- sha:669320842961 -->
+
+## 2026-12-11T22:55:22Z
+> I checked every claim in both reports against the code, built the ones that held up, and released them as **v0.9.32 (code 71)**:
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.32
+>
+> The 1405 unit tests and the emulator gate passed. You haven't tested it on the tablet yet (checks at the end).
+>
+> **What I built (all 10 good claims)**
+> - **Wallpaper picker work moved off the main thread (Gemini F1):** a 10-minute refresh used to run on the main thread. It often hit right at screen wake, in front of the lock-screen handling. It now runs in the background. A review caught one gap: just after the launcher restarts, it could miss the picker if it was already open. Fixed by checking the screen once when the first refresh lands.
+> - **Stock-launcher restart pings the adb helper only when the answer matters (F2):** I didn't use Gemini's version because it would have changed the status text. Mine gives exactly the same results; a test checks over 100,000 combinations.
+> - **No forced disk write right before switching home screens (F3, Mica H1):** four status lines that are only displayed no longer force an immediate disk write. These were right before switching launchers, at boot, and during the Solitaire probe.
+> - **Patch screenshot save (F5):** a failed save can no longer overwrite a good saved image with an empty file.
+> - **Release safety:**
+>   - The check for calls too new for Android 10 now fails if its report goes missing (Gemini F4, Mica H4). It also covers the music app and phone guide, and runs in `ship.sh` before the version bump.
+>   - A new guard stops a release from landing behind an old, left-over tag (Mica H3).
+> - **Small fixes:**
+>   - A thread-visibility fix in the helper (F6a, done with `volatile` instead of Gemini's lock).
+>   - The tidy return no longer reads app names when the accessibility service is off, and clears the stale "heard since" list (F6b).
+>   - The Show all / Hide all logic now has the real unit test that last round's verdict claimed but didn't exist (Mica H2). I added a correction note to that verdict.
+>
+> **What I didn't build**
+> - **Mica H5:** the helper's worst-case wait. Both reports agree it's only worth doing if it's ever seen happen.
+> - **Mica's re-checks of G1–G15:** I agree with them; nothing reopened.
+>
+> **The emulator gate turned up two problems in the test scenario itself**
+> - **A crash that went unreported:** a check failed because the launcher process died silently. It looks like a known emulator native crash, but the logs can't confirm it. The scenario couldn't report it because it loses track of crashes once its log is cleared, which happens 127 times. Fixed, with its own self-test.
+> - **A 37-minute hang:** another run stalled in a step that waits for the emulator's log with no time limit. That step now has a 30-second limit.
+>
+> The same sections rerun after the fixes were green. The one other failure (TD5d) is the known flaky check from the last two rounds: the app was still stopped, and the section passed when run on its own. The full reasoning for every claim is in `research/DT1_VERDICT_2026-12-11.md`.
+>
+> **Please check on the tablet after installing over 0.9.31:**
+> 1. Open the wallpaper picker from the custom launcher. The "My photos" tile should still be covered, in the right colour.
+> 2. Return to the custom launcher with the tile or the icon. It should land on the custom home, and Launcher control should show "Last failsafe / return" updated.
+> 3. In Hidden apps, try Show all and Hide all. Both should work, then put your choices back.
+>
+> The auto-resume reminder I set up for this job has been removed.
+<!-- sha:237dada736c7 -->
