@@ -4137,8 +4137,8 @@ public class TjAccessibilityService extends AccessibilityService {
         if (menuOpen || action != PowerMenuRule.NOTHING) Log.i(TAG, "menuOpen=" + menuOpen + " found=" + found + " bounds=" + shot + " action=" + action);
         if (action == PowerMenuRule.COVER_SCREENSHOT) {
             holdMisses = 0;
-            Features.setString(this, cardKey(), shot.left + "," + shot.top + "," + shot.right + "," + shot.bottom);   // AC6: stored BEFORE the card is built, so the very first open already uses the measured panel and pitch
-            Features.setString(this, itemKey(), lastPitch > 0 || lastCut > 0 ? lastPitch + "/" + lastCut : "");   // a failed measurement CLEARS the stored value: a stale one from another layout must never be reused
+            Features.setStringIfChanged(this, cardKey(), shot.left + "," + shot.top + "," + shot.right + "," + shot.bottom);   // AC6: stored BEFORE the card is built, so the very first open already uses the measured panel and pitch
+            Features.setStringIfChanged(this, itemKey(), lastPitch > 0 || lastCut > 0 ? lastPitch + "/" + lastCut : "");   // a failed measurement CLEARS the stored value: a stale one from another layout must never be reused
             showOverlay(shot);
             handler.removeCallbacks(recheck);
             if ((Features.POWER_WALLPAPER.equals(mode) || locked || homeSwitchOn()) && patchView == null) refreshLayers();   // BI1: the first menu on the home screen learns where it sits: the home patch (or its calibration) can start now

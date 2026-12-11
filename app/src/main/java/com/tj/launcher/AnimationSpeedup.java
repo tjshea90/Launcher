@@ -58,7 +58,9 @@ public final class AnimationSpeedup {
     public static boolean enabled(Context c) { return Features.get(c, KEY, true); }
     /** BF1: the Quickstep switch (shipped default ON, debug builds OFF: {@link AnimationPolicy#defaultOn}). */
     public static boolean quickstepSwitch(Context c) { return Features.get(c, AnimationPolicy.KEY, AnimationPolicy.defaultOn(ReturnReset.isDebuggable(c))); }
-    private static SharedPreferences p(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    // DQ1 (as Features.p / HiddenApps.p, AB2): one handle per process. Context.getSharedPreferences takes a global lock and a map lookup on every call, and Android hands back the same object every time.
+    private static volatile SharedPreferences sp;
+    private static SharedPreferences p(Context c) { SharedPreferences s = sp; if (s == null) { s = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); sp = s; } return s; }
 
     // ================================================================ the holds and the writes (the only code that touches the scales)
 

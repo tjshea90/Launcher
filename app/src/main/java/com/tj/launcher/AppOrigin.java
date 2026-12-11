@@ -15,7 +15,9 @@ public final class AppOrigin {
     private static final String PREFS = "tj_origin";
     private AppOrigin() {}
 
-    private static SharedPreferences p(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    // DQ1 (as Features.p / HiddenApps.p, AB2): one handle per process. Context.getSharedPreferences takes a global lock and a map lookup on every call, and Android hands back the same object every time.
+    private static volatile SharedPreferences sp;
+    private static SharedPreferences p(Context c) { SharedPreferences s = sp; if (s == null) { s = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); sp = s; } return s; }
     private static Set<String> get(Context c, String k) { return new HashSet<>(p(c).getStringSet(k, new HashSet<String>())); }
 
     public static Set<String> custom(Context c) { return get(c, "custom"); }
@@ -32,9 +34,13 @@ public final class AppOrigin {
     /** A window of this app appeared while Quickstep was on: it belongs to Quickstep unless the custom launcher started it. */
     public static void markQuickstep(Context c, String pkg) {
         if (pkg == null || pkg.isEmpty()) return;
-        if (get(c, "custom").contains(pkg)) return;
-        Set<String> qs = get(c, "quickstep");
-        if (qs.add(pkg)) p(c).edit().putStringSet("quickstep", qs).apply();
+        SharedPreferences s = p(c);
+        Set<String> cu = s.getStringSet("custom", null), stored = s.getStringSet("quickstep", null);   // DQ1: read in place (never modified), copied only when something is added; was two copies per Quickstep window
+        if (cu != null && cu.contains(pkg)) return;
+        if (stored != null && stored.contains(pkg)) return;
+        Set<String> qs = stored == null ? new HashSet<String>() : new HashSet<>(stored);
+        qs.add(pkg);
+        s.edit().putStringSet("quickstep", qs).apply();
     }
 
     public static void clearQuickstep(Context c) { p(c).edit().putStringSet("quickstep", new HashSet<String>()).putLong("usageFrom", System.currentTimeMillis()).apply(); }   // AI1: usage events up to now are dealt with
