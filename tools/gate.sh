@@ -68,9 +68,10 @@ for t in table:
 
 # ---- the change
 changed = [p for p in git("diff", "--name-only", base).split("\n") if p]
-lines = [l[1:] for l in git("diff", "-U0", base, "--", "app", "launcher3", "phoneguide", "wallpaperpicker").split("\n")
+lines = [l[1:] for l in git("diff", "-U0", base, "--", "app", "launcher3", "phoneguide", "wallpaperpicker", "testnotifier").split("\n")
          if l and l[0] in "+-" and not l.startswith("+++") and not l.startswith("---")]
-product = [p for p in changed if p.startswith(("app/", "launcher3/", "phoneguide/", "eleven/", "wallpaperpicker/"))]   # eleven/ = the music app (TASKS BV1); wallpaperpicker/ is compiled into the APK (DR1, second review F1)
+product = [p for p in changed if p.startswith(("app/", "launcher3/", "phoneguide/", "eleven/", "wallpaperpicker/", "testnotifier/", "gradle/"))
+           or p in ("build.gradle.kts", "settings.gradle.kts", "gradle.properties")]   # eleven/ = the music app (TASKS BV1); wallpaperpicker/ is compiled into the APK (DR1, second review F1); DS1 G3: the root build files, the wrapper / version catalog and the test VPN app change what the gate runs too
 harness = [p for p in changed if p in ("tools/emulator_scenario.sh", ".github/workflows/emulator.yml", "tools/gate-map.txt")]
 
 print(f"change vs {base}: {len(changed)} file(s), {len(product)} product file(s), {len(lines)} changed product line(s)")

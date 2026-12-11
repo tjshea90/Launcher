@@ -90,14 +90,14 @@ rm -f "$R/.git/ctxwatch.state" "$R/.git/ctxwatch.log"
 mk 440000 0 stale;               O="$(hook)"
 check "compaction newer than the last model call (stale 440K call): silent, no false alarm" '[ -z "$O" ]'
 check "... and it is logged as a fresh compaction" 'grep -q "COMPACTION SEEN trigger=auto pre=440000" "$R/.git/ctxwatch.log"'
-O="$(cd "$R" && env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
+O="$(cd "$R" && env -u CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
 check "--report says the session was just compacted (estimate from what follows the marker, not 440K)" 'printf "%s" "$O" | grep -q "just compacted" && printf "%s" "$O" | grep -q "auto at 2026-11-09T03:00:00Z (was 440000)" && ! printf "%s" "$O" | grep -q "~44[0-9]K"'
 # the marker is further back than the 400 KB window (a compaction re-injects hundreds of KB): found when the context falls, and by --report
 rm -f "$R/.git/ctxwatch.state" "$R/.git/ctxwatch.log"
 mk 400000; hook >/dev/null
 mk 120000 0 farboundary; hook >/dev/null
 check "context fell 400K -> 120K, marker 600 KB back: COMPACTION SEEN is still logged (look-back beyond the window)" 'grep -q "COMPACTION SEEN trigger=auto pre=392147" "$R/.git/ctxwatch.log"'
-O="$(cd "$R" && env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
+O="$(cd "$R" && env -u CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
 check "--report finds a marker beyond the window" 'printf "%s" "$O" | grep -q "auto at 2026-11-09T02:00:00Z (was 392147)"'
 # a smaller auto-compact window moves T (500,000 x 40 % = 200,000)
 rm -f "$R/.git/ctxwatch.state"
@@ -117,7 +117,7 @@ check "invalid hook JSON on stdin: silent, exit 0" '[ -z "$O" ] && [ "$RC" = 0 ]
 
 # the human views
 mk 250000
-O="$(cd "$R" && env CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
+O="$(cd "$R" && env -u CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 python3 -I "$D/tools/ctxwatch.py" --report --transcript "$T/t.jsonl")"
 check "--report says where auto-compact fires and how full the session is" 'printf "%s" "$O" | grep -q "auto-compact at ~392K" && printf "%s" "$O" | grep -q "~250K tokens"'
 O="$(cd "$R" && python3 -I "$D/tools/ctxwatch.py" --top --transcript "$T/t.jsonl")"
 check "--top lists the tools the context growth belongs to" 'printf "%s" "$O" | grep -q "first prompt" && printf "%s" "$O" | grep -q "tool results by tool"'

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- REFERENCE ONLY (TASKS DS1 G14): this manifest is NOT merged into the launcher. app/build.gradle.kts takes only go/src and go/res;
+     the manifest that ships is app/src/main/AndroidManifest.xml. Edit that one. -->
 <!--
 /*
 **

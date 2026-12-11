@@ -414,7 +414,8 @@ public class ControlActivity extends Activity {
         action("adb setup guide", "Every command, step by step, with copy buttons.", new Runnable() { public void run() { startActivity(new Intent(ControlActivity.this, AdbGuideActivity.class)); } });
         note("Last unlock: " + Features.getString(this, TjAccessibilityService.UNLOCK_SPEED_KEY, "(unlock once to measure)"));
         note("Last unlock, start to finish (BK1c): " + Features.getString(this, TjAccessibilityService.UNLOCK_SUM_KEY, "(unlock once to measure)"));
-        note("Lock screen log (newest last):\n" + (LockLog.tail(this, 8).isEmpty() ? "(nothing yet: lock and unlock the tablet once)" : LockLog.tail(this, 8)));
+        String lockTail = LockLog.tail(this, 8);   // DS1 G6: one read of the log file, not two
+        note("Lock screen log (newest last):\n" + (lockTail.isEmpty() ? "(nothing yet: lock and unlock the tablet once)" : lockTail));
         note("Stray stock home screens sent back: " + Features.getString(this, StrayHomeGuard.COUNT_KEY, "0") + " (last " + Features.getString(this, StrayHomeGuard.LAST_KEY, "never") + ")"
                 + "\nStray custom home screens sent back (CG1a): " + Features.getString(this, StrayCustomGuard.COUNT_KEY, "0") + " (last " + Features.getString(this, StrayCustomGuard.LAST_KEY, "never") + ")"
                 + "\nLast mode changes (CG1a): " + Features.getString(this, Mode.FLIPS_KEY, "none recorded")

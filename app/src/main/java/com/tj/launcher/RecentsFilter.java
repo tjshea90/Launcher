@@ -176,7 +176,7 @@ final class RecentsFilter {
                 closedTotal += closedNow.size();
                 String what = closedNow.size() == 1 ? "closed a Recents card of '" + closedNow.get(0) + "'" : "closed " + closedNow.size() + " Recents cards, '" + closedNow.get(0) + "' and " + (closedNow.size() - 1) + " more";
                 String line = stamp() + "  " + what + " (not in the drawer); " + closedTotal + " card(s) closed since the helper connected";
-                Features.setString(svc, STATUS_KEY, line);
+                Features.setStringAsync(svc, STATUS_KEY, line);   // DS1 L-06: display text; no fsync between the 70 ms rounds
                 LockLog.add(svc.getApplicationContext(), "RECENTS", "closed " + closedNow.size() + " card(s), '" + closedNow.get(0) + "'" + (closedNow.size() > 1 ? " and " + (closedNow.size() - 1) + " more" : "") + ": not an app of the custom drawer");
                 if (++rounds < 12) schedule(70);          // the cards animate away; look again for late ones
             } else if (looks < LOOK_DELAYS_MS.length) {

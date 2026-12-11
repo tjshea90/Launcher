@@ -1560,6 +1560,6 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] DR1d SHIPPED 2026-12-11: v0.9.30 (code 69), android.yml #72 id 48732706035 green, Release https://github.com/tjshea90/Launcher/releases/tag/v0.9.30, recorded in BUILDLOG. Tablet check waits on Tj.
 - [ ] DS1 Tj, 2026-12-11 (verbatim, with two Launcher uploads, "Launcher V0 9 30 Audit" and "Launcher fresh audit"): "Send the attached reviews to Claude code workers on sonnet 5.5 extra effort with write access to my github repos. Tell them do not assume that any of the reports is correct. Do independent review of each claim and only implement and build claims which Claude agrees with.  Build and release any updates automatically". Copies: research/DS1_REVIEW_L_2026-12-11.md (L-01..L-10), research/DS1_REVIEW_G_2026-12-11.md (G1..G15). (Sonnet is not offered in this session: the work runs on Opus.) Plan: verify EVERY claim against main 82cda7e1; verdict file research/DS1_VERDICT_2026-12-11.md; build only agreed, behaviour-identical fixes with JVM tests; tiered gate; ship one version (v0.9.31).
   - [x] DS1a verdict per claim written (research/DS1_VERDICT_2026-12-11.md)
-  - [ ] DS1b agreed fixes built + JVM tests green
+  - [x] DS1b agreed fixes built + JVM tests green (v0.9.31 / 70; DS1WiringTest + MotionDetectorTest run here with plain javac: the SDK download is blocked in this container, so the full unit tests + lint run in CI)
   - [ ] DS1c gate green
   - [ ] DS1d shipped + recorded

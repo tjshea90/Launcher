@@ -113,6 +113,11 @@ jobs:
         if: steps.mode.outputs.full == 'true'
         run: ./gradlew :app:lintDebug --console=plain
 
+      # DS1 G4: lint stays advisory (abortOnError = false) EXCEPT NewApi: minSdk 29 and no desugaring, so a call above API 29 is a crash on the tablet
+      - name: No call above the tablet's API level (lint NewApi)
+        if: steps.mode.outputs.full == 'true'
+        run: bash tools/lint-newapi.sh app/build/reports/lint-results-debug.xml
+
       - name: Build the release APK
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
         run: ./gradlew :app:assembleRelease :phoneguide:assembleRelease :eleven:assembleRelease --console=plain
@@ -177,6 +182,12 @@ jobs:
         run: |
           NOTES="versionCode ${{ steps.v.outputs.vcode }}, built and signed by GitHub Actions. The certificate was verified on this APK, so it installs over an existing install as an in-place update."
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # DS1 G5: re-uploading is only for a re-run of the SAME commit; a later commit with the same version would put other code behind the old tag
+            TAGSHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/$TAG" --jq .sha 2>/dev/null || true)"
+            if [ "$TAGSHA" != "$GITHUB_SHA" ]; then
+              echo "::error::Release $TAG already exists for commit ${TAGSHA:-unknown}, this build is $GITHUB_SHA: bump the version (ship.sh) instead of overwriting it"
+              exit 1
+            fi
             gh release upload "$TAG" "$APK" "$GUIDE" "$MUSIC" --clobber
           else
             gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"

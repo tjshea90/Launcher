@@ -41,6 +41,7 @@ public final class MotionDetector {
     }
 
     private Kind evaluate(long now) {
+        if (peaks.isEmpty()) return Kind.NONE;   // DS1 L-08: no peak = no shake and no knock; skips two lists per sample (~50 Hz) while nothing moves
         List<Peak> done = new ArrayList<>();
         for (Peak p : peaks) if (p.done) done.add(p);
         int n = done.size();

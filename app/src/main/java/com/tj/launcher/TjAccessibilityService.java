@@ -652,7 +652,7 @@ public class TjAccessibilityService extends AccessibilityService {
         getSharedPreferences("tj_mode", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefWatch);
         getSharedPreferences("tj_features", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefWatch);
         try { CrashGuard.stateFile(this).registerOnSharedPreferenceChangeListener(prefWatch); } catch (Throwable t) { Log.e(TAG, "crash guard watch failed", t); }   // DL1: the breaker / the pause end quiet
-        registerReceiver(wallpaperReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_WALLPAPER_CHANGED));
+        try { registerReceiver(wallpaperReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_WALLPAPER_CHANGED)); } catch (Throwable t) { Log.e(TAG, "wallpaper receiver not registered", t); }   // DS1 G11: guarded like its neighbours, so a failure here can no longer leave the listeners above registered with patchWatching false (stopPatchWatch would never remove them)
         try { android.content.IntentFilter pf = new android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED); pf.addDataScheme("package"); registerReceiver(packageAddedReceiver, pf); } catch (Throwable t) { Log.e(TAG, "package receiver failed", t); }   // CA1 S7 review LOW7
         try { registerReceiver(closeDialogsReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable t) { Log.e(TAG, "close dialogs receiver not registered", t); }   // BC2
         patchWatching = true;

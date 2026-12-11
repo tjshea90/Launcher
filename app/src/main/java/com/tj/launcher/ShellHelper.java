@@ -50,7 +50,8 @@ public final class ShellHelper {
                 err.append("tcp ").append(port).append(": ").append(r).append("; ");
             } catch (Throwable e) {
                 err.append("tcp ").append(port).append(": ").append(e.getClass().getSimpleName()).append(" ").append(e.getMessage()).append("; ");
-                if (e instanceof java.net.ConnectException) break;   // nothing listening on the first port: no helper
+                // DS1 L-03: no break on a refused port. The helper takes the FIRST FREE port of the range, so a second
+                // start can sit on a later one while the first port is empty (askLong already tries them all).
             } finally {
                 try { t.close(); } catch (Throwable ignored) { }
             }

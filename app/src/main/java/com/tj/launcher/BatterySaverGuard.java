@@ -81,11 +81,11 @@ public final class BatterySaverGuard {
             long now = System.currentTimeMillis();
             synchronized (BatterySaverGuard.class) {
                 if (!BatterySaverPolicy.shouldTurnOff(enabled(c), Mode.isCustom(c), CrashGuard.automationOff(c), true, now, writes)) return;
-                if (!permitted(c)) { Features.setString(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  battery saver is on but the adb permission (WRITE_SECURE_SETTINGS) is missing"); return; }
+                if (!permitted(c)) { Features.setStringAsync(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  battery saver is on but the adb permission (WRITE_SECURE_SETTINGS) is missing"); return; }
                 writes[writeIdx++ % writes.length] = now;
             }
             writeOff(c, cr, now);
-            Features.setString(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  switched battery saver off in the custom launcher (" + why + ")");
+            Features.setStringAsync(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  switched battery saver off in the custom launcher (" + why + ")");   // DS1 L-06: display text only, so no fsync on the main thread
             Log.i(TAG, "BATSAVER off (" + why + ")");
             LockLog.add(c, "BATSAVER", "guard switched it OFF (custom launcher active; " + why + ")");   // AG2
         } catch (Throwable t) { Log.e(TAG, "battery saver check failed", t); }
@@ -240,7 +240,8 @@ public final class BatterySaverGuard {
                 LockLog.add(app, "BATSAVER", "the saver was changed by the person (or Android) while the launcher held it off: nothing will be switched back on (low_power=" + (on ? 1 : 0) + ")");
             }
             if (!own && locked && on && lockOffEnabled(app) && !CrashGuard.automationOff(app) && permitted(app)) {
-                async("tj-bs-keepoff", new Runnable() { @Override public void run() { try { switchOffForLock(app, "something turned it on while the lock screen is up", true); } catch (Throwable t) { Log.e(TAG, "keep-off failed", t); } } });
+                // DS1 L-10: already on the tj-bs-changed thread (the only caller), and this is the last step: no second thread
+                try { switchOffForLock(app, "something turned it on while the lock screen is up", true); } catch (Throwable t) { Log.e(TAG, "keep-off failed", t); }
             }
         } catch (Throwable t) { Log.e(TAG, "battery saver change failed", t); }
     }
@@ -343,12 +344,12 @@ public final class BatterySaverGuard {
             long now = System.currentTimeMillis();
             synchronized (BatterySaverGuard.class) {
                 if (!BatterySaverPolicy.healWanted(on, BatterySaverPolicy.charging(src), now, heals)) return;
-                if (!permitted(c)) { Features.setString(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  your tap to turn battery saver ON was ignored by Android but the adb permission (WRITE_SECURE_SETTINGS) is missing, so it cannot be completed"); return; }
+                if (!permitted(c)) { Features.setStringAsync(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  your tap to turn battery saver ON was ignored by Android but the adb permission (WRITE_SECURE_SETTINGS) is missing, so it cannot be completed"); return; }
                 heals[healIdx++ % heals.length] = now;
             }
             Settings.Global.putInt(cr, BatterySaverPolicy.SETTING, 1);
-            Features.setInt(c, BatterySaverPolicy.HEALS_KEY, Features.getInt(c, BatterySaverPolicy.HEALS_KEY, 0) + 1);
-            Features.setString(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  your tap to turn battery saver ON was ignored by Android (its internal state was out of step after the launcher switched it off); switched it on for you");
+            Features.setIntAsync(c, BatterySaverPolicy.HEALS_KEY, Features.getInt(c, BatterySaverPolicy.HEALS_KEY, 0) + 1);
+            Features.setStringAsync(c, BatterySaverPolicy.LAST_KEY, stamp(now) + "  your tap to turn battery saver ON was ignored by Android (its internal state was out of step after the launcher switched it off); switched it on for you");
             Log.i(TAG, "BATSAVER healed: a swallowed turn-ON was carried out");
             LockLog.add(c, "BATSAVER", "healed: the turn-ON request was swallowed by Android's state machine; low_power set to 1 (power=" + src + ")");
         } catch (Throwable t) { Log.e(TAG, "battery saver heal failed", t); }

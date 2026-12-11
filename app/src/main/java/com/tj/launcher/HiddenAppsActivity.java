@@ -55,11 +55,13 @@ public class HiddenAppsActivity extends Activity {
     }
 
     private void setAll(boolean on) {
+        java.util.List<String> changed = new java.util.ArrayList<>();
         for (Row r : rows) {
             if (on == shown.contains(r.pkg)) continue;
             if (on) shown.add(r.pkg); else shown.remove(r.pkg);
-            HiddenApps.setShown(this, r.pkg, on);
+            changed.add(r.pkg);
         }
+        HiddenApps.setShownAll(this, changed, on);   // DS1 G2: one commit for the whole list, not one per app
         if (!Unified.unlockedHome(this)) HiddenApps.reloadLauncherIfPresent(this);   // CV1: the unlocked profile shows every app whatever is chosen here; the custom profile is rebuilt when the mode flips back
     }
 

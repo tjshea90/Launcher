@@ -17,6 +17,12 @@ public class MotionDetectorTest {
         return first;
     }
 
+    /** DS1 L-08: the early return for "no peak" must not change any answer: a long quiet stretch between two knocks still reads as nothing, then the knock pair still reads as a knock. */
+    @Test public void quietStretchesBetweenEventsChangeNothing() {
+        assertEquals(MotionDetector.Kind.NONE, run(20000, new float[] {}, 0));
+        assertEquals(MotionDetector.Kind.KNOCK, run(12000, new float[] {10000, 10500}, 5));
+        assertEquals(MotionDetector.Kind.SHAKE, run(12000, new float[] {10000, 10300, 10600}, 14));
+    }
     @Test public void restingTabletIsNothing() { assertEquals(MotionDetector.Kind.NONE, run(5000, new float[] {}, 0)); }
     @Test public void threeFirmJoltsAreAShake() { assertEquals(MotionDetector.Kind.SHAKE, run(3000, new float[] {1000, 1300, 1600}, 14)); }
     @Test public void twoFirmJoltsAreNotAShake() { assertEquals(MotionDetector.Kind.NONE, run(3000, new float[] {1000, 1300}, 14)); }

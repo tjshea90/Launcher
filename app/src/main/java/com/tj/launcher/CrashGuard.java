@@ -57,11 +57,13 @@ public final class CrashGuard {
         long now = System.currentTimeMillis();
         long[] prev = { p.getLong("t1", 0), p.getLong("t2", 0), p.getLong("t3", 0) };
         int n = countInWindow(prev, now);
-        p.edit().putLong("t3", prev[1]).putLong("t2", prev[0]).putLong("t1", now).commit();
+        SharedPreferences.Editor e = p.edit().putLong("t3", prev[1]).putLong("t2", prev[0]).putLong("t1", now);
+        // v0.7.6 (review of v0.7.5): mark the breaker tripped FIRST. Mode.set(QUICKSTEP) runs BatterySaverGuard.check, which reads CrashGuard.automationOff: with the flag still false the guard would switch
+        // the battery saver ON in the middle of a crash loop, and restoreAll takes no snapshot of it. A Throwable inside Mode.set must not leave the breaker untripped either.
+        // DS1 G13b: the crash times and the tripped flag go in ONE commit (it was two fsyncs in the crash handler), still before Mode.set.
+        if (n >= LIMIT) e.putBoolean("tripped", true).putInt(TRIP_VERSION_KEY, tripVersionToStore(installedVersion(app)));
+        e.commit();
         if (n >= LIMIT) {
-            // v0.7.6 (review of v0.7.5): mark the breaker tripped FIRST. Mode.set(QUICKSTEP) runs BatterySaverGuard.check, which reads CrashGuard.automationOff: with the flag still false the guard would switch
-            // the battery saver ON in the middle of a crash loop, and restoreAll takes no snapshot of it. A Throwable inside Mode.set must not leave the breaker untripped either.
-            p.edit().putBoolean("tripped", true).putInt(TRIP_VERSION_KEY, tripVersionToStore(installedVersion(app))).commit();
             Mode.set(app, Mode.QUICKSTEP);
             RestoreStore.restoreAll(app);
         }
@@ -127,9 +129,13 @@ public final class CrashGuard {
             if (!p.getBoolean("tripped", false)) return;
             int installed = installedVersion(app);
             if (shouldAutoClear(true, p.getInt(TRIP_VERSION_KEY, 0), installed)) {
-                clearTripped(app);
-                p.edit().putBoolean(PAUSED_KEY, true).commit();   // AC1: the breaker is cleared (a fair try) but the launcher still does not switch the MODE by itself: Tj decides when to go back to custom
-                p.edit().putString(CLEARED_NOTE_KEY, "The crash breaker was cleared when version " + installed + " was installed: the new version gets a fair try (three more crashes within two minutes would trip it again). If the launcher is still in Quickstep, switch to the custom launcher above when you want it.").commit();
+                // DS1 G13b: ONE commit for the whole new state (it was three: clearTripped, then the pause, then the note). clearTripped's notification apply used to start between the first and the second
+                // commit and could read "not tripped, not paused" for a moment; it now starts after the state is complete.
+                // AC1: the breaker is cleared (a fair try) but the launcher still does not switch the MODE by itself (paused = true): Tj decides when to go back to custom.
+                p.edit().putBoolean("tripped", false).putBoolean(PAUSED_KEY, true)
+                        .putLong("t1", 0).putLong("t2", 0).putLong("t3", 0).putInt(TRIP_VERSION_KEY, 0)
+                        .putString(CLEARED_NOTE_KEY, "The crash breaker was cleared when version " + installed + " was installed: the new version gets a fair try (three more crashes within two minutes would trip it again). If the launcher is still in Quickstep, switch to the custom launcher above when you want it.").commit();
+                try { LockQuiet.applyNotificationsAsync(app); } catch (Throwable ignored) { }   // as in clearTripped
                 android.util.Log.i("TjCrash", "crash breaker cleared at start-up: version " + installed + " is newer than the one that tripped it");
             }
         } catch (Throwable ignored) { }
