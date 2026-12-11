@@ -4635,3 +4635,8 @@ When you are done, give me a comprehensive prompt for muse and gemini for second
 ```
 Can you be more verbose so i can see what you are doing and thinking
 ```
+
+## 2026-12-11T06:03:07Z
+```
+@"/root/.claude/uploads/afc8991a-26d1-51f9-a9f0-edd2b46f06f3/64f12ad9-Launcher_Review_Gemini_2026_12_11.md" @"/root/.claude/uploads/afc8991a-26d1-51f9-a9f0-edd2b46f06f3/7eff8d4f-Launcher_v0.9.29_review.md" Review the attached audits. Do not assume any claim is correct. Implement and build any good claims
+```
