@@ -1819,3 +1819,7 @@
 ## 2026-12-11T22:39:32Z
 > `td` is running alone (#929, about 5 min). If it's green, I ship v0.9.32.
 <!-- sha:7f137a239309 -->
+
+## 2026-12-11T22:51:02Z
+> The signed release build is running (android.yml #74). When it's green I'll record the release and send you the link.
+<!-- sha:669320842961 -->
