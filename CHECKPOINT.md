@@ -1,21 +1,23 @@
-# CHECKPOINT 1900 — read me first, then TASKS.md
+# CHECKPOINT 1901 — read me first, then TASKS.md
 
-**Written:** 2026-12-11T21:31:09Z · **tests:** all 13 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `261e8da1` (this checkpoint is the commit after it)
+**Written:** 2026-12-11T21:33:52Z · **tests:** all 13 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `1d89be9a` (this checkpoint is the commit after it)
 
 ## Just done
-DT1 /code-review high: 4 findings, all fixed (picker first look, H3 fail-closed except not-found, ship.sh strict NewApi 3 modules, ReturnReset late labels)
+DT1c gate dispatched: #920-#923 (ids 48880211596, 48880220853, 48880231091, 48880241304) on 1d89be9a
 
 ## Do this next
-DT1c: tools/gate.sh 3da173ce, dispatch emulator runs; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
+DT1c: read the 4 RESULTS blocks (gh api jobs logs | grep RESULTS/FAIL); green -> ship.sh v0.9.32 + android.yml; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  1d89be9a ckpt 1900: DT1 /code-review high: 4 findings, all fixed (picker first look, H3 fail-clo
   84c3a797 ckpt 1899: DT1b tests green locally (1405/0, NewApi 0 x3)
   5228005a ckpt 1898: DT1b code written: F1 PickerGuard worker refresh, F2 helperAskWanted, F3 asy
   35ecc332 ckpt 1897: DT1a verdict written
@@ -25,8 +27,4 @@ DT1c: tools/gate.sh 3da173ce, dispatch emulator runs; heartbeat trig_01JwTaiAbCR
   80a32d50 ckpt 1893: DS1c: fix CrashGuard.record variable name (CI compile)
   d6ecc1e2 ckpt 1892: DS1b agreed fixes built (v0.9.31)
   1012fd67 ckpt 1891: DS1a verdict written
-  b4259ef2 ckpt 1890: DS1 recorded: Tj's two v0.9.30 audits saved (research/DS1_REVIEW_L/G), task 
 ```
-
-(4 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
