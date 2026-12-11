@@ -243,4 +243,38 @@ public class StockForceStopTest {
         assertTrue(StockForceStop.resultText("c", StockForceStop.OUT_ABORTED, "the screen is off", 12, 1, "").contains("nothing restarted: the screen is off"));
         assertTrue(StockForceStop.resultText("c", StockForceStop.OUT_FAILED, "the App info page did not come up", 12, 1, "button").contains("could not restart the stock launcher through Settings: the App info page did not come up"));
     }
+    /** DT1 F2: asking the helper only when helperAskWanted says so gives the SAME decision and the SAME status write as asking always (consider writes the status only at debt >= minDebt and !keepsLastResult). */
+    @Test public void askingTheHelperLazilyChangesNoOutcome() {
+        long now = 100 * H, cd = 4 * H;
+        int cases = 0, skipped = 0;
+        for (boolean sw : new boolean[] { true, false })
+        for (int fails : new int[] { 0, 1, StockForceStop.MAX_FAILS, 5 })
+        for (boolean helper : new boolean[] { true, false })
+        for (int debt : new int[] { 0, 3, 5, 6, 40 })
+        for (int min : new int[] { 1, 6, 12 })
+        for (boolean custom : new boolean[] { true, false })
+        for (boolean home : new boolean[] { true, false })
+        for (boolean unlocked : new boolean[] { true, false })
+        for (boolean autoOff : new boolean[] { true, false })
+        for (long last : new long[] { 0L, now - H, now - 5 * H })
+        for (boolean unified : new boolean[] { true, false })
+        for (boolean seen : new boolean[] { true, false }) {
+            String always = StockForceStop.blocker(sw, fails, helper, debt, min, custom, home, unlocked, autoOff, last, now, cd, unified, seen);
+            boolean ask = StockForceStop.helperAskWanted(sw, fails, debt, min);
+            String lazy = StockForceStop.blocker(sw, fails, ask && helper, debt, min, custom, home, unlocked, autoOff, last, now, cd, unified, seen);
+            String what = sw + " " + fails + " " + helper + " " + debt + "/" + min + " " + custom + home + unlocked + autoOff + " " + last + " " + unified + seen;
+            assertEquals("start or not: " + what, always.isEmpty(), lazy.isEmpty());
+            String statusAlways = debt >= min && !always.isEmpty() && !StockForceStop.keepsLastResult(always) ? always : null;
+            String statusLazy = debt >= min && !lazy.isEmpty() && !StockForceStop.keepsLastResult(lazy) ? lazy : null;
+            assertEquals("status write: " + what, statusAlways, statusLazy);
+            cases++; if (!ask) skipped++;
+        }
+        assertTrue("the lazy ask really skips the PING in most cases: " + skipped + " of " + cases, skipped * 2 > cases);
+    }
+    @Test public void theHelperIsAskedWhenItsAnswerMatters() {
+        assertTrue(StockForceStop.helperAskWanted(true, 0, 6, 6));
+        assertFalse(StockForceStop.helperAskWanted(true, 0, 5, 6));                      // not enough piled up: nothing starts, no status line
+        assertFalse(StockForceStop.helperAskWanted(false, 0, 40, 6));                    // switch off
+        assertFalse(StockForceStop.helperAskWanted(true, StockForceStop.MAX_FAILS, 40, 6));   // gave up
+    }
 }
