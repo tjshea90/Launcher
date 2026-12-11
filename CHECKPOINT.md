@@ -1,10 +1,35 @@
-# CHECKPOINT 1877 — read me first, then TASKS.md
+# CHECKPOINT 1879 — read me first, then TASKS.md
 
-**Written:** 2026-12-11T03:58Z by hand (a Claude Duet thread session; the autosave hooks were NOT installed on purpose: this thread's prompts carry app context that capture_inbox would push into the public repo)
-**Branch:** `main`
+**Written:** 2026-12-11T06:05:07Z · **tests:** all 12 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/sharp-ride-j6ynj6` · **builds on:** `7926e14e` (this checkpoint is the commit after it)
 
 ## Just done
-DQ1 (Tj: full efficiency audit of the launcher, no setting or feature changes) SHIPPED as v0.9.29 (code 68): Release https://github.com/tjshea90/Launcher/releases/tag/v0.9.29, android.yml run #71 id 48708569706 green, recorded in BUILDLOG. Three micro fixes (cached prefs handles, markQuickstep copies only on add, DP1 N1 setStringIfChanged). Audit: research/DQ1_AUDIT_2026-12-11.md. DQ1f second-opinion prompt for Muse/Gemini: research/SECOND_OPINION_PROMPT.md. Gate triage in TASKS DQ1 SHIPPED line and LESSONS (section o cannot run alone).
+DR1 recorded: Tj's two review uploads saved in research/DR1_REVIEW_*.md, task boxes in TASKS.md
 
 ## Do this next
-nothing Claude-owned open. Waiting on Tj: tablet check of v0.9.29, and the Muse/Gemini review files when he uploads them (review them against research/DQ1_AUDIT_2026-12-11.md and the earlier audits before building anything).
+DR1a: verify each claim in the tree, start with ShellHelper.forceStop / askLong callers / ShellServer.runShell
+
+*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
+
+## Uncommitted right now
+     M CHECKPOINT.md
+     M TASKS.md
+    ?? research/DR1_REVIEW_GEMINI_2026-12-11.md
+    ?? research/DR1_REVIEW_SECOND_2026-12-11.md
+
+## Last ten checkpoints
+```
+  14e52022 ckpt 1878: second-opinion prompt now names v0.9.29 and the DQ1 audit (matches the copy 
+  5617db8b ckpt 1877: DQ1 closed: v0.9.29 released (run #71 id 48708569706) and recorded; gate dec
+  4cb30599 ckpt 1876: #900 (ac,cs2,an,last) GREEN on head. o SOLO is broken on BOTH builds the sam
+  602ca5de ckpt 1875: gate #893 (y2,b4,n,n6,o,ac,cs2,an,last) O4 FAIL 'custom account already acti
+  6e2c283a ckpt 1874: version 68 / 0.9.29 (DQ1 micro fixes). Gate: #895 green, #894 CS-A3/A4 flake
+  18943b6f ckpt 1873: DQ1 gate: #895 green, #894 95 PASS 2 FAIL CS-A3/A4 (lock log: 'LOCKPREP no s
+  792470d5 ckpt 1872: DQ1 audit write-up research/DQ1_AUDIT_2026-12-11.md; next: wait for emulator
+  7188fafe ckpt 1871: DQ1f research/SECOND_OPINION_PROMPT.md written (Muse/Gemini prompt); next: r
+  972095cb ckpt 1870: DQ1 gates dispatched on a71a051e: android.yml #70 id 48695520426 (full_build
+  a71a051e ckpt 1869: DQ1 safe micro fixes: cached prefs handle in RecentsDirty/AppOrigin/Animatio
+```
+
+(1 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
