@@ -57,12 +57,12 @@ public final class CrashGuard {
         long now = System.currentTimeMillis();
         long[] prev = { p.getLong("t1", 0), p.getLong("t2", 0), p.getLong("t3", 0) };
         int n = countInWindow(prev, now);
-        SharedPreferences.Editor e = p.edit().putLong("t3", prev[1]).putLong("t2", prev[0]).putLong("t1", now);
+        SharedPreferences.Editor ed = p.edit().putLong("t3", prev[1]).putLong("t2", prev[0]).putLong("t1", now);
         // v0.7.6 (review of v0.7.5): mark the breaker tripped FIRST. Mode.set(QUICKSTEP) runs BatterySaverGuard.check, which reads CrashGuard.automationOff: with the flag still false the guard would switch
         // the battery saver ON in the middle of a crash loop, and restoreAll takes no snapshot of it. A Throwable inside Mode.set must not leave the breaker untripped either.
         // DS1 G13b: the crash times and the tripped flag go in ONE commit (it was two fsyncs in the crash handler), still before Mode.set.
-        if (n >= LIMIT) e.putBoolean("tripped", true).putInt(TRIP_VERSION_KEY, tripVersionToStore(installedVersion(app)));
-        e.commit();
+        if (n >= LIMIT) ed.putBoolean("tripped", true).putInt(TRIP_VERSION_KEY, tripVersionToStore(installedVersion(app)));
+        ed.commit();
         if (n >= LIMIT) {
             Mode.set(app, Mode.QUICKSTEP);
             RestoreStore.restoreAll(app);
