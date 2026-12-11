@@ -198,7 +198,7 @@ jobs:
                 echo "::error::tag $TAG already exists for commit $TAGSHA, this build is $GITHUB_SHA: bump the version (ship.sh) or remove the stale tag"
                 exit 1
               fi
-            elif ! printf '%s' "$TAGSHA" | grep -Eq '"status": ?"(404|422)"'; then
+            elif ! printf '%s' "$TAGSHA" | grep -Eq '"status": ?"(404|422)"|No commit found|"message": ?"Not Found"'; then
               echo "::error::could not check whether tag $TAG already exists (${TAGSHA:-no answer}): nothing published, re-run the job"
               exit 1
             fi

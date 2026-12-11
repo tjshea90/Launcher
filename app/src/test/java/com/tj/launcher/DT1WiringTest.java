@@ -110,7 +110,7 @@ public class DT1WiringTest {
         assertTrue(f.exists());
         String y = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         int guard = at(y, "if TAGSHA=\"$(gh api \"repos/${GITHUB_REPOSITORY}/commits/$TAG\" --jq .sha 2>/dev/null)\"; then");
-        assertTrue("H3 review: only GitHub's not-found answer means a new tag", at(y, "grep -Eq '\"status\": ?\"(404|422)\"'", guard) > guard);
+        assertTrue("H3 review: only GitHub's not-found answer means a new tag", at(y, "grep -Eq '\"status\": ?\"(404|422)\"|No commit found|\"message\": ?\"Not Found\"'", guard) > guard);
         int create = at(y, "gh release create \"$TAG\"");
         assertTrue("H3: the tag check comes before create", guard < create);
         at(y, ":app:lintDebug :eleven:lintDebug :phoneguide:lintDebug");
