@@ -1801,3 +1801,13 @@
 ## 2026-12-11T22:17:33Z
 > The scenario fix and the lesson are pushed. Waiting on run #920 and the two reruns (#926 `x1,n,ps,rt,sf`, #927 `rt` alone). I'll pick it up when they finish.
 <!-- sha:74b4fe60c6de -->
+
+## 2026-12-11T22:25:01Z
+> Results so far:
+>
+> - **Green:** `rt` alone (#927); #922; #923, including the picker section `ao`.
+> - **#920:** hung in the scenario script, not the app. The likely cause is `heal()`'s logcat read, which had no time limit; it has one now.
+> - **#921:** its `rt` failures came from a silent process death that the scenario couldn't attribute. That blind spot is fixed in the scenario and has a self-test.
+>
+> Still waiting on #926 (#921's order rerun) and #928 (the sections #920 never reached) before shipping v0.9.32.
+<!-- sha:f9cfb7b7c7b8 -->
