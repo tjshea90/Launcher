@@ -111,12 +111,13 @@ jobs:
 
       - name: Lint
         if: steps.mode.outputs.full == 'true'
-        run: ./gradlew :app:lintDebug --console=plain
+        run: ./gradlew :app:lintDebug :eleven:lintDebug :phoneguide:lintDebug --console=plain
 
-      # DS1 G4: lint stays advisory (abortOnError = false) EXCEPT NewApi: minSdk 29 and no desugaring, so a call above API 29 is a crash on the tablet
-      - name: No call above the tablet's API level (lint NewApi)
+      # DS1 G4: lint stays advisory (abortOnError = false) EXCEPT NewApi: compileSdk 36 and no desugaring, so a call above the minSdk is a crash on an older device
+      # DT1 F4/H4: all three shipped APKs (app 29, eleven 28, phoneguide 21), and --strict: a missing report fails instead of passing in silence
+      - name: No call above the minimum API level (lint NewApi)
         if: steps.mode.outputs.full == 'true'
-        run: bash tools/lint-newapi.sh app/build/reports/lint-results-debug.xml
+        run: bash tools/lint-newapi.sh --strict app/build/reports/lint-results-debug.xml eleven/build/reports/lint-results-debug.xml phoneguide/build/reports/lint-results-debug.xml
 
       - name: Build the release APK
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
@@ -190,6 +191,12 @@ jobs:
             fi
             gh release upload "$TAG" "$APK" "$GUIDE" "$MUSIC" --clobber
           else
+            # DT1 H3: GitHub ignores --target for a tag that already exists (a deleted Release, a tag pushed by hand): the APKs of this commit would sit behind another commit's tag.
+            # Only a SUCCESSFUL lookup counts: for a missing tag gh prints the 422 JSON on stdout and exits 1, and then this is a new tag as always.
+            if TAGSHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/$TAG" --jq .sha 2>/dev/null)" && [ "$TAGSHA" != "$GITHUB_SHA" ]; then
+              echo "::error::tag $TAG already exists for commit $TAGSHA, this build is $GITHUB_SHA: bump the version (ship.sh) or remove the stale tag"
+              exit 1
+            fi
             gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"
           fi
           echo "Published $TAG -> $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"

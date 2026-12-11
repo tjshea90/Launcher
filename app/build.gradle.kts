@@ -105,6 +105,7 @@ android {
 
     lint {
         abortOnError = false   // AOSP Launcher3 code has many upstream lint findings; our own code is checked by tests (revisit)
+        xmlReport = true       // DT1 F4: tools/lint-newapi.sh --strict reads this report in android.yml (AGP writes it by default today; written out so an upgrade cannot drop it in silence)
         warningsAsErrors = false
         // Pinned toolchain (BRIEF.md): upgrades are deliberate, not lint-driven.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")

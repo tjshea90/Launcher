@@ -161,6 +161,10 @@ if TI_OUT="$(bash "$D/tools/test_tablet_intake.sh" 2>&1)"; then ok; else bad "ta
 # ---------------------------------------------------------------- the method-trace reader of emulator section pr (DA1; its own self-test, < 1 s)
 if TT_OUT="$(bash "$D/tools/test_trace_top.sh" 2>&1)"; then ok; else bad "trace_top self-test failed (bash tools/test_trace_top.sh)"; printf '%s\n' "$TT_OUT" | tail -5; fi
 
+# ---------------------------------------------------------------- the release gate "no call above the minSdk" (DS1 G4, DT1 H4: android.yml's cheap gate runs this file, so the gate's own self-test runs there too; < 1 s)
+if LN_OUT="$(bash "$D/tools/test_lint_newapi.sh" 2>&1)"; then ok; else bad "lint NewApi gate self-test failed (bash tools/test_lint_newapi.sh)"; printf '%s\n' "$LN_OUT" | grep FAIL | head -10; fi
+check "android.yml runs the NewApi gate in --strict mode on all three modules" 'grep -q "lint-newapi.sh --strict app/build/reports/lint-results-debug.xml eleven/build/reports/lint-results-debug.xml phoneguide/build/reports/lint-results-debug.xml" "$D/.github/workflows/android.yml"'
+
 # ---------------------------------------------------------------- the music icon check of emulator check MU-21 (tools/music_icon_check.py; its own self-test, ~5 s; it skips itself where numpy / PIL / ImageMagick are missing)
 if MI_OUT="$(bash "$D/tools/test_music_icon_check.sh" 2>&1)"; then ok; else bad "music icon check self-test failed (bash tools/test_music_icon_check.sh)"; printf '%s\n' "$MI_OUT" | grep FAIL | head -10; fi
 
