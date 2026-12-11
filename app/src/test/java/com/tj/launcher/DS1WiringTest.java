@@ -63,7 +63,7 @@ public class DS1WiringTest {
         assertTrue("G2: the reload stays", a.contains("reloadLauncherIfPresent"));
         String h = method(read("HiddenApps.java"), "public static void setShownAll(");
         assertEquals("G2: one commit", 1, count(h, ".commit()"));
-        assertTrue("G2: the same rule as setShown", h.contains("AppVisibility.handSet(next, pkg, shown"));
+        assertTrue("G2: the same rule as setShown (DT1 H2: the pure fold, tested in AppVisibilityTest)", h.contains("AppVisibility.handSetAll(now, pkgs, shown"));
     }
 
     @Test public void theControlPageReadsTheLockLogOnce() throws Exception {
