@@ -99,12 +99,17 @@ final class PickerGuard {
                         && !"com.android.systemui".contentEquals(pkg) && !svc.getPackageName().contentEquals(pkg)) remove("another app in front");
                 return;
             }
-            if (!wanted(Mode.isCustom(svc), Features.get(svc, KEY, true), keyguardLocked(), CrashGuard.automationOff(svc))) { if (cover != null) remove("switched off or locked"); return; }
-            lastSeenMs = now;
-            if (now - lastRunMs >= MIN_GAP_MS) { lastRunMs = now; run(); }
-            if (!pending) { pending = true; handler.postDelayed(trailing, TRAILING_MS); }
-            handler.removeCallbacks(failsafe); handler.postDelayed(failsafe, FAILSAFE_MS);
+            pickerSeen(now);
         } catch (Throwable t) { Log.e(TAG, "picker guard event failed", t); remove("error"); }
+    }
+
+    /** An event of the picker (or, after the first refresh, the picker already in front): cover / keep / remove, throttled, with the trailing look and the failsafe. Main thread. */
+    private void pickerSeen(long now) {
+        if (!wanted(Mode.isCustom(svc), Features.get(svc, KEY, true), keyguardLocked(), CrashGuard.automationOff(svc))) { if (cover != null) remove("switched off or locked"); return; }
+        lastSeenMs = now;
+        if (now - lastRunMs >= MIN_GAP_MS) { lastRunMs = now; run(); }
+        if (!pending) { pending = true; handler.postDelayed(trailing, TRAILING_MS); }
+        handler.removeCallbacks(failsafe); handler.postDelayed(failsafe, FAILSAFE_MS);
     }
 
     private final Runnable trailing = new Runnable() { @Override public void run() { pending = false; lastRunMs = android.os.SystemClock.uptimeMillis(); PickerGuard.this.run(); } };
@@ -140,12 +145,23 @@ final class PickerGuard {
         } catch (Throwable t) { Log.w(TAG, "picker refresh not started: " + t); }
     }
 
-    /** Main thread: the same assignments the refresh always made (the colour only changes when a picker was found). */
+    /**
+     * Main thread: the same assignments the refresh always made (the colour only changes when a picker was found). DT1 review: the old synchronous refresh also judged the event that started it; when the
+     * FIRST refresh finds the picker (a new service, e.g. after the process was killed with the picker open) and the picker is already in front, it is looked at now instead of waiting for its next event.
+     */
     private void apply(Resolved r) {
+        boolean first = pickerPkg.isEmpty();
         pickerComp = r.comp;
         pickerPkg = r.pkg;
         label = r.label;
         if (r.comp != null) color = r.color;
+        if (!first || pickerPkg.isEmpty()) return;
+        try {
+            AccessibilityNodeInfo root = svc.getRootInActiveWindow();
+            boolean inFront = root != null && root.getPackageName() != null && pickerPkg.contentEquals(root.getPackageName());
+            if (root != null) root.recycle();
+            if (inFront) pickerSeen(android.os.SystemClock.uptimeMillis());
+        } catch (Throwable t) { Log.e(TAG, "picker guard first look failed", t); remove("error"); }
     }
 
     /** The refresh itself (was {@code refreshPackage}, on the main thread). Off the main thread. Never throws. */

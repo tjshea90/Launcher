@@ -51,6 +51,8 @@ public class DT1WiringTest {
         assertTrue("F1: the worker does the whole old refresh", res.contains("WallpaperPickerChoice.resolve(c)") && res.contains("themeBackground(c, comp)") && res.contains("picker_test_comp"));
         String ap = method(g, "private void apply(Resolved r) {");
         assertTrue("F1: the colour only changes when a picker was found (as before)", ap.contains("if (r.comp != null) color = r.color;"));
+        assertTrue("review: the first refresh looks at a picker already in front", at(ap, "boolean first = pickerPkg.isEmpty();") < at(ap, "if (inFront) pickerSeen("));
+        assertTrue("the event path and the first look share one rule", ev.contains("pickerSeen(now);") && method(g, "private void pickerSeen(long now) {").contains("if (!wanted(Mode.isCustom(svc)"));
     }
 
     @Test public void theStockRestartAsksTheHelperOnlyWhenItMatters() throws Exception {
@@ -88,9 +90,10 @@ public class DT1WiringTest {
 
     @Test public void aTidyReturnWithoutTheServiceReadsNoNamesAndDropsTheSightings() throws Exception {
         String m = method(read("ReturnReset.java"), "public static void run(final Context c, final boolean pocket, final String tidyVia) {");
-        assertTrue("F6b", m.contains("labelsTask = !tidy || TjAccessibilityService.get() == null ? null :"));
+        assertTrue("F6b", m.contains("labelsTask = !tidy || TjAccessibilityService.get() == null ? null : startLabels(app);"));
         assertTrue("F6b", m.contains("if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false);"));
-        assertTrue("the service path still gets the task", m.contains("runTidyNoHelper(app, svc, tidyVia, recents, labelsTask)"));
+        assertTrue("review: a service that came up in between still gets the names", m.contains("runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app))"));
+        assertTrue(read("ReturnReset.java").contains("Thread lt = new Thread(t, \"tj-tidy-labels\"); lt.setPriority(Thread.MIN_PRIORITY); lt.start();"));
     }
 
     @Test public void showAllUsesThePureFold() throws Exception {

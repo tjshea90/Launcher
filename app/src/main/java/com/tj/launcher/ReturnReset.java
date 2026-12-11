@@ -204,6 +204,14 @@ public final class ReturnReset {
      */
     public static void run(final Context c, final boolean pocket) { run(c, pocket, null); }
 
+    /** DB2b: the names of the installed apps, read on a low-priority thread while the Recents clear runs (the shade rows are matched against them at the end). */
+    private static java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> startLabels(final Context app) {
+        java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> t = new java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>>(new java.util.concurrent.Callable<java.util.Map<String, java.util.List<String>>>() {
+            @Override public java.util.Map<String, java.util.List<String>> call() { return installedLabels(app); } });
+        Thread lt = new Thread(t, "tj-tidy-labels"); lt.setPriority(Thread.MIN_PRIORITY); lt.start();
+        return t;
+    }
+
     /**
      * DB1: {@code tidyVia} = "tile" / "icon" when the return came from the tile or the icon with the tidy switch ON ({@link TidyRules#active}), else null. A tidy return stops every app that is open, notifying or
      * running (the facts, not where it was opened) and looks a second time ({@link #tidyStop}, {@link #tidyLook}); without the helper it always does the COMPLETE Recents clear (swiping the cards ends the services
@@ -217,10 +225,8 @@ public final class ReturnReset {
         if (invisibleReady(app)) { NotifSightings.takeSince(app); runInvisible(app, clean, pocket, tidyVia); return; }   // DB2b review: the "heard since the last tidy" list never outlives a return that did not read it
         if (!tidy) NotifSightings.takeSince(app);
         // DB2b: a tidy return WITHOUT the helper reads the names of the installed apps while the Recents clear runs (the shade rows are matched against them at the end)
-        // DT1 F6b: only when the accessibility service runs (only runTidyNoHelper reads the names; a task that is null after all is handled there: "app names not read in time")
-        final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask = !tidy || TjAccessibilityService.get() == null ? null : new java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>>(new java.util.concurrent.Callable<java.util.Map<String, java.util.List<String>>>() {
-            @Override public java.util.Map<String, java.util.List<String>> call() { return installedLabels(app); } });
-        if (labelsTask != null) { Thread lt = new Thread(labelsTask, "tj-tidy-labels"); lt.setPriority(Thread.MIN_PRIORITY); lt.start(); }
+        // DT1 F6b: only when the accessibility service runs (only runTidyNoHelper reads the names); a service that came up in between gets its task below, started late
+        final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask = !tidy || TjAccessibilityService.get() == null ? null : startLabels(app);
         // W1: the slow, blocking parts (a binder call per app, Wi-Fi/Bluetooth) run on their own thread, so the main thread starts pressing "Clear all" at once.
         new Thread(new Runnable() { @Override public void run() {
             try { killApps(app, pocket || tidy); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
@@ -228,7 +234,7 @@ public final class ReturnReset {
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
-        if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
+        if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app)); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
         if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DT1 F6b: nothing reads the "heard since" list on this path, so it goes (the DB2b rule above)   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {
             // B4: look first. Nothing in the status bar = no shade step; Recents untouched since the last clear = no Recents step. Both skipped = the home at once, nothing else on screen.
