@@ -1811,3 +1811,7 @@
 >
 > Still waiting on #926 (#921's order rerun) and #928 (the sections #920 never reached) before shipping v0.9.32.
 <!-- sha:f9cfb7b7c7b8 -->
+
+## 2026-12-11T22:29:33Z
+> Rerun #926, in #921's exact order, is green (55/0). The only failure left in the gate is gone. Just #928 (`pa, uf, pk, td`) remains before shipping.
+<!-- sha:8f9318a1b2a3 -->
