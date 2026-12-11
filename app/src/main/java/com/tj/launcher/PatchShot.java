@@ -145,9 +145,9 @@ public final class PatchShot {
 
     /** Stores the crop (PNG, private files) for this rotation with its signature and the screen position of its top-left corner. */
     public static boolean save(Context c, int rot, Bitmap crop, String signature, int left, int top) {
-        File f, tmp = null;
+        File tmp = null;
         try {
-            f = file(c, rot); tmp = new File(f.getPath() + ".tmp");
+            File f = file(c, rot); tmp = new File(f.getPath() + ".tmp");
             FileOutputStream o = new FileOutputStream(tmp);
             boolean written;
             try { written = crop.compress(Bitmap.CompressFormat.PNG, 100, o); } finally { o.close(); }

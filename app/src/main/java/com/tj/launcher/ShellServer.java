@@ -244,8 +244,8 @@ public final class ShellServer {
         }
     }
 
-    private static Object atmService;
-    private static boolean atmFailedOnce = false;
+    private static volatile Object atmService;   // DT1 F6a: removeTask runs on connection threads (RMTASKS) beside removeRecentTasks: volatile, not synchronized (that monitor is held through a whole dumpsys)
+    private static volatile boolean atmFailedOnce = false;
 
     /** Removes the Recents cards of these packages: ids from `dumpsys activity recents` (the shell user may run it), removed through IActivityTaskManager.removeTask (the shell holds REMOVE_TASKS). */
     private static synchronized int removeRecentTasks(List<String> pkgs) {
