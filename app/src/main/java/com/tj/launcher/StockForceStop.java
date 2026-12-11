@@ -304,6 +304,13 @@ final class StockForceStop {
     /** Pure: the time stored as "last restart". A drive that worked starts the full cooldown; one that did not is tried again after {@link #RETRY_AFTER_FAIL_MS}. */
     static long lastAtAfter(boolean worked, long nowMs, long cooldownMs) { return worked ? nowMs : nowMs - cooldownMs + RETRY_AFTER_FAIL_MS; }
 
+    /**
+     * DT1 F2 (pure): must {@link #consider} ask the shell helper? Only when the answer can change the outcome. The switch and the failure count are asked BEFORE the helper in {@link #blocker}; below
+     * {@code minDebt} nothing starts and no status line is written ({@code consider} writes one only at {@code debt >= minDebt}) whatever the helper answers. So {@code false} here gives the very
+     * same decision and the very same status write as asking.
+     */
+    static boolean helperAskWanted(boolean switchOn, int fails, int debt, int minDebt) { return switchOn && fails < MAX_FAILS && debt >= minDebt; }
+
     /** Pure: the status line must keep the result of the last drive while the cooldown is what blocks the next one. */
     static boolean keepsLastResult(String blockerText) { return blockerText != null && (blockerText.startsWith("restarted ") || blockerText.startsWith("not enough") || blockerText.startsWith("nothing to give back")); }
 
@@ -469,7 +476,11 @@ final class StockForceStop {
             long cooldown = Features.getInt(app, COOLDOWN_MIN_KEY, (int) (COOLDOWN_MS / 60_000L)) * 60_000L;
             int debt = Features.getInt(app, DEBT_KEY, 0);
             TjAccessibilityService svc = TjAccessibilityService.get();
-            String block = svc == null ? "the accessibility service is not running" : blocker(switchOn(app), Features.getInt(app, FAILS_KEY, 0), ShellHelper.running(), debt, minDebt,
+            boolean on = svc != null && switchOn(app);
+            int fails = Features.getInt(app, FAILS_KEY, 0);
+            // DT1 F2: the helper PING (1 unix + 5 TCP connects when it is absent) only when its answer can change the outcome (helperAskWanted): every result is the same as asking always
+            boolean helper = helperAskWanted(on, fails, debt, minDebt) && ShellHelper.running();
+            String block = svc == null ? "the accessibility service is not running" : blocker(on, fails, helper, debt, minDebt,
                     Mode.isCustom(app), TjHooks.launcherInFront(), screenOnUnlocked(app), CrashGuard.automationOff(app), Features.getLong(app, LAST_AT_KEY, 0L), now, cooldown, unified, stockSeen(app));
             if (!block.isEmpty()) {
                 if (debt >= minDebt && !keepsLastResult(block)) Features.setStringAsync(app, STATUS_KEY, clock() + "  the stock launcher is due (debt " + debt + "), left alone: " + block);
