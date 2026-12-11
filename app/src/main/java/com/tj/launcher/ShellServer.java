@@ -294,12 +294,14 @@ public final class ShellServer {
             final StringBuilder sb = new StringBuilder();
             final BufferedReader r = new BufferedReader(new InputStreamReader(pr.getInputStream()));
             Thread t = new Thread(new Runnable() { @Override public void run() {
-                try { String l; while ((l = r.readLine()) != null) { if (sb.length() < 60_000) sb.append(l).append('\n'); } } catch (Throwable ignored) { }
+                try { String l; while ((l = r.readLine()) != null) { synchronized (sb) { if (sb.length() < 60_000) sb.append(l).append('\n'); } } } catch (Throwable ignored) { }
             } });
             t.start();
             t.join(timeoutMs);
-            if (t.isAlive()) { pr.destroy(); sb.append("(cut off after ").append(timeoutMs / 1000).append(" s)\n"); }
-            return sb.toString();
+            // DR1 (Gemini F9): after a timeout the reader may still be appending; both sides now hold the buffer's lock (a StringBuilder written by two threads can throw, and the job's output was lost).
+            // Zombies / open pipes are NOT a problem here: Android's UNIXProcess reaps every child and closes its pipes when it exits.
+            if (t.isAlive()) { pr.destroy(); t.join(500); synchronized (sb) { sb.append("(cut off after ").append(timeoutMs / 1000).append(" s)\n"); } }
+            synchronized (sb) { return sb.toString(); }
         } catch (Throwable e) { return "(failed: " + e + ")\n"; }
     }
 
