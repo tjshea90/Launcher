@@ -130,7 +130,7 @@ kotlin {
 if ("trim" in exp) configurations.matching { it.name.endsWith("RuntimeClasspath") || it.name.endsWith("CompileClasspath") }.configureEach { exclude(group = "org.jetbrains.kotlinx") }
 
 protobuf {
-    protoc { artifact = "com.google.protobuf:protoc:3.0.0-alpha-3" }
+    protoc { artifact = "com.google.protobuf:protoc:21.0-rc-1" }
     generateProtoTasks {
         all().forEach { task ->
             task.builtins {
