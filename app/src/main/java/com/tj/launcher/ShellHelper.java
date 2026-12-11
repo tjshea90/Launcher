@@ -194,32 +194,21 @@ public final class ShellHelper {
     }
 
     /** AA3: removes exactly these Recents tasks (the helper re-checks the deny-list per id). @return how many were removed, or -1 if the helper could not be reached. Blocking. */
-    public static int removeTasks(Collection<Integer> ids) {
-        if (ids == null || ids.isEmpty()) return 0;
-        int total = 0;
-        StringBuilder sb = new StringBuilder("RMTASKS");
-        int inLine = 0;
-        java.util.Iterator<Integer> it = ids.iterator();
-        while (true) {
-            boolean more = it.hasNext();
-            if (more) { sb.append(' ').append(it.next()); inLine++; }
-            if (inLine >= ShellProtocol.MAX_PACKAGES || (!more && inLine > 0)) {   // the helper takes at most MAX_PACKAGES ids per line (BE2: a complete clear can have more tasks than that)
-                String r = ask(sb.toString(), 25_000);
-                if (r == null || !r.startsWith("OK")) return -1;
-                try { total += Integer.parseInt(r.substring(2).trim().split("\\s+")[0]); } catch (NumberFormatException e) { /* counted as 0 */ }
-                sb.setLength(0); sb.append("RMTASKS"); inLine = 0;
-            }
-            if (!more) break;
-        }
-        return total;
-    }
+    public static int removeTasks(Collection<Integer> ids) { return sendInChunks("RMTASKS", ids); }   // the helper takes at most MAX_PACKAGES ids per line (BE2: a complete clear can have more tasks than that)
 
     /** Force-stops the packages (the helper re-checks its deny-list). @return how many it stopped, or -1 if the helper could not be reached. Blocking: call off the main thread. */
-    public static int forceStop(Collection<String> pkgs) {
-        if (pkgs == null || pkgs.isEmpty()) return 0;
-        String r = ask("FORCESTOP " + android.text.TextUtils.join(" ", pkgs), 25_000);
-        if (r == null || !r.startsWith("OK")) return -1;
-        try { return Integer.parseInt(r.substring(2).trim().split("\\s+")[0]); } catch (NumberFormatException e) { return 0; }
+    public static int forceStop(Collection<String> pkgs) { return sendInChunks("FORCESTOP", pkgs); }   // DR1 (Gemini F1): chunked like RMTASKS; one long line lost every package after the 40th
+
+    /** One {@code verb} line per {@link ShellProtocol#MAX_PACKAGES} items; the first number of each "OK n ..." answer is summed. -1 as soon as one line is not answered OK (the lines before it were done). */
+    private static int sendInChunks(String verb, Collection<?> items) {
+        if (items == null || items.isEmpty()) return 0;
+        int total = 0;
+        for (String line : ShellProtocol.chunkLines(verb, items, ShellProtocol.MAX_PACKAGES)) {
+            String r = ask(line, 25_000);
+            if (r == null || !r.startsWith("OK")) return -1;
+            try { total += Integer.parseInt(r.substring(2).trim().split("\\s+")[0]); } catch (NumberFormatException e) { /* counted as 0 */ }
+        }
+        return total;
     }
 
     /** BN1: writes master_mono / master_balance (private system settings, see ShellProtocol.setSystem) through the helper. @return true when the helper did it. Blocking: call off the main thread. */
