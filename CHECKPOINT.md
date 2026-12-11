@@ -1,21 +1,23 @@
-# CHECKPOINT 1903 — read me first, then TASKS.md
+# CHECKPOINT 1904 — read me first, then TASKS.md
 
-**Written:** 2026-12-11T22:15:30Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `b5bd073b` (this checkpoint is the commit after it)
+**Written:** 2026-12-11T22:17:25Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `dd0f1821` (this checkpoint is the commit after it)
 
 ## Just done
-DT1c: #922 #923 green; #921 6 AA3 FAILs in rt: launcher died silently in the handshake after rt's logcat -c; heal() blind after any clear -> fixed (adb wrapper + CRASHTOTAL, tools/test_scenario_heal.sh 6/6)
+LESSONS DT1: heal blind after a logcat clear (fixed)
 
 ## Do this next
-DT1c: re-dispatch x1,n,ps,rt,sf and rt solo on the fix; wait #920 48880211596; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
+DT1c: wait #920 48880211596, #926 48887258767, #927 48887267909; green -> ship.sh v0.9.32; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M LESSONS.md
 
 ## Last ten checkpoints
 ```
+  15e0917d ckpt 1903: DT1c: #922 #923 green; #921 6 AA3 FAILs in rt: launcher died silently in the
   2d597812 ckpt 1902: DT1: version bumped to v0.9.32 (code 71), gate #920-#923 running
   aff1720b ckpt 1901: DT1c gate dispatched: #920-#923 (ids 48880211596, 48880220853, 48880231091, 
   1d89be9a ckpt 1900: DT1 /code-review high: 4 findings, all fixed (picker first look, H3 fail-clo
@@ -25,8 +27,7 @@ DT1c: re-dispatch x1,n,ps,rt,sf and rt solo on the fix; wait #920 48880211596; h
   f7d868ec ckpt 1896: DT1 recorded: two v0.9.31 audits saved, tasks written
   3da173ce ckpt 1895: DS1d shipped v0.9.31
   28be598a ckpt 1894: DS1c gate green (LQ bl,lq order issue also on v0.9.30)
-  80a32d50 ckpt 1893: DS1c: fix CrashGuard.record variable name (CI compile)
 ```
 
-(3 automatic checkpoint(s) since the last deliberate one — the
+(1 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
