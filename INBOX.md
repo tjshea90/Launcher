@@ -4645,3 +4645,8 @@ Can you be more verbose so i can see what you are doing and thinking
 ```
 @"/root/.claude/uploads/d7df8f4e-eae6-5fb2-a4d2-697c2eede6c1/d7f8c53b-Launcher_Audit_V0_9_31_Gemini_2026_12_11.md" @"/root/.claude/uploads/d7df8f4e-eae6-5fb2-a4d2-697c2eede6c1/a6789bfc-Launcher_v0.9.31_audit.md" Review the attached reports. Do not assume they are correct. Implement and build any good claims. 
 ```
+
+## 2026-12-11T22:37:07Z
+```
+This session's worker process was restarted. If your previous turn was already complete, take no action and wait for the next event. Otherwise, continue from where you left off.
+```
