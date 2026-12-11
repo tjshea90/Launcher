@@ -77,13 +77,18 @@ echo "  OK    version v$VNAME (code $VCODE) — higher than every previous ship"
 # already cost minutes of a 2,000-minute monthly budget and a round trip; discovered
 # here it costs nothing but the time it was going to take anyway.
 echo "  ..    running the full unit suite (can take minutes cold)"
-if ! bash tools/gradle.sh testDebugUnitTest :app:lintDebug --console=plain > /tmp/ship-test.log 2>&1; then
+if ! bash tools/gradle.sh testDebugUnitTest :app:lintDebug :eleven:lintDebug :phoneguide:lintDebug --console=plain > /tmp/ship-test.log 2>&1; then
   echo "  FAIL  the unit suite is red. Not shipping this."
   grep -E 'FAILED|error:' /tmp/ship-test.log | head -20 | sed 's/^/          /'
   echo "        full log: /tmp/ship-test.log"
   exit 1
 fi
 echo "  OK    unit suite green"
+# DT1 review: the release gate of android.yml, here first (a NewApi error found on the runner costs a version bump and a round trip)
+if ! bash tools/lint-newapi.sh --strict app/build/reports/lint-results-debug.xml eleven/build/reports/lint-results-debug.xml phoneguide/build/reports/lint-results-debug.xml; then
+  echo "  FAIL  a call above a module's minSdk (lint NewApi). Not shipping this."
+  exit 1
+fi
 
 TAG="v$VNAME"
 
