@@ -1,13 +1,13 @@
-# CHECKPOINT 1906 — read me first, then TASKS.md
+# CHECKPOINT 1907 — read me first, then TASKS.md
 
-**Written:** 2026-12-11T22:24:51Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `3b23eb90` (this checkpoint is the commit after it)
+**Written:** 2026-12-11T22:29:25Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `ccr-0f75300a-elymjp` · **builds on:** `95482dd3` (this checkpoint is the commit after it)
 
 ## Just done
-DT1c: rt solo green #927 18/0; #928 pa,uf,pk,td dispatched
+DT1c: #926 (#921 order) green 55/0
 
 ## Do this next
-DT1c: wait #926 48887258767 + #928 48888509240; green -> bash ship.sh v0.9.32 note; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
+DT1c: wait #928 48888509240 pa,uf,pk,td; green -> bash ship.sh v0.9.32 note; heartbeat trig_01JwTaiAbCReLBFKDv68U9V4
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -17,6 +17,7 @@ DT1c: wait #926 48887258767 + #928 48888509240; green -> bash ship.sh v0.9.32 no
 
 ## Last ten checkpoints
 ```
+  a26e963a ckpt 1906: DT1c: rt solo green #927 18/0; #928 pa,uf,pk,td dispatched
   3b23eb90 ckpt 1905: DT1c: #920 n6,ac green then HUNG 37 min in pa (device online, watchdog silen
   4411ecd3 ckpt 1904: LESSONS DT1: heal blind after a logcat clear (fixed)
   15e0917d ckpt 1903: DT1c: #922 #923 green; #921 6 AA3 FAILs in rt: launcher died silently in the
@@ -26,5 +27,7 @@ DT1c: wait #926 48887258767 + #928 48888509240; green -> bash ship.sh v0.9.32 no
   84c3a797 ckpt 1899: DT1b tests green locally (1405/0, NewApi 0 x3)
   5228005a ckpt 1898: DT1b code written: F1 PickerGuard worker refresh, F2 helperAskWanted, F3 asy
   35ecc332 ckpt 1897: DT1a verdict written
-  f7d868ec ckpt 1896: DT1 recorded: two v0.9.31 audits saved, tasks written
 ```
+
+(1 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
