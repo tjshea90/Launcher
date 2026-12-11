@@ -4630,3 +4630,8 @@ Now do a full audit of launcher app. Do not change any settings or features, but
 ```
 When you are done, give me a comprehensive prompt for muse and gemini for second opinions and findings to improve the speed and efficiency and code of the launcher app, while ignoring the companion music app, and look for bugs or ways to improve the speed and features and battery efficiency of the launcher. Explain my exact hardware and that the launcher must be optimized for that hardware. Tell it to put its findings in a single file i can download and upload to claude for review
 ```
+
+## 2026-12-11 (about 02:30Z)
+```
+Can you be more verbose so i can see what you are doing and thinking
+```
