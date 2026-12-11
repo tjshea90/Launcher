@@ -1760,3 +1760,36 @@
 ## 2026-12-11T07:01:32Z
 > The release build (android.yml #72) is running. I'll record the release and send the link when it finishes.
 <!-- sha:81caaede953d -->
+
+## 2026-12-11T07:05:42Z
+> I checked all 21 claims in the two reviews against the code. Eleven were worth building, and they're now released as v0.9.30:
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.30
+>
+> Nothing changes in the launcher's look or settings. The release build is green, all 1,381 unit tests and lint pass, and the emulator gate passed apart from one known-flaky test step (explained below).
+>
+> **Built**
+>
+> | From | What was wrong | Fix |
+> |---|---|---|
+> | Gemini F1 | **A real bug.** When the launcher asked the shell helper to close more than 40 apps at once, the helper closed only the first 40 and still reported success. On a first run (every app except the custom ones) the rest stayed open and were never retried. | Long lists are now sent 40 at a time, with repeats removed. A test proves 85 apps go out as 40 + 40 + 5 with none lost. |
+> | Gemini F4 | On the wallpaper picker, a diagnostic dump and a slow storage write both ran before the cover went over the "My photos" tile. The review's quoted code doesn't exist, but the problem does. | The cover goes up first; the diagnostics are saved afterwards in the background. |
+> | Second review F11 | When the stock home screen appeared by mistake, the launcher saved a timestamp to storage before pressing Home, so that screen stayed visible longer. | The Home press no longer waits on that write. |
+> | Gemini F3 | Opening the power menu read and rewrote a diagnostic file on the main thread before our card was shown. The cost was overstated (about 1 ms normally), but it was real. | The file work now runs off the main thread. The code review caught a lock that would still have made the main thread wait; that's fixed too. |
+> | Gemini F7 | Wi-Fi and Bluetooth coming on at almost the same moment on the lock screen could switch the radios off twice, skipping the 4-second gap. | That decision now happens in one place, after re-checking that the tablet is still locked. |
+> | Gemini F6 | After the accessibility helper was switched off, a leftover task could turn the motion sensor back on, and nothing would turn it off again. | The sensor can now only be on while the helper is actually running. |
+> | Gemini F9 | After a timeout, two threads could write to the shell helper's output at once and lose that job's output. Its other claims (leftover processes and leaked files) are false on Android 10; I checked Android 10's own source. | The two threads now take turns. |
+> | Second review F2 | The wallpaper picker's separate process could clear the crash breaker. | Only the launcher's own process can do that now. |
+> | Second review F6 | Each time the Setup screen was built, it checked the shell helper twice, and each check could hold the screen for up to 0.7 s. | One check per build. |
+> | Second review F1 | A change that touched only the wallpaper picker skipped the emulator tests entirely. | It now runs the lock-safety tests plus the picker test. |
+> | Second review F8 | `launcher3/PATCHES.md`, the list of our changes to Launcher3, was missing 7 chang
+> [... 1589 characters omitted ...]
+> the gate script picked, minus 5 that matched only documentation or unchanged lines. Two runs passed fully (181/0 and 82/0). The third failed two steps in the "tidy" section (`td`). That section passes alone, both on this version and on v0.9.29, so it fails only when run after a long chain of other sections. My changes don't touch that code. It's recorded in `LESSONS.md`.
+>
+> **When you install v0.9.30 over 0.9.29, please check:**
+> 1. **Wallpaper picker:** the "My photos" tile is still covered.
+> 2. **Power menu:** our card still replaces Screenshot, both on the lock screen and unlocked.
+> 3. **Return to custom with the shell helper running:** every app from the Quickstep session closes, even with lots of apps installed.
+>
+> The full reasoning for every claim is in `research/DR1_VERDICT_2026-12-11.md`. Nothing else is open on my side. The auto-resume heartbeat I set up for this job has been removed.
+<!-- sha:9d6447b15524 -->
