@@ -51,6 +51,9 @@ final class PickerGuard {
 
     PickerGuard(AccessibilityService svc, android.os.Handler handler) { this.svc = svc; this.handler = handler; }
 
+    /** DT1 F1 (B8 of PERF_REVIEW_2026-11-12_B): the package-manager queries, the stock launcher's resources and the picker's theme are read HERE, never on the main thread (the first event after the TTL ran out is often the wake burst). */
+    private static final java.util.concurrent.ExecutorService BG = IdleExecutor.single("tj-picker-pkg");
+
     // ---------------------------------------------------------------- pure rules (JVM-tested)
 
     /** Pure: is this node's label the "My photos" tile? Exact (ignoring case and spaces), on the text or on the content description. */
@@ -88,7 +91,7 @@ final class PickerGuard {
             CharSequence pkg = e.getPackageName();
             if (pkg == null) return;
             long now = android.os.SystemClock.uptimeMillis();
-            if (now - pkgAt > PKG_TTL_MS) refreshPackage(now);
+            if (now - pkgAt > PKG_TTL_MS) refreshPackageSoon(now);   // DT1 F1: on a worker, the result comes back through the handler
             if (pickerPkg.isEmpty()) return;
             if (!pickerPkg.contentEquals(pkg)) {
                 // another app's window came to the front: the cover goes with the picker
@@ -120,20 +123,47 @@ final class PickerGuard {
         catch (Throwable t) { return true; }
     }
 
-    private void refreshPackage(long now) {
+    /** What one refresh found: the picker, its package ("" = none), the label to look for and, when there is a picker, its background colour. */
+    static final class Resolved {
+        final ComponentName comp; final String pkg, label; final int color;
+        Resolved(ComponentName comp, String pkg, String label, int color) { this.comp = comp; this.pkg = pkg; this.label = label; this.color = color; }
+    }
+
+    /** DT1 F1: starts one refresh on the worker; the result is applied on the handler's (main) thread, the only thread that reads these fields. {@code pkgAt} is set first: one refresh per TTL, not one per event while the worker runs. */
+    private void refreshPackageSoon(long now) {
         pkgAt = now;
-        WallpaperPickerChoice.Result r = WallpaperPickerChoice.resolve(svc);
-        pickerComp = r.component;
-        pickerPkg = r.component == null ? "" : r.component.getPackageName();
-        label = LABEL;
+        try {
+            BG.execute(new Runnable() { @Override public void run() {
+                final Resolved r = resolve(svc);
+                handler.post(new Runnable() { @Override public void run() { apply(r); } });
+            } });
+        } catch (Throwable t) { Log.w(TAG, "picker refresh not started: " + t); }
+    }
+
+    /** Main thread: the same assignments the refresh always made (the colour only changes when a picker was found). */
+    private void apply(Resolved r) {
+        pickerComp = r.comp;
+        pickerPkg = r.pkg;
+        label = r.label;
+        if (r.comp != null) color = r.color;
+    }
+
+    /** The refresh itself (was {@code refreshPackage}, on the main thread). Off the main thread. Never throws. */
+    static Resolved resolve(Context c) {
+        ComponentName comp = null; String pkg = "", lab = LABEL;
+        try {
+            WallpaperPickerChoice.Result r = WallpaperPickerChoice.resolve(c);
+            comp = r.component;
+            pkg = comp == null ? "" : comp.getPackageName();
+        } catch (Throwable t) { Log.w(TAG, "picker resolve failed: " + t); }
         try {   // TEST KNOB (debuggable builds only): the emulator's picker has no "My photos" tile, so the scenario points the guard at a row of the Settings app and proves the find / cover / swallow / remove machinery on it
-            if ((svc.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-                ComponentName tc = ComponentName.unflattenFromString(Features.getString(svc, "picker_test_comp", ""));
-                String tl = Features.getString(svc, "picker_test_label", "").trim().toLowerCase(Locale.ROOT);
-                if (tc != null && !tl.isEmpty()) { pickerComp = tc; pickerPkg = tc.getPackageName(); label = tl; }
+            if ((c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                ComponentName tc = ComponentName.unflattenFromString(Features.getString(c, "picker_test_comp", ""));
+                String tl = Features.getString(c, "picker_test_label", "").trim().toLowerCase(Locale.ROOT);
+                if (tc != null && !tl.isEmpty()) { comp = tc; pkg = tc.getPackageName(); lab = tl; }
             }
         } catch (Throwable ignored) { }
-        if (pickerComp != null) color = themeBackground(svc, pickerComp);
+        return new Resolved(comp, pkg, lab, comp != null ? themeBackground(c, comp) : 0);
     }
 
     /** The picker's own background colour from its theme (what its window is painted with); the day / night surface when the theme gives none. Never throws. */
