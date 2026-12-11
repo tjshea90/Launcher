@@ -9,14 +9,14 @@ You are a senior Android performance engineer and code reviewer. Please do a dee
 ## The code
 
 - Repository (public): https://github.com/tjshea90/Launcher (branch `main`). Clone it or browse it.
-- Current release: v0.9.28 (versionCode 67) plus the small DQ1 changes on `main` after it.
+- Current release: v0.9.29 (versionCode 68).
 - App id `com.tj.launcher`. Java only (no Kotlin sources, no Compose, no coroutines), Android Views. It is a fork of AOSP Launcher3 (Android 10, the Go flavour) plus my own code.
 - Where things are:
   - `app/src/main/java/com/tj/launcher/` = my own code (about 29,000 lines). The biggest file, `TjAccessibilityService.java` (about 6,200 lines), is an accessibility service that runs all day and watches the lock screen, the power menu and the quick settings. This is the most important file to review for CPU and battery.
   - `launcher3/` = the forked AOSP Launcher3 sources (patches listed in `launcher3/PATCHES.md`).
   - `wallpaperpicker/` = the AOSP wallpaper picker, trimmed.
   - `app/src/test/` = JVM unit tests. `tools/gate.sh`, `tools/gate-map.txt` and `.github/workflows/emulator.yml` = the emulator test gate.
-- Read first, so you do not repeat settled work: `HANDOFF.md` (architecture and decisions), `BRIEF.md` (platform decisions and what is still open), `CLAUDE.md` (working rules), and the earlier audits in `research/` (for example `PERF_AUDIT_2026-11-13.md`, `CG1B_A11Y_PERF_2026-11-17.md`, `CG1B_LAUNCHER3_PERF_2026-11-17.md`, `CG1B_PROCESS_PERF_2026-11-17.md`, `CW1_FINDINGS_2026-11-22.md`, `DA1_PERF_PROBE_2026-11-27.md`, `A11Y_COST_2026-12-03.md`). `TASKS.md` items DA1, DE1, DF1, DG1, DP1 and DQ1 record which ideas were already built, measured or rejected and why. If you still think a rejected idea is right, say so and give a NEW reason; do not just repeat it.
+- Read first, so you do not repeat settled work: `HANDOFF.md` (architecture and decisions), `BRIEF.md` (platform decisions and what is still open), `CLAUDE.md` (working rules), and the earlier audits in `research/` (for example `PERF_AUDIT_2026-11-13.md`, `CG1B_A11Y_PERF_2026-11-17.md`, `CG1B_LAUNCHER3_PERF_2026-11-17.md`, `CG1B_PROCESS_PERF_2026-11-17.md`, `CW1_FINDINGS_2026-11-22.md`, `DA1_PERF_PROBE_2026-11-27.md`, `A11Y_COST_2026-12-03.md`, `DQ1_AUDIT_2026-12-11.md`). `TASKS.md` items DA1, DE1, DF1, DG1, DP1 and DQ1 record which ideas were already built, measured or rejected and why. If you still think a rejected idea is right, say so and give a NEW reason; do not just repeat it.
 
 ## Ignore completely
 
