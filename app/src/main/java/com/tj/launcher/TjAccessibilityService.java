@@ -3414,7 +3414,7 @@ public class TjAccessibilityService extends AccessibilityService {
         lastGuardMs = now;
         guardHist[guardIdx++ % guardHist.length] = now;
         int n = bump(StrayHomeGuard.COUNT_KEY);
-        Features.setString(this, StrayHomeGuard.LAST_KEY, new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date(now)));
+        Features.setStringAsync(this, StrayHomeGuard.LAST_KEY, new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date(now)));   // DR1 (second review F11): a status line; a commit() here fsynced the whole prefs file BEFORE the Home press below, with the stray stock home still on screen
         Log.i(TAG, "STRAY stock home shown in custom mode -> pressing Home (#" + n + ")");
         performGlobalAction(GLOBAL_ACTION_HOME);   // the router answers with our Launcher
     }

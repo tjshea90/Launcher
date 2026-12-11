@@ -165,9 +165,9 @@ final class PickerGuard {
                 if (root.getPackageName() == null || !pickerPkg.contentEquals(root.getPackageName())) return;
                 Rect b = followTile();
                 if (b == null) b = searchTile(root);
+                if (b != null) show(b); else remove("no 'My photos' tile on this screen");   // DR1 (Gemini F4): the cover FIRST; the report's dump (up to 120 nodes) comes after it
                 long now = android.os.SystemClock.uptimeMillis();
                 if (now - lastDumpMs > DUMP_GAP_MS) { lastDumpMs = now; dump(root, b != null); }
-                if (b != null) show(b); else remove("no 'My photos' tile on this screen");
             } finally { root.recycle(); }
         } catch (Throwable t) { Log.e(TAG, "picker guard run failed", t); remove("error"); }
     }
@@ -202,7 +202,7 @@ final class PickerGuard {
             if (r == null) continue;
             dropTile();
             try { tile = AccessibilityNodeInfo.obtain(t == null ? n : t); } catch (Throwable ignored) { tile = null; }
-            Features.setString(svc, STATUS_KEY, stamp() + "  found the 'My photos' tile at " + r[0] + "," + r[1] + "," + r[2] + "," + r[3] + " and covered it (picker " + pickerPkg + ")");
+            Features.setStringAsync(svc, STATUS_KEY, stamp() + "  found the 'My photos' tile at " + r[0] + "," + r[1] + "," + r[2] + "," + r[3] + " and covered it (picker " + pickerPkg + ")");
             return new Rect(r[0], r[1], r[2], r[3]);
         }
         return null;
@@ -279,7 +279,7 @@ final class PickerGuard {
                 x.recycle();
             }
             while (!q.isEmpty()) { try { q.poll().recycle(); } catch (Throwable ignored) { } }
-            Features.setString(svc, DUMP_KEY, stamp() + (found ? " (tile found) " : " (NO 'My photos' tile found) ") + pickerPkg + ": " + b);
+            Features.setStringAsync(svc, DUMP_KEY, stamp() + (found ? " (tile found) " : " (NO 'My photos' tile found) ") + pickerPkg + ": " + b);
         } catch (Throwable t) { Log.e(TAG, "picker dump failed", t); }
     }
 
