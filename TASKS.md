@@ -1580,4 +1580,4 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] HS2a checked: v0.9.33's app code change was ONLY HS1 (HandshakeReset + its TjApplication call + HandshakeResetTest; the rest = version bump and notes). `git diff 695c3be -- app/src` is empty after the removal (app sources == v0.9.32).
   - [x] HS2b removed HandshakeReset.java, its TjApplication line and HandshakeResetTest; v0.9.33 stays the version number (no new release cut: the next release is v0.9.34 / code 73 and carries no reset)
   - [x] HS2c guards: JVM NoHandshakeResetGuardTest (class gone; no app source mentions it; TjApplication writes no unlock method); tools/test_handoff.sh check; CLAUDE.md permanent rule
-  - [ ] HS2d proof: android.yml full_build=false (unit tests + lint) on this branch; run id goes here
+  - [x] HS2d proof on 667c618b: ci.yml run 49012806640 green (app testDebugUnitTest incl. NoHandshakeResetGuardTest + lintDebug, handoff self-test 57/0); android.yml gates-only run 49012701563 green. No release built.
