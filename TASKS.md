@@ -1584,5 +1584,5 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
 - [x] HS3 Tj, 2026-12-12 18:59Z (verbatim, relayed from the main chat): "Ensure that if i already had the double erase turned on, new versions don't turn it off. They just shouldn't automatically turn it on"
   - [x] HS3a checked in the code: the only writer of any unlock_m_ switch is Tj's toggle in ControlActivity; HS2 removed the only migration; SwitchMigration touches three other switches only; an update keeps the stored prefs, so a stored ON (Tj's own or left by v0.9.33) stays ON
   - [x] HS3b guards: NoHandshakeResetGuardTest onlyLauncherControlWritesTheUnlockSwitches + aStoredOnDoubleEraseStaysSelected
-  - [ ] HS3c ci.yml green on the new head (run id here)
+  - [x] HS3c ci.yml run 49013410355 green on c5e79d2c (unit tests incl. the guard + lint, handoff 57/0). No release built.
   - NOTED for Tj (not changed, pre-existing, not update paths): Double erase is ON when nothing is stored (fresh install, Clear data, and after Restore everything or the crash breaker, which clear every switch); and if every method is switched off it still counts as on, so Quickstep can never become unreachable.
