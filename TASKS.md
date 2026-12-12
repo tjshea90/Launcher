@@ -1581,3 +1581,8 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] HS2b removed HandshakeReset.java, its TjApplication line and HandshakeResetTest; v0.9.33 stays the version number (no new release cut: the next release is v0.9.34 / code 73 and carries no reset)
   - [x] HS2c guards: JVM NoHandshakeResetGuardTest (class gone; no app source mentions it; TjApplication writes no unlock method); tools/test_handoff.sh check; CLAUDE.md permanent rule
   - [x] HS2d proof on 667c618b: ci.yml run 49012806640 green (app testDebugUnitTest incl. NoHandshakeResetGuardTest + lintDebug, handoff self-test 57/0); android.yml gates-only run 49012701563 green. No release built.
+- [x] HS3 Tj, 2026-12-12 18:59Z (verbatim, relayed from the main chat): "Ensure that if i already had the double erase turned on, new versions don't turn it off. They just shouldn't automatically turn it on"
+  - [x] HS3a checked in the code: the only writer of any unlock_m_ switch is Tj's toggle in ControlActivity; HS2 removed the only migration; SwitchMigration touches three other switches only; an update keeps the stored prefs, so a stored ON (Tj's own or left by v0.9.33) stays ON
+  - [x] HS3b guards: NoHandshakeResetGuardTest onlyLauncherControlWritesTheUnlockSwitches + aStoredOnDoubleEraseStaysSelected
+  - [ ] HS3c ci.yml green on the new head (run id here)
+  - NOTED for Tj (not changed, pre-existing, not update paths): Double erase is ON when nothing is stored (fresh install, Clear data, and after Restore everything or the crash breaker, which clear every switch); and if every method is switched off it still counts as on, so Quickstep can never become unreachable.
