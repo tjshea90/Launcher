@@ -20,6 +20,7 @@ check "the music app: the Launcher's auto-allow list names eleven's applicationI
 check "the music app: android.yml builds, verifies and publishes it with the Release" "grep -q ':eleven:assembleRelease' '$D/.github/workflows/android.yml' && grep -q 'verify-apk.sh eleven/build/outputs/apk/release/eleven-release.apk' '$D/.github/workflows/android.yml' && grep -q 'Eleven-v' '$D/.github/workflows/android.yml' && grep -q '\"\$MUSIC\"' '$D/.github/workflows/android.yml'"
 check "the music app: emulator.yml builds it for section mu, at the path the scenario installs from" "grep -q ':eleven:assembleDebug' '$D/.github/workflows/emulator.yml' && grep -q 'eleven/build/outputs/apk/debug/eleven-debug.apk' '$D/tools/emulator_scenario.sh'"
 check "the music app: the album-art guard test exists in the module" "[ -f '$D/eleven/src/test/java/org/lineageos/eleven/NoAlbumArtGuardTest.java' ]"
+check "HS2: v0.9.33's one-time double erase reset stays out (no HandshakeReset in the app, guard test present)" "[ ! -f '$D/app/src/main/java/com/tj/launcher/HandshakeReset.java' ] && ! grep -rq 'HandshakeReset\|hs1_double_erase_reset' '$D/app/src/main/java' && [ -f '$D/app/src/test/java/com/tj/launcher/NoHandshakeResetGuardTest.java' ]"
 
 # ---------------------------------------------------------------- workflow minute rules
 for W in "$D"/.github/workflows/*.yml; do

@@ -17,6 +17,11 @@ stock Quickstep v10. Photos + measured facts: **`research/reference/stock/INDEX.
 open `stock-home.png` / `stock-drawer.png` next to the newest emulator or tablet screenshot and measure (grid, row pitch 113 px, scrim 50% white, no dock, no caret, 5 columns). Emulator runs:
 `emulator.yml` (manual) at 600x1024, 170 dpi, font scale 1.2. Never rely on memory of the photos.
 
+## The v0.9.33 double erase reset was ONE TIME ONLY (Tj, 2026-12-12, permanent; TASKS HS2)
+
+**Tj (verbatim):** "For the launcher app, make all future versions ignore the last version update, which only changed launcher by restoring the double erase handshake on install. I don't want any future versions to do this. This was a one time fix"
+v0.9.33 (HS1) switched the lock-screen method "Double erase" on once at its first start (`HandshakeReset`, marker in `tj_once`). It was removed from the code right after (HS2); every version after v0.9.33 leaves the unlock methods exactly as Tj stored them. **Never bring it back, and never add any other "switch a method on / off at install or update" migration** unless Tj asks for that one again in his own words. Guards: `NoHandshakeResetGuardTest` (JVM) and a `tools/test_handoff.sh` check. A leftover `tj_once` prefs file on the tablet is harmless and is read by nothing.
+
 ## FIRST ACTION OF EVERY SESSION — install the hooks, don't assume they exist
 
 Claude Code on the web does **not** load hooks from a repo's own `.claude/settings.json` when the repo sits under a

@@ -1,25 +1,10 @@
-# CHECKPOINT 1918 — read me first, then TASKS.md
+# CHECKPOINT 1919 — read me first, then TASKS.md
 
-**Written:** 2026-12-12T18:21:44Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/hs1-handshake-reset` · **builds on:** `d261946` (this checkpoint is the commit after it)
+**Written:** 2026-12-12T19:05Z (by hand: this session could not install the hooks, so tools/ckpt.sh was not run)
+**Branch:** `claude/hs2-no-handshake-reset` · **builds on:** `28eb90d`
 
 ## Just done
-HS1 SHIPPED v0.9.33 (code 72), recorded
+HS2 (Tj, 2026-12-12 18:50Z): v0.9.33's one-time double erase reset is REMOVED from the code (HandshakeReset.java, its TjApplication call, HandshakeResetTest). App sources == v0.9.32 again. Guards: JVM NoHandshakeResetGuardTest + tools/test_handoff.sh check + CLAUDE.md / HANDOFF.md rule. No new release cut: versionCode stays 72 / 0.9.33; the next release is v0.9.34 / code 73 and carries no reset.
 
 ## Do this next
-Waiting on Tj: tablet check of v0.9.33 (double erase -> Quickstep, then off stays off); HS1d triple-Home fix if Tj says yes
-
-*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
-
-## Uncommitted right now
-     M CHECKPOINT.md
-     M TASKS.md
-
-## Last ten checkpoints
-```
-  c400a93 ckpt 1917: HS1c gate green (#75 #930 #931 #932); dispatching android.yml full_build=true
-  825f975 ckpt 1916: HS1d: triple-Home failsafe self-cancels (code reading), told Tj, not fixed
-  8125b5b ckpt 1915: HS1c gate dispatched on 21af0ce4: emulator #930 49006558269 base,e1,n,ac; #93
-  21af0ce ckpt 1914: HS1b: HandshakeReset (once-file marker) + HandshakeResetTest 4/4 green (stub 
-  79ccb19 ckpt 1913: HS1 written into TASKS (Tj's handshake reset ask)
-```
+HS2d: confirm android.yml full_build=false (unit tests + lint) is green on this branch (run id in TASKS HS2d). Then: waiting on Tj: tablet check of v0.9.33; HS1d triple-Home fix if Tj says yes.
