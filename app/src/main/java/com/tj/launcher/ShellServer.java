@@ -146,8 +146,10 @@ public final class ShellServer {
             out.flush(); return;
         }
         if (ShellProtocol.isListTasks(line)) {
+            String dump = recentsDump();
+            if (dump.trim().isEmpty()) { out.println("ERR no task list"); out.flush(); return; }   // a failed dumpsys is "unknown", not "Recents is empty" (the client treats an empty list as listed)
             out.println("OK");
-            for (java.util.Map.Entry<Integer, String> e : ShellProtocol.parseTasks(recentsDump()).entrySet()) out.println(e.getKey() + " " + e.getValue());
+            for (java.util.Map.Entry<Integer, String> e : ShellProtocol.parseTasks(dump).entrySet()) out.println(e.getKey() + " " + e.getValue());
             out.flush(); return;
         }
         if (ShellProtocol.isNotifPkgs(line)) {

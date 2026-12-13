@@ -154,6 +154,7 @@ public final class ShellProtocol {
         int id = -1;
         String real = null, cmp = null, hdrI = null, hdrA = null;
         for (String line : dump.split("\\n")) {
+            if (id >= 0 && line.contains("Visible recent tasks")) break;   // the list after the blocks belongs to the most recent apps: it must not fill in the last block's missing activity
             Matcher h = TASK_HEADER.matcher(line);
             if (h.find()) {
                 put(out, id, real, cmp, hdrI, hdrA);
