@@ -45,6 +45,9 @@ public final class Features {
     public static long getLong(Context c, String key, long def) { return p(c).getLong(key, def); }
     public static void setLongAsync(Context c, String key, long v) { p(c).edit().putLong(key, v).apply(); }
     public static void allOff(Context c) { p(c).edit().clear().commit(); }
+
+    /** Clears every switch and writes the given keys as false in ONE commit (no moment where an ON-by-default key reads ON, one flash sync instead of one per key). */
+    public static void resetAllOff(Context c, String... falseKeys) { SharedPreferences.Editor e = p(c).edit().clear(); for (String k : falseKeys) e.putBoolean(k, false); e.commit(); }
     /** Removes a stored value (the code default applies again). */
     public static void remove(Context c, String key) { p(c).edit().remove(key).commit(); }
     /** Every stored preference. Only {@link ReportState} reads this, and only through its allow-list. */

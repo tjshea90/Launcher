@@ -82,30 +82,15 @@ public final class RestoreStore {
         try { RadioIconHide.restoreIfHeld(c); } catch (Throwable ignored) { }   // BS1: the hidden-symbol list goes back too (our own saved original in Settings.Global, not a snapshot in this store)
         try { NotifQuiet.restoreIfHeld(c); } catch (Throwable ignored) { }   // BH1: the pop-up banner setting goes back too (our own saved original, not a snapshot in this store)
         sp.edit().clear().commit();
-        Features.allOff(c);
-        Features.set(c, LockNumber.KEY, false);
-        Features.set(c, PickerGuard.KEY, false);   // AO1: the hider of 'My photos' is a customisation too
-        Features.set(c, PatchRest.KEY, false);   // AM1: the resting patch is ON by default now: restore = off
-        Features.set(c, RecentsFilter.KEY, false);   // AP1: so is the Recents filter
-        Features.set(c, LockQuiet.KEY, false);   // AK1: restore = the lock screen shows notifications again (the two settings were put back above) and nothing of ours switches Wi-Fi / Bluetooth off at the lock
-        Features.set(c, LockQuiet.RESTORE_KEY, false);
+        // ONE commit: clear everything, then write the switches that are ON by default in the shipped app as OFF (restore = off). Before, allOff + 16 commits left a window where those read ON, and cost 17 flash syncs.
+        Features.resetAllOff(c, LockNumber.KEY, PickerGuard.KEY, PatchRest.KEY, RecentsFilter.KEY, LockQuiet.KEY, LockQuiet.RESTORE_KEY, KeepAlivePolicy.KEY, ImmersiveProfile.KEY, DemoModeProfile.KEY, AnimationPolicy.KEY, VpnOffRules.KEY, RadioIconHold.KEY, NotifQuietPolicy.KEY, Unified.KEY, SettingsSpoof.KEY, RouterActivity.HOME_TYPE_KEY);
         // AC1 (v0.7.3): the Two-profiles switches (pre-arm, radios, pre-clean) are NOT written false here any more. The old code did, so a breaker trip silently disabled the very things Tj depends on and he had to find and
         // re-enable them by hand. "Nothing of ours switches launchers for you" is now the PAUSE ({@link CrashGuard#automationOff}), which every one of those rules reads; Restore and the breaker set it, and the next deliberate
         // way back to the custom launcher clears it.
-        Features.set(c, KeepAlivePolicy.KEY, false);   // AA2: restore = the process is no longer held in memory by us
         KeepAliveService.stop(c);
-        Features.set(c, ImmersiveProfile.KEY, false);   // AA1: the policy_control value was put back above (snapshot); the switch itself is off
-        Features.set(c, DemoModeProfile.KEY, false);   // (the retired retail-demo option: the flag, if it was ever ours, was put back above)   // O4: restore = nothing of ours closes apps for you
-        Features.set(c, AnimationPolicy.KEY, false);   // BF1: the Quickstep animation switch is ON by default in the shipped app, so restore = off (the scales themselves were put back above)
-        Features.set(c, VpnOffRules.KEY, false);   // CB2: ON by default in the shipped app; restore = the launcher no longer turns a VPN off
         try { VpnOff.retract(c); } catch (Throwable ignored) { }   // CE1: ... and no longer tells LinkMeter's Fast Wi-Fi which world this is (the word is removed)
-        Features.set(c, RadioIconHold.KEY, false);   // BS1 + BS2: the Wi-Fi and Bluetooth symbol switch is ON by default in the shipped app, so restore = off (the list itself was put back above; with the switch off the radio guards switch Wi-Fi and Bluetooth off again as before)
-        Features.set(c, NotifQuietPolicy.KEY, false);   // BH1: the pop-up banner switch is ON by default in the shipped app, so restore = off (the setting itself was put back above)
-        Features.set(c, Unified.KEY, false);   // CV1: ON by default in the shipped app; restore = the stock launcher is the Quickstep home again and the model goes back to the custom layout
         try { HomeProfile.syncNow(c, "restore everything"); } catch (Throwable ignored) { }
-        Features.set(c, SettingsSpoof.KEY, false);   // BN1: restore = the real Settings is the only Settings again (the look-alike's drawer entry goes, the real one is no longer kept out)
         try { SettingsSpoof.syncSoon(c, "restore everything"); } catch (Throwable ignored) { }
         try { AnimationSpeedup.syncNow(c, "restore everything"); } catch (Throwable ignored) { }   // BF1: allOff() above made the switch read its default (ON) for a few ms, long enough for the window heartbeat to take the animations off again: this closing look sees the switch OFF and puts them back for good
-        Features.set(c, RouterActivity.HOME_TYPE_KEY, false);   // restore = the plain launch (Android keeps treating us as an ordinary home app)   // defaults to ON, so switch it off explicitly: restore means nothing of ours stays on the lock screen
     }
 }
