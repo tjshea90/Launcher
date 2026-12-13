@@ -29,8 +29,8 @@ android {
         // the app is ever to run on a newer phone.
         minSdk = 29
         targetSdk = 28   // AOSP Launcher3 Go value; <=28 lets the kill switch toggle Wi-Fi/Bluetooth (BRIEF.md)
-        versionCode = 72
-        versionName = "0.9.33"
+        versionCode = 73
+        versionName = "0.9.34"
     }
 
     // The keystore is NOT in git (BRIEF.md). Signing is wired only when the file exists, so
