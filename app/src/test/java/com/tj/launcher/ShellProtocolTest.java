@@ -99,6 +99,16 @@ public class ShellProtocolTest {
         assertEquals(Arrays.asList(56, 54), ShellProtocol.recentTaskIds(DUMP_WITH_TRAILING_TEXT, Arrays.asList("com.android.email", "com.android.gallery3d")));
         assertEquals(Arrays.asList(34), ShellProtocol.recentTaskIds(DUMP_WITH_TRAILING_TEXT, Arrays.asList("com.android.calendar")));
     }
+    @Test public void theVisibleListNeverFillsInTheLastBlocksMissingActivity() {
+        String d = "  Recent tasks:\n"
+                 + "  * Recent #0: TaskRecord{a1 #56 A=com.android.email U=0 StackId=10 sz=1}\n"
+                 + "    realActivity=com.android.email/.activity.Welcome\n"
+                 + "  * Recent #1: TaskRecord{a2 #20 I=com.x.old/.Main U=0 StackId=1 sz=1}\n"
+                 + "  Visible recent tasks (most recent first):\n"
+                 + "    * RecentTaskInfo{id=56 A=com.android.email realActivity=com.android.email/.activity.Welcome}\n";
+        assertEquals("com.x.old", ShellProtocol.parseTasks(d).get(20).replaceAll("/.*", ""));
+        assertEquals(2, ShellProtocol.parseTasks(d).size());
+    }
     @Test public void aTaskWithoutARealActivityStillMatchesThroughItsIntentOrHeader() {
         String d = "  Recent tasks:\n"
                  + "  * Recent #0: TaskRecord{b1 #21 A=com.x.one U=0 StackId=1 sz=1}\n"
