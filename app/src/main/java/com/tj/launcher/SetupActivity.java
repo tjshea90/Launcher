@@ -174,6 +174,7 @@ public class SetupActivity extends Activity {
 
     // ---------------------------------------------------------------- the page
     private void build() {
+        CharSequence prevLog = log == null ? "" : log.getText();   // the job results must survive the page being drawn again
         page.removeAllViews();
         page.addView(text("Tablet setup & report", 26, INK, true));
         page.addView(text("Every adb to-do item on one screen. Green = done. The only adb line you ever need first starts the shell helper (below); everything else is a button here. Press 1, then 2 (then 3 and 4 only if asked).", 14, MUTED, false));
@@ -227,6 +228,7 @@ public class SetupActivity extends Activity {
         browser.setEnabled(canRun);
         page.addView(browser);
         log = text("", 13, MUTED, false);
+        log.setText(prevLog);
         log.setPadding(px(4), px(12), px(4), px(12));
         page.addView(log);
         page.addView(text("Everything is published to the folder  Downloads / launcher-probe  on the tablet: open it with any file manager and send me tablet-report.txt first (it is small); zip the whole folder only if you pressed 4. (From a computer: adb pull " + ShellProtocol.PUBLISH_DIR + " probe-out.) Nothing is sent anywhere by this app.", 12, MUTED, false));
