@@ -399,7 +399,7 @@ public class ControlActivity extends Activity {
         note("Probe result: " + Features.getString(this, FailsafeKeys.PROBE_REPORT_KEY, "(not run)") + "\nLast failsafe / return: " + Features.getString(this, FailsafeKeys.LAST_KEY, "(none yet)"));
 
         group("advanced", "Advanced & diagnostics", false);
-        final boolean helperUp = ShellHelper.reachable();
+        final boolean helperUp = !collapsed() && ShellHelper.reachable();   // a closed group is never looked at: no helper probe (a thread + join) for it
         LinearLayout hc = card();
         hc.addView(chipLine("Shell helper", helperUp ? "RUNNING - the clean-up is invisible" : "not running - the black-cover method is used instead", helperUp ? ACCENT : Color.parseColor("#B26A00")));
         box.addView(hc);
@@ -414,13 +414,13 @@ public class ControlActivity extends Activity {
         action("adb setup guide", "Every command, step by step, with copy buttons.", new Runnable() { public void run() { startActivity(new Intent(ControlActivity.this, AdbGuideActivity.class)); } });
         note("Last unlock: " + Features.getString(this, TjAccessibilityService.UNLOCK_SPEED_KEY, "(unlock once to measure)"));
         note("Last unlock, start to finish (BK1c): " + Features.getString(this, TjAccessibilityService.UNLOCK_SUM_KEY, "(unlock once to measure)"));
-        String lockTail = LockLog.tail(this, 8);   // DS1 G6: one read of the log file, not two
+        String lockTail = collapsed() ? "" : LockLog.tail(this, 8);   // DS1 G6: one read of the log file, not two
         note("Lock screen log (newest last):\n" + (lockTail.isEmpty() ? "(nothing yet: lock and unlock the tablet once)" : lockTail));
         note("Stray stock home screens sent back: " + Features.getString(this, StrayHomeGuard.COUNT_KEY, "0") + " (last " + Features.getString(this, StrayHomeGuard.LAST_KEY, "never") + ")"
                 + "\nStray custom home screens sent back (CG1a): " + Features.getString(this, StrayCustomGuard.COUNT_KEY, "0") + " (last " + Features.getString(this, StrayCustomGuard.LAST_KEY, "never") + ")"
                 + "\nLast mode changes (CG1a): " + Features.getString(this, Mode.FLIPS_KEY, "none recorded")
 
-                + "\nWill open: " + describeTarget());
+                + "\nWill open: " + (collapsed() ? "" : describeTarget()));
 
         box = page;
         section("Restore");
