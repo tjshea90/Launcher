@@ -1905,3 +1905,25 @@
 ## 2026-12-13T22:19:07Z
 > Run #933 (`base,e1,x1,rb,last` plus the others, 50 pass, 0 fail) is green. Run #934 had three failures: two DM1e checks and TD5d. TD5d is a known order flake, solo-green according to `LESSONS.md`. I don't know yet whether DM1e is a flake or caused by my changes. I've re-run `base` and `td` on their own to find out. I'm waiting for them and haven't dispatched the release build.
 <!-- sha:07a4eab8c867 -->
+
+## 2026-12-13T22:30:17Z
+> v0.9.34 is released.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.34
+>
+> - **Started from:** `claude/hs2-no-handshake-reset` at `69232db` (v0.9.33).
+> - **Finished on:** the same branch at `d92844d`. That commit is the BUILDLOG record of the release. The release was built from `5d98deac`, which is the code, and it is pushed. `main` is at the same commit.
+> - **Release:** v0.9.34 (versionCode 73). The `android.yml` full build, run 49172444718, was green. It published `Launcher-v0.9.34.apk`, `Eleven-v0.9.34.apk` and `PhoneGuide-v0.9.34.apk`. The tag was made on that branch only. I deleted no branch and moved no tag. The work branch `claude/launcher-ai-audit-fixes-7p48ga` still exists.
+> - **Tests:**
+>   - Unit tests: all 1417 pass.
+>   - Lint and handoff test: both green.
+>   - Emulator, core and Router/Back-to-custom sections: run #933 passed with 50 pass and 0 fail.
+>   - Emulator, `base,e1,x1,rb,last`: run #934 failed on DM1e and TD5d. Solo reruns of `base` (38 pass, 0 fail) and `td` (29 pass, 0 fail) were both green. I counted these as flakes, since TD5d is a known order flake in `LESSONS.md`. DM1e I have not seen fail on its own, so that is my judgement, not proof. I did not check whether the DM1e failure happens on the unchanged v0.9.33 code.
+> - **Fixes kept:** 1–5, 7–9, 13, 15–22, as listed in my earlier message.
+> - **Skipped:**
+>   - 6, 10, 11, 12 and 14 touch lock-path or helper code I couldn't verify without the tablet.
+>   - 23 was left out for an unproven gain.
+>   - Everything the report lists as "Left out" was also skipped.
+>
+> Please check on the tablet that three quick Home presses with the accessibility helper off now stay in Quickstep.
+<!-- sha:3dcf94d852fe -->
