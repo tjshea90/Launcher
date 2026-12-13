@@ -1901,3 +1901,7 @@
 >
 > The default branch `main` equals the pushed tip `5d98deac` (the ship.sh version bump), but holds no release until the build runs.
 <!-- sha:2cfe140d8e33 -->
+
+## 2026-12-13T22:19:07Z
+> Run #933 (`base,e1,x1,rb,last` plus the others, 50 pass, 0 fail) is green. Run #934 had three failures: two DM1e checks and TD5d. TD5d is a known order flake, solo-green according to `LESSONS.md`. I don't know yet whether DM1e is a flake or caused by my changes. I've re-run `base` and `td` on their own to find out. I'm waiting for them and haven't dispatched the release build.
+<!-- sha:07a4eab8c867 -->
