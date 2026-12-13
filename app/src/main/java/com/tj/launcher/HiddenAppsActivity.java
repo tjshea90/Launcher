@@ -65,7 +65,7 @@ public class HiddenAppsActivity extends Activity {
         if (!Unified.unlockedHome(this)) HiddenApps.reloadLauncherIfPresent(this);   // CV1: the unlocked profile shows every app whatever is chosen here; the custom profile is rebuilt when the mode flips back
     }
 
-    @Override protected void onResume() { super.onResume(); RecentsGuard.excludeOurTasks(this); RecentsGuard.describeAsTarget(this); }
+    @Override protected void onResume() { super.onResume(); if (Mode.isCustom(this)) { finish(); return; } RecentsGuard.excludeOurTasks(this); RecentsGuard.describeAsTarget(this); }
 
     @Override protected void onDestroy() {
         super.onDestroy();
