@@ -1785,8 +1785,9 @@ public class TjAccessibilityService extends AccessibilityService {
             if (!vol && code != android.view.KeyEvent.KEYCODE_BACK) return false;
             long now = System.currentTimeMillis();
             android.content.Context app = getApplicationContext();
-            if (rc == 0) Log.i(TAG, "KEY " + (code == android.view.KeyEvent.KEYCODE_BACK ? "back" : code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? "vol-up" : "vol-down") + " locked=" + keyguardLocked() + " custom=" + Mode.isCustom(app));   // only Back / volume keys are ever looked at
-            if (keyguardLocked()) {
+            final boolean locked = keyguardLocked();   // one keyguard read for the log line and the branch below
+            if (rc == 0) Log.i(TAG, "KEY " + (code == android.view.KeyEvent.KEYCODE_BACK ? "back" : code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? "vol-up" : "vol-down") + " locked=" + locked + " custom=" + Mode.isCustom(app));   // only Back / volume keys are ever looked at
+            if (locked) {
                 ensureUnlockListener();
                 if (rc == 0 && vol && (methodOn(UnlockMethods.Method.VOLUME) || methodOn(UnlockMethods.Method.VOLUP_ERASE))) unlock.onVolume(code == android.view.KeyEvent.KEYCODE_VOLUME_UP, now);
                 unlock.onHwKey(code, rc, now);      // O1: both-volume, ping-pong, hold-then-tap, three Backs + Volume Up
@@ -2495,7 +2496,8 @@ public class TjAccessibilityService extends AccessibilityService {
                         if (comp == null) result = "could not compose the picture";
                         else {
                             long now = System.currentTimeMillis();
-                            if (HomeCurtain.saveCurtain(app, rot, comp, sig, step, h, now)) { if (keep) { HomeCurtain.setCache(rot, sig, now, comp); handler.post(curtainRecheck); } result = "picture saved (" + comp.getWidth() + "x" + comp.getHeight() + ", layer " + layer.getWidth() + "x" + layer.getHeight() + " at " + left + "," + top + ", wallpaper position " + step + ")"; }
+                            final int cw = comp.getWidth(), ch = comp.getHeight();
+                            if (HomeCurtain.saveCurtain(app, rot, comp, sig, step, h, now)) { if (keep) { HomeCurtain.setCache(rot, sig, now, comp); handler.post(curtainRecheck); } else comp.recycle(); result = "picture saved (" + cw + "x" + ch + ", layer " + layer.getWidth() + "x" + layer.getHeight() + " at " + left + "," + top + ", wallpaper position " + step + ")"; }
                             else { comp.recycle(); result = "the picture could not be written"; }
                         }
                     }

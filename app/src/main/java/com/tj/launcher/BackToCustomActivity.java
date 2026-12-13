@@ -11,8 +11,9 @@ public class BackToCustomActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         try {
-            if (!Mode.isCustom(this) && ReturnMethods.on(this, ReturnMethods.Method.ICON)) {
-                String via = PocketRules.VIA_TILE.equals(getIntent().getStringExtra(EXTRA_VIA)) ? PocketRules.VIA_TILE : PocketRules.VIA_ICON;   // CH1: the tile says so; the drawer icon has no extra
+            boolean isTile = PocketRules.VIA_TILE.equals(getIntent().getStringExtra(EXTRA_VIA));   // CH1: the tile says so; the drawer icon has no extra
+            if (!Mode.isCustom(this) && ReturnMethods.on(this, isTile ? ReturnMethods.Method.TILE : ReturnMethods.Method.ICON)) {   // each way obeys its own switch
+                String via = isTile ? PocketRules.VIA_TILE : PocketRules.VIA_ICON;
                 ProfileSession.returnToCustom(this, "icon", via);
             }
         } catch (Throwable t) { android.util.Log.e("TjBack", "return failed", t); }
