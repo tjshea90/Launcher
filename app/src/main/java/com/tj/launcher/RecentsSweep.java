@@ -155,11 +155,13 @@ public final class RecentsSweep {
     /** BUSY is already ours: run the sweep on a thread, then take the waiting request (if any). */
     private static void start(final Context app, final String why, final int policy, final Set<String> skip) {
         lastStartMs = android.os.SystemClock.uptimeMillis();
-        new Thread(new Runnable() { @Override public void run() {
-            try { sweepNow(app, why, policy, skip); }
-            catch (Throwable t) { android.util.Log.e(TAG, "sweep failed", t); }
-            finally { BUSY.set(false); MAIN.post(new Runnable() { @Override public void run() { drain(); } }); }
-        } }, "tj-sweep").start();
+        try {
+            new Thread(new Runnable() { @Override public void run() {
+                try { sweepNow(app, why, policy, skip); }
+                catch (Throwable t) { android.util.Log.e(TAG, "sweep failed", t); }
+                finally { BUSY.set(false); MAIN.post(new Runnable() { @Override public void run() { drain(); } }); }
+            } }, "tj-sweep").start();
+        } catch (Throwable t) { BUSY.set(false); android.util.Log.e(TAG, "sweep thread did not start", t); }   // else BUSY would stay true for the rest of the process
     }
 
     private static void drain() {
@@ -171,7 +173,7 @@ public final class RecentsSweep {
             return;
         }
         if (!BUSY.compareAndSet(false, true)) return;                       // the running sweep drains when it ends
-        synchronized (PENDING_LOCK) { if (pending == r) pending = null; else r = pending; }
+        synchronized (PENDING_LOCK) { r = pending; pending = null; }   // the newest request runs, and is taken: it must not run a second time
         if (r == null) { BUSY.set(false); return; }
         start(r.app, r.why, r.policy, r.skip);
     }
