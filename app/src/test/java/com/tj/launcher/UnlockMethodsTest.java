@@ -127,6 +127,22 @@ public class UnlockMethodsTest {
         u.onPad(false, 1000);
         assertNull(u.finishPendingPad(9000));              // fingerprint unlock much later: nothing pending
     }
+    @Test public void aStaleDismissedPadIsNotGluedOntoALaterPlainPin() {
+        UnlockMethods u = only(UnlockMethods.Method.ERASE2);
+        u.onPad(true, 0); keys(u, 0, D, D);
+        u.onPad(false, 1000);                              // dismissed after "Delete, Delete" without an Enter
+        u.onPad(true, 1500); keys(u, 1500, N, N, N, N); u.onEnter(3000);   // then a plain PIN with a recognised Enter
+        assertFalse(u.hasPendingPad());
+        assertNull(u.finishPendingPad(3100));
+    }
+    @Test public void aDismissedPadDoesNotSurviveTheScreenGoingDark() {
+        UnlockMethods u = only(UnlockMethods.Method.ERASE2);
+        u.onPad(true, 0); keys(u, 0, D, D);
+        u.onPad(false, 1000);
+        u.onScreen(false, 1500);
+        assertFalse(u.hasPendingPad());
+        assertNull(u.finishPendingPad(2000));
+    }
     @Test public void tapEraseTwiceIsNotEnough() {
         UnlockMethods u = only(UnlockMethods.Method.TAP_ERASE);
         u.onPad(true, 0); keys(u, 0, N, D, N, D, N, N, N); u.onEnter(5000);
