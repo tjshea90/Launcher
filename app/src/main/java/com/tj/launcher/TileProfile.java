@@ -83,7 +83,7 @@ public final class TileProfile {
             RestoreStore.snapshotSecure(c, SETTING);   // the original list is on disk BEFORE the first change
             String cur = Settings.Secure.getString(c.getContentResolver(), SETTING);
             if (shouldRememberQuickstepList(Features.getString(c, APPLIED_KEY, ""), mode, cur, tilesFor(c, Mode.CUSTOM))) {
-                Features.setString(c, QUICKSTEP_KEY, sanitize(cur, DEFAULT_QUICKSTEP));
+                Features.setStringIfChanged(c, QUICKSTEP_KEY, sanitize(cur, DEFAULT_QUICKSTEP));
                 Log.i(TAG, "remembered the Quickstep tiles Tj arranged: " + cur);
             }
             Features.setStringIfChanged(c, APPLIED_KEY, Mode.QUICKSTEP.equals(mode) ? Mode.QUICKSTEP : Mode.CUSTOM);   // BY1a C6/C7: only when it changes (it was a commit at every apply, several per lock); still commit(): the next apply reads it back to keep Tj's Quickstep tiles

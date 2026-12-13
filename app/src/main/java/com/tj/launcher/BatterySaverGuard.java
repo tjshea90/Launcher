@@ -134,7 +134,7 @@ public final class BatterySaverGuard {
             try { last = Integer.parseInt(Features.getString(c, BatterySaverPolicy.LEVEL_KEY, "-1")); } catch (NumberFormatException ignored) { }
             int now = batteryLevel(c);
             if (Features.get(c, BatterySaverPolicy.HELD_KEY, false) && BatterySaverPolicy.levelRose(last, now)) Features.setString(c, BatterySaverPolicy.PLUG_SEEN_KEY, "1");
-            if (now >= 0) Features.setString(c, BatterySaverPolicy.LEVEL_KEY, String.valueOf(now));
+            if (now >= 0 && now != last) Features.setString(c, BatterySaverPolicy.LEVEL_KEY, String.valueOf(now));
         } catch (Throwable ignored) { }
     }
 

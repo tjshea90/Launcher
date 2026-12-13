@@ -61,18 +61,20 @@ public class RouterActivity extends Activity {
         long last = Mode.lastHomePressMs(this), last2 = Mode.homePressBeforeLastMs(this);
         if (!prearm) Mode.recordHomePress(this, now);
         boolean returnedByDoubleHome = false;
+        boolean failsafed = false;   // HS1d: the press that fired the triple-Home failsafe must not be read as a double-Home / reconcile return in the same breath
         // L10 failsafe: with the accessibility helper OFF no unlock handshake can work, so three quick Home presses let Tj out to Quickstep. Helper ON: ignored.
         if (!prearm && ProfileSession.homeFailsafe(TjAccessibilityService.get() != null, Mode.isCustom(this), now, last2, last)) {
             Mode.set(this, Mode.QUICKSTEP);
+            failsafed = true;
             android.widget.Toast.makeText(getApplicationContext(), "Accessibility helper is off: switched to Quickstep", android.widget.Toast.LENGTH_LONG).show();
         }
-        if (!prearm && !Mode.isCustom(this) && HomeDoublePress.isDouble(last, now)) {
+        if (!prearm && !failsafed && !Mode.isCustom(this) && HomeDoublePress.isDouble(last, now)) {
             CrashGuard.clearTripped(this);
             Mode.set(this, Mode.CUSTOM);
             returnedByDoubleHome = true;
         }
         // AC1 safety net: a Home press in a Quickstep session that outlived a lock (the helper was away at the unlock, so nobody ended it): the plain-PIN rule applies now.
-        if (!prearm && !Mode.isCustom(this) && UsageGap.sessionEndedWhileAway(this)) {
+        if (!prearm && !failsafed && !Mode.isCustom(this) && UsageGap.sessionEndedWhileAway(this)) {
             LockLog.add(this, "RECONCILE", "Home press: the keyguard was shown after the Quickstep session began and no handshake was confirmed: ending the session like a plain unlock");
             Mode.set(this, Mode.CUSTOM);
             returnedByDoubleHome = true;   // the same clean-up as any return: Quickstep's apps closed, notifications cleared, radios off

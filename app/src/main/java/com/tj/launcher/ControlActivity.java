@@ -461,7 +461,7 @@ public class ControlActivity extends Activity {
 
 
     // ---------------------------------------------------------------- AR1: collapsible groups
-    private static final String[] GROUPS = { "everyday", "lock", "handshakes", "power", "recents", "return", "battery", "qs", "safety", "advanced" };
+    private static final String[] GROUPS = { "everyday", "lock", "handshakes", "power", "recents", "return", "battery", "qs", "safety", "settings", "advanced" };
 
     private void setAllGroups(boolean open) {
         for (String id : GROUPS) Features.set(this, "ctl_open_" + id, open);
@@ -622,7 +622,7 @@ public class ControlActivity extends Activity {
     }
 
     /** A row of tick boxes for the quick-settings tiles of one launcher; stored as the comma list SystemUI wants. */
-    private void tileChooser(String title, final String key, String def) {
+    private void tileChooser(String title, final String key, final String def) {
         if (collapsed()) return;   // AR1: a closed group builds no rows at all (the page opens and rebuilds faster on the slow tablet)
         box.addView(text(title, 14, MUTED, false));
         String cur = TileProfile.sanitize(Features.getString(this, key, def), def);
@@ -639,7 +639,7 @@ public class ControlActivity extends Activity {
             cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
                     List<String> out = new ArrayList<>();
-                    String now = TileProfile.sanitize(Features.getString(ControlActivity.this, key, "rotation"), "rotation");
+                    String now = TileProfile.sanitize(Features.getString(ControlActivity.this, key, def), def);
                     Set<String> sel = new HashSet<>(Arrays.asList(now.split(",")));
                     if (isChecked) sel.add(t); else sel.remove(t);
                     for (String c : TileProfile.CHOICES) if (sel.contains(c)) out.add(c);
