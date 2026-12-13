@@ -181,6 +181,7 @@ public final class UnlockMethods {
         else if (enabled.on(Method.VOLUP_ERASE) && p.startsWith("DD") && volUpBeforeErase) m = Method.VOLUP_ERASE;
         else if (enabled.on(Method.LADDER) && p.startsWith("DNDNDN")) m = Method.LADDER;
         else if (enabled.on(Method.ERASE2) && p.startsWith("DD")) m = Method.ERASE2;
+        if (p.length() > 0) dismissedPad = null;   // a real Enter with typed keys answers the pad: an older dismissed pad (a few seconds back) must not be glued onto the next unlock
         pad.setLength(0); volUpBeforeErase = false;
         if (m != null) arm(m, now, true);
         else if (armedAtPad) {
@@ -254,7 +255,7 @@ public final class UnlockMethods {
         screenChanges.addLast(now);
         while (!screenChanges.isEmpty() && now - screenChanges.peekFirst() > SIDEKEY_WINDOW_MS) screenChanges.pollFirst();
         if (!on) {                     // the screen going dark ends the lock session: pad, volume code, peeks and any free latch are gone
-            pad.setLength(0); volN = 0; peeks.clear(); lastVolUpAt = 0; volUpBeforeErase = false;
+            pad.setLength(0); dismissedPad = null; dismissedAt = 0; volN = 0; peeks.clear(); lastVolUpAt = 0; volUpBeforeErase = false;
             lastVolDownAt = 0; volDownHeld = false; heldAt = 0; pingPong.reset(); backsUp.reset(); power.clear(); rotations.clear();
             disarm();
         } else if (screenChanges.size() >= 4 && enabled.on(Method.SIDEKEY)) {
