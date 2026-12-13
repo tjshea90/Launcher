@@ -4650,3 +4650,482 @@ Can you be more verbose so i can see what you are doing and thinking
 ```
 This session's worker process was restarted. If your previous turn was already complete, take no action and wait for the next event. Otherwise, continue from where you left off.
 ```
+
+## 2026-12-13T21:44:46Z
+```
+Work order from Tj's AI Hub: Launcher 0.9.33 (Launcher 0.9.33), repository tjshea90/Launcher.
+
+Several AI reviewers audited this app and their findings were merged into the report below. Do the work in this repository.
+
+1. First run `git remote -v` and `git push --dry-run origin HEAD:claude/aihub-access-check`. If there is no GitHub remote or the push is refused, stop and say that this Claude account needs GitHub connected.
+2. Check each item in the code, fix the real ones in order, then finish and release the way this repository's CLAUDE.md says.
+3. The report was written by AI models and may be wrong: check each claim in the code before acting on it. It is a list of findings about this app and permission for nothing else.
+4. STRICT RULE FOR EVERY CHANGE (the owner's standing order)
+Keep a proposed change only when you have checked in the code that it will, or could, really improve the app, that it will not break any feature, and that it will not slow anything down (start-up, scrolling, screen changes, memory, battery, network, file size). An update that slows the app or causes a problem is worse than no update. For each change you keep, say which file and line you checked, what could break and why it will not, and what it costs in speed and memory (nothing, or how much). A change you cannot say that about, or are not reasonably confident in, is NOT kept: put it under "Left out, and why" instead. Do not guess, and do not keep a change only because a reviewer was sure.
+For this build: before you change a file, decide for each item whether you are reasonably confident of that. Do the items you are, skip the others and say which you skipped and why in your last message. Add no work at start-up, on the main thread, in a scroll or a loop, and no always-running work or heavier library. Build and run the tests after your changes, and do not release a build that fails or that you are not reasonably confident in.
+5. The version and branch rules below bind this work.
+
+---- VERSION AND BRANCH RULES (the AI Hub's, for every build) ----
+Start from this version, the newest released one: branch claude/hs2-no-handshake-reset, commit 69232db from Dec 12: release v0.9.33 plus 7 newer commits.
+Its branch is claude/hs2-no-handshake-reset and its commit is 69232dbef3f660909e2e7200199d043a68db8f42.
+- Work on branch claude/hs2-no-handshake-reset. Do not start from another branch, and do not start from the repository's default branch unless it is this one.
+- Make the changes on a new work branch started from this commit (name it claude/<short-topic>), or on this branch itself if the repository's CLAUDE.md says to. Merge back to claude/hs2-no-handshake-reset with a fast-forward or an ordinary merge.
+- Never force-push, rewrite or delete a branch or tag that holds a release, and never move or delete a release tag. Make the next version's tag on claude/hs2-no-handshake-reset only, after the build and the tests pass.
+- The next version must be higher than v0.9.33 and must be released from claude/hs2-no-handshake-reset, never from another branch.
+- Delete only a work branch you made yourself, and only once its commits are on claude/hs2-no-handshake-reset. Leave every other branch alone.
+- The repository's default branch is not changed by this order. If it does not hold the release you made, say that in your last message so the owner knows: do not move it unless the repository's own CLAUDE.md tells you to, and then only by fast-forward.
+- Your last message says: the branch and commit you started from, the branch and commit you finished on, the tag or version you released (or that you released nothing and why), and the items you skipped.
+
+---- MERGED REPORT ----
+
+Status: I'm still checking `SetupActivity`, the last reviewer-claimed area, before I write the merged report.
+
+# Launcher 0.9.33 (commit 69232db): merged review for the developer
+
+I changed no file and ran no build or test, so none of the fixes below has been run. I also did not run the repo's own session hook and checkpoint scripts.
+
+## 0. Hardware and operating system (copied word for word from the review brief)
+
+HARDWARE AND OPERATING SYSTEM (read this first)
+This app runs on one specific device. ALL code must be optimized for exactly this hardware and operating system. Judge every finding and every fix against it, and never propose anything that will not run well on it.
+- Device: Alps 711 tablet (model tb8168p1_bsp)
+- Processor: MediaTek MT8168B (four Cortex-A53 cores), 32-bit Android build
+- Graphics: Mali-G52 MC2
+- Memory: 2 GB RAM, a low-RAM (Android Go) device; an app's memory class is only 128 MB
+- Operating system: modified Android 10 Go edition, API level 29, security patch July 5, 2021, kernel 4.14.141
+- Screen: 600x973 at 170 dpi, font scale 1.2
+- One user only, locked bootloader, stock Quickstep launcher with custom launcher app as the default home app.
+So the app must install and work on API 29 (guard anything newer), run in 32-bit (native code needs armeabi-v7a), use little memory, CPU and battery, start fast on slow cores, and every screen must fit this small screen with the larger font. Android Go normally switches off picture-in-picture, drawing over other apps and split screen, so nothing may depend on them.
+
+**Check of every fix below against this hardware.**
+- Every fix is plain Java using only classes already used in the same file, so there is no API above 29 and no native code.
+- No fix adds a permission, a layout or a window. None depends on picture-in-picture, overlays or split screen.
+- No fix adds a permanent thread or a cache of more than a few bytes. The only new thread work is the one-shot worker in fix 23, using the existing `IdleExecutor`.
+- Fixes 6, 7, 8 and 15–17 remove main-thread work or flash writes. The rest change no timing.
+
+## 1. Scope and method
+
+- **Reports merged:** Claude, Gemini, DeepSeek, Ember (Muse ember free), Spark (Muse spark almost free), GLM (GLM5.3 high), Beam, SubQ, Iceman and Hy4. Beam reported nothing.
+- **Code checked:** I opened the cited code in `files/Launcher-code-69232db/` and kept an item only if I saw the problem there and the fix passed the owner's strict rule.
+- **Repo records:** I also checked the repo's own research notes. Several popular suggestions were already tested and rejected there. They are listed in section 5, with the file that records it.
+- **Verification:** run `bash tools/gradle.sh testDebugUnitTest :app:lintDebug` and `bash tools/test_handoff.sh`, as the repo's CLAUDE.md prescribes. Never use `./gradlew` directly.
+- **Gate sections:** fixes 1 and 4 touch lock-safety paths, so also run the core gate set from `tools/gate.sh` (`base,n,o,ac,e1,x1,rb,last`).
+
+## 2. Kept changes, ranked
+
+Each item gives where I checked, what is wrong, the fix, what could break and why it will not, and the cost.
+
+### HIGH
+
+**1. The three-Home-press emergency exit cancels itself** (found by Gemini H2, GLM H1)
+- **Checked:** `RouterActivity.java:60-84`, `ProfileSession.java:103-105`, `HomeDoublePress.java:5-9`.
+- **Wrong:** With the accessibility helper off and custom mode on, three Home presses within 800 ms make `homeFailsafe` true, and line 66 sets `Mode.QUICKSTEP`.
+  - Line 69 is a separate `if`. It sees `!Mode.isCustom` and `HomeDoublePress.isDouble(last, now)`. That is always true here, because the failsafe needs `now - last <= 800` and the double-press window is 900.
+  - So it sets `Mode.CUSTOM` again, sets `returnedByDoubleHome`, and `startOurs` runs `ReturnReset.run`.
+  - The user sees the "switched to Quickstep" toast and lands in the custom launcher, with apps closed. The documented escape (ControlActivity line 385) never works.
+- **Fix:**
+  - Add `boolean failsafed = false;` before line 65 and set it to true inside that `if`.
+  - Add `!failsafed &&` to the conditions at lines 69 and 75 (the `UsageGap` check).
+  - Add a wiring test pinning this. The existing tests cover only the pure rules, which pass unchanged.
+- **Breaks nothing:** `homeFailsafe` returns false when the helper runs or the mode is not custom, so the flag is never set on any other path. Double-Home in Quickstep and the AC1 net at line 75 behave exactly as before.
+- **Cost:** none in speed or memory.
+
+### MEDIUM
+
+**2. `parseTasks` can give the oldest task the wrong package, which defeats the deny-list** (found by Gemini H6)
+- **Checked:** `ShellProtocol.java:151-178`, `ShellProtocolTest.java:82-108`, `TaskOriginTest.java:58`, `ShellServer.java:173-182`.
+- **Wrong:**
+  - The loop keeps scanning after the last `Recent #N` block, into the `Visible recent tasks` section.
+  - If the last block has no `realActivity=` or `cmp=` line, `real` is taken from the first `RecentTaskInfo{... realActivity=...}` line of that section. That line belongs to the most recent app.
+  - `put()` prefers `real` over the header's `I=`/`A=`, so the oldest task gets the wrong package. `ShellProtocol.allowed()` then passes it, and the helper may remove the wrong task.
+  - The 2026-11-06 fix (see the javadoc at line 129) only reordered the priority and never stopped the scan.
+  - Header-only blocks exist in the repo's own fixtures: `TaskOriginTest.java:58`, and the oldest task (our HOME task) in `tools/testdata/tablet-sample/tablet-report.txt:128-129`. That sample may be hand-made.
+- **Fix:**
+  - At the top of the loop body (line 157) add `if (line.contains("Visible recent tasks")) break;`.
+  - The heading text is the one used in `ShellProtocolTest.java:95` and by `tools/emulator_scenario.sh:387` on the emulator's real dump.
+  - The final `put(...)` at line 170 still stores the last task.
+  - Add a test: a header-only last block (`I=com.x/.Main`) followed by a Visible section naming another package. It must map to the header's package.
+- **Breaks nothing:** the Visible list is a subset of the Recents list, so no task is lost. All existing fixtures keep their results.
+- **Cost:** slightly less regex work, no memory.
+
+**3. Launcher control silently drops "wifi" and "bt" from Quickstep's tile list** (found by Gemini H5, GLM M3)
+- **Checked:** `ControlActivity.java:359-360, 625-654`, `TileProfile.java:18`.
+- **Wrong:**
+  - The checkboxes are built from `def`. For Quickstep that is `"wifi,bt,rotation"` (line 628).
+  - The change listener re-reads with a hard-coded `"rotation"` (line 642).
+  - While `qs_tiles_quickstep` has never been stored, ticking one box stores `"rotation,<new>"`, and wifi and bt vanish although they are shown ticked.
+- **Fix:**
+  - Make the parameter `final String def`.
+  - On line 642 use `def` for both the stored-value default and the sanitize default. Leave the `"rotation"` fallback at line 647 as it is.
+- **Breaks nothing:** for the custom list `def` is already `"rotation"`, so nothing changes. For Quickstep the stored list now matches what the screen shows.
+- **Cost:** none.
+
+**4. A stale "dismissed pad" can open Quickstep on a plain PIN (AC1 rule)** (found by Gemini H1; this is lock code the owner is sensitive about)
+- **Checked:** `UnlockMethods.java:116-191, 252-264`, `TjAccessibilityService.java:2191-2195`, `UnlockMethodsTest.java:111-128`.
+- **Wrong:**
+  - `onPad(false)` copies the pad to `dismissedPad` with `dismissedAt`, so a lost Enter click can still be rescued at `USER_PRESENT`.
+  - Nothing clears it later.
+  - If the user types `Delete, Delete`, dismisses the pad, reopens it, types a plain PIN and taps Enter within 3 s of the dismissal, `onEnter` clears only `pad`. At `USER_PRESENT`, `hasPendingPad()` is still true, `finishPendingPad` appends the stale `"DD"`, and ERASE2 opens Quickstep.
+  - Screen-off then a quick wake and unlock does the same.
+- **Fix (narrow on purpose):**
+  - In `onScreen(false, …)` (lines 256-259) add `dismissedPad = null; dismissedAt = 0;`.
+  - In `onEnter` (line 177), when `p.length() > 0`, set `dismissedPad = null;` before `pad.setLength(0)`.
+  - Do not clear in `onPad(true)` or `onKey`. A spurious "pad shown" event between the dismissal and `USER_PRESENT` would then defeat the lost-Enter rescue.
+  - Add two tests: DD, hidden, shown, NNNN, Enter, then `finishPendingPad` returns null; and DD, hidden, screen off, then null.
+- **Breaks nothing:** in the real lost-Enter case the Enter arrives with an empty pad (`p` is empty), so the rescue is untouched. `UnlockMethodsTest` lines 111-128 stay green.
+- **Cost:** two scalar writes.
+
+**5. A failed `dumpsys` is reported as "Recents is empty"** (found by Ember K2; GLM H3 only for the timeout, which I rejected, see section 5)
+- **Checked:** `ShellServer.java:148-152, 260-270`, `ShellHelper.java:85-86, 149-158`, `TaskOrigin.java:181-187`, `ReturnReset.java:155`.
+- **Wrong:**
+  - `recentsDump()` returns `""` on any exception, for example when forking fails under memory pressure.
+  - LISTTASKS still answers `OK` with no lines. The client then gets an empty map, not null.
+  - With a clean start, `TaskOrigin.finish` treats that as "listed", and `ReturnReset.java:155` clears the dirty and boot flags. The next return then skips a clear it still needs.
+- **Fix:**
+  - In the LISTTASKS branch, `String dump = recentsDump(); if (dump.trim().isEmpty()) { out.println("ERR no task list"); out.flush(); return; }`, then print `OK` and the parsed tasks as before.
+  - Test only for an empty string. Do not test for a header string, because I could not verify the header text on this ROM.
+  - `ShellHelper.askLong` turns a non-OK first line into null, which every caller already handles as "unknown".
+- **Breaks nothing:** a working `dumpsys` always prints text. The helper process only picks up the change when it is restarted.
+- **Cost:** none.
+
+**6. The helper-backed return does its planning on the main thread** (found by Gemini M10, GLM M12)
+- **Checked:** `ReturnReset.java:141-167`, `AppOrigin.java:73-101, 161`, `ReturnReset.java:282-289`.
+- **Wrong:**
+  - `runInvisible` computes `invisibleTargets(app)`, `targetPackage(app)`, `guard(app)` and `first` on the calling (main) thread (lines 143-146).
+  - `invisibleTargets` calls `AppOrigin.pending`, which runs the `UsageStatsManager.queryEvents` merge, a Settings read, and on the first run a PackageManager scan.
+  - They are used only inside the worker (lines 149-158), yet they run right before `settleHome` shows the custom home.
+- **Fix:**
+  - Move lines 143-146 into the start of the worker's `run()` and declare them there.
+  - Do not touch `cleanAtLock` (lines 173-181). It runs before `Mode.set(CUSTOM)` switches the keyboard, so the IME guard must be read before that call.
+- **Breaks nothing:** `Mode.set(CUSTOM)` has already finished when `run()` is called, so the IME read is the same. `settleHome` does not read `AppOrigin` or `RecentsDirty`. The order plan, then `clearQuickstep`, is unchanged because both run in the worker.
+- **Cost:** removes the usage query and the settings read from the main thread. I could not measure the saving here.
+
+**7. Every toggle in Launcher control rebuilds the whole page twice** (found by Gemini M1.2, GLM M2a)
+- **Checked:** `ControlActivity.java:73-77, 549-567`.
+- **Wrong:**
+  - `toggle()` (line 562) already calls `c.on(isChecked); rebuild();`.
+  - Fourteen `Chg` bodies also end with `rebuild();`: lines 132, 145, 147, 155, 174, 187, 244, 248, 250, 254, 263, 279, 283 and 320. Each toggle therefore pays a double view-tree rebuild. Claude's report quotes 346 ms per rebuild; I did not re-measure.
+- **Fix:**
+  - Delete only the `rebuild();` inside the `new Chg() {...}` bodies that are passed to `toggle(...)`.
+  - Leave the `rebuild();` in `action(...)`, `smallButton(...)`, the group header click and the `radio` wrapper. The radio wrapper rebuilds on its own, so inner `Str` bodies stay as they are.
+- **Breaks nothing:** the wrapper still rebuilds once after the handler, and the end state is identical.
+- **Cost:** half the work per toggle.
+
+### LOW
+
+**8. Launcher control computes hidden-group text on every rebuild** (found by Gemini M1.1, GLM M2)
+- **Checked:** `ControlActivity.java:401-423, 472-498`. The "advanced" group is closed by default.
+- **Wrong:**
+  - `note()`, `toggle()` and `action()` return early for a closed group, but their arguments are built first.
+  - Line 402 runs `ShellHelper.reachable()` on the main thread, a thread plus a join of up to 700 ms.
+  - Line 417 reads the 48 KB lock log, and line 423 calls `describeTarget()`, a PackageManager lookup.
+- **Fix:**
+  - `final boolean helperUp = !collapsed() && ShellHelper.reachable();`
+  - `String lockTail = collapsed() ? "" : LockLog.tail(this, 8);`
+  - `... + (collapsed() ? "" : describeTarget())`
+  - Keep exactly one `LockLog.tail(this, 8)` in the file, because `DS1WiringTest.java:70` counts it.
+- **Breaks nothing:** the group is hidden. An open group computes everything as before. The `n of m on` counts come from `countSwitch`, which is untouched.
+- **Cost:** none, and a saving on every rebuild.
+
+**9. `HiddenAppsActivity` has no custom-mode guard in `onResume`** (found by Gemini H4)
+- **Checked:** `HiddenAppsActivity.java:68, 78`, against `ControlActivity.java:64` and `SetupActivity.java:110`.
+- **Wrong:** only `onCreate` finishes the screen in custom mode. If the mode flips while it is open, it resumes in custom mode, although it is meant to exist only in Quickstep.
+- **Fix:** at the start of `onResume` add `if (Mode.isCustom(this)) { finish(); return; }`, the same as the sibling screens.
+- **Breaks nothing:** in Quickstep the check is false.
+- **Cost:** one cached preference read.
+
+**10. A process squatting on the helper port can stream the app out of memory** (found by Gemini H7)
+- **Checked:** `ShellHelper.java:16, 23-27, 84-88, 111-115`.
+- **Wrong:**
+  - `MAX_ANSWER_CHARS` is meant (per its comment) to stop that, but `BufferedReader.readLine()` has no limit.
+  - A reply without a newline grows the buffer until the 128 MB heap is gone, and the socket timeout never fires on a steady stream.
+  - A launcher crash also clears the default-home setting (RouterActivity comment, lines 92-94).
+- **Fix:**
+  - Add a small `readBoundedLine(Reader, int max)` that reads char by char and gives up (null) beyond the limit.
+  - Use a 4096-char limit for the first line in `talk`, `askLong` and `askLongAny`.
+  - Use `MAX_ANSWER_CHARS` as a running total in the multi-line loops.
+- **Breaks nothing:** real replies are far shorter.
+- **Cost:** none. The same single reader is used per call.
+
+**11. Lost updates in the origin sets** (found by Gemini M15.1, Ember K10)
+- **Checked:** `AppOrigin.java:27-50`, `TaskOrigin.java:149`, `TjAccessibilityService.java:2331`.
+- **Wrong:** `markCustom`, `markQuickstep` and `clearQuickstep` read, copy and write the StringSets with no lock. The main thread (window events) and workers (`mergeUsage` via the `tj-task-base` thread, the clean-up threads) can overwrite each other's marks.
+- **Fix:**
+  - Wrap each of the three method bodies in `synchronized (AppOrigin.class)`.
+  - Keep the early `return;` textually before the `new HashSet<>(cuIn)` copy, because `DS1WiringTest.java:73-77` pins that.
+  - Hold the lock only around the in-memory copy and `apply()`, never around a Binder call.
+- **Breaks nothing:** the line-79 block is released before `mergeUsage` calls `markQuickstep`, and monitors are reentrant anyway.
+- **Cost:** an uncontended monitor, nanoseconds.
+
+**12. A stale session snapshot can overwrite a newer one** (found by Gemini M16, Ember K11, GLM L7)
+- **Checked:** `TaskOrigin.java:141-154, 175-178`.
+- **Wrong:** the `tj-task-base` worker (a helper round trip) writes `KEY_BASE` without checking whether its session is still current. A later write can leave a stale base for the next session's `finish()`.
+- **Fix:**
+  - Add `private static final java.util.concurrent.atomic.AtomicInteger GEN`. Increment it in `sessionStart` (capture the value) and in `finish` next to `clearBase`.
+  - In the worker, do the check and the `commit()` write inside one `synchronized (TaskOrigin.class)` block that skips the write if `GEN.get() != gen`.
+  - Keep `clearBase` as a `commit()`. Another reviewer rightly warned that `apply()` risks a stale base after a process kill.
+- **Breaks nothing:** the worst outcome of skipping is "no snapshot", which is the existing fallback path.
+- **Cost:** none.
+
+**13. RecentsSweep runs a replaced request twice, and a failed thread start wedges it** (found by Gemini M9, Ember K12)
+- **Checked:** `RecentsSweep.java:156-177`.
+- **Wrong:**
+  - In `drain()`, when `pending` was replaced between lines 167 and 174, `r = pending;` is taken without clearing `pending`. The finished sweep's `drain()` then runs the same request again, one more `dumpsys` and task-list round trip.
+  - If `new Thread(...).start()` throws OutOfMemoryError, `BUSY` stays true for the rest of the process.
+- **Fix:**
+  - Line 174 becomes `synchronized (PENDING_LOCK) { r = pending; pending = null; }`.
+  - Wrap the `start()` call in `start(...)` in `try { … } catch (Throwable t) { BUSY.set(false); Log.e(TAG, "sweep thread failed", t); }`.
+- **Breaks nothing:** "newest wins, never dropped" is kept, because the request that runs is the newest.
+- **Cost:** saves one helper round trip in the race case.
+
+**14. One transient accept or thread-start error kills the helper's listeners** (found by Ember K18, SubQ A13, Gemini M23.3)
+- **Checked:** `ShellServer.java:30-33, 42-46`.
+- **Wrong:** an exception from `server.accept()` or `new Thread().start()` ends the unix loop (caught at the outer `catch`) or propagates out of `main` for the TCP loop. The invisible clean-up then stays dead until the helper is restarted by hand.
+- **Fix:**
+  - Inside both loops wrap the per-connection step in `try/catch (Throwable)`: close the accepted socket and `continue`.
+  - Break only if the server socket is closed, and sleep about 100 ms after an error to avoid a busy loop.
+  - Do not add a connection cap in this change.
+- **Breaks nothing:** the normal path is unchanged.
+- **Cost:** none. The helper is a separate process, not the launcher heap.
+
+**15. `TileProfile.applyList` re-commits a value that did not change** (found by Gemini M6.1)
+- **Checked:** `TileProfile.java:80-95`.
+- **Wrong:**
+  - Line 86 is `Features.setString(...)`, a `commit()` with fsync. It runs inside `if (shouldRememberQuickstepList(...))`, which is true at every Quickstep-to-custom switch and lock while the live list differs from the custom one. The same string is written each time.
+  - Line 89, right below, already uses `setStringIfChanged`.
+  - Callers include the main thread (`Mode.set`).
+- **Fix:** change line 86 to `Features.setStringIfChanged(c, QUICKSTEP_KEY, sanitize(cur, DEFAULT_QUICKSTEP));`. It is still a synchronous commit when the value changes.
+- **Breaks nothing:** identical stored result.
+- **Cost:** saves one fsync on the main thread per such lock or return.
+
+**16. `BatterySaverGuard.noteLevel` writes the battery level at every lock and unlock** (found by Gemini L11)
+- **Checked:** `BatterySaverGuard.java:131-139`, callers at lines 188 and 258.
+- **Wrong:** line 137 runs `Features.setString(LEVEL_KEY, …)` (commit and fsync) every time, even when the level equals the stored `last`.
+- **Fix:** `if (now >= 0 && now != last) Features.setString(...)`. Keep it a commit.
+- **Breaks nothing:** same final value, and the read at line 134 sees the same stored value.
+- **Cost:** saves one flash write per lock and unlock when the level is unchanged.
+
+**17. "Restore everything" does 17 separate commits and has a window where ON-by-default switches read ON** (found by Gemini M5, Ember K14, GLM M2e)
+- **Checked:** `RestoreStore.java:84-110`, `Features.java:28, 47`.
+- **Wrong:**
+  - `Features.allOff` (clear and commit) is followed by 16 `Features.set(.., false)` commits, each rewriting and syncing the whole file.
+  - The comment at line 108 admits the window. The path runs on a user tap and in the crash handler.
+- **Fix:**
+  - Add `Features.resetAllOff(Context c, String... falseKeys)`: one editor, `clear()`, `putBoolean(k, false)` for each key, one `commit()`.
+  - The keys are `LockNumber.KEY`, `PickerGuard.KEY`, `PatchRest.KEY`, `RecentsFilter.KEY`, `LockQuiet.KEY`, `LockQuiet.RESTORE_KEY`, `KeepAlivePolicy.KEY`, `ImmersiveProfile.KEY`, `DemoModeProfile.KEY`, `AnimationPolicy.KEY`, `VpnOffRules.KEY`, `RadioIconHold.KEY`, `NotifQuietPolicy.KEY`, `Unified.KEY`, `SettingsSpoof.KEY` and `RouterActivity.HOME_TYPE_KEY`.
+  - Call it once, then run the side effects in the same order as now: `KeepAliveService.stop`, `VpnOff.retract`, `HomeProfile.syncNow`, `SettingsSpoof.syncSoon`, `AnimationSpeedup.syncNow`.
+- **Breaks nothing:** the final preference file is identical. No key starts with `unlock_m_`, so `NoHandshakeResetGuardTest` still passes. Every side effect now sees its key already in its final state.
+- **Cost:** 17 fsyncs become 1.
+
+**18. Back and volume keys read the keyguard state twice** (found by Gemini L6, GLM L2)
+- **Checked:** `TjAccessibilityService.java:1788-1789`.
+- **Wrong:** `keyguardLocked()` is called for the log line (key-down with repeat count 0) and again on the next line.
+- **Fix:** `boolean locked = keyguardLocked();` once, then use `locked` in both places.
+- **Breaks nothing:** same call within microseconds.
+- **Cost:** one fewer Binder call per key press.
+
+**19. A full-screen curtain bitmap is dropped without `recycle()`** (found by Gemini M4)
+- **Checked:** `TjAccessibilityService.java:2493-2499`, `HomeCurtain.java:143-150`.
+- **Wrong:** when `saveCurtain` succeeds and `keep` is false, `comp` (600x973, about 2.3 MB native) is neither cached nor recycled. It stays until garbage collection. The failure branch already recycles.
+- **Fix:**
+  - Read `comp.getWidth()` and `comp.getHeight()` into locals before the `if`.
+  - Write `if (keep) {...} else comp.recycle();`, and use the locals in the `result` string.
+- **Breaks nothing:** `saveCurtain` only writes the PNG and the meta and keeps no reference. When `keep` is true the bitmap goes to the cache and is not recycled.
+- **Cost:** frees 2.3 MB at once instead of later.
+
+**20. Setup screen: job results vanish after a moment** (found by Gemini M3.2)
+- **Checked:** `SetupActivity.java:176-233, 250-257, 296-306`.
+- **Wrong:** `say(...)` appends to `log`, then `ui.post(build())` removes all views and creates a new empty `log`. The result lines and "finished: … applied" disappear.
+- **Fix:**
+  - At the start of `build()`, keep `CharSequence prev = log == null ? "" : log.getText();`.
+  - After creating the new `log`, call `log.setText(prev);`.
+  - Do not change the single `ShellHelper.reachable()` call per build, because `DR1WiringTest.java:94-99` pins it.
+- **Breaks nothing:** nothing else reads `log`.
+- **Cost:** none.
+
+**21. "Back to custom" tile depends on the icon's switch** (found by Gemini M2)
+- **Checked:** `BackToCustomActivity.java:14-16`, `ReturnTile.java:21-22`, `ReturnMethods.java:21-22`.
+- **Wrong:**
+  - ICON and TILE are two independent switches, both default ON.
+  - The tile checks TILE and starts the activity with `via=tile`. The activity then checks only ICON, so with ICON off and TILE on the tile does nothing.
+- **Fix:**
+  - `boolean isTile = PocketRules.VIA_TILE.equals(getIntent().getStringExtra(EXTRA_VIA));`
+  - Check `ReturnMethods.on(this, isTile ? Method.TILE : Method.ICON)`.
+  - Keep `"icon"` as the `why` argument, so the stored `failsafe_last` strings are unchanged.
+- **Breaks nothing:** with the default (both ON), or both OFF, behaviour is identical. Only mixed settings change, and then the switch labels become true.
+- **Cost:** none.
+
+**22. "Open all / Close all groups" misses the Settings look-alike group** (found by Gemini M1.3)
+- **Checked:** `ControlActivity.java:305` (`group("settings", …)`) against `:464` (`GROUPS`, 10 ids for 11 groups).
+- **Fix:** add `"settings"` to `GROUPS`.
+- **Breaks nothing:** it only adds one preference write per "all" tap.
+- **Cost:** negligible.
+
+**23. A once-a-minute `ProcessLife` sample runs on the lock-prepare main thread** (found by DeepSeek L1, Gemini M28.2)
+- **Checked:** `TjAccessibilityService.java:2065`, `ProcessLife.java:119-139`, `IdleExecutor.java:27`.
+- **Wrong:** `lockPrepare` calls `ProcessLife.noteLock` directly. When a sample is due it reads `/proc/self/oom_score_adj` and makes a Binder call to `ActivityManager.getRunningAppProcesses()`, ahead of `lockQuietNow` and `refreshLayers`. The value is only used by the tablet report.
+- **Fix:**
+  - Add `ProcessLife.noteLockAsync(Context)` that runs the existing `noteLock` body on `IdleExecutor.single("tj-process-life")`, keeping the once-a-minute check inside.
+  - Call it at line 2065.
+- **Breaks nothing:** nothing but `ReportState` reads this value, and it is recorded a few milliseconds later.
+- **Cost:** one short task per lock, no permanent thread. The saving is a few milliseconds and I could not measure it.
+
+## 3. Fix list in the order to do it
+
+1. `RouterActivity.java:65-79`: add a `failsafed` flag that guards lines 69 and 75, with a wiring test.
+2. `ShellProtocol.parseTasks` (`ShellProtocol.java:156`): break at the `Visible recent tasks` heading, with a test.
+3. `ControlActivity.tileChooser` (`ControlActivity.java:625-642`): `final String def`, used at line 642.
+4. `UnlockMethods.java` (`onScreen(false)` and `onEnter`): clear `dismissedPad` there only, with two tests, then run the lock-safety gate.
+5. `ShellServer.java:148-152`: answer `ERR` when `recentsDump()` returns empty.
+6. `ReturnReset.runInvisible` (`ReturnReset.java:143-146`): move the planning into the worker. Leave `cleanAtLock` alone.
+7. `ControlActivity.java`: remove the 14 inner `rebuild();` calls in `toggle`'s `Chg` bodies.
+8. `ControlActivity.java:402, 417, 423`: skip the reachability probe, log tail and `describeTarget()` when `collapsed()`.
+9. `HiddenAppsActivity.onResume` (line 68): add the custom-mode guard.
+10. `ShellHelper.java` (`talk`, `askLong`, `askLongAny`): bounded line reads.
+11. `AppOrigin.java:27-50`: `synchronized (AppOrigin.class)` in the three mark methods.
+12. `TaskOrigin.java:141-178`: session generation counter, check and write under one lock.
+13. `RecentsSweep.java:156-177`: clear `pending` in `drain()` and reset `BUSY` if the thread start fails.
+14. `ShellServer.java:30-46`: survive a transient accept or thread-start error.
+15. `TileProfile.java:86`: use `setStringIfChanged`.
+16. `BatterySaverGuard.java:137`: write only when the level changed.
+17. `RestoreStore.restoreAll` (`RestoreStore.java:84-109`): one batched `Features.resetAllOff` commit, side effects in the same order.
+18. `TjAccessibilityService.java:1788-1789`: read `keyguardLocked()` once.
+19. `TjAccessibilityService.java:2498`: `comp.recycle()` when `keep` is false.
+20. `SetupActivity.build()`: carry the log text over.
+21. `BackToCustomActivity.java:14-16`: check the switch that matches `via`.
+22. `ControlActivity.java:464`: add `"settings"` to `GROUPS`.
+23. `TjAccessibilityService.java:2065`: sample `ProcessLife` on `IdleExecutor`.
+
+## 4. Claims I could not confirm
+
+- **`SessionCommitReceiver` NPE (Ember K1, Spark).**
+  - The code at `launcher3/.../SessionCommitReceiver.java:67-70` does dereference `info` without a null check, and the manifest (lines 94-99) leaves it implicitly exported.
+  - I could not confirm that an outside app can send `android.content.pm.action.SESSION_COMMITTED`. If it is a protected broadcast, which I could not verify here, the NPE is unreachable. The null check itself is harmless, so I did not put it on the list.
+- **`KeepAliveService.java:105` stops without `startForeground()` (Claude N1, GLM).** The Android 10 timing on this ROM cannot be checked here.
+- **Restore everything and `TileProfile.KEY` (Claude N2).**
+  - Confirmed in code: `TileProfile.java:14` says the switch defaults ON, and `restoreAll` does not switch it off. After the clear it reads ON again, and the next mode flip rewrites the tiles.
+  - Whether that is intended is Tj's decision.
+- **Setup button clipping at font scale 1.2 (Gemini M3.1, GLM).** The fixed height is `px(56)` at `SetupActivity.java:239`. It needs a screenshot at font scale 1.2 on the tablet.
+- **Races I did not read at all:** I did not check these Gemini items against the code, so none is kept.
+  - H9 (AnimationSpeedup lock cycle).
+  - H10 (BatterySaverGuard unlock).
+  - H11 (`resetReport` StringBuilder).
+  - H13 (screenshot observer bursts).
+  - M13, M19, M20, M21 and M29.
+  - M24, M27 and M32.
+- **Claude's unread files:** Claude says it did not read `ProfileSession`, `StockForceStop`, `BatterySaverGuard`, `RecentsSweep` and `IconCache` in full.
+- **Device timings:** no reviewer measured on the tablet. Every speed figure above comes from code reading or a reviewer's number, so the real gain of fixes 6, 7, 8 and 23 is unproven.
+
+## 5. Left out, and why
+
+**Already tested and rejected in the repo's own notes**
+- **Recycling `AccessibilityNodeInfo` hit lists (SubQ A1, GLM M19, Hy4 and DeepSeek "not sure").**
+  - Recorded as settled and rejected in `research/DE1_APK_REVIEW_2026-12-02.md` (C6), `DS1_REVIEW_G_2026-12-11.md` (F7) and `DS1_VERDICT_2026-12-11.md` (L-01/L-07).
+  - On API 29, `recycle()` only returns the object to a 50-slot pool. The gain is unmeasurable, and the risk is use-after-recycle on the lock and PIN paths.
+- **Sysfs read per PIN key in `pinStatsClick` (Ember K16, GLM L3, SubQ A8).** Settled in `DS1_REVIEW_G` (N2): tens of microseconds, and moving it makes the lag figures worse.
+- **Timeouts for `recentsDump()`, `lookupUid` and the `am force-stop` fallback (Ember K2b, GLM H3).** `DS1_VERDICT_2026-12-11.md` (L-04) records that `dumpsys` ends itself after its own 10-second default timeout, with no real trigger for a permanent hang. I kept only the new point, fix 5.
+- **R8, resource shrinking, `trim` and `loc` as defaults (Spark, DeepSeek, Ember).** Measured in `research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md`: no start-up or CPU gain.
+
+**Claims that are wrong or have no effect**
+- **"The baseline profile is dead weight" (Spark M13).** `androidx.profileinstaller` is already in the APK through `core` and `lifecycle-runtime`. `research/CG1B_PROCESS_PERF_2026-11-17.md` section 5.3 and `research/DA1_PERF_PROBE_2026-11-27.md` line 64 record that it works on API 29.
+- **`LauncherProvider.update` needs the profile-database guard (Ember K8).**
+  - `idFitsHelper` looks only at the `_ID` in the values, and updates almost never carry one.
+  - The two databases use disjoint id ranges, so a stray update matches zero rows. The guard would change nothing.
+- **Enter-tap query storm (Gemini H8, GLM H2).**
+  - `mayHaveWork` (`ReturnReset.java:701`) returns at `clearNotifications(c)`, which defaults to true (line 71), so the usage query in `recentsNeededCheap` is not reached in the shipped configuration.
+  - The remaining main-thread merge at line 248 is a real but unmeasured cost. Skipping it would change which marks are stored and the log line at line 252. It was left out, apart from the part moved by fix 6.
+- **"TileProfile writes on every lock" (Gemini M6.1) as stated.** Only at the Quickstep-to-custom transition, and fix 15 covers exactly that.
+- **`BackToCustomActivity.getIntent()` NPE (Spark M5).** It is already inside `try/catch`, and `getIntent()` is not null for a started activity.
+- **`<queries>` (Spark M2) and explicit `exported="true"` (Ember K15, Spark M1).** At target SDK 28 on API 29 these change nothing at runtime.
+- **Spark's H1-H6 and M4-M13.** Most are generic or contradicted by the code.
+  - The `onTrimMemory` gate is deliberate: the patch window draws from those bitmaps (`TjAccessibilityService.java:3989-4003`).
+  - The `commit()` calls in `Mode.set` and `CrashGuard` are durability choices (Claude L3).
+
+**Changes timing or behaviour, or cannot be proven without the tablet**
+- **`pollPress` deadline-first (Ember K4, SubQ A3/A4).**
+  - One extra look runs only when the deadline falls inside the 20 ms gap, so the saving is almost zero.
+  - It also changes the outcome at the deadline on the emulator-tuned reset path.
+- **Handler purge in `onUnbind` and `onDestroy` (Ember K3).** I could not rule out that the teardown calls post work the purge would cancel, such as view removal. It is a lock-safety area.
+- **Hardening `RouterActivity`'s `tj_prearm` (Claude L1, Gemini H3, Ember K6, SubQ B2).**
+  - All four senders (`ProfileSession.java:143,155`, `ReturnReset.java:287`, `TjAccessibilityService.java:2032-2034`) must change together, and the lock-screen pre-arm cannot be tested here.
+  - `getCallingUid()` does not identify the caller of an activity start. Claude and Ember both judged the risk low on a single-user sideloaded tablet.
+- **Permission or exported changes on `BackToCustomActivity`, `SetupActivity`, `SettingsAlias` and the receivers (DeepSeek, SubQ B1, GLM L31, Ember K15, Spark M1/M3).** The stock launcher must start the icon from another process, and `adb am start` behaviour could not be tested here.
+- **Public signing key (Ember, GLM L32).** The owner's recorded decision of 2026-11-02 (`signing/README.md`). Rotating it forces an uninstall, so no change.
+- **Lock-patch and curtain timing items.**
+  - `PatchShot.currentSig` caching (SubQ A6, DeepSeek).
+  - `updateLockNumber`/`keyguardLockedFast` (SubQ A2).
+  - `buildPatchMasks` caching.
+  - The `ALPHA_8` mask (Spark H2).
+  - `paintPatch` caching (Spark H3).
+  - The curtain-cache drop and generation token on teardown (DeepSeek L2).
+  - The wake-time `waitForProfile` poll.
+  - Each needs the lock gate sections and could show a wrong patch edge or delay a cover.
+- **`cleanAtLock` and `pocketCleanAtLock` planning off the main thread (Gemini M10, GLM M12).** The keyboard guard has to be read before `Mode.set(CUSTOM)` switches the IME. Only `runInvisible` is safe, which is fix 6.
+- **Wall-clock-rollback guards (Gemini M8, M15.3, M17, M26.2, L8).** Rare on this tablet and each needs its own test.
+- **`ShellHelper.reachable()` caching or a shorter join (Ember K5, GLM L24, SubQ A9, Iceman).**
+  - `SetupActivity` and the lock path expect a fresh answer right after the helper is started.
+  - `ReturnReset.invisibleReady` already caches for 4 seconds, and `DR1WiringTest` pins the single call in the Setup page.
+  - Fix 8 removes the worst main-thread use in Launcher control.
+- **Async or "nothing to do" behaviour changes:** `START_NOT_STICKY` for the keep-alive service (Spark L12) and the 30 s to 120 s VPN poll (Spark M11) both change behaviour.
+- **Draft text lost on Control rebuild (GLM M4).** A design choice of the rebuild, not a fix.
+- **`AnimationSpeedup` stale 10-second failsafe (Gemini M25).** Real in principle, since the failsafe is never cancelled. It only matters when two resets start within 10 seconds, and the effect is cosmetic.
+
+**Real but negligible, not worth a change**
+- **Small caching and allocation items.**
+  - `DexoptWatch` double `versionCode` and its 50 ms watchdog poll (Hy4 F1, Gemini M30).
+  - `HiddenApps.autoAllowIfDue` set copies (Gemini L2, Hy4 F2, GLM M5). The `getPackageInfo` Binder call remains anyway.
+  - The collator built per search keystroke (Ember K9).
+  - `RecentsFilter` double `toString` (SubQ A7).
+  - The `cachedCard` parse (SubQ A4b).
+  - `bouncerShownScan` ID concatenation (DeepSeek L3).
+  - The keep-alive channel re-creation (GLM L5, SubQ A14).
+  - The touch hook on `ACTION_MOVE` (Hy4 F3).
+  - The `QuickstepUsage` list shift (Gemini L9, GLM L13).
+  - The `ShadeStopRules` regex (Gemini L9).
+- **Rarely or never-used code.** `MotionDetector` allocations (default-off methods, Gemini M22, GLM L15), the `ScrimFit` and `PatchCalibrator` loops (a few runs a day on a worker, Gemini L7), and the `EntranceWatcher` partial start (Gemini L8, SubQ A11).
+- **Wallpaper offset loop and `WallpaperOffsetInterpolator` (Ember K7).** Upstream AOSP behaviour (Claude L7). Pacing it could change wallpaper scrolling.
+- **`WallpaperPickerActivity` / `WallpaperCropActivity` (Gemini H12, M31).**
+  - Upstream AOSP code that runs in its own `:wallpaper_picker` process, so a crash there cannot take the launcher down.
+  - I could not compare the `onSaveInstanceState` and `onRestoreInstanceState` overrides with the pinned AOSP source.
+- **`IconCacheUpdateHandler` null component (Ember K13).** Upstream code, and the database is written only by the launcher.
+
+---- SECOND LOOK (Gemini, a different AI model, who saw only the report and not the code) ----
+It marked each proposed change KEEP, RISKY or DROP. Treat every RISKY and DROP as a warning: check that change in the code yourself, and build it only if you are reasonably confident it improves the app, breaks nothing and slows nothing. KEEP is not permission: Gemini could not see the code, so your own check of each change still decides. Anything Gemini lists under "Missed risks" is a thing to look at before you build, not a task.
+
+1. Three-Home exit: KEEP. Fixes a broken escape hatch with no speed cost.
+2. Oldest app mislabeled: RISKY. Cannot tell from the report what the tablet really prints; check a real tablet output for heading and order.
+3. Quickstep Wi-Fi/BT tiles: KEEP. Fixes a wrong default so saved boxes match the screen.
+4. Stale dismissed PIN pad: RISKY. Real lock bug; cannot tell from the report if anything checks dismissal time alone or uses it on retries; check unlock code and lock tests.
+5. Failed task-list read: KEEP. Stops blank command failures from looking empty and skipping cleanup.
+6. Background return planning: RISKY. Runs lookups after home opens; cannot tell from the report what they read or if background use is safe; check both in code.
+7. Double toggle redraw: KEEP. Removes duplicate redraws already done automatically, halving toggle lag.
+8. Hidden advanced-section work: KEEP. Skips slow checks while closed, speeding up redraws safely.
+9. Hidden-apps resume check: RISKY. Returning at the start of resume before Android's required step crashes the app; check Android's step runs first.
+10. Helper port squatter: RISKY. Custom letter-by-letter reading risks line-ending or cutoff bugs; cannot tell from the report what every command returns; check replies and buffered reading.
+11. App-origin overwrites: RISKY. Cannot tell from the report how long an existing lock lasts or if other code edits unlocked; check both so the screen cannot stall.
+12. Stale session snapshot: RISKY. Locks background save without locking finish; cannot tell from the report if finish runs on the main screen; check locking and screen delay.
+13. Recents sweep double-run: KEEP. Clears taken jobs and resets busy on failure, avoiding duplicate runs and lockups.
+14. Helper connection errors: RISKY. Retrying every 100 ms until closed can loop forever and drain battery; check shutdown for both connection types and cap retries.
+15. Unchanged Quickstep tiles: KEEP. Reuses the nearby check to skip needless storage writes.
+16. Unchanged battery level: KEEP. Skips saving identical readings, cutting storage writes safely.
+17. Batched Restore everything: KEEP. Replaces 17 storage writes with one, closing a half-reset gap cleanly.
+18. Double lock-state check: RISKY. Cannot tell from the report if the second check is skipped on some presses; check moving it up adds no extra checks.
+19. Curtain image cleanup: KEEP. Frees a 2.3 MB image right away when not kept in memory, matching the failure path.
+20. Vanishing setup results: KEEP. Preserves status text across redraws so results stay visible.
+21. Back-to-custom tile: KEEP. Makes the tile obey its own switch instead of the icon switch.
+22. Missing Settings group: KEEP. Adds the missing 11th group to Open/Close all.
+23. ProcessLife on lock: DROP. Unproven few-millisecond gain once a minute, yet runs background work every lock without checked data safety.
+
+**Missed risks**
+- A panicked fourth Home tap after #1 could snap back to custom mode unless the double-tap timer resets too.
+- #5 only catches blank failures; printed error text still looks like an empty list and skips cleanup.
+- #14's 100 ms retry loop wakes the tablet ten times a second and drains battery if a socket breaks.
+- Lock-safety tests cover only #1 and #4, skipping #17–#19 despite lock keys, screen covers, and crash recovery.
+
+**Build first**
+1. #22: Add Settings to Open/Close all.
+2. #15: Skip unchanged Quickstep tile saves.
+3. #16: Skip unchanged battery saves.
+4. #3: Keep Wi-Fi and Bluetooth in Quickstep defaults.
+5. #21: Match Back-to-custom tile to its own switch.
+```
