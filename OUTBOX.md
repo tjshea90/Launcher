@@ -1861,3 +1861,43 @@
 >
 > The auto-resume reminder I set up for this job has been removed.
 <!-- sha:237dada736c7 -->
+
+## 2026-12-13T22:09:26Z
+> I've made the fixes and built v0.9.34 locally. It isn't released yet. The two emulator gate runs on `claude/hs2-no-handshake-reset` were still in progress when I last checked, and I haven't started the signed release build. I'll dispatch `android.yml` once both runs are green.
+>
+> - **Started from:** branch `claude/hs2-no-handshake-reset`, commit `69232db` (release v0.9.33).
+> - **Now on:** the same branch at `5d98deac`, reached by fast-forward from my work branch `claude/launcher-ai-audit-fixes-7p48ga`. `main` was mirrored to the same commit. I deleted no branch or tag.
+> - **Version:** v0.9.34 (versionCode 73) in the code. No tag or Release exists yet.
+> - **Checks so far:** all 1417 unit tests pass (0 failures), lint is clean and the handoff test passes (57/0). I ran the first two checks through `ship.sh`, and I ran the unit suite and the handoff test myself. The two emulator runs are #933 (`n,o,ac,ul2,td`) and #934 (`base,e1,x1,rb,last`).
+> - **Setup check:** the access check worked. The remote is GitHub and the dry-run push of `HEAD` to `claude/aihub-access-check` was accepted. Nothing was pushed.
+>
+> **Fixes kept** (item numbers are the report's):
+> 1. **Item 1:** the triple-Home exit no longer cancels itself. A flag in `RouterActivity` stops the double-Home and lock-gap rules from undoing it on the same press. This is the open task HS1d in `TASKS.md`.
+> 2. **Item 2:** `parseTasks` stops at "Visible recent tasks" once a task block has been read.
+> 3. **Item 3:** the Quickstep tile boxes in Launcher control now use their own default (Wi-Fi, Bluetooth, rotation), so Wi-Fi and Bluetooth are no longer dropped.
+> 4. **Item 4:** a stale dismissed PIN pad is cleared on screen-off and when a real Enter is processed. The lost-Enter rescue is unchanged.
+> 5. **Item 5:** the helper answers `ERR` when `dumpsys` returns empty, instead of an empty task list.
+> 6. **Item 7:** the 14 extra page rebuilds inside toggles are gone.
+> 7. **Item 8:** a closed "Advanced" group skips the helper probe, the lock-log read and `describeTarget()`.
+> 8. **Item 9:** `HiddenAppsActivity.onResume` finishes in custom mode.
+> 9. **Item 13:** `RecentsSweep` clears a request once it has run it, and resets `BUSY` if the thread fails to start.
+> 10. **Items 15 and 16:** the Quickstep tile list and the battery level are written only when they change.
+> 11. **Item 17:** "Restore everything" now makes one commit instead of 17. `Features.resetAllOff` is new, and the side effects run in the same order.
+> 12. **Item 18:** `keyguardLocked()` is read once per Back/volume key.
+> 13. **Item 19:** the curtain bitmap is recycled when it isn't kept.
+> 14. **Item 20:** the Setup page keeps its job log across redraws.
+> 15. **Item 21:** the "Back to custom" tile now follows its own switch.
+> 16. **Item 22:** the Settings look-alike group is included in Open/Close all.
+>
+> For each change I read the code and checked what it touches. None adds start-up, scroll or always-running work, and the net effect on speed and memory is zero or better. New tests: `HubAuditWiringTest`, a `ShellProtocol` test, and two `UnlockMethods` tests.
+>
+> **Skipped:**
+> - **Item 6** (return planning on a worker thread): the keyboard-guard ordering around `cleanAtLock` can't be proven here.
+> - **Items 11 and 12:** new locks in lock-path code I can't test here.
+> - **Item 10** (bounded line reads in `ShellHelper`): new reader code on the helper link with no tablet to test the line endings.
+> - **Item 14:** the retry loop could run forever, and this runs in the helper.
+> - **Item 23** (`ProcessLife` off the lock thread): a gain of a few milliseconds that I couldn't prove.
+> - **Also left out:** everything in the report's "Left out, and why" section, plus the items under "Claims I could not confirm" and Gemini's missed risks.
+>
+> The default branch `main` equals the pushed tip `5d98deac` (the ship.sh version bump), but holds no release until the build runs.
+<!-- sha:2cfe140d8e33 -->
