@@ -140,11 +140,13 @@ public final class ReturnReset {
      */
     private static void runInvisible(final Context app, final boolean clean, final boolean pocket, final String tidyVia) {
         final long t0 = android.os.SystemClock.uptimeMillis();
-        final java.util.List<String> pkgs = invisibleTargets(app);
-        final boolean first = !AppOrigin.tracked(app);
-        final String target = clean ? null : targetPackage(app);
-        final TaskOrigin.Guard guard = guard(app);
         new Thread(new Runnable() { @Override public void run() {
+            // review 0.9.35: the planning (usage-log query, Settings read, first-run launcher query) runs here, not on the main thread before the home is settled; every value is used only below.
+            // The usage window is bounded by Mode.qsEndAt (stored before this call) and the target is skipped by name, so the result is the same a few ms later.
+            final java.util.List<String> pkgs = invisibleTargets(app);
+            final boolean first = !AppOrigin.tracked(app);
+            final String target = clean ? null : targetPackage(app);
+            final TaskOrigin.Guard guard = guard(app);
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
             TaskOrigin.Outcome oc = TaskOrigin.finish(app, pkgs, target, guard, clean);   // AA3: ground truth from the helper's task list when a start-of-session snapshot exists
             final TidyPlan td = tidyVia != null ? tidyStop(app, oc.stop, guard) : null;   // DB1: what is TRUE now (cards, notifications, processes), not only where an app was opened

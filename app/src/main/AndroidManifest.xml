@@ -275,7 +275,7 @@
             android:exported="true"
             android:noHistory="true"
             android:icon="@android:drawable/ic_menu_revert"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:theme="@android:style/Theme.NoDisplay"
             android:label="Back to custom">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
