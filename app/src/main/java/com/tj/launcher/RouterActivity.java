@@ -43,6 +43,8 @@ public class RouterActivity extends Activity {
         overridePendingTransition(0, 0);
     }
 
+    private ProfileSession.Return doubleHome;   // set by route() for a double Home press; startOurs finishes it after the custom home start
+
     private void route(Intent in) {
         ProfileSession.checkBoot(this);   // N7: a restart ends a Quickstep session
         DemoModeProfile.cleanupOnce(this);   // AB1: the retired retail-demo option never stays switched on (one settings read, once)
@@ -69,8 +71,7 @@ public class RouterActivity extends Activity {
             android.widget.Toast.makeText(getApplicationContext(), "Accessibility helper is off: switched to Quickstep", android.widget.Toast.LENGTH_LONG).show();
         }
         if (!prearm && !failsafed && !Mode.isCustom(this) && HomeDoublePress.isDouble(last, now)) {
-            CrashGuard.clearTripped(this);
-            Mode.set(this, Mode.CUSTOM);
+            doubleHome = ProfileSession.beginReturn(this, "home2", PocketRules.VIA_HOME2);   // Tj 2026-12-14: the same steps as the tile (tidy, pocket, prime), not a copy
             returnedByDoubleHome = true;
         }
         // AC1 safety net: a Home press in a Quickstep session that outlived a lock (the helper was away at the unlock, so nobody ended it): the plain-PIN rule applies now.
@@ -110,7 +111,7 @@ public class RouterActivity extends Activity {
                 startActivity(e);
             }
             // Tj: coming back by double Home also closes apps, clears notifications, turns Wi-Fi/Bluetooth off and opens Solitaire (ReturnReset).
-            if (returnedByDoubleHome) ReturnReset.run(this);
+            if (returnedByDoubleHome) { if (doubleHome != null) ProfileSession.finishReturn(this, doubleHome, PocketRules.VIA_HOME2); else ReturnReset.run(this); }
             // O3: the lock-screen pre-arm needs the target app (Solitaire) started AFTER the custom home, from this same activity, so the order cannot flip (starting both from the helper raced: the home won).
             if (prearm && ProfileSession.prearm(this)) ReturnReset.startTargetBehindLock(this);
             return true;

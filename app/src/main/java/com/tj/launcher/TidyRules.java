@@ -28,11 +28,11 @@ public final class TidyRules {
     public static boolean defaultOn(boolean debuggable) { return !debuggable; }
 
     /**
-     * Does this return tidy? Only the tile and the drawer icon (Tj named exactly these two); the double Home press, the key / flurry / shake methods and a plain PIN unlock are not tidy returns.
+     * Does this return tidy? The tile, the drawer icon and (Tj 2026-12-14) the double Home press; the key / flurry / shake methods and a plain PIN unlock are not tidy returns.
      * Independent of the Pocket switch: that one adds the phone / Wi-Fi / preload steps, this one is about closing what is not needed.
      */
     public static boolean active(boolean switchOn, String via) {
-        return switchOn && (PocketRules.VIA_TILE.equals(via) || PocketRules.VIA_ICON.equals(via));
+        return switchOn && (PocketRules.VIA_TILE.equals(via) || PocketRules.VIA_ICON.equals(via) || PocketRules.VIA_HOME2.equals(via));
     }
 
     /** What the device is asked per package (the glue backs it with PackageManager and Settings); a fake in the tests. */

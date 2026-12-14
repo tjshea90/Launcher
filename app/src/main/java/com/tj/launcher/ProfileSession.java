@@ -133,17 +133,37 @@ public final class ProfileSession {
      */
     public static void returnToCustom(Context c, String why, String pocketVia) {
         Context app = c.getApplicationContext();
-        if (Mode.isCustom(app)) return;
+        Return r = beginReturn(app, why, pocketVia);
+        if (r == null) return;
+        app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
+                .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        finishReturn(app, r, pocketVia);
+    }
+
+    /** What {@link #beginReturn} decided; {@link #finishReturn} runs it. */
+    public static final class Return { final boolean pocket; final String tidyVia; Return(boolean pocket, String tidyVia) { this.pocket = pocket; this.tidyVia = tidyVia; } }
+
+    /**
+     * Step 1 of a return (the tile's path, also used by the double Home press, Tj 2026-12-14: "double Home must do the pocket and tidy exactly like the tile"): the pocket / tidy decisions, the crash
+     * trip cleared, the mode switched (a commit) and the display text written. Null when the mode is already custom. The caller then starts the custom home and calls {@link #finishReturn}.
+     */
+    public static Return beginReturn(Context c, String why, String pocketVia) {
+        Context app = c.getApplicationContext();
+        if (Mode.isCustom(app)) return null;
         final boolean pocket = PocketRules.active(PocketReturn.on(app), pocketVia);
         final String tidyVia = TidyRules.active(ReturnReset.tidyReturn(app), pocketVia) ? pocketVia : null;   // DB1: the tile / the icon tidy up whatever the Pocket switch says
         CrashGuard.clearTripped(app);
         Mode.set(app, Mode.CUSTOM);
         Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));   // DT1 F3 / H1: display text only (Launcher control, report): no fsync right before the HOME start; Mode.set above stays a commit
-        app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
-                .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        return new Return(pocket, tidyVia);
+    }
+
+    /** Step 2 of a return, after the custom home start went through: the power-menu prime, the pocket phone steps and the reset itself. */
+    public static void finishReturn(Context c, Return r, String pocketVia) {
+        Context app = c.getApplicationContext();
         if (pocketVia != null) { try { TjAccessibilityService prime = TjAccessibilityService.get(); if (prime != null) prime.primePowerMenu(pocketVia); } catch (Throwable t) { android.util.Log.e("TjPrime", "power menu prime request failed", t); } }   // CS2: the tile / the icon also prepare the stock power menu and the patch for the first side-key press (its own switch; quiet conditions only)
-        if (pocket) PocketReturn.begin(app, pocketVia);   // CH1: after the mode switch and the home start went through (review): the phone steps run beside the clean-up, nothing waits on the phone
-        ReturnReset.run(app, pocket, tidyVia);
+        if (r.pocket) PocketReturn.begin(app, pocketVia);   // CH1: after the mode switch and the home start went through (review): the phone steps run beside the clean-up, nothing waits on the phone
+        ReturnReset.run(app, r.pocket, r.tidyVia);
     }
 
     /** Custom -> Quickstep (the master failsafe). Not a Home press: the router must not read it as a double-Home. */

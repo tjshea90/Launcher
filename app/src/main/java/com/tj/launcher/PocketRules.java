@@ -22,15 +22,15 @@ public final class PocketRules {
     public static final String KEY = "pocket_return";
     public static boolean defaultOn() { return false; }
 
-    /** How the return was asked for. Only these two count (Tj: "either the quick settings tile or the app drawer button"). */
-    public static final String VIA_TILE = "tile", VIA_ICON = "icon";
+    /** How the return was asked for. These three count (the double Home press since Tj 2026-12-14: it does exactly what the tile does) (Tj: "either the quick settings tile or the app drawer button"). */
+    public static final String VIA_TILE = "tile", VIA_ICON = "icon", VIA_HOME2 = "home2";
 
     /**
-     * Pure: does the extra pocket work run for this return? Only with the switch ON and only for the tile / the icon. The double Home press, the volume / back /
+     * Pure: does the extra pocket work run for this return? Only with the switch ON and only for the tile / the icon. The volume / back /
      * flurry / shake / knock methods and a plain PIN unlock are NOT pocket returns (Tj: "the double press on the home button ... should remain as is").
      */
     public static boolean active(boolean switchOn, String via) {
-        return switchOn && (VIA_TILE.equals(via) || VIA_ICON.equals(via));
+        return switchOn && (VIA_TILE.equals(via) || VIA_ICON.equals(via) || VIA_HOME2.equals(via));
     }
 
     // ------------------------------------------------------------------------------------------------ lock preparation (step 10)
