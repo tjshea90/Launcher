@@ -11,7 +11,7 @@ import org.junit.Test;
 
 /**
  * HS5 (v0.9.36): Solitaire mode. The pure rules are tested for real; the Android-only wiring (the return's ending, the clean-up guard, the unlock, the boot start, the patch flavour) is pinned in the
- * source, because the behaviour itself can only be judged on the tablet (no CI emulator section is written for it: the CI image has no Solitaire app).
+ * source. HS7 (v0.9.38): the emulator section sp now plays it with Calendar standing in for Solitaire (menu over the app, Home, Recents, both patches on).
  */
 public class SolitaireModeTest {
     private static String read(String rel) throws Exception {
@@ -171,6 +171,13 @@ public class SolitaireModeTest {
         assertTrue("the lock calibration never runs for it", s.contains("if (!patchLockMode || patchHomeMode || patchAppMode || patchView == null || calBusy || lockBmp == null) return;"));
         assertTrue("a keyguard-class event while unlocked does not hide it", s.contains("if ((patchHomeMode || patchAppMode) && !keyguardLockedFast()) return;"));
         assertTrue("the screenshot is routed to the Solitaire calibration", s.contains("if (solCalRunning) { try { solShotObserved(); }"));
+        assertTrue("HS7 root cause: our own overlay windows never become 'the app in front'", s.contains("if (pk.equals(getPackageName()) && !ownActivity(e.getClassName().toString())) return;"));
+        assertTrue("HS7: the window list puts a wrong 'in front' right", s.contains("f.targetInFront = tgt != null && (tgt.equals(fgPkg) || healFront(tgt));"));
+        int cw = s.indexOf("private boolean cardWanted()");
+        assertTrue(cw > 0);
+        assertTrue("HS7: never the redrawn card while Solitaire is in front (the FIRST test of cardWanted)", s.indexOf("if (patchAppMode || solitaireFront()) return false;", cw) - cw < 400);
+        assertTrue("HS7: the patch goes in the same event that says Solitaire left", s.contains("handler.removeCallbacks(layerRefresh); refreshLayers(); }"));
+        assertTrue("HS7 (Tj 07:37Z): home and Solitaire patches switch in place, without a new window", s.contains("private boolean swapFlavour(Rect want, boolean toApp)"));
         int a = s.indexOf("private Rect appPatchTarget()");
         assertTrue(a > 0);
         assertTrue("the switch is the first test (zero cost while OFF)", s.indexOf("if (!SolitaireMode.on(this)) return null;", a) - a < 200);

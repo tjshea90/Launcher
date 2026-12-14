@@ -6997,7 +6997,7 @@ adb logcat -c
 spcal
 SP_T1="$(hpwait 'SOLPATCH calibration end' 45)"
 sleep 3
-hplog | grep -E "SOLPATCH|PATCH window|PATCH removed" > "$OUT/sp-b-log.txt"
+hplog | grep -E "SOLPATCH|PATCH window|PATCH removed|FG " > "$OUT/sp-b-log.txt"
 info "SP B: calibration ended after $SP_T1 s; in front: $(resumed | cut -c1-110); patch windows: $(spwin); status: $(spstatus); log: $(cut -c25-140 "$OUT/sp-b-log.txt" | tr '\n' '|' | cut -c1-700)"
 check "SP1: the Solitaire calibration ended OK (one screenshot of the stand-in kept)" grep -q "SOLPATCH calibration end: ok=true" "$OUT/sp-b-log.txt"
 check "SP1: ... and the stand-in is still in front" bash -c "resumed(){ adb shell dumpsys activity activities | grep -E 'mResumedActivity|ResumedActivity' | head -1; }; resumed | grep -qi calendar"
@@ -7036,6 +7036,26 @@ info "SP D3: 1 s after Recents with the menu open: patch windows $SP_WM; CARD li
 check "SP5: Recents with the menu open: the Solitaire patch window is gone 1 s later" bash -c "[ '${SP_WM:-1}' = 0 ]"
 check "SP5: ... and no redrawn card on that menu either" bash -c "[ \"\$(grep 'CARD area' $OUT/sp-d3-full.txt | grep -vc 'stock=true')\" = 0 ]"
 adb shell input keyevent KEYCODE_HOME; sleep 2
+# ---------------- phase E (Tj 07:37Z): the HOME wallpaper patch ON too: both patches are kept, the one for the screen in front is used, never the card
+hpkey home_patch true; setmode custom; rebind; home; sleep 2
+adb logcat -c
+hpopen; hpclose
+spcal; sleep 3
+adb logcat -c
+hpopen
+SP_EO="$(spwin)"; shot 174-sp-both-open
+hpclose
+hplog > "$OUT/sp-e-app.txt"
+adb shell input keyevent KEYCODE_HOME; sleep 1
+SP_EH="$(spwin)"
+hpopen; hpclose
+hplog > "$OUT/sp-e-full.txt"
+info "SP E: home patch on: menu over the stand-in: patch windows $SP_EO; 1 s after Home: $SP_EH; status: $(spstatus); CARD lines without stock=true: $(spcards $OUT/sp-e-full.txt); log: $(grep -E 'SOLPATCH|CARD area|FG |HOMEPATCH' $OUT/sp-e-full.txt | cut -c25-150 | tail -n 12 | tr '\n' '|' | cut -c1-1200)"
+info "SP E app: $(grep -E 'SOLPATCH|CARD area|FG |PATCH fast' $OUT/sp-e-app.txt | cut -c25-150 | tail -n 10 | tr '\n' '|' | cut -c1-1000)"
+check "SP6: both patches on: the menu over the stand-in used the Solitaire patch (a patch window, 'stock=true')" bash -c "[ '${SP_EO:-0}' -ge 1 ] && grep -q 'stock=true' $OUT/sp-e-app.txt"
+check "SP6: both patches on: the redrawn Power off / Restart card was never built over the stand-in" bash -c "[ \"\$(grep 'CARD area' $OUT/sp-e-app.txt | grep -vc 'stock=true')\" = 0 ]"
+check "SP7: both patches on: at most one patch window after going Home (no second window, the flavour is switched in place)" bash -c "[ '${SP_EH:-9}' -le 1 ]"
+hpkey home_patch false
 hpkey solitaire_mode false
 setmode custom; rebind; home
 fi # section sp
