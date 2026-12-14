@@ -1927,3 +1927,27 @@
 >
 > Please check on the tablet that three quick Home presses with the accessibility helper off now stay in Quickstep.
 <!-- sha:3dcf94d852fe -->
+
+## 2026-12-14T00:18:16Z
+> Run #937 (`n,ul2,td,last`) is in progress on `aec32a66`. I'll start the signed release build (`android.yml`, `full_build=true`) once it comes back green.
+>
+> So far:
+> - **Branch and commit:** I started from `claude/hs2-no-handshake-reset` at `be3115f`. The work is now on that branch at `aec32a66`, pushed as a fast-forward.
+> - **Local checks:** the unit tests, lint (0 NewApi errors) and the handoff test all passed.
+> - **Nothing released yet:** `v0.9.35` (code 74) is not tagged and not recorded in `BUILDLOG.md`.
+>
+> **Kept** (about zero cost in speed and memory):
+> - **Fix 3:** `RouterActivity` now starts Launcher3 without a window animation on a return (tile, icon, lock pre-arm). An ordinary Home press keeps its animation.
+> - **Fix 4:** `BackToCustomActivity` now uses `Theme.NoDisplay`, which saves one window per tile or icon return. It already always calls `finish()` in `onCreate`, and the manifest has `noHistory`. I could not test the real tile tap here.
+> - **Fix 5:** `ReturnReset.runInvisible` now does its planning on its worker thread instead of the main thread. A failed plan is now logged and the clean-up skipped, because an uncaught throw on that thread would kill the process.
+>
+> **Skipped:**
+> - **Fixes 1 and 2 (double Home does what the tile does):** this reverses an earlier owner decision, "double Home as is". It would also turn on tidy and pocket on double Home, which needs Tj's word.
+> - **Fixes 6 and 7 (Solitaire ending, switch, patch and capture):** this is a large new feature with open decisions for Tj, and I could not verify it without the tablet.
+> - **Everything in the report's "Left out" list.**
+>
+> **Open points:**
+> - **Reduced emulator run:** I ran only `n,ul2,td,last` because the full tiered gate was about 90 runner minutes.
+> - **Maven rate limit:** the first local Gradle attempts hit Maven 429 and passed on retry.
+> - **Default branch:** `main` is mirrored by the push script, so check that it equals the tip once the release is recorded.
+<!-- sha:6049a177127a -->
