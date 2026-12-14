@@ -1959,3 +1959,7 @@
 ## 2026-12-14T00:44:38Z
 > Waiting on the three `td` runs. I'll read the results when they finish.
 <!-- sha:671d16ac80b3 -->
+
+## 2026-12-14T00:51:39Z
+> Two more `td` runs on the current head are in flight. They tell me whether TD5 is a flake or a regression, and I'm waiting on them.
+<!-- sha:3ca40c015d5d -->
