@@ -1,13 +1,13 @@
-# CHECKPOINT 1945 — read me first, then TASKS.md
+# CHECKPOINT 1946 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T07:07:49Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/solitaire-patch-fix` · **builds on:** `82e4f16` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T07:34:31Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-patch-fix` · **builds on:** `361b850` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.37 RELEASED (HS6: Solitaire patch uses its screenshot); android.yml run 49231924910 green, Release published, BUILDLOG recorded
+HS7 written into TASKS (Tj: v0.9.37 still shows the card over Solitaire)
 
 ## Do this next
-nothing Claude-owned: Tj tests HS6c on the tablet (research/HS5_SOLITAIRE_MODE_2026-12-14.md, HS6 Tablet check)
+emulator section sp to reproduce; never-card in Solitaire mode; language-free detection; instant removal
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -17,6 +17,7 @@ nothing Claude-owned: Tj tests HS6c on the tablet (research/HS5_SOLITAIRE_MODE_2
 
 ## Last ten checkpoints
 ```
+  361b850 ckpt 1945: v0.9.37 RELEASED (HS6: Solitaire patch uses its screenshot); android.yml run 
   48a0b50 ckpt 1944: an rerun 49231137280 green (17 PASS 0 FAIL); dispatched the publishing androi
   264e182 ckpt 1943: HS6b gate: android.yml 49228468925 green (unit+lint+signed build, unpublished
   f47c776 ckpt 1942: HS6b: dispatched android.yml #82 run 49228468925 (full_build, publish_release
@@ -26,5 +27,4 @@ nothing Claude-owned: Tj tests HS6c on the tablet (research/HS5_SOLITAIRE_MODE_2
   b4d915d ckpt 1938: gated v0.9.36 (code 75) and pushed it: the handoff self-test, the full unit s
   502d7b5 ckpt 1937: merged yckvme (HS5 v0.9.36 code 75) + code-review fixes in Solitaire calibrat
   01cd688 ckpt 1936: emulator core run 49201861353 green (101 PASS 0 FAIL, base,n,o,ac,e1,x1,rb,la
-  00c5f9b ckpt 1935: android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-s
 ```
