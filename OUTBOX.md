@@ -2219,3 +2219,16 @@
 >
 > **Still waiting on you:** HS8e is a tablet test. Open Recents in Quickstep with Solitaire open and check its card closes. Then check that a PIN unlock and a return still end on Solitaire. I could not run this on a real tablet.
 <!-- sha:e714e5a47873 -->
+
+## 2026-12-14T21:42:00Z
+> v0.9.39 is released, and all three CI runs passed. The two emulator runs had no failures: 122 and 101 passes. The only extra lines were the known emulator native-crash notes. The release build and its lint also passed on CI.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.39
+>
+> - **Started from:** `claude/solitaire-patch-fix` at `9ad0596` (v0.9.38).
+> - **Finished on:** `claude/solitaire-patch-fix` at `e5057a90`, which includes the BUILDLOG line. `main` is at the same commit. The work branch `claude/launcher-audit-fixes-ok2ihd` was fast-forwarded in and I did not delete it.
+> - **Released:** v0.9.39 (code 78), tagged by CI. No tag or release branch was moved or deleted.
+> - **Skipped:** the items under "Left out" in my previous message. Reasons: no helper, no tablet timing, unverified or risky edits, or your decision.
+>
+> HS8e is still open and is yours: on the tablet, open Recents in Quickstep with Solitaire open and check its card closes. Then check that a PIN unlock and a return still end on Solitaire. A handshake alone does not close Solitaire without the helper. It goes the next time Recents opens.
+<!-- sha:bd69e7ecd685 -->
