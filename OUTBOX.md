@@ -2152,3 +2152,7 @@
 ## 2026-12-14T05:45:44Z
 > Three more `se` runs are going (2 on my branch, 1 on the v0.9.35 baseline). I'll read them when they finish and decide whether the `se` crash is a regression or an emulator flake.
 <!-- sha:21a488b17fde -->
+
+## 2026-12-14T05:51:45Z
+> Waiting on one more `se` run on my branch. If it passes, all 41 gate sections will have passed at least once on the final code, so I'll go to `ship.sh` and the signed release build.
+<!-- sha:8e72035f4e4c -->
