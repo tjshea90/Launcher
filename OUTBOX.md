@@ -2023,3 +2023,52 @@
 >
 > Please test double Home on the tablet, with tidy on and pocket off first. A double Home now force-stops apps and clears Recents, as the tile does.
 <!-- sha:189a038ecf75 -->
+
+## 2026-12-14T03:21:29Z
+> CLOUD-RESULT-BEGIN
+> I built Solitaire mode and the Solitaire Screenshot patch as v0.9.36 (code 75) and got a signed APK. Nothing is released or merged, and it has not run on the tablet yet.
+>
+> BRANCH
+> - Branch: claude/high-effort-task-yckvme, tip 01cd6880. The app code built is 553d491c.
+> - The branch starts from the v0.9.35 tag commit 26ab38b8. On top of that tag it only has doc commits (INBOX, OUTBOX, the v0.9.35 BUILDLOG line), then my work.
+> - origin/main is still 54b9a572, which is the same v0.9.35 code. Nothing was pushed to main.
+> - To keep main untouched I switched the repo's mirror-to-main off in this container only (skip-worktree on tools/MIRROR_MAIN). The committed file still says "on".
+>
+> WHY SOLITAIRE DID NOT SHOW UP (checked in the v0.9.35 code)
+> 1. v0.9.35 never built the Solitaire part: TASKS HS4b says "NOT BUILT".
+> 2. ReturnReset.autoOpenWanted is `!cleanStart && startup_open`. Clean start is ON by default in release, so neither the lock preparation nor boot/restart ever opened Solitaire.
+> 3. ReturnReset.run treats a return as "clean" when clean start, pocket or tidy is on. Tidy is ON by default for the tile and, since v0.9.35, double Home, so every return ended on the home screen.
+> 4. openApp itself went back to the home whenever clean start was ON.
+> 5. A plain PIN unlock in an already-custom session only removed the black cover.
+> 6. With clean start on, no clean-up step protected Solitaire from being closed.
+>
+> WHY THERE WAS NO SOLITAIRE PATCH
+> - patchTarget knew only the lock-screen and home-screen patches. Over any app the full replacement card was drawn.
+> - There was no stored Solitaire picture and no capture step.
+>
+> WHAT v0.9.36 DOES (new switch "Solitaire mode", default OFF)
+> - With the switch ON, these end with Solitaire full screen, opened without the window animation: the tile, double Home, a plain PIN unlock, boot and launcher restart.
+> - With the switch ON, the other return methods (volume keys, shake, the Launcher control return button) also end in Solitaire, because every return now ends through one function.
+> - The tidy, pocket and other clean-up still run, but no clean-up step closes Solitaire.
+> - Without the adb helper, Recents "Clear all" still closes Solitaire's task. Solitaire then starts cold at the end, behind the black cover, and the cover goes as soon as Solitaire is confirmed in front.
+> - The power-menu warm-up for the home is skipped, and the cover is plain black instead of the home picture.
+> - Patch: a third version of the accessibility patch, shown only while the power menu is open over Solitaire (it never sits over the live game).
+> - The patch picture is taken once: one screenshot flash, the Screenshot-button area is cut out and the screenshot is deleted from the gallery. At most 3 tries a day.
+> - If that area is not one plain colour (cards are there), the picture is refused and the full card hides the Screenshot button instead. It is tried again the next day.
+> - With the switch OFF, every changed path behaves as in v0.9.35.
+>
+> FIL
+> [... 2510 characters omitted ...]
+> press Home: Solitaire.
+> 6. The first time Solitaire is in front: one screenshot flash. The status line should read "SOLITAIRE PATCH CALIBRATED".
+> 7. Side key over Solitaire: the Screenshot entry is hidden, with no flicker or seam, and a tap on that spot closes the menu. If the status says "cards or moving content", send the numbers; the limit (UNIFORM_MAX_SD = 14) can be loosened.
+> 8. Switch OFF: everything as in v0.9.35.
+>
+> KNOWN COSTS (switch ON)
+> - Solitaire is started behind the lock at every wake, as the old auto-open did. After a handshake into Quickstep, a Solitaire card may show in Quickstep's Recents.
+> - Without the helper, Solitaire is a cold start after the Recents clear, so its speed depends on the tablet.
+>
+> LEFT
+> - The tablet test above, then the owner's decision. To release: ship.sh, android.yml with full_build=true (publish_release left on), then record-release.sh.
+> CLOUD-RESULT-END
+<!-- sha:51a382254407 -->
