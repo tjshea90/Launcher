@@ -2023,3 +2023,24 @@
 >
 > Please test double Home on the tablet, with tidy on and pocket off first. A double Home now force-stops apps and clears Recents, as the tile does.
 <!-- sha:189a038ecf75 -->
+
+## 2026-12-14T04:25:50Z
+> There's no build session running now. Its last build finished green, and it's now waiting on you.
+>
+> **The newest build session** was on branch `claude/high-effort-task-yckvme`. It last committed at 03:21 UTC, about 1 hour ago.
+> - **What it built:** v0.9.36 (versionCode 75), "HS5: Solitaire mode + patch flavour".
+> - **Build result:** `android.yml` run 49201816207 succeeded. It produced signed APKs as the workflow artifact `launcher-signed-apk-unpublished`. The artifact is kept for 14 days.
+> - **Not released:** it deliberately did not publish a GitHub Release or merge to `main`. It added a `publish_release` input to `android.yml` so it could keep a signed build as an artifact only.
+> - **Emulator gate:** run 49201861353 passed with 101 PASS and 0 FAIL on `base,n,o,ac,e1,x1,rb,last`.
+> - **Its stated next step:** "HS5 waits on the owner". You install the artifact APK and run the tablet checklist in `research/HS5_SOLITAIRE_MODE_2026-12-14.md`. It will release or merge only when you say so.
+> - **Not on `main`:** that branch is 21 commits ahead of the branch I'm on, and `main` doesn't have its work.
+>
+> **The earlier build session** (`...security-audit-wnlevu` / `wffkeq`) is finished. Its v0.9.35 (versionCode 74) build, "double Home does the tile's return", is published and recorded in `BUILDLOG.md`. The "Do this next" line in my branch's `CHECKPOINT.md` ("trigger the build") is stale, because that was already done.
+>
+> **Nothing is running:** I found no GitHub Actions runs in progress or queued. I haven't changed anything.
+>
+> **Your options:**
+> - Install the v0.9.36 artifact and test it. The APK is in run 49201816207 under Actions on GitHub.
+> - Tell me to release it as v0.9.36 and merge it to `main`.
+> - Tell me to leave it as it is.
+<!-- sha:c04d96ce653d -->
