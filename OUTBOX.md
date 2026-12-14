@@ -1979,3 +1979,7 @@
 ## 2026-12-14T01:25:41Z
 > The `td` run on the final head passed 38/0. The core run failed DM1e, which the previous session also saw once and which passed solo. I've dispatched `base` and `e1,x1,last` as separate runs to confirm it's a flake.
 <!-- sha:91d30ac14cef -->
+
+## 2026-12-14T01:36:22Z
+> The release build (android.yml run #79) is running on `wffkeq` at 26ab38b8. I'm waiting for it.
+<!-- sha:098c1b054908 -->
