@@ -39,7 +39,7 @@ public final class SolitaireMode {
     }
 
     /** Pure: the target the clean-up keeps (its Recents task, its process): the target app when it is opened at the end, else none (a clean start has no stand-in: Solitaire is an app like any other). */
-    public static String keepTarget(boolean modeOn, boolean clean, String targetPkg) { return modeOn || !clean ? targetPkg : null; }
+    public static boolean keepsTarget(boolean modeOn, boolean clean) { return modeOn || !clean; }
 
     /** Pure: the power-menu prime (it needs the custom HOME in front and uses the home curtain) is skipped when the return ends in Solitaire: it would wait 12 s for a home that never comes, or flash the home over Solitaire. */
     public static boolean primeWanted(boolean modeOn, String pocketVia) { return pocketVia != null && !modeOn; }

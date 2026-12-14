@@ -105,7 +105,7 @@ public final class ReturnReset {
         String ime = null;
         String cur = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         if (cur != null && cur.contains("/")) ime = cur.substring(0, cur.indexOf('/'));
-        String target = SolitaireMode.keepTarget(SolitaireMode.on(c), cleanStart(c), null) == null && !SolitaireMode.on(c) && cleanStart(c) ? null : targetPackage(c);   // BE3: a clean start has no stand-in: Solitaire is an app like any other; HS5: Solitaire mode keeps it
+        String target = SolitaireMode.keepsTarget(SolitaireMode.on(c), cleanStart(c)) ? targetPackage(c) : null;   // BE3: a clean start has no stand-in: Solitaire is an app like any other; HS5: Solitaire mode keeps it
         java.util.Set<String> pkgs = new java.util.LinkedHashSet<>();
         if (AppOrigin.tracked(c)) pkgs.addAll(AppOrigin.pending(c));
         else {
@@ -149,7 +149,7 @@ public final class ReturnReset {
             try {   // an uncaught throw on this thread would kill the process (it used to surface on the caller's thread): log and skip the clean-up instead
                 pkgs = invisibleTargets(app);
                 first = !AppOrigin.tracked(app);
-                target = SolitaireMode.keepTarget(sol, clean, clean && !sol ? null : targetPackage(app));
+                target = SolitaireMode.keepsTarget(sol, clean) ? targetPackage(app) : null;
                 guard = guard(app);
             } catch (Throwable t) { Log.e(TAG, "return planning failed", t); invisAt = 0; return; }
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
@@ -196,7 +196,7 @@ public final class ReturnReset {
         final java.util.List<String> pkgs = invisibleTargets(app);
         final boolean first = !AppOrigin.tracked(app);
         final boolean sol = SolitaireMode.on(app);
-        final String target = SolitaireMode.keepTarget(sol, clean, clean && !sol ? null : targetPackage(app));
+        final String target = SolitaireMode.keepsTarget(sol, clean) ? targetPackage(app) : null;
         final TaskOrigin.Guard guard = guard(app);
         new Thread(new Runnable() { @Override public void run() {
             try { radiosOff(app); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
