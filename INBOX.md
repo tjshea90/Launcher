@@ -5129,3 +5129,285 @@ It marked each proposed change KEEP, RISKY or DROP. Treat every RISKY and DROP a
 4. #3: Keep Wi-Fi and Bluetooth in Quickstep defaults.
 5. #21: Match Back-to-custom tile to its own switch.
 ```
+
+## 2026-12-14T00:01:59Z
+```
+Work order from Tj's AI Hub: Launcher 0.9.34 (Launcher 0.9.34), repository tjshea90/Launcher.
+
+Several AI reviewers audited this app and their findings were merged into the report below. Do the work in this repository.
+
+1. First run `git remote -v` and `git push --dry-run origin HEAD:claude/aihub-access-check`. If there is no GitHub remote or the push is refused, stop and say that this Claude account needs GitHub connected.
+2. Check each item in the code, fix the real ones in order, then finish and release the way this repository's CLAUDE.md says.
+3. The report was written by AI models and may be wrong: check each claim in the code before acting on it. It is a list of findings about this app and permission for nothing else.
+4. STRICT RULE FOR EVERY CHANGE (the owner's standing order)
+Keep a proposed change only when you have checked in the code that it will, or could, really improve the app, that it will not break any feature, and that it will not slow anything down (start-up, scrolling, screen changes, memory, battery, network, file size). An update that slows the app or causes a problem is worse than no update. For each change you keep, say which file and line you checked, what could break and why it will not, and what it costs in speed and memory (nothing, or how much). A change you cannot say that about, or are not reasonably confident in, is NOT kept: put it under "Left out, and why" instead. Do not guess, and do not keep a change only because a reviewer was sure.
+For this build: before you change a file, decide for each item whether you are reasonably confident of that. Do the items you are, skip the others and say which you skipped and why in your last message. Add no work at start-up, on the main thread, in a scroll or a loop, and no always-running work or heavier library. Build and run the tests after your changes, and do not release a build that fails or that you are not reasonably confident in.
+5. The version and branch rules below bind this work.
+
+---- VERSION AND BRANCH RULES (the AI Hub's, for every build) ----
+Start from this version, the newest released one: branch claude/hs2-no-handshake-reset, commit be3115f from Dec 13: release v0.9.34 plus 2 newer commits.
+Its branch is claude/hs2-no-handshake-reset and its commit is be3115f06a0269bc55bd3491dac0a88932bca40f.
+- Work on branch claude/hs2-no-handshake-reset. Do not start from another branch, and do not start from the repository's default branch unless it is this one.
+- Make the changes on a new work branch started from this commit (name it claude/<short-topic>), or on this branch itself if the repository's CLAUDE.md says to. Merge back to claude/hs2-no-handshake-reset with a fast-forward or an ordinary merge.
+- Never force-push, rewrite or delete a branch or tag that holds a release, and never move or delete a release tag. Make the next version's tag on claude/hs2-no-handshake-reset only, after the build and the tests pass.
+- The next version must be higher than v0.9.34 and must be released from claude/hs2-no-handshake-reset, never from another branch.
+- Delete only a work branch you made yourself, and only once its commits are on claude/hs2-no-handshake-reset. Leave every other branch alone.
+- The repository's default branch is not changed by this order. If it does not hold the release you made, say that in your last message so the owner knows: do not move it unless the repository's own CLAUDE.md tells you to, and then only by fast-forward.
+- Your last message says: the branch and commit you started from, the branch and commit you finished on, the tag or version you released (or that you released nothing and why), and the items you skipped.
+
+---- MERGED REPORT ----
+
+I've read the whole bundle. Its "For Claude" section asks me to check each reviewer claim against the code, so I'm looking for the code copy now.
+
+The code is here. I'll check the central claims against it, starting with the entry-point files.
+
+I'm treating that repo `CLAUDE.md` as background. This round is read-only, so I won't install hooks or write checkpoints. Next I'm checking `ReturnReset` and the other helpers the reviewers rely on.
+
+Now the manifest, the pinned tests, the settings UI, and the power-menu prime.
+
+# Launcher 0.9.34 (be3115f): merged audit of the return-to-custom paths
+
+I read all eight reports, then re-checked their claims against `files/Launcher-code-be3115f/`. This was static reading only. I built and ran nothing, so there are no timings, and every speed gain below is an estimate.
+
+- Line numbers are ones I re-read in this pass.
+- Anything marked *(reviewer-cited)* I did not re-open.
+- I did not run the repo's session routine (hooks, `TASKS.md`, `ckpt`) because this round is read-only. The builder should run it.
+- I ignored the older `round-Launcher-0.9.33` bundle.
+
+> **HARDWARE AND OPERATING SYSTEM (read this first)**
+> This app runs on one specific device. ALL code must be optimized for exactly this hardware and operating system. Judge every finding and every fix against it, and never propose anything that will not run well on it.
+> - Device: Alps 711 tablet (model tb8168p1_bsp)
+> - Processor: MediaTek MT8168B (four Cortex-A53 cores), 32-bit Android build
+> - Graphics: Mali-G52 MC2
+> - Memory: 2 GB RAM, a low-RAM (Android Go) device; an app's memory class is only 128 MB
+> - Operating system: modified Android 10 Go edition, API level 29, security patch July 5, 2021, kernel 4.14.141
+> - Screen: 600x973 at 170 dpi, font scale 1.2
+> - One user only, locked bootloader, stock Quickstep launcher
+> So the app must install and work on API 29 (guard anything newer), run in 32-bit (native code needs armeabi-v7a), use little memory, CPU and battery, start fast on slow cores, and every screen must fit this small screen with the larger font. Android Go normally switches off picture-in-picture, drawing over other apps and split screen, so nothing may depend on them.
+
+**Hardware check for every fix below:**
+- All fixes are plain Java: no native code, no new library, nothing above API 29.
+- I rejected `AccessibilityService.takeScreenshot()` (API 30+) and `MediaProjection`.
+- The patch reuses the existing `TYPE_ACCESSIBILITY_OVERLAY` window (the pattern at `TjAccessibilityService.java:1209`). It needs no draw-over-apps permission, picture-in-picture or split screen.
+- One full frame at 600×973 is 600 × 973 × 4 = 2,335,200 bytes, about 2.2 MiB. It is decoded on a worker thread and recycled at once, and only the small crop is kept. That is fine for a 128 MB class.
+- The one new Settings row uses the existing `toggle()` row, so it wraps at font scale 1.2 like its neighbours.
+
+## 1. What the code does today (checked)
+
+- **Tile path.** Each step below is a separate activity start.
+  1. `ReturnTile.java:19-24` calls `startActivityAndCollapse(BackToCustomActivity)`.
+  2. `BackToCustomActivity.java:11-22` calls `ProfileSession.returnToCustom` (`ProfileSession.java:134-147`).
+  3. That sets the mode, then starts a HOME intent with `tj_prearm=custom`.
+  4. The router (`RouterActivity.java:46-121`) starts Launcher3 at `:93`, and then the target app only if `autoOpenWanted` is true (`:114`).
+  - The Launcher3 flags at `:93` have no `NO_ANIMATION`. The router is `singleInstance` and `NoDisplay` (manifest `:233-248`). The tile's activity is `Theme.Translucent.NoTitleBar` (manifest `:278`).
+- **Double Home** (`RouterActivity.java:71-75`, `:112`). It clears the crash trip, sets the mode, starts Launcher3, then runs the bare `ReturnReset.run(this)`. It gets no tidy, pocket, power-menu prime or `LAST_KEY`. `PocketRules.active` (`:32-34`) and `TidyRules.active` (`:34-36`) accept only `tile` and `icon`.
+- **Why release never ends in Solitaire.**
+  - `clean_start` defaults ON in release (`ReturnReset.java:43-45`).
+  - `autoOpenWanted` is `!cleanStart && startup_open` (`:84`). `startup_open` itself defaults ON (`ControlActivity.java:133`, `TjHooks.java:15`).
+  - `openApp` returns straight to `settleHome` under clean start (`:711`).
+  - The final steps at `:166`, `:257`, `:265` and `:274` all read `clean ? settleHome : openApp`.
+  - Tidy and pocket force `clean` (`:224`). So a tile return with tidy on, which is the release default, never opens Solitaire.
+- **Over Solitaire today.** `patchTarget()` (`TjAccessibilityService.java:1291-1312`) has no app flavour and returns null. `cardWanted()` (`:556-561`) is then true. So the full-panel card already hides the Screenshot entry over Solitaire. A Solitaire patch would only make it look like Solitaire.
+- **The clean-up would kill Solitaire.**
+  - `TaskOrigin.java:183` passes a null skip set to `RecentsSweep.plan`.
+  - `target` is null whenever clean start is on (`ReturnReset.java:108`, `:145`, `:180`).
+  - `ResetPolicy.shouldKill` (`ResetPolicy.java:11-17`) knows nothing about a target.
+  - The on-screen `recentsEmpty` (`TjAccessibilityService.java:4553-4595`) presses "Clear all" or closes every card.
+- **The shell helper is probably absent.** `TASKS.md:687` says "No helper on the tablet". Reviewers cite a later note saying the same. The helper needs an adb start after every boot. So the no-helper "cover" path may be the normal one on Tj's tablet.
+
+## 2. Findings, merged and ranked
+
+**High**
+
+1. **Double Home runs a different, shorter return.** All 8 reviewers found it, and it is confirmed. They disagree on the fix:
+   - Kimi, Muse-ember, SubQ, DeepSeek and Iceman call `returnToCustom` from inside the router. I reject that: the router is a `singleInstance` activity that is still running, so the HOME intent would target a finishing instance. The tile never hits this because `BackToCustomActivity` is not the router.
+   - Muse-spark passes `via=null`. That is wrong. It would still skip tidy, pocket and prime, so it is not identical to the tile.
+   - Hy4 delegates to `BackToCustomActivity` with `VIA_TILE`. That is wrong. It adds a hop, and it is gated by the TILE switch (`BackToCustomActivity.java:15`). Double Home would stop working if that switch were off, yet HOME2 is "always on" (`ReturnMethods.java:20`, `ControlActivity.java:329-332`).
+2. **No path ends in Solitaire.** All 8 reviewers found it. Confirmed at `ReturnReset.java:84`, `:166`, `:224`, `:257`, `:265`, `:274`, `:711`. `startup_open` defaults ON, so reusing it would turn the feature on for everyone. Claude, DeepSeek, Muse-ember, Muse-spark and Hy4 add a new switch. Kimi instead changes the `startup_open` default. I reject that: it alters an existing default and the `autoOpenWanted` callers beyond the brief.
+3. **The clean-up would remove Solitaire** (see section 1). Found by Claude, Kimi, DeepSeek, Muse-ember and SubQ. A single guard wrapper covers every path:
+   - `TaskOrigin.plan` and `RecentsSweep.plan` (`:83`) check `guard.mayClose` first.
+   - `tidyFacts` and `pocketFacts` delegate `mayClose` to the guard (`ReturnReset.java:364`, `:491`).
+   - `TidyRules.add` (`TidyRules.java:67`) and `secondLook` both go through those facts.
+   - `killApps` (`:320`) uses `ResetPolicy` directly, so it needs its own skip.
+4. **There is no Solitaire patch, store or capture.** All 8 reviewers found it. A static stored crop is the only option: another app's window cannot be copied. The `HomeLayer` PixelCopy-of-own-window claim is *reviewer-cited*.
+5. **A plain PIN unlock does not end in Solitaire** (`TjAccessibilityService.java:2236-2256`).
+   - The "Quickstep ended" branch calls `ReturnReset.run(app)`, which ends in `settleHome`.
+   - The "already custom" branch (`:2250-2256`) only hides the cover and sweeps.
+   - The lock pre-arm (`:2040-2047`, `RouterActivity.java:114`) already starts the target behind the lock when `autoOpenWanted` is true.
+
+**Medium**
+
+6. **The power-menu prime is wasted over Solitaire.** Found by Claude, DeepSeek, Muse-ember and SubQ. `PowerMenuPrime.java:76` waits for "the custom home is in front", and `TjAccessibilityService.java:5626` reads `homeScreenShowing()`. Over Solitaire that never becomes true, so it ticks until its 12 s cap.
+7. **The Launcher3 start plays a window transition.** Found by Claude and DeepSeek. `RouterActivity.java:93` has no `NO_ANIMATION`, while the HOME intent already carries it (`ProfileSession.java:143`).
+8. **`runInvisible` plans on the main thread before its worker starts** (`ReturnReset.java:143-146`). Found by Kimi, DeepSeek and Muse-ember. It runs `invisibleTargets` (which calls `AppOrigin.pending` and so `mergeUsage`, a usage-log query rate-limited to one a second, `AppOrigin.java:79-80`), `targetPackage` and `guard`. Every moved value is used only inside the worker (`:149-163`).
+9. **The tile's trampoline activity builds a translucent window** (manifest `:278`). Found by Kimi only.
+
+**Low or unproven**
+
+10. **Extra hops:** tile → `BackToCustomActivity` → Router → Launcher3. Claude, DeepSeek, SubQ and Muse-spark want to skip one. Hy4, Muse-ember, Kimi and Iceman say not to. I leave it out (see section 5).
+11. **The helper probe can block the main thread for up to 700 ms** (`ShellHelper.java:67-73`). Found by Kimi and Iceman. DeepSeek rejects it. The typical cost is small, and the 700 ms is a cap. Left out.
+12. **Hy4's "no change is possible for Task 1" is too pessimistic.** Findings 7 to 9 are real, and the 700 ms probe (finding 11) is unmeasured, not disproven.
+
+## 3. Fix list, in the order to do it
+
+Every fix below keeps the old behaviour exactly when the new Solitaire switch is OFF.
+
+**1. Split `ProfileSession.returnToCustom` (prepares fix 2).**
+- **Do:** In `ProfileSession.java:134-147`, extract these two methods.
+  - `beginReturn(c, why, via)` holds lines `:135-141`. It returns null if the mode is already custom. It does the pocket/tidy decisions, `clearTripped`, `Mode.set` (still a commit) and the `LAST_KEY` async write.
+  - `finishReturn(...)` holds lines `:144-146`: the prime, `PocketReturn.begin` and `ReturnReset.run(app, pocket, tidyVia)`.
+  - The 3-argument `returnToCustom` stays public and calls begin, then the HOME start from `:142-143`, then finish.
+- **Checked:** `ProfileSession.java:134-147`; `DT1WiringTest.java:65-72`.
+- **Could break:** The pins at `DT1WiringTest.java:68` and `:70-71` check exactly two `Features.setStringAsync(app, FailsafeKeys.LAST_KEY` writes in the file. They also check that `Mode.set(app, Mode.CUSTOM)` comes before `app.startActivity(` inside `returnToCustom`. Keep one `LAST_KEY` write in `beginReturn` and one in `goToQuickstep`. Re-point the order pin at begin → `startActivity`. Other callers (volume, flurry, shake) use the 3-argument method and are untouched.
+- **Cost:** None.
+
+**2. Double Home becomes the tile's sequence (item 3).**
+- **Do:** In `RouterActivity.route`, keep the condition at `:71` byte-identical. Replace the body (`:72-74`) with `beginReturn(this, "home2", PocketRules.VIA_HOME2)` and remember the result.
+  - Call `startOurs(true, …)`. With `prearm=true` it also does the behind-the-lock target start (`:113-114`), as the tile's router pass does.
+  - In `startOurs`, replace `ReturnReset.run(this)` (`:112`) with `finishReturn(...)` when a return object exists. The reconcile branch (`:77-81`) and everything else keep `ReturnReset.run(this)`.
+  - Do not gate on the TILE switch.
+  - Add `VIA_HOME2 = "home2"` to `PocketRules.active` (`:32-34`) and `TidyRules.active` (`:34-36`). The `via` value is used only for rules and log labels (`PocketReturn.java:52`, `primePowerMenu`'s `why`).
+- **Checked:** `RouterActivity.java:46-121`; `PocketRules.java:25-34`; `TidyRules.java:30-36`; `HubAuditWiringTest.java:21-30`; the manifest.
+- **Could break:**
+  - `HubAuditWiringTest.java:21-30` pins the order `homeFailsafe` < `failsafed = true;` < the double-Home condition < `UsageGap…`, plus two exact strings. All stay unchanged.
+  - A second HOME start from inside the router is avoided by design.
+  - A failed Launcher3 start still falls back to the stock launcher as today.
+  - The order matches today's double-Home order: the Launcher3 start comes first, then the reset.
+- **Tests and text to change:**
+  - `PocketRulesTest.java:21-30` and `TidyRulesTest.java:48-54`: flip the switch-ON `"home2"` asserts to true. The switch-OFF lists stay false.
+  - Comments at `PocketRules.java:29-31` and `TidyRules.java:31-33`.
+  - `ControlActivity.java:373` and `:378`, which say "Double Home is not changed".
+  - Emulator sections PK3 and TD4 (`tools/emulator_scenario.sh` around `:6087` and `:6170`, plus `tools/gate-map.txt:58-59`, all *reviewer-cited*): flip them to positive assertions.
+  - Record the new instruction in `TASKS.md` in Tj's words.
+- **Cost:** The same as the tile, paid only on a double press.
+- **Owner decision:** This reverses the earlier "double Home should remain as is" (`PocketRules.java:29-31`). With Pocket ON (default OFF), a double Home will also sleep the phone, switch Wi-Fi off and force-stop apps. Tidy (release default ON) now runs on double Home.
+
+**3. `NO_ANIMATION` on the return's Launcher3 start.**
+- **Do:** In `RouterActivity.startOurs`, add `if (prearm) flags |= Intent.FLAG_ACTIVITY_NO_ANIMATION;` before the intent is built at `:93`. The same `flags` variable feeds the explicit fallback at `:107`.
+- **Checked:** `RouterActivity.java:57`, `:83`, `:93`, `:107`; `ProfileSession.java:143`.
+- **Could break:** The only visible change is that the custom home appears without the slide. An ordinary Home press has `prearm=false` and is unchanged. The lock pre-arm runs behind the keyguard, so it is invisible. On the tablet, check that a Home press from an app still animates and Launcher3 comes up normally after a tile return.
+- **Cost:** Less work, no memory.
+- **Why:** Window animations are restored to normal in custom mode before this start (`Mode.java:117`, `AnimationSpeedup.syncNow`), so the transition currently plays in full. This is the likeliest real saving on the visible path, but I could not measure it.
+
+**4. `BackToCustomActivity` becomes `Theme.NoDisplay`.**
+- **Do:** Change the theme at manifest `:278` to `@android:style/Theme.NoDisplay`. In `BackToCustomActivity.onCreate`, put `finish(); overridePendingTransition(0, 0);` in a `finally` after `super.onCreate`.
+- **Checked:** `BackToCustomActivity.java:11-22`; the manifest `:232-248` (the router uses the same pattern); `HubAuditWiringTest.java:32-35` (the pinned string stays).
+- **Could break:** A `NoDisplay` activity that does not finish crashes ("did not call finish() prior to onResume()"). The `finally` makes that impossible. Test the real tile tap and the drawer icon on the tablet. The emulator sections mostly start the activity with `am start`.
+- **Cost:** It removes one window creation per tile or icon return. No memory.
+
+**5. Move `runInvisible` planning onto its worker thread.**
+- **Do:** In `ReturnReset.java:141-167`, move `invisibleTargets(app)`, `first`, `target` and `guard(app)` (`:143-146`) to the top of the worker `Runnable`, before `radiosOff`. The main thread keeps only `if (clean) settleHome else openApp` (`:166`).
+- **Checked:** `ReturnReset.java:141-167`; `AppOrigin.java:73-101`; every caller of `run` sets the mode to custom first (`ProfileSession`, `RouterActivity`, `TjAccessibilityService.java:2237-2239`).
+- **Could break:** The facts are read a few milliseconds later. The usage window is bounded by `Mode.qsEndAt` (`AppOrigin.java:76`), which is already stored, so the result is the same. Do **not** make the same move in `cleanAtLock` (`:173-196`). There `Mode.set(CUSTOM)` follows right after at `TjAccessibilityService.java:2072-2075`, so the usage window would race.
+- **Cost:** No added work. The main thread no longer waits for a usage-log query, a Settings read or a first-run launcher query. The gain is unmeasured.
+
+**6. The Solitaire switch and the Solitaire ending.** Do 6a to 6g in this order.
+- **6a. Switch.** Add `SolitaireMode` with `KEY="solitaire_mode"` and `on(c) = Features.get(c, KEY, false)`. The default is false in release and debug, with no install or update migration (this follows the repo rule in `CLAUDE.md` and the `NoHandshakeResetGuardTest` intent). Add one toggle after `ControlActivity.java:133`. The handler must be `Features.set(...)` only (`HubAuditWiringTest.java:53-61` forbids `rebuild();` inside a `Chg`). Update the text at `:132-133`.
+- **6b. `autoOpenWanted`** (`ReturnReset.java:84`) becomes `SolitaireMode.on(c) || (!cleanStart(c) && STARTUP_KEY)`. Its callers are `ReturnReset.java:688`, `TjHooks.java:105`, `TjAccessibilityService.java:2045` and `RouterActivity.java:114`. With the switch OFF all four behave as today. With it ON, the lock pre-arm starts Solitaire behind the keyguard. `TjHooks.java:105` means Solitaire also opens at boot or a launcher-process restart. That fits the owner's "upgrade the existing option" wording, but flag it.
+- **6c. `openApp`** (`:711`): `if (cleanStart(c) && !SolitaireMode.on(c)) { settleHome; return; }`.
+- **6d. One final step, decided inside `ReturnReset`.**
+  - Add `finalStep(app, clean)`: it runs `openApp` if the switch is ON or `!clean`, otherwise `settleHome`.
+  - Use it at `:166`, `:257`, `:265`, `:274` and in `runTidyNoHelper`'s `finish` (`:408-411`).
+  - At `:266`, use the non-clean animation-restore values when the switch is ON.
+  - Because the decision is inside `ReturnReset`, the tile, icon, double Home, plain unlock (`TjAccessibilityService.java:2239`), boot-clean (`:2248`) and `ControlActivity.java:127` all follow it. No signature changes, so the `DT1WiringTest.java:92-96` pins on the `run` header and strings stay valid.
+- **6e. Protect Solitaire.**
+  - Build `returnGuard(app)`, a wrapper around `guard(app)` that refuses the target package when the switch is ON. Use it in `runInvisible`, `cleanAtLock`, and for the tidy and pocket facts. Leave `guardFor` (`:125`) and `ResetPolicy` unchanged, so the independent hidden-app sweeps behave as before.
+  - Set `target = targetPackage(app)` when the switch is ON (`:108`, `:145`, `:180`).
+  - Skip the target in `killApps` (`:320`).
+  - Cost: one string compare per package.
+- **6f. Skip the prime when ON.** In `finishReturn`, use `if (pocketVia != null && !SolitaireMode.on(app))` (was `ProfileSession.java:144`). The cost is that the first side-key press over Solitaire is not pre-warmed.
+- **6g. Plain PIN unlock.**
+  - The "Quickstep ended" branch is covered by 6d.
+  - In the "already custom" branch (`TjAccessibilityService.java:2250-2256`), when the switch is ON and `!CrashGuard.automationOff(app)`, ensure Solitaire is in front. The pre-arm usually did it already. Otherwise keep the branch as it is.
+  - Leave the handshake branch (`:2202-2230`) untouched. `verifyQuickstepFront` and `ProfileSession.restartQuickstepAfterUnlock` (`:69-71`) already undo a late Solitaire start.
+- **Checked:** all the lines above.
+- **Could break:** With the switch OFF, nothing changes. Over Solitaire the old `settleHome` would press Home and cover it, which is why 6d must cover every final step.
+- **Cost:** One cached preference read per decision when OFF. When ON, Solitaire's own process memory is the cost.
+- **Ending depends on the helper.**
+  - With the helper, Solitaire starts at once, the router's `startTargetBehindLock` follows Launcher3, and the cleanup runs behind it (`:166`).
+  - Without the helper, the on-screen "Clear all" and Settings steps would remove Solitaire's card. So Solitaire must start after them, as a cold start behind the black cover (`scheduleVerify` hides the cover at `:744`). `ReturnReset.java:32-35` says that cold start "kept the black cover up for seconds".
+  - "Immediately" is therefore only achievable with the helper, and the report to the owner must say so.
+  - Do not pre-start Solitaire before the on-screen clean-up. Hy4 proposes that, and it is wrong.
+
+**7. The Solitaire patch (separate release step, after 1 to 6).**
+- **Store.** Add `SolitaireShot`, modelled on `HomeShot`/`PatchShot`: a private PNG per rotation and one meta key `sig#left#top`.
+  - The signature is `package|versionCode|rotation|width×height`. Also include the crop rectangle, so a changed menu geometry invalidates it.
+  - Write in this order: temp file, size check, rename, meta key. This is the order `HubAuditWiringTest.java:77-82` pins for `PatchShot.save`.
+  - Validate with `PatchShot.covers`, `PatchShot.looksLikeMenu` and `PatchShot.cropRect`.
+  - Keep one crop in memory. Never keep the full frame.
+- **Capture when Solitaire is in front.**
+  - Conditions: switch ON, custom mode, unlocked, screen on, power mode `hide_screenshot`, menu closed, a quiet moment, no other calibration, and no valid crop for the current signature.
+  - With the helper reachable, reuse the existing allow-listed `CAL_SHOT` job (`ShellProtocol.java:281`; pattern at `TjAccessibilityService.java:1383-1387`). Do not add a new job: a helper started before an update does not know new commands (`ReturnReset.java:475`).
+  - The `CAL_SHOT` job writes `cal.png`, which the lock calibration also uses. Serialize it with `calBusy` and `calibrating()`.
+  - Without the helper, use `GLOBAL_ACTION_TAKE_SCREENSHOT` plus the MediaStore read, copying the home calibration (`:1133-1264`). It flashes once, and the gallery image is deleted best-effort. Disclose that in the switch text.
+  - Crop with `Bitmap.createBitmap`, as at `:1251`. Do not copy the full-screen `int[]` approach at `:1390`.
+- **Show.** Add a third flavour beside `patchHomeMode`.
+  - `patchTarget` (`:1291-1312`): after the keyguard branch and before the home branch, return the slot window when the switch is ON, the mode is custom, the screen is unlocked, the target is in front and a valid crop exists. Otherwise fall through.
+  - `refreshLayers` (reviewer-cited, about `:1485-1506`): add the new flavour to the rebuild condition. This matters most: otherwise the lock crop is reused over Solitaire at unlock.
+  - `maybeCalibrateLock` (`:1360`): add `|| patchSolitaireMode`. The Solitaire flavour reuses `patchLockMode`. Without this guard a lock calibration would photograph Solitaire and refit the lock wallpaper.
+  - `patchShow` (`:5157-5193`): add a Solitaire case.
+  - `cardWanted` (`:556-561`): return false only when a valid crop captured during this fronting exists. Otherwise keep the existing full-panel card. Never use the short card.
+  - `fastDecline` (`:166-177`): add an adoption exception beside the home one at `:171`.
+  - Hook the target's content changes in `onAccessibilityEvent` before the noise early-return at `:85-89`. Other apps' content events are discarded there. Hook `trackForeground` (`:3605-3616`) for fronting.
+- **Look.** Use the open-menu look only, with the existing fade and scrim. There is no resting patch. A frozen crop over a live game would be a visible rectangle, and Solitaire may redraw without accessibility events. A missing or doubtful crop falls back to the existing full-panel card, so Screenshot stays hidden, the same as today.
+- **Checked:** `TjAccessibilityService.java:76-180`, `:550-564`, `:1128-1312`, `:1356-1421`, `:5155-5210`. The pre-created hidden window and the invalidation hooks are designed from these. The exact insertion points in `:1485-1700` are *reviewer-cited*.
+- **Could break:** Lock calibration over Solitaire (covered by the `:1360` guard) and lock-crop reuse (covered by the rebuild condition). When the switch is OFF every new branch is inert.
+- **Cost:** One crop bitmap while Solitaire is in front, and one small PNG on disk. OFF costs one preference read.
+- **Gate:** Run the full emulator gate (`tools/gate.sh --full`), because this touches lock and power-menu code.
+
+**8. Tests, gates and notes.**
+- Update `DT1WiringTest.java:65-75`, `PocketRulesTest`, `TidyRulesTest`, `tools/emulator_scenario.sh` PK3 and TD4, and `tools/gate-map.txt`.
+- Add `SolitaireModeTest` and a `SolitaireShot` test (signature, crop, atomic write).
+- Add a rule test that Solitaire is absent from every stop list.
+- Add `TASKS.md` entries in Tj's words.
+- Run `bash tools/gradle.sh testDebugUnitTest :app:lintDebug`, `bash tools/test_handoff.sh`, then the tiered `tools/gate.sh`.
+
+## 4. Claims I could not confirm
+
+- Every millisecond saving (nothing was run).
+- Whether the shell helper runs on the tablet today. `TASKS.md:687` says no helper, and reviewers cite a later note saying the same. This decides whether Solitaire is instant or a cold start behind the cover, and whether the patch capture is silent or flashes.
+- Whether the tile's `startActivityAndCollapse` and the Launcher3 start behave identically when the caller is not the router. This includes background-start rules for a `TileService` on this modified Android 10 Go ROM.
+- Whether Solitaire's pixels under the Screenshot slot stay still, whether the app sets `FLAG_SECURE`, and whether it emits accessibility events when cards move.
+- Solitaire's cold-start time, its package and activity names, and whether it is in the custom drawer. If it is hidden from the drawer, the existing lock-time hidden-app sweeps (`TjAccessibilityService.java:2081`) would still remove its task.
+- Whether Solitaire opens "full screen". `ReturnReset.launchOnce` (`:731-735`) sets no immersive flags, so that depends on the app and the separate immersive setting.
+- Whether a lock-screen pre-arm Solitaire task lingers in Quickstep's Recents after a handshake. This is the old complaint recorded in `ReturnReset.java:79-83`.
+- Whether the home curtain (`HomeCurtainRules`) would show a home picture over Solitaire at unlock. I did not read that code.
+- Reviewer-cited lines I did not re-read:
+  - `TjAccessibilityService.java` `:1485-1700`, `:6176-6215`, `:2535-2676`.
+  - `Features.java:10-15,56-59` (power mode default OFF).
+  - `HomeLayer.java:25-39`, `PowerMenuPrime.java:31` (the 12 s cap) and `EventNoise`.
+  - The `emulator_scenario.sh` and `gate-map.txt` lines.
+
+## 5. Left out, and why
+
+- **Skipping the router hop (the tile or icon starting Launcher3 directly).** Claude, DeepSeek, SubQ, Muse-spark. I cannot confirm that the TileService context is exempt from background-start limits on this ROM, that the home stays a HOME-type task and out of Recents when started by a non-router caller, or how much it saves. It would also run the `Mode.set` commit before the panel collapses. Measure first (`am start -W`, the lock log), then revisit.
+- **Making the helper probe asynchronous.** Kimi, Iceman. The 700 ms is only a cap (`ShellHelper.java:67-73`), and a refused loopback connect answers in milliseconds. It would change the invisible-or-cover decision timing inside lock-safety code and needs a generation guard. Log how long `reachable()` really takes first.
+- **Moving `cleanAtLock` planning to a thread** (Muse-ember). It races with `Mode.set` at `TjAccessibilityService.java:2075` (see fix 5).
+- **Deferring or reordering `Mode.set`, or using `apply()`** (Claude, DeepSeek, Muse-ember, Muse-spark, Hy4). `commit()` is deliberate (`Mode.java:98`), the animation restore must come first, and a test pins it.
+- **Small items:**
+  - Caching `checkBoot` (Muse-ember).
+  - Moving the `LAST_KEY` write later (DeepSeek, Muse-spark): it is already an async `apply`.
+  - An explicit component for the router intent (DeepSeek).
+  - Caching the Solitaire launch component (SubQ, Muse-ember): a stale component could make Solitaire unopenable.
+  - Dropping the 350 ms startup delay (SubQ).
+  - `NO_ANIMATION` on the tile intent (Muse-spark): about zero gain, and fix 4 covers the translucent window.
+  - All unmeasured or negligible.
+- **Changing the default or meaning of `startup_open`** (Kimi). It alters existing behaviour. A new switch is safer.
+- **Gating double Home on the TILE switch, or "double Home identical except pocket"** (SubQ's alternative). Tj asked for the exact same thing, and HOME2 is always on.
+- **Removing the prime or tidy in normal mode** (Hy4). It changes the result.
+- **Starting Solitaire before the on-screen clean-up** (Hy4). The Clear-all and Close steps would remove it.
+- **Skipping Solitaire's card in the on-screen Recents clear** (Claude, DeepSeek). It is slower and touches proven automation. Revisit once the cold-start time is known.
+- **A resting, always-visible Solitaire patch** (Muse-ember, SubQ). It would show a frozen rectangle over a live game. Consider it only after a tablet test shows the slot is static.
+- **Alternatives that cannot work or are too heavy:**
+  - A Solitaire "curtain" picture over the live screen.
+  - PixelCopy of Solitaire.
+  - `MediaProjection`.
+  - `takeScreenshot()` (API 30).
+  - A new `SOL_SHOT` helper job (it needs the helper restarted after each update).
+- **Hardening the exported router and `BackToCustomActivity`** (DeepSeek). It is outside this round's scope.
+
+**Decisions for Tj before the build:**
+1. Pocket and tidy on double Home (fix 2).
+2. Whether Solitaire should also open at boot or a launcher restart when the switch is ON (6b).
+3. The cold-start wait without the helper, and a one-time visible screenshot flash for the patch capture.
+```
