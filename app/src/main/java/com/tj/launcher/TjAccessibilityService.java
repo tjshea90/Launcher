@@ -2248,8 +2248,9 @@ public class TjAccessibilityService extends AccessibilityService {
                 ReturnReset.run(app);
                 handler.postDelayed(new Runnable() { @Override public void run() { ReturnReset.clearBootClean(getApplicationContext()); } }, 10_000);   // whatever run() decided, the flag never repeats the clean-up at every later unlock
             } else {
-                hideResetCover();
-                Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock)" + (wasFlipped ? " after a withdrawn handshake" : ""));
+                boolean sol = !CrashGuard.automationOff(app) && ReturnReset.openSolitaireAfterUnlock(app);   // HS5: Solitaire mode: a plain PIN unlock also ends in Solitaire (it hides the cover once Solitaire is confirmed in front)
+                if (!sol) hideResetCover();
+                Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock)" + (sol ? " + Solitaire (Solitaire mode)" : "") + (wasFlipped ? " after a withdrawn handshake" : ""));
                 Log.i(TAG, "UNLOCKPICK custom");
                 LockLog.add(app, "UNLOCK", "plain, mode " + Mode.get(app) + (CrashGuard.automationOff(app) ? " (automation paused: the mode is left alone)" : "") + ", Enter to unlock " + sinceEnter + " ms");
                 sweepSoon("unlock", 700);   // BE2: the drawer-only guarantee after the unlock (helper running, invisible)
@@ -2543,6 +2544,7 @@ public class TjAccessibilityService extends AccessibilityService {
             try {
                 HomeCurtainRules.UseFacts uf = curtainUseFacts(dm);
                 why = HomeCurtainRules.whyNotUse(uf);
+                if (why.isEmpty() && !SolitaireMode.curtainAllowed(SolitaireMode.on(this))) why = "Solitaire mode: the cover gives way to Solitaire, not to the home";   // HS5: a picture of the home would flip to Solitaire
                 if (why.isEmpty()) {
                     android.graphics.Bitmap pic = HomeCurtain.cachedFor(uf.rotation, uf.currentSig);
                     if (pic == null) { why = "the picture is not in memory yet"; curtainPreloadAsync(); }
