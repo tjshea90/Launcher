@@ -26,8 +26,8 @@ public final class PocketRules {
     public static final String VIA_TILE = "tile", VIA_ICON = "icon", VIA_HOME2 = "home2";
 
     /**
-     * Pure: does the extra pocket work run for this return? Only with the switch ON and only for the tile / the icon. The volume / back /
-     * flurry / shake / knock methods and a plain PIN unlock are NOT pocket returns (Tj: "the double press on the home button ... should remain as is").
+     * Pure: does the extra pocket work run for this return? Only with the switch ON and only for the tile, the icon and the double Home press. The volume / back /
+     * flurry / shake / knock methods and a plain PIN unlock are NOT pocket returns.
      */
     public static boolean active(boolean switchOn, String via) {
         return switchOn && (VIA_TILE.equals(via) || VIA_ICON.equals(via) || VIA_HOME2.equals(via));
