@@ -1,13 +1,13 @@
-# CHECKPOINT 1934 — read me first, then TASKS.md
+# CHECKPOINT 1935 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T02:56:13Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/high-effort-task-yckvme` · **builds on:** `bc22ef67` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T03:01:33Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/high-effort-task-yckvme` · **builds on:** `7ab17acb` (this checkpoint is the commit after it)
 
 ## Just done
-android.yml: publish_release input (default true) to keep a signed build as an artifact
+android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-signed-apk-unpublished (id 16713605241), no Release
 
 ## Do this next
-dispatch android.yml full_build=true publish_release=false on claude/high-effort-task-yckvme; read run id; wait
+read emulator core run 49201861353 (base,n,o,ac,e1,x1,rb,last) RESULTS block; then final report
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ dispatch android.yml full_build=true publish_release=false on claude/high-effort
 
 ## Last ten checkpoints
 ```
+  553d491c ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as 
   b4d9e067 ckpt 1933: HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green,
   2df0ea07 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
   2ff81717 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
@@ -25,8 +26,7 @@ dispatch android.yml full_build=true publish_release=false on claude/high-effort
   4adcae96 ckpt 1928: HS4: double Home = tile path (beginReturn/finishReturn, VIA_HOME2), tests + 
   aec32a66 ckpt 1927: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   f091646a ckpt 1926: pre-ship: Return paths: Launcher3 start without window animation on a return
-  5d98deac ckpt 1925: gated v0.9.34 (code 73) and pushed it: the handoff self-test, the full unit 
 ```
 
-(1 automatic checkpoint(s) since the last deliberate one — the
+(2 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
