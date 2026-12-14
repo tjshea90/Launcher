@@ -557,6 +557,7 @@ public class TjAccessibilityService extends AccessibilityService {
      * Screenshot entry there), and the "wallpaper" mode IS "patch + my card": both keep the card, as before. The switch forces the card everywhere.
      */
     private boolean cardWanted() {
+        if (patchAppMode || solitaireFront()) return false;   // HS7 (Tj, 2026-12-14: "It should use the stock power menu with no changes, and the solitaire patch simply covers where the screenshot button appears"): over Solitaire the redrawn card is NEVER built, whatever the patch's state (no crop yet = the stock menu as it is)
         if (Features.get(this, POWER_CARD_KEY, false)) return true;
         if (Features.POWER_WALLPAPER.equals(Features.powerMode(this))) return true;
         if (keyguardLockedFast()) return false;
@@ -643,6 +644,7 @@ public class TjAccessibilityService extends AccessibilityService {
             try {
                 String reason = i == null ? null : i.getStringExtra("reason");
                 if (QuietRules.keyWakes(reason)) quietHold("key " + reason, QuietRules.KEY_LINGER_MS);   // DL1: the stray stock home, the hidden-app sweep and the Recents filter need events exactly around these keys (also for the two reasons that return below)
+                if ("recentapps".equals(reason) && patchAppMode && overlayShown) { menuClosedAtMs = android.os.SystemClock.uptimeMillis(); startClose(menuClosedAtMs, "close system dialogs (recentapps, Solitaire patch)"); return; }   // HS7: Recents over an open menu on Solitaire: the patch follows the stock fade-out at once
                 if ("recentapps".equals(reason) || "globalactions".equals(reason)) return;
                 if (overlayShown) menuClosedAtMs = android.os.SystemClock.uptimeMillis();   // BN2: the menu we covered is being dismissed: its window lingers while it fades out (see evaluateScan)
                 startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (" + reason + ")");
@@ -1147,6 +1149,46 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { return false; }
     }
 
+    /** HS7: Solitaire mode, unlocked, the custom launcher, and Solitaire is the app in front (the last window event). Cheap: every answer is cached. */
+    private boolean solitaireFront() {
+        try { return solPatchWanted() && !keyguardLockedFast() && Mode.isCustom(this); } catch (Throwable t) { return false; }
+    }
+
+    // HS7 (Tj, 2026-12-14 07:37Z: "store both patches and have the screenshot button hidden on both solitaire and the home screen, whichever one is currently open ... it has to switch patches very quickly"): the home
+    // patch and the Solitaire patch use the SAME slot window (the same stock dialog over the same screen); switching swaps what the window draws, no window is removed or added. The home composite waits here while
+    // Solitaire is in front, so the first press after the return finds it (CX1's stale adoption) instead of a new, empty window.
+    private android.graphics.Bitmap homeStashShot; private int homeStashLeft, homeStashTop, homeStashStep = -1; private long homeStashBuiltAt = 0;
+    private PatchShot.Loaded solShotCache; private String solShotCacheKey;   // HS7: the decoded Solitaire crop (one small picture), so a swap reads no file
+
+    /** HS7: turn the slot window into the Solitaire flavour ({@code toApp}) or back into the home flavour, in place. False = not possible here (the caller then rebuilds the window as before). Main thread. */
+    private boolean swapFlavour(Rect want, boolean toApp) {
+        if (patchView == null || overlayShown || closing) return false;   // never under an open (or closing) menu: the stock dialog would show its Screenshot entry while the window changes
+        if (toApp ? !patchHomeMode : !patchAppMode) return false;
+        if (patchRot != rotation() || !PatchRest.sameWindow(rectArr(patchAt), rectArr(want), 2)) return false;
+        long t0 = android.os.SystemClock.uptimeMillis();
+        handler.removeCallbacks(homeBuild); handler.removeCallbacks(homeShowCheck); handler.removeCallbacks(solWarmEnd);
+        patchView.setAlpha(0f); patchResting = false; patchOpenHome = false; homeOpenShown = false;
+        if (toApp) {
+            android.graphics.Bitmap hs = patchShotBmp; int hl = patchShotLeft, ht = patchShotTop; long hb = homeBuiltAtMs; int hst = homeBuiltStep;
+            patchHomeMode = false; patchAppMode = true;
+            loadSolShot(new Rect(patchAt));
+            if (patchShotBmp == null) { patchShotBmp = hs; patchShotLeft = hl; patchShotTop = ht; patchAppMode = false; patchHomeMode = true; patchRestable = false; return false; }
+            homeStashShot = hs; homeStashLeft = hl; homeStashTop = ht; homeStashBuiltAt = hb; homeStashStep = hst;
+            homeBuiltAtMs = 0; homeBuiltStep = -1;
+        } else {
+            patchAppMode = false; patchHomeMode = true;
+            patchShotBmp = homeStashShot; patchShotLeft = homeStashLeft; patchShotTop = homeStashTop; homeBuiltAtMs = homeStashShot == null ? 0 : homeStashBuiltAt; homeBuiltStep = homeStashShot == null ? -1 : homeStashStep;
+            homeStashShot = null; homeStashBuiltAt = 0; homeStashStep = -1;
+        }
+        patchTouchable = false;
+        try { ((WindowManager) getSystemService(WINDOW_SERVICE)).updateViewLayout(patchView, patchParams(false)); } catch (Throwable t) { Log.e(TAG, "patch swap layout failed", t); }
+        patchShow(false);   // the flavour's own resting rule (the Solitaire patch never rests; the home patch rests only when fresh)
+        patchView.invalidate();
+        if (patchHomeMode) scheduleHomeBuild();
+        Log.i(TAG, "SOLPATCH swap: the slot window now draws " + (toApp ? "Solitaire" : "the home screen") + " (" + (android.os.SystemClock.uptimeMillis() - t0) + " ms, no window added) t=" + android.os.SystemClock.uptimeMillis());
+        return true;
+    }
+
     private String solUpdPkg; private long solUpdVal, solUpdAt;
     /** The target app's last update (part of the crop's signature: an updated Solitaire may look different), cached for a minute (one binder call). */
     private long solUpdated(String pkg) {
@@ -1196,9 +1238,12 @@ public class TjAccessibilityService extends AccessibilityService {
         try {
             String tgt = ReturnReset.targetPackage(this);
             if (tgt == null) return;
-            PatchShot.Loaded l = SolitaireShot.load(this, rotation(), solSig(tgt));
-            if (l == null) { solStatus("the stored picture of Solitaire could not be read: the card is used"); return; }
+            String key = rotation() + "|" + solSig(tgt);
+            PatchShot.Loaded l = key.equals(solShotCacheKey) && solShotCache != null ? solShotCache : SolitaireShot.load(this, rotation(), solSig(tgt));   // HS7: decoded once, kept (a swap reads no file)
+            if (l == null) { solShotCache = null; solShotCacheKey = null; solStatus("the stored picture of Solitaire could not be read: the stock menu is shown as it is"); return; }
+            solShotCache = l; solShotCacheKey = key;
             if (!PatchShot.covers(l.left, l.top, l.bmp.getWidth(), l.bmp.getHeight(), rect.left, rect.top, rect.right, rect.bottom)) {
+                solShotCache = null; solShotCacheKey = null;
                 SolitaireShot.invalidate(this, rotation());
                 solStatus("the stored picture no longer covers the menu: it is taken again");
                 return;
@@ -1333,6 +1378,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void solCalFinish(boolean ok, String msg) {
         handler.removeCallbacks(solCalShoot); handler.removeCallbacks(solCalAbort);
+        solShotCache = null; solShotCacheKey = null;   // HS7: a new (or no) crop: the next load reads the file
         solCalGen++; solCalRunning = false;
         try { if (!calibrating() && !homeCalRunning) stopShotWatch(); } catch (Throwable ignored) { }
         solStatus(TimeFmt.hms(System.currentTimeMillis()) + "  " + (ok ? "" : "calibration did not finish: ") + msg);
@@ -1514,10 +1560,11 @@ public class TjAccessibilityService extends AccessibilityService {
             patchStatus("lock screen: patch window wanted at " + r.toShortString());
             return patchRect(r, true);
         }
+        Rect solReal = appPatchTarget();   // HS5: Solitaire in front in Solitaire mode, with its stored crop. HS7: asked FIRST: a home screen that still reads as showing for a moment (the Launcher's pause comes late) must never keep the home flavour over Solitaire
+        if (solReal != null) { targetIsLock = true; targetIsApp = true; return solReal; }
+        if (solitaireFront()) return null;   // HS7: Solitaire in front without a crop (or calibrating): no home patch over it
         Rect homeReal = homePatchTarget();   // BI1: the unlocked custom home screen in "hide Screenshot" mode: the cardless real-pixel patch, when its crop exists
         if (homeReal != null) { targetIsLock = true; targetIsHome = true; return homeReal; }
-        Rect solReal = appPatchTarget();   // HS5: Solitaire in front in Solitaire mode, with its stored crop
-        if (solReal != null) { targetIsLock = true; targetIsApp = true; return solReal; }
         if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) return null;
         if (!Mode.isCustom(this)) { patchStatus("off: Quickstep mode"); return null; }
         if (!TjHooks.homeScreenShowing()) { patchStatus("off: only shown on the home screen (not over apps, not in All Apps)"); return null; }
@@ -1700,12 +1747,17 @@ public class TjAccessibilityService extends AccessibilityService {
     /** Brings the patch (and, above it, the card) in line with the current mode / lock state / rotation. Cheap when nothing changed. */
     private void refreshLayers() {
         try {
+            if (patchAppMode && (overlayShown || closing) && !solitaireFront()) {   // HS7: Solitaire left while the menu is open: the patch follows the stock fade-out, then goes (hideOverlay asks again); without a fade it goes at once, below
+                if (!closing) startClose(android.os.SystemClock.uptimeMillis(), "Solitaire left the screen");
+                if (closing) return;
+            }
             Rect want = patchTarget();
             if (want == null) {
+                if (patchAppMode && !solitaireFront() && homeSwitchOn() && swapFlavour(new Rect(patchAt), false)) Log.i(TAG, "SOLPATCH gone: " + fgPkg + " in front, the window went back to the home flavour (hidden) t=" + android.os.SystemClock.uptimeMillis());   // HS7: kept for the home, like CX1 keeps it
                 if (solNeedsCal && !solCalRunning && !handler.hasCallbacks(solCalTrigger)) handler.postDelayed(solCalTrigger, SolitaireMode.CAL_SETTLE_MS);   // HS5: no crop of Solitaire yet: one screenshot once it has settled
                 if (homeNeedsCal) { handler.removeCallbacks(homeCalTrigger); handler.postDelayed(homeCalTrigger, HomePatchRules.CAL_DRAW_QUIET_MS + 600); }   // BI1: the home patch has no wallpaper crop for this position yet: calibrate when everything is quiet (CX1 review: BEFORE the keep, or a kept window of a page that was never calibrated never calibrates)
                 if (homeKeepWindow()) return;   // CX1: a transient reason (an app, the drawer, a folder, a page flip): the home window and its composite stay, hidden (HomePatchRules.keepWindowTransient)
-                if (patchView != null) { removeOverlay(); removePatch(); }
+                if (patchView != null) { boolean app = patchAppMode; removeOverlay(); removePatch(); if (app) Log.i(TAG, "SOLPATCH gone: " + fgPkg + " in front, the window was removed t=" + android.os.SystemClock.uptimeMillis()); }
                 if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) dropWallpaper();   // BY1a D1: and the platform's copy
                 if (!keyguardLocked()) lockBmp = null;   // V1: not needed off the lock screen (memory)
                 if (Features.isCover(Features.powerMode(this)) && coverWorld()) warmUp();   // plain cover mode keeps its pre-built card
@@ -1715,6 +1767,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 lockBmp = null;
                 if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) dropWallpaper();
             }
+            if (patchView != null && ((targetIsApp && patchHomeMode) || (targetIsHome && patchAppMode)) && swapFlavour(want, targetIsApp)) return;   // HS7: both patches in one window: a swap, never a new window
             if (patchView != null && (PatchRest.rectMoveRemovesWindow(PatchRest.sameWindow(rectArr(patchAt), rectArr(want), 2), overlayShown) || patchRot != rotation() || patchLockMode != targetIsLock || patchHomeMode != targetIsHome || patchAppMode != targetIsApp)) { removeOverlay(); removePatch(); }   // AH3: the slot window follows the card's bottom edge, measured on every scan: a 1-2 px wobble must not rebuild the patch
             if (patchView == null) { removeOverlay(); addPatch(want); warmUp(); }
             if (patchLockMode && !patchHomeMode && !patchAppMode) { handler.removeCallbacks(calTrigger); handler.postDelayed(calTrigger, 1500); }
@@ -1900,6 +1953,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (patchView == null) return;
         try { ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(patchView); } catch (Throwable ignored) { }
         closing = false; handler.removeCallbacks(closeFinishRun);   // BC2
+        homeStashShot = null; homeStashBuiltAt = 0; homeStashStep = -1;   // HS7
         handler.removeCallbacks(homeBuild); handler.removeCallbacks(homeShowCheck); patchHomeMode = false; patchAppMode = false; handler.removeCallbacks(solWarmEnd); homeBuiltAtMs = 0; homeBuiltStep = -1; homeWallBmp = null;   // BI1
         patchView = null; patchAt.setEmpty(); patchRot = -1; patchLockMode = false; patchResting = false; patchRestable = false; touchAwayUntilMs = 0; handler.removeCallbacks(touchBack); handler.removeCallbacks(padBack); handler.removeCallbacks(padCancelCheck); patchOpenHome = false; restableSinceMs = 0; handler.removeCallbacks(settleRun); lockShot = null; lockShotFresh = false; patchMaskOpen = null; patchMaskRest = null; patchShotBmp = null; patchTouchable = false; handler.removeCallbacks(touchableOn); handler.removeCallbacks(touchableOff); touchableOnPending = false;
         Log.i(TAG, "PATCH removed");
@@ -3834,7 +3888,7 @@ public class TjAccessibilityService extends AccessibilityService {
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();
-        try { if (SolitaireMode.on(this) && (patchAppMode || solPatchWanted())) refreshLayersSoon(); } catch (Throwable t) { Log.e(TAG, "solitaire patch follow failed", t); }   // HS5: Solitaire came to the front (the window is pre-created) or left it (the window goes)
+        try { if (SolitaireMode.on(this) && (patchAppMode || solPatchWanted())) { handler.removeCallbacks(layerRefresh); refreshLayers(); } } catch (Throwable t) { Log.e(TAG, "solitaire patch follow failed", t); }   // HS7 (Tj: "should immediately disappear, as fast as possible"): in THIS event, not a posted refresh   // HS5: Solitaire came to the front (the window is pre-created) or left it (the window goes)
     }
 
     // ---------------------------------------------------------------- AD5: a gesture unlock comes back to the app that was open (see ResumeTarget)
@@ -6415,6 +6469,7 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     private void showOverlay(Rect full) {
+        if (!overlayShown && !patchAppMode && solitaireFront()) { try { refreshLayers(); } catch (Throwable t) { Log.e(TAG, "solitaire patch at the opening failed", t); } }   // HS7: the menu over Solitaire finds the Solitaire flavour (a swap or a new window) before it is shown
         homeOpenDecide();   // BT1c: once per opening on the home screen: fresh patch, a stale one shown as it is, or the card over the whole panel
         if (!cardWanted()) { showStock(full); return; }
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -6444,7 +6499,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private void hideOverlay() {
         handler.removeCallbacks(recheck);
         if (overlay == null && !cardWanted()) {   // AM1: cardless: the patch goes back to resting (or hidden)
-            if (overlayShown) { overlayShown = false; patchShow(false); setPatchTouchable(false); if (patchLockMode) { handler.removeCallbacks(calTrigger); handler.postDelayed(calTrigger, 1200); } }
+            if (overlayShown) { overlayShown = false; patchShow(false); setPatchTouchable(false); if (patchLockMode) { handler.removeCallbacks(calTrigger); handler.postDelayed(calTrigger, 1200); } if (patchAppMode && !solitaireFront()) refreshLayers(); }   // HS7: the menu over Solitaire closed after Solitaire left: the patch goes now
             else warmUp();
             return;
         }
