@@ -154,7 +154,7 @@ public final class ProfileSession {
         final String tidyVia = TidyRules.active(ReturnReset.tidyReturn(app), pocketVia) ? pocketVia : null;   // DB1: the tile / the icon tidy up whatever the Pocket switch says
         CrashGuard.clearTripped(app);
         Mode.set(app, Mode.CUSTOM);
-        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));   // DT1 F3 / H1: display text only (Launcher control, report): no fsync right before the HOME start; Mode.set above stays a commit
+        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + TimeFmt.hms(System.currentTimeMillis()));   // DT1 F3 / H1: display text only (Launcher control, report): no fsync right before the HOME start; Mode.set above stays a commit
         return new Return(pocket, tidyVia);
     }
 
@@ -170,7 +170,7 @@ public final class ProfileSession {
     public static void goToQuickstep(Context c, String why) {
         Context app = c.getApplicationContext();
         Mode.set(app, Mode.QUICKSTEP);
-        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "Quickstep via " + why + " at " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));
+        Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "Quickstep via " + why + " at " + TimeFmt.hms(System.currentTimeMillis()));
         app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
                 .putExtra(RouterActivity.EXTRA_PREARM, "stock").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }

@@ -454,13 +454,15 @@ public final class ReturnReset {
         svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows, final java.util.List<String> texts, final String note) {
             new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
                 java.util.Map<String, java.util.List<String>> labels = null;
-                try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
+                if (texts != null && !texts.isEmpty()) {   // review item 5 (v0.9.39): no shade rows = nothing to match, so no wait for the label list (the result is empty either way)
+                    try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
+                }
                 final java.util.List<String> fromShade = ShadeStopRules.packagesForTexts(texts, labels);
                 NotifSightings.takeSince(app);
                 if (isDebuggable(app)) LockLog.add(app, "TIDY", "debug: the shade showed " + texts.size() + " texts " + (texts.size() > 12 ? texts.subList(0, 12) : texts) + "; matched " + fromShade);   // debug builds only (the CI emulator shows nothing of Tj's): says how a Settings / SystemUI of another make words its rows
                 java.util.Set<String> all = new java.util.LinkedHashSet<>(fromShade); all.addAll(since);
                 final ShadeStopRules.Plan plan = ShadeStopRules.plan(fromShade, since, rows, tidyFacts(app, guard(app)), stoppedAmong(app, all));
-                final String why = labels == null ? "app names not read in time; " + note : note;
+                final String why = labels == null && texts != null && !texts.isEmpty() ? "app names not read in time; " + note : note;
                 if (plan.stop.isEmpty()) {
                     String l = ShadeStopRules.line(via, plan.basis, plan.shadeApps, plan.skipped, null, android.os.SystemClock.uptimeMillis() - t0, why);
                     LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l); report(app, "TIDY " + l);
@@ -783,6 +785,7 @@ public final class ReturnReset {
         MAIN.postDelayed(new Runnable() { @Override public void run() {
             try {
                 TjAccessibilityService svc = TjAccessibilityService.get();
+                if (!Mode.isCustom(c)) { if (svc != null) svc.hideResetCover(); return; }   // review item 2 (v0.9.39): the owner went to Quickstep meanwhile (handshake, triple Home): a late start must not put the app back over it
                 boolean front = svc != null && svc.isForeground(ri.activityInfo.packageName);
                 if (front) { report(c, "app: " + label + " is on screen" + (attempt > 1 ? " (needed " + attempt + " starts)" : "")); if (svc != null) svc.hideResetCover(); return; }
                 if (attempt >= 5) { if (svc != null) svc.hideResetCover(); report(c, "app: " + label + " was started " + attempt + " times but could not be confirmed on screen" + (svc == null ? " (accessibility helper off, cannot check)" : "")); return; }

@@ -3986,6 +3986,9 @@ public class TjAccessibilityService extends AccessibilityService {
     private void startQuickstepFront(String why) {
         android.content.Context app = getApplicationContext();
         String pkg = ResumeTarget.pick(Features.get(app, ResumeTarget.KEY, true), qsApp, qsAppAt, System.currentTimeMillis());
+        if (pkg != null && SolitaireMode.on(app) && pkg.equals(ReturnReset.targetPackage(app))) {   // review item 3 (v0.9.39): Solitaire is the custom side's screen, never the Quickstep app to come back to
+            LockLog.add(app, "START", "resume skipped: " + pkg + " is the Solitaire target"); qsApp = null; pkg = null;
+        }
         if (pkg != null) {
             try {
                 android.content.Intent li = getPackageManager().getLaunchIntentForPackage(pkg);

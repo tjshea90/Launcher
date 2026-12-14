@@ -89,7 +89,7 @@ public final class Mode {
             for (StackTraceElement f : new Throwable().getStackTrace()) {
                 if (!Mode.class.getName().equals(f.getClassName())) { who = f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName() + ":" + f.getLineNumber(); break; }
             }
-            String entry = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()) + " " + from + ">" + to + " by " + who;
+            String entry = TimeFmt.hms(System.currentTimeMillis()) + " " + from + ">" + to + " by " + who;
             LockLog.add(c, "MODE", from + " -> " + to + " by " + who);
             Features.setStringAsync(c, FLIPS_KEY, pushFlip(Features.getString(c, FLIPS_KEY, ""), entry, FLIPS_KEEP));
         } catch (Throwable ignored) { }
