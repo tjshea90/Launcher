@@ -152,8 +152,8 @@ public class TjAccessibilityService extends AccessibilityService {
         if (menuSeenMs == 0) menuSeenMs = now;
         menuUpAtMs = now;
         final boolean wasResting = patchResting && touchAwayUntilMs <= now && pinHiddenUntilMs <= now;   // CG1d L2: what the patch was doing at the dialog's own event, read BEFORE the guards below are cleared; RESTING = really visible over the slot (a finger / PIN-pad hold leaves patchResting true while the patch is hidden: review B)
-        if (!wasResting && !patchHomeMode) logPatch("menu opened while the patch was away (touch " + (touchAwayUntilMs > now) + ", PIN guard " + (pinHiddenUntilMs > now) + "): shown at the dialog's own event");   // BE1: the lock log shows the case behind a Screenshot flash
-        final String gateText = patchHomeMode ? null : patchGateText(now);
+        if (!wasResting && !patchHomeMode && !patchAppMode) logPatch("menu opened while the patch was away (touch " + (touchAwayUntilMs > now) + ", PIN guard " + (pinHiddenUntilMs > now) + "): shown at the dialog's own event");   // BE1: the lock log shows the case behind a Screenshot flash
+        final String gateText = patchHomeMode || patchAppMode ? null : patchGateText(now);
         touchAwayUntilMs = 0; if (!padSignFresh()) pinHiddenUntilMs = 0;   // a sign of the PIN pad a moment ago is NOT forgotten (code review 2026-11-07: the scan is ~120 ms slower than the first sign)
         Log.i(TAG, "PATCH fast open: the dialog's window event is " + Math.max(0, now - event.getEventTime()) + " ms old, " + Math.max(0, event.getEventTime() - winBurstStartMs) + " ms after the first window event of the burst t=" + now);   // BY1b: t= puts it on the film's timeline (section fl 'seq')
         fastOpenAtMs = now;                                                        // CG1d L2: showStock must not write its own opening line for this one
@@ -246,6 +246,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private final Runnable restRecheck = new Runnable() { @Override public void run() {
         try {
             if (patchView == null || !patchLockMode) return;
+            if (patchAppMode) { patchShow(overlayShown); return; }   // HS5: nothing of the lock screen's calibration applies
             if (patchHomeMode) { patchShow(overlayShown); scheduleHomeBuild(); return; }   // BI1: nothing of the lock screen's calibration applies
             if (patchShotBmp == null && PatchShot.has(TjAccessibilityService.this, rotation(), shotSig())) loadStoredShot();
             showWithCause("restRecheck");
@@ -385,6 +386,8 @@ public class TjAccessibilityService extends AccessibilityService {
     private boolean patchLockMode, targetIsLock;
     /** BI1: the cardless real-pixel patch (patchLockMode) is ALSO used on the unlocked custom home screen; these two say that this window / target is the home flavour (the pixels come from {@link HomeShot} + {@link HomeLayer}, the rest rules from {@link HomePatchRules}). Everything lock-specific stays keyed on the keyguard. */
     private boolean patchHomeMode, targetIsHome;
+    /** HS5: the third flavour: the window hides the Screenshot slot of the power menu opened over SOLITAIRE (Solitaire mode), with a stored screenshot crop of Solitaire ({@link SolitaireShot}). It is a lock-style slot patch (patchLockMode, masks, the open look, the tap rule) that never RESTS: it is visible only while the menu is open. */
+    private boolean patchAppMode, targetIsApp, solNeedsCal;
     /** AE3 / AD7b: the resting state of the lock-screen patch (see {@link PatchRest}): visible over the Screenshot slot while the lock screen is up and the menu is closed; the switch is in Launcher control, default OFF. */
     /** AH1: Tj's nudge (percent points) of how much the stock dialog's scrim darkens the screen around the OPEN menu; the patch is dimmed the same (lock and home). */
     public static final String PATCH_SCRIM_KEY = "patch_scrim_pct";
@@ -472,7 +475,7 @@ public class TjAccessibilityService extends AccessibilityService {
      */
     private final Runnable padCancelCheck = new Runnable() { @Override public void run() {
         try {
-            if (patchView == null || !patchLockMode || patchHomeMode || overlayShown || lastPadLeftMs == 0) return;
+            if (patchView == null || !patchLockMode || patchHomeMode || patchAppMode || overlayShown || lastPadLeftMs == 0) return;
             long now = android.os.SystemClock.uptimeMillis();
             if (now - lastPadLeftMs > PAD_LEFT_HOLD_MS + 1000) return;   // the normal padBack has it by now
             long quiet = PatchRest.PAD_SIGN_QUIET_MS - (now - lastPadSignMs);
@@ -496,7 +499,7 @@ public class TjAccessibilityService extends AccessibilityService {
     }
     private final Runnable qsMemRun = new Runnable() { @Override public void run() { try { QsMemory.refreshAsync(getApplicationContext(), false); } catch (Throwable ignored) { } } };   // CG1f: 30 s after a wake (the tablet is in use) one reading of the stock launcher's memory, at most every 25 min, off the main thread
     private long restableSinceMs = 0;               // BT1a: uptime of the moment the LOCK patch became restable (0 = it is not); it rests visibly only after PatchRest.SETTLE_MS
-    private final Runnable settleRun = new Runnable() { @Override public void run() { try { if (patchView != null && patchLockMode && !patchHomeMode && !overlayShown) { updateLockNumber(); showWithCause("settle"); } } catch (Throwable ignored) { } } };   // review B #1: a FRESH look at the PIN pad first (as touchBack and padBack do: lastBouncer is a scan result and can lag), then decide
+    private final Runnable settleRun = new Runnable() { @Override public void run() { try { if (patchView != null && patchLockMode && !patchHomeMode && !patchAppMode && !overlayShown) { updateLockNumber(); showWithCause("settle"); } } catch (Throwable ignored) { } } };   // review B #1: a FRESH look at the PIN pad first (as touchBack and padBack do: lastBouncer is a scan result and can lag), then decide
     private final Runnable touchBack = new Runnable() { @Override public void run() {
         try {
             if (android.os.SystemClock.uptimeMillis() < touchAwayUntilMs) return;
@@ -557,7 +560,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (Features.get(this, POWER_CARD_KEY, false)) return true;
         if (Features.POWER_WALLPAPER.equals(Features.powerMode(this))) return true;
         if (keyguardLockedFast()) return false;
-        return !homePatchReady();   // BI1: the home screen is cardless too, but only while the real-pixel patch is ready (fresh, restable); anything else keeps today's replacement panel
+        return !homePatchReady() && !appPatchReady();   // HS5: over Solitaire too, while its stored crop is loaded; BI1: the home screen is cardless too, but only while the real-pixel patch is ready (fresh, restable); anything else keeps today's replacement panel
     }
     /** Debug builds only (the emulator tests): the resting patch may also rest on the wallpaper MODEL, which is otherwise forbidden because a model patch is a visible block. */
     private boolean modelRestAllowed() { return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Features.get(this, "patch_rest_model", false); }
@@ -685,7 +688,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private final Runnable homeOffsetSettled = new Runnable() { @Override public void run() { try { if (homeSwitchOn()) refreshLayersSoon(); } catch (Throwable t) { Log.e(TAG, "home offset refresh failed", t); } } };
 
     private void scheduleLayerRefresh() {
-        if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this)) && patchView == null && !lockPatchWanted()) return;   // not in this mode and nothing to clean up: free
+        if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this)) && patchView == null && !lockPatchWanted() && !solPatchWanted()) return;   // not in this mode and nothing to clean up: free
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastLayerMs >= 150) { lastLayerMs = now; refreshLayers(); }
         if (!layerRefreshPending) { layerRefreshPending = true; handler.postDelayed(layerRefresh, 250); }
@@ -785,6 +788,9 @@ public class TjAccessibilityService extends AccessibilityService {
 
     /** The cardless path may be used on the home screen: the patch exists, its pixels are fresh, and nothing about the calibration is running. */
     private boolean homePatchReady() { return patchView != null && patchHomeMode && patchRestable && !homeCalRunning; }
+
+    /** HS5: the cardless path may be used over Solitaire: the Solitaire window exists with its stored crop and no calibration runs. */
+    private boolean appPatchReady() { return patchView != null && patchAppMode && patchRestable && patchShotBmp != null && !solCalRunning; }
 
     /** The built patch is still what the home screen shows there (built after the last draw of the Launcher, for the current wallpaper position). Says nothing about whether it may be SEEN now. */
     private boolean homeCompositeFresh() {
@@ -1289,7 +1295,7 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     private Rect patchTarget() {
-        targetIsLock = false; targetIsHome = false;
+        targetIsLock = false; targetIsHome = false; targetIsApp = false;
         if (keyguardLocked()) {   // V1: the lock screen has its own rules (the wallpaper there may be another picture, and nothing may be painted over the clock / PIN pad)
             if (!Features.get(this, LOCK_PATCH_KEY, true)) { patchStatus("off: lock-screen patch switched off"); return null; }
             if (!Features.isCover(Features.powerMode(this))) { patchStatus("off: lock screen, power menu cover off"); return null; }   // AD7a: no mode condition on the lock screen
@@ -1302,6 +1308,8 @@ public class TjAccessibilityService extends AccessibilityService {
         }
         Rect homeReal = homePatchTarget();   // BI1: the unlocked custom home screen in "hide Screenshot" mode: the cardless real-pixel patch, when its crop exists
         if (homeReal != null) { targetIsLock = true; targetIsHome = true; return homeReal; }
+        Rect solReal = appPatchTarget();   // HS5: Solitaire in front in Solitaire mode, with its stored crop
+        if (solReal != null) { targetIsLock = true; targetIsApp = true; return solReal; }
         if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) return null;
         if (!Mode.isCustom(this)) { patchStatus("off: Quickstep mode"); return null; }
         if (!TjHooks.homeScreenShowing()) { patchStatus("off: only shown on the home screen (not over apps, not in All Apps)"); return null; }
@@ -1357,7 +1365,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     /** Runs once per wallpaper / rotation / rectangle: a real screenshot (shell helper) of the lock screen with the menu closed is compared with the wallpaper picture. */
     private void maybeCalibrateLock() {
-        if (!patchLockMode || patchHomeMode || patchView == null || calBusy || lockBmp == null) return;   // BI1: the home patch reuses patchLockMode; a LOCK calibration must never run on the unlocked home (it would photograph the home screen, flash, and overwrite the lock-screen fit: code review 2026-11-08)
+        if (!patchLockMode || patchHomeMode || patchAppMode || patchView == null || calBusy || lockBmp == null) return;   // BI1: the home patch reuses patchLockMode; a LOCK calibration must never run on the unlocked home (it would photograph the home screen, flash, and overwrite the lock-screen fit: code review 2026-11-08)
         if (overlayShown) { handler.postDelayed(calTrigger, 2000); return; }   // never photograph the screen while our menu is up
         final Rect r = new Rect(patchAt);
         final String sig = lockCalSigFor(r);
@@ -1486,6 +1494,7 @@ public class TjAccessibilityService extends AccessibilityService {
         try {
             Rect want = patchTarget();
             if (want == null) {
+                if (solNeedsCal && !solCalRunning && !handler.hasCallbacks(solCalTrigger)) handler.postDelayed(solCalTrigger, SolitaireMode.CAL_SETTLE_MS);   // HS5: no crop of Solitaire yet: one screenshot once it has settled
                 if (homeNeedsCal) { handler.removeCallbacks(homeCalTrigger); handler.postDelayed(homeCalTrigger, HomePatchRules.CAL_DRAW_QUIET_MS + 600); }   // BI1: the home patch has no wallpaper crop for this position yet: calibrate when everything is quiet (CX1 review: BEFORE the keep, or a kept window of a page that was never calibrated never calibrates)
                 if (homeKeepWindow()) return;   // CX1: a transient reason (an app, the drawer, a folder, a page flip): the home window and its composite stay, hidden (HomePatchRules.keepWindowTransient)
                 if (patchView != null) { removeOverlay(); removePatch(); }
@@ -1498,9 +1507,9 @@ public class TjAccessibilityService extends AccessibilityService {
                 lockBmp = null;
                 if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) dropWallpaper();
             }
-            if (patchView != null && (PatchRest.rectMoveRemovesWindow(PatchRest.sameWindow(rectArr(patchAt), rectArr(want), 2), overlayShown) || patchRot != rotation() || patchLockMode != targetIsLock || patchHomeMode != targetIsHome)) { removeOverlay(); removePatch(); }   // AH3: the slot window follows the card's bottom edge, measured on every scan: a 1-2 px wobble must not rebuild the patch
+            if (patchView != null && (PatchRest.rectMoveRemovesWindow(PatchRest.sameWindow(rectArr(patchAt), rectArr(want), 2), overlayShown) || patchRot != rotation() || patchLockMode != targetIsLock || patchHomeMode != targetIsHome || patchAppMode != targetIsApp)) { removeOverlay(); removePatch(); }   // AH3: the slot window follows the card's bottom edge, measured on every scan: a 1-2 px wobble must not rebuild the patch
             if (patchView == null) { removeOverlay(); addPatch(want); warmUp(); }
-            if (patchLockMode && !patchHomeMode) { handler.removeCallbacks(calTrigger); handler.postDelayed(calTrigger, 1500); }
+            if (patchLockMode && !patchHomeMode && !patchAppMode) { handler.removeCallbacks(calTrigger); handler.postDelayed(calTrigger, 1500); }
             if (patchHomeMode) scheduleHomeBuild();   // BI1
         } catch (Throwable t) { Log.e(TAG, "layer refresh failed", t); removeOverlay(); removePatch(); }
     }
@@ -1538,6 +1547,7 @@ public class TjAccessibilityService extends AccessibilityService {
         final Rect rect = new Rect(r);
         if (targetIsLock) buildPatchMasks(rect, dm); else { patchMaskOpen = null; patchMaskRest = null; }
         if (targetIsHome) { patchShotBmp = null; loadHomeWall(rect); }   // BI1: the composite (wallpaper crop + the Launcher's pixels) is built when the home has been quiet, not here
+        else if (targetIsApp) loadSolShot(rect);   // HS5: the stored crop of Solitaire (null = no window is wanted: appPatchTarget checked it exists)
         else if (targetIsLock) { loadStoredShot(); if (patchShotBmp != null && !PatchShot.covers(patchShotLeft, patchShotTop, patchShotBmp.getWidth(), patchShotBmp.getHeight(), rect.left, rect.top, rect.right, rect.bottom)) { Log.i(TAG, "PATCHSHOT the stored crop no longer covers the patch window " + rect.toShortString() + ": calibrating again"); shotStatus(now() + "  the menu moved out of the stored crop (font size / menu layout changed): it is calibrated again"); patchShotBmp = null; PatchShot.invalidate(this, rotation()); } } else patchShotBmp = null;   // AU4   // AM1: the real pixels, if this lock screen was calibrated (must be loaded BEFORE the resting state is decided below)   // AH3: the soft-edge masks belong to the lock patch; the home patch is drawn exactly as in v0.7.5
         View v = new View(this) {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
@@ -1610,11 +1620,11 @@ public class TjAccessibilityService extends AccessibilityService {
             }
         };
         WindowManager.LayoutParams lp = overlayParams(r, false);
-        if (targetIsLock) lp.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;   // BE1: told (ACTION_OUTSIDE) when a finger goes down anywhere else on the lock screen: the earliest sign of a pull-up for the PIN
+        if (targetIsLock && !targetIsApp) lp.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;   // BE1: told (ACTION_OUTSIDE) when a finger goes down anywhere else on the lock screen: the earliest sign of a pull-up for the PIN
         lp.format = targetIsLock ? PixelFormat.TRANSLUCENT : PixelFormat.OPAQUE;   // V1: an OPAQUE window ignores alpha 0 (run 71: the lock patch stayed visible over the notifications and was even photographed by the calibration); TRANSLUCENT can really be hidden. The home patch keeps OPAQUE (v0.7.5 behaviour)
         lp.setTitle("TjWallpaperPatch");
         ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(v, lp);
-        patchLockMode = targetIsLock; patchHomeMode = targetIsHome; patchTouchable = false;
+        patchLockMode = targetIsLock; patchHomeMode = targetIsHome; patchAppMode = targetIsApp; patchTouchable = false;
         v.setOnTouchListener(new View.OnTouchListener() {   // AM1: the window is NOT_TOUCHABLE except while the stock menu is open: then a tap on the hidden Screenshot spot closes the menu (like a tap outside) instead of taking a screenshot
             @Override public boolean onTouch(View view, android.view.MotionEvent e) {
                 if (e.getActionMasked() == android.view.MotionEvent.ACTION_OUTSIDE) { onOutsideTouch(e.getEventTime()); return false; }   // BE1; CG1d L2: the touch event's own time says how late this ran
@@ -1623,8 +1633,9 @@ public class TjAccessibilityService extends AccessibilityService {
                 return true;
             }
         });
-        if (patchLockMode) { if (patchHomeMode) { patchResting = false; patchRestable = false; homeBuiltAtMs = 0; homeBuiltStep = -1; } else { boolean can = !overlayShown && PatchRest.visible(false, lockPatchAlways(), true, lastBouncer); patchRestable = can; patchResting = false; if (can) { long nowC = android.os.SystemClock.uptimeMillis(); restableSinceMs = PatchRest.restableSinceFor(nowC, nowC, screenDarkNow, darkSettleOn()); handler.removeCallbacks(settleRun); handler.postDelayed(settleRun, PatchRest.settleLeftMs(nowC, restableSinceMs) + 20); } }   /* CG1d: made in the dark = settled at once, the look-again timer then runs in 20 ms */ v.setAlpha(overlayShown ? 1f : 0f); /* BT1a / BT1b: a NEW lock window starts hidden and rests after PatchRest.SETTLE_MS (it used to start visible, ignoring every hold: a window created inside a pull-up or an unlock exit showed at once) */ logPatch("window created, resting=" + patchResting + ", " + (screenOnEpoch > 0 ? Math.max(0, System.currentTimeMillis() - screenOnEpoch) + " ms after the screen came on" : "screen-on time unknown") + ", screen " + (isScreenOn() ? "on" : "OFF (prepared in the dark)") + (patchHomeMode ? "" : " [" + patchGateText(android.os.SystemClock.uptimeMillis()) + "]")); handler.removeCallbacks(restRecheck); handler.postDelayed(restRecheck, 400); handler.postDelayed(restRecheck, 1600); if (patchResting) Log.i(TAG, "PATCH rest on (new window) top=" + patchRestTop); Log.i(TAG, "PATCH window created: resting=" + patchResting + " [always=" + lockPatchAlways() + " switch=" + Features.get(this, PatchRest.KEY, true) + " wanted=" + lockPatchWanted() + " calibrating=" + calibrating() + " shot=" + (patchShotBmp != null) + " bouncer=" + lastBouncer + " overlayShown=" + overlayShown + "]"); }   // V1: on the lock screen it is only visible while the power menu is open (it must never paint over the clock / PIN pad); AE3: or RESTING (switch on, PIN pad not up)
+        if (patchLockMode) { if (patchAppMode) { patchResting = false; patchRestable = patchShotBmp != null; } else if (patchHomeMode) { patchResting = false; patchRestable = false; homeBuiltAtMs = 0; homeBuiltStep = -1; } else { boolean can = !overlayShown && PatchRest.visible(false, lockPatchAlways(), true, lastBouncer); patchRestable = can; patchResting = false; if (can) { long nowC = android.os.SystemClock.uptimeMillis(); restableSinceMs = PatchRest.restableSinceFor(nowC, nowC, screenDarkNow, darkSettleOn()); handler.removeCallbacks(settleRun); handler.postDelayed(settleRun, PatchRest.settleLeftMs(nowC, restableSinceMs) + 20); } }   /* CG1d: made in the dark = settled at once, the look-again timer then runs in 20 ms */ v.setAlpha(overlayShown ? 1f : 0f); /* BT1a / BT1b: a NEW lock window starts hidden and rests after PatchRest.SETTLE_MS (it used to start visible, ignoring every hold: a window created inside a pull-up or an unlock exit showed at once) */ logPatch("window created, resting=" + patchResting + ", " + (screenOnEpoch > 0 ? Math.max(0, System.currentTimeMillis() - screenOnEpoch) + " ms after the screen came on" : "screen-on time unknown") + ", screen " + (isScreenOn() ? "on" : "OFF (prepared in the dark)") + (patchHomeMode ? "" : " [" + patchGateText(android.os.SystemClock.uptimeMillis()) + "]")); handler.removeCallbacks(restRecheck); handler.postDelayed(restRecheck, 400); handler.postDelayed(restRecheck, 1600); if (patchResting) Log.i(TAG, "PATCH rest on (new window) top=" + patchRestTop); Log.i(TAG, "PATCH window created: resting=" + patchResting + " [always=" + lockPatchAlways() + " switch=" + Features.get(this, PatchRest.KEY, true) + " wanted=" + lockPatchWanted() + " calibrating=" + calibrating() + " shot=" + (patchShotBmp != null) + " bouncer=" + lastBouncer + " overlayShown=" + overlayShown + "]"); }   // V1: on the lock screen it is only visible while the power menu is open (it must never paint over the clock / PIN pad); AE3: or RESTING (switch on, PIN pad not up)
         patchView = v; patchAt.set(r); patchRot = rotation();
+        if (patchAppMode && !overlayShown) { v.setAlpha(1f / 255f); handler.removeCallbacks(solWarmEnd); handler.postDelayed(solWarmEnd, 300); }   // HS5 (BK1a's lesson): the open look is drawn once, invisibly, so the first real opening has no first-draw gap; then hidden
         try { Rect cc = cachedCard(); if (cc != null) { Rect ca = cardAreaGeom(cc); patchRestTop = PatchRest.restTop(r.top, ca.bottom, r.bottom); } } catch (Throwable ignored) { }   // AE3: the resting patch paints only the part BELOW the card = the Screenshot slot
         patchStatus("active over " + r.toShortString());
         Log.i(TAG, "PATCH shown " + r.toShortString());
@@ -1681,7 +1692,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (patchView == null) return;
         try { ((WindowManager) getSystemService(WINDOW_SERVICE)).removeView(patchView); } catch (Throwable ignored) { }
         closing = false; handler.removeCallbacks(closeFinishRun);   // BC2
-        handler.removeCallbacks(homeBuild); handler.removeCallbacks(homeShowCheck); patchHomeMode = false; homeBuiltAtMs = 0; homeBuiltStep = -1; homeWallBmp = null;   // BI1
+        handler.removeCallbacks(homeBuild); handler.removeCallbacks(homeShowCheck); patchHomeMode = false; patchAppMode = false; handler.removeCallbacks(solWarmEnd); homeBuiltAtMs = 0; homeBuiltStep = -1; homeWallBmp = null;   // BI1
         patchView = null; patchAt.setEmpty(); patchRot = -1; patchLockMode = false; patchResting = false; patchRestable = false; touchAwayUntilMs = 0; handler.removeCallbacks(touchBack); handler.removeCallbacks(padBack); handler.removeCallbacks(padCancelCheck); patchOpenHome = false; restableSinceMs = 0; handler.removeCallbacks(settleRun); lockShot = null; lockShotFresh = false; patchMaskOpen = null; patchMaskRest = null; patchShotBmp = null; patchTouchable = false; handler.removeCallbacks(touchableOn); handler.removeCallbacks(touchableOff); touchableOnPending = false;
         Log.i(TAG, "PATCH removed");
     }
@@ -3247,7 +3258,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 qsAppAt = ResumeTarget.refreshedAt(qsApp, fgPkg, qsAppAt, t);   // review RV2: the app still in front when the screen goes off is the one Tj had open: its 6 h clock starts now
                 resumedPkg = null; unlock.onScreen(false, t); preArmedThisLock = false; preCleanedThisLock = false; lastBouncer = false; flurryChange(false, t); updateMotion();   // (BY1c F1: the panel's state is KEPT: an open quick-settings panel survives the screen-off, run #566 picture fl-shadeoff-wake; lockPrepare looks again while dark)
                 try {   // CG1d: nothing can touch a dark screen and the PIN pad is gone with it; the finger / PIN-pad holds are UPTIME clocks that stop in deep sleep, so one with 1 s left would end 1 s AFTER the next wake = an away patch at the first hold of the side key
-                    if (darkSettleOn() && patchLockMode && !patchHomeMode) {
+                    if (darkSettleOn() && patchLockMode && !patchHomeMode && !patchAppMode) {
                         long nowD = android.os.SystemClock.uptimeMillis(), left = Math.max(Math.max(pinHiddenUntilMs, touchAwayUntilMs) - nowD, 0);
                         if (left > 0) logPatch("screen off: the finger / PIN-pad hold with " + left + " ms left is void in the dark (uptime stops in deep sleep, it would run on after the next wake)");
                         pinHiddenUntilMs = 0; touchAwayUntilMs = 0; lastPadSignMs = 0; lastPadLeftMs = 0;
@@ -3615,6 +3626,7 @@ public class TjAccessibilityService extends AccessibilityService {
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();
+        try { if (SolitaireMode.on(this) && (patchAppMode || solPatchWanted())) refreshLayersSoon(); } catch (Throwable t) { Log.e(TAG, "solitaire patch follow failed", t); }   // HS5: Solitaire came to the front (the window is pre-created) or left it (the window goes)
     }
 
     // ---------------------------------------------------------------- AD5: a gesture unlock comes back to the app that was open (see ResumeTarget)
@@ -5015,7 +5027,7 @@ public class TjAccessibilityService extends AccessibilityService {
         lockShadeOpen = open;
         if (!open) lockShadeClosedMs = now;
         Log.i(TAG, "PATCH shade " + (open ? "open" : "closed") + " (" + how + ") t=" + now);
-        if (patchView == null || !patchLockMode || patchHomeMode || overlayShown) return;   // an open menu follows its own close; its patchShow(false) asks the books again
+        if (patchView == null || !patchLockMode || patchHomeMode || patchAppMode || overlayShown) return;   // an open menu follows its own close; its patchShow(false) asks the books again
         if (open) patchView.setAlpha(0f);   // gone in the next frame, before anything else
         patchShow(false);                   // re-derives the rest from the books
     }
@@ -5031,7 +5043,7 @@ public class TjAccessibilityService extends AccessibilityService {
             if (patchView == null || !patchLockMode) return;
             // BI1 (audit + review 2026-11-08): while the screen is really UNLOCKED the home patch ignores keyguard-class events (a screen-unpinning bouncer, the keyguard's teardown): hiding it over an open menu would show the
             // stock Screenshot entry. A LOCKED screen whose window is still the home flavour (the layer refresh follows the wake by about 400 ms) is hidden as before: a stale copy of the home screen must never stay over the lock screen.
-            if (patchHomeMode && !keyguardLockedFast()) return;
+            if ((patchHomeMode || patchAppMode) && !keyguardLockedFast()) return;   // HS5: the same for the Solitaire flavour
             if (screenDarkNow && !patchHomeMode && darkSettleOn() && !isScreenOn()) { Log.i(TAG, "PATCH pin sign (" + why + ") ignored: the screen is dark"); return; }   // CG1d review B LOW: a keyguard teardown event after SCREEN_OFF must not start a 2.5 s uptime hold that runs on after the next wake
             long now = android.os.SystemClock.uptimeMillis();
             lastPadSignMs = now;
@@ -5096,6 +5108,7 @@ public class TjAccessibilityService extends AccessibilityService {
         // BI1 (audit 2026-11-08): the lock log is a 48 KB ring of the PAD / UNLOCK / HANDSHAKE history that unlock debugging needs; the home flavour (patchLockMode is true there too) would write "window created" and
         // a touch line every 3 s of use into it. Only the rare home lines stay: the calibration result and a menu opened while the patch was away.
         if (patchHomeMode && !what.startsWith("home calibration") && !what.startsWith("menu opened")) return;
+        if (patchAppMode && !what.startsWith("Solitaire")) return;   // HS5: only the calibration result
         final android.content.Context app = getApplicationContext();
         LockLog.addAsync(app, "PATCH", what);
     }
@@ -5167,7 +5180,8 @@ public class TjAccessibilityService extends AccessibilityService {
         if (!patchLockMode) { boolean ch = patchOpenHome != on; patchOpenHome = on; if (ch || opening) patchView.invalidate(); return; }   // AH1: the home patch dims like the stock dialog's scrim while the menu is open
         // AE3: "on" = our cover is up for an open menu (the full, dimmed patch); otherwise the patch RESTS visible over the Screenshot slot if the switch is on and the PIN pad is not up, else it stays invisible
         boolean vis;
-        if (on) { if (patchHomeMode && opening) homeOpenShown = patchRestable; vis = (!patchHomeMode || homeOpenShown) && !pinHide; }   // BI1: the home patch shows for an open menu only if it was fresh when the menu opened (decided once: a draw during the menu must not take it away); otherwise the card covers the buttons and the stale patch stays hidden   // BC5: an open menu gets its patch unless the PIN pad came up over it   // review of v0.8.1: an open menu always gets its patch (PatchRest.visible says so); lockPatchAlways() asks the keyguard over binder, which has no place on the path that must be fastest
+        if (on) { if (patchHomeMode && opening) homeOpenShown = patchRestable; vis = (patchAppMode ? patchRestable && patchShotBmp != null : (!patchHomeMode || homeOpenShown)) && !pinHide; }   // HS5: the Solitaire patch shows for an open menu whenever its crop is loaded   // BI1: the home patch shows for an open menu only if it was fresh when the menu opened (decided once: a draw during the menu must not take it away); otherwise the card covers the buttons and the stale patch stays hidden   // BC5: an open menu gets its patch unless the PIN pad came up over it   // review of v0.8.1: an open menu always gets its patch (PatchRest.visible says so); lockPatchAlways() asks the keyguard over binder, which has no place on the path that must be fastest
+        else if (patchAppMode) { patchRestable = patchShotBmp != null; vis = false; }   // HS5: never resting over a live game (a still picture there would hide moves): hidden until the next opening
         else if (patchHomeMode) {   // BI1: the home patch rests only while its pixels are fresh, no finger went down for TOUCH_AWAY_MS and the Launcher has not drawn for DRAW_QUIET_MS
             patchRestable = homeRestable();
             vis = homeVisibleNow();
@@ -5191,7 +5205,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (rest && wasHidden) noteReturn();
         if (!on) setPatchTouchable(false);   // review of v0.8.0: whenever our menu is NOT open the patch can never swallow a touch, whichever path closed the menu (no disk write and no extra binder call in this time-critical path any more)
         if (changed || opening) { patchView.invalidate(); if (changed) Log.i(TAG, "PATCH rest " + (rest ? "on" : "off") + (lastBouncer ? " (PIN pad up)" : "") + " top=" + patchRestTop); }
-        if (changed && !patchHomeMode) logPatch("rest " + (rest ? "ON" : "off") + (on ? " (menu open)" : "") + (patchShowCause.isEmpty() ? "" : " (" + patchShowCause + ")") + " [" + patchGateText(android.os.SystemClock.uptimeMillis()) + "]");   // CG1d L1: every change of the resting patch with every gate it waits on
+        if (changed && !patchHomeMode && !patchAppMode) logPatch("rest " + (rest ? "ON" : "off") + (on ? " (menu open)" : "") + (patchShowCause.isEmpty() ? "" : " (" + patchShowCause + ")") + " [" + patchGateText(android.os.SystemClock.uptimeMillis()) + "]");   // CG1d L1: every change of the resting patch with every gate it waits on
     }
 
     /**
@@ -5202,7 +5216,7 @@ public class TjAccessibilityService extends AccessibilityService {
      */
     private Rect cardArea(Rect full) {
         if (patchView == null) return full;
-        if (patchHomeMode && !patchRestable) return full;   // BT1c: the home patch is not going to cover the Screenshot slot for this menu (not fresh and not adopted, see homeOpenDecide): the card covers the WHOLE panel
+        if ((patchHomeMode || patchAppMode) && !patchRestable) return full;   // HS5: a Solitaire window without its crop: the card covers the whole panel; BT1c: the home patch is not going to cover the Screenshot slot for this menu (not fresh and not adopted, see homeOpenDecide): the card covers the WHOLE panel
         return cardAreaGeom(full);
     }
 
@@ -5227,7 +5241,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private void showStock(Rect full) {
         ensurePatch();
         final boolean first = !overlayShown;
-        final boolean slowLine = first && patchLockMode && !patchHomeMode && android.os.SystemClock.uptimeMillis() - fastOpenAtMs > 400;   // CG1d L2: this opening came through the node scan = the dialog's own event did NOT bring the patch in time
+        final boolean slowLine = first && patchLockMode && !patchHomeMode && !patchAppMode && android.os.SystemClock.uptimeMillis() - fastOpenAtMs > 400;   // CG1d L2: this opening came through the node scan = the dialog's own event did NOT bring the patch in time
         final long nowS = android.os.SystemClock.uptimeMillis();
         final boolean wasResting = patchResting && touchAwayUntilMs <= nowS && pinHiddenUntilMs <= nowS;   // the same rule as the fast path: a held-away patch is AWAY
         final String gateText = slowLine ? patchGateText(nowS) : null;
@@ -5244,7 +5258,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private WindowManager.LayoutParams patchParams(boolean touchable) {
         WindowManager.LayoutParams lp = overlayParams(patchAt, touchable);
-        if (patchLockMode) lp.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;   // BE1: kept when the window flags are rewritten (touchable on / off)
+        if (patchLockMode && !patchAppMode) lp.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;   // BE1: kept when the window flags are rewritten (touchable on / off)
         lp.format = patchLockMode ? PixelFormat.TRANSLUCENT : PixelFormat.OPAQUE;
         lp.setTitle("TjWallpaperPatch");
         return lp;
@@ -6085,6 +6099,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (shotObserver != null) return;
         shotObserver = new android.database.ContentObserver(handler) {
             @Override public void onChange(boolean selfChange) {
+                if (solCalRunning) { try { solShotObserved(); } catch (Throwable t) { Log.e(TAG, "solitaire shot observer failed", t); } return; }   // HS5
                 if (homeCalRunning) { try { homeShotObserved(); } catch (Throwable t) { Log.e(TAG, "home shot observer failed", t); } return; }   // BI1: a home calibration is waiting for ITS screenshot (the Launcher is hidden until it exists)
                 handler.removeCallbacks(shotIngest); handler.postDelayed(shotIngest, 900);
             }
