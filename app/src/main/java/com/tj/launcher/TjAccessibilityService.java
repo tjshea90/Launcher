@@ -1205,6 +1205,31 @@ public class TjAccessibilityService extends AccessibilityService {
         return SolitaireMode.sig(pkg, solUpdated(pkg), rotation(), dm.widthPixels, dm.heightPixels);
     }
 
+    private long healAskedAt = 0;
+    /** HS7 second line of defence: the window events said another app is in front, but is {@code tgt} the top APP window on the screen (the window list: our overlays and the system's are skipped)?
+     *  Then the event bookkeeping was wrong (an overlay or a dialog took Solitaire's place in fgPkg): it is put right, with a log line. At most one window-list read per 400 ms. */
+    private boolean healFront(String tgt) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - healAskedAt < 400) return false;
+        healAskedAt = now;
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            if (ws == null) return false;
+            String top = null;
+            for (AccessibilityWindowInfo w : ws) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null) continue;
+                try { top = r.getPackageName() == null ? null : r.getPackageName().toString(); } finally { r.recycle(); }
+                if (top != null) break;   // the top app window (our overlays are accessibility-overlay windows, never APPLICATION ones)
+            }
+            if (!tgt.equals(top)) return false;
+            Log.i(TAG, "FG healed: the window list shows " + tgt + " on top, the events said " + fgPkg);
+            fgPkg = tgt;
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
     /** The Solitaire patch's window rectangle (the lock / home slot window: it is the same stock dialog), or null with the reason in the status line; {@link #solNeedsCal} = only the crop is missing. */
     private Rect appPatchTarget() {
         solNeedsCal = false;
@@ -1216,7 +1241,7 @@ public class TjAccessibilityService extends AccessibilityService {
         f.unlocked = !keyguardLockedFast();
         String tgt = f.customMode && f.unlocked ? ReturnReset.targetPackage(this) : null;
         f.targetKnown = tgt != null || !f.customMode || !f.unlocked;
-        f.targetInFront = tgt != null && tgt.equals(fgPkg);
+        f.targetInFront = tgt != null && (tgt.equals(fgPkg) || healFront(tgt));
         Rect card = f.targetInFront ? cachedCard() : null;
         f.rectKnown = card != null || !f.targetInFront;
         f.calibrating = solCalRunning || homeCalRunning || calibrating();
@@ -1225,7 +1250,7 @@ public class TjAccessibilityService extends AccessibilityService {
         String why = SolitaireMode.patchWhyNot(f);
         if (!why.isEmpty()) {
             solNeedsCal = SolitaireMode.needsCalibration(f);   // HS6: no crop is refused any more, so there is no "refused today" to wait for
-            if (!solCalRunning) solStatus("away: " + why + (solNeedsCal ? " (it is taken once Solitaire has settled)" : ""));
+            if (!solCalRunning) solStatus("away: " + why + (solNeedsCal ? " (it is taken once Solitaire has settled)" : "") + (f.targetInFront || tgt == null ? "" : " [in front: " + fgPkg + "]"));   // HS7: which app the helper believes is in front
             return null;
         }
         solStatus("ready: Solitaire in front, the patch waits for the power menu");
@@ -3877,13 +3902,26 @@ public class TjAccessibilityService extends AccessibilityService {
         Features.setStringAsync(this, UNLOCK_SUM_KEY, now() + "  " + text);
     }
 
+    private final java.util.HashMap<String, Boolean> ownActivityCache = new java.util.HashMap<>();
+    /** HS7: is {@code cls} one of OUR activities (a real screen of ours: the Launcher, the router, the settings look-alike ...) rather than one of our overlay windows? Asked once per class name. */
+    private boolean ownActivity(String cls) {
+        Boolean b = ownActivityCache.get(cls);
+        if (b == null) {
+            try { getPackageManager().getActivityInfo(new ComponentName(getPackageName(), cls), 0); b = true; } catch (Throwable t) { b = false; }
+            if (ownActivityCache.size() < 64) ownActivityCache.put(cls, b);
+        }
+        return b;
+    }
+
     private void trackForeground(AccessibilityEvent e) {
         if (e == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null || e.getClassName() == null) return;
         String pk = e.getPackageName().toString();
         if ("com.android.systemui".equals(pk) || pk.startsWith("com.google.android.inputmethod") || pk.contains("inputmethod") || pk.contains("keyboard") || pk.contains("swiftkey")) return;
         noteUnlockSpeed(pk);
         if (resumedPkg != null && pk.equals(resumedPkg)) resumedSeenAt = System.currentTimeMillis();   // CG1a review A: the app the gesture started has appeared (before the same-package return below: it is often the package that was in front before the lock)
+        if (pk.equals(getPackageName()) && !ownActivity(e.getClassName().toString())) return;   // HS7 ROOT CAUSE (emulator section sp, run 49236799442): adding one of OUR overlay windows (the hotspot, the patch, the card) announces itself with OUR package; that took Solitaire's place in fgPkg, so the helper believed "Solitaire is not in front": no patch window, no calibration by window event, and the redrawn card at the press. Only our real screens (the Launcher, our activities) count as "in front"
         if (pk.equals(fgPkg)) return;
+        Log.i(TAG, "FG " + pk + " (" + e.getClassName() + ") t=" + android.os.SystemClock.uptimeMillis());   // HS7: one line per change of the app in front (the Solitaire patch follows it)
         fgPkg = pk;
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
