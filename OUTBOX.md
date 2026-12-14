@@ -2156,3 +2156,7 @@
 ## 2026-12-14T05:51:45Z
 > Waiting on one more `se` run on my branch. If it passes, all 41 gate sections will have passed at least once on the final code, so I'll go to `ship.sh` and the signed release build.
 <!-- sha:8e72035f4e4c -->
+
+## 2026-12-14T06:00:36Z
+> Waiting for the build to finish. When it's green and the Release exists, I'll run `record-release.sh` and give you the link.
+<!-- sha:ce3d55f0b639 -->
