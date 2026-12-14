@@ -161,7 +161,7 @@ public final class ProfileSession {
     /** Step 2 of a return, after the custom home start went through: the power-menu prime, the pocket phone steps and the reset itself. */
     public static void finishReturn(Context c, Return r, String pocketVia) {
         Context app = c.getApplicationContext();
-        if (pocketVia != null) { try { TjAccessibilityService prime = TjAccessibilityService.get(); if (prime != null) prime.primePowerMenu(pocketVia); } catch (Throwable t) { android.util.Log.e("TjPrime", "power menu prime request failed", t); } }   // CS2: the tile / the icon also prepare the stock power menu and the patch for the first side-key press (its own switch; quiet conditions only)
+        if (SolitaireMode.primeWanted(SolitaireMode.on(app), pocketVia)) { try { TjAccessibilityService prime = TjAccessibilityService.get(); if (prime != null) prime.primePowerMenu(pocketVia); } catch (Throwable t) { android.util.Log.e("TjPrime", "power menu prime request failed", t); } }   // CS2: the tile / the icon also prepare the stock power menu and the patch for the first side-key press (its own switch; quiet conditions only)
         if (r.pocket) PocketReturn.begin(app, pocketVia);   // CH1: after the mode switch and the home start went through (review): the phone steps run beside the clean-up, nothing waits on the phone
         ReturnReset.run(app, r.pocket, r.tidyVia);
     }

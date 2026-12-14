@@ -102,10 +102,10 @@ public final class TjHooks {
         try {
             if (!startedOnce) {
                 startedOnce = true;
-                if (Mode.isCustom(c) && ReturnReset.autoOpenWanted(c)) {   // BE3: a clean start opens no stand-in app
+                if (Mode.isCustom(c) && ReturnReset.autoOpenWanted(c)) {   // BE3: a clean start opens no stand-in app; HS5: Solitaire mode does (boot and launcher restart), at once
                     new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                         @Override public void run() { try { ReturnReset.openStartupApp(c); } catch (Throwable t) { android.util.Log.e("TjHooks", "startup open failed", t); } }
-                    }, 350);
+                    }, SolitaireMode.startupDelayMs(SolitaireMode.on(c)));
                 }
             }
         } catch (Throwable t) { android.util.Log.e("TjHooks", "startup hook failed", t); }
