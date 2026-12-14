@@ -2144,3 +2144,7 @@
 ## 2026-12-14T05:30:30Z
 > Four reruns are going (`ac`, `se`, `td`, `cs`). The first gate had 3 passing runs and 4 failing ones. Three of the failing runs hit the emulator's known native crash, and the fourth, `cs`, has a log-check failure I'm investigating. I'll report when the reruns land.
 <!-- sha:8b35d7ed1981 -->
+
+## 2026-12-14T05:39:30Z
+> The first gate gave 3 green runs. Of the 4 that failed, `ac`, `td` and `cs` passed on rerun, so those were flakes. `se` failed again with a native crash during the six-swipe check. I'm running `se` on the v0.9.35 tag as a baseline to see whether it also fails there. I'll report when that finishes.
+<!-- sha:287f1d424a4d -->
