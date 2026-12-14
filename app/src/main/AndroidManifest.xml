@@ -233,7 +233,7 @@
         <activity
             android:name="com.tj.launcher.RouterActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.NoDisplay"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:launchMode="singleInstance"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -275,7 +275,7 @@
             android:exported="true"
             android:noHistory="true"
             android:icon="@android:drawable/ic_menu_revert"
-            android:theme="@android:style/Theme.NoDisplay"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:label="Back to custom">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
