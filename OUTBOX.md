@@ -1963,3 +1963,7 @@
 ## 2026-12-14T00:51:39Z
 > Two more `td` runs on the current head are in flight. They tell me whether TD5 is a flake or a regression, and I'm waiting on them.
 <!-- sha:3ca40c015d5d -->
+
+## 2026-12-14T01:00:21Z
+> The three variant runs are going: A has the theme reverted, B has the animation flag reverted, and C has the planning move reverted. I'm waiting for them.
+<!-- sha:db793dd89f79 -->
