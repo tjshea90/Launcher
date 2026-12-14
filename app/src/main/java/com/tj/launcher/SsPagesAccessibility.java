@@ -101,7 +101,7 @@ final class SsPagesAccessibility {
                 SsWatcher.sys(Settings.System.FONT_SCALE), SsWatcher.sys(MONO), SsWatcher.sys(BALANCE)));
     }
 
-    /** The Magnification page: two rows with the real On / Off state; their pages are not among Tj's pages, so they open nothing (as agreed for every row outside his list). */
+    /** The Magnification page: two rows with the real On / Off state; their pages are not among Tj's pages, so they open nothing (as agreed for every row outside his list), but they show the press ripple (v0.9.39). */
     static void magnification(final Activity a, LinearLayout list, List<SsPages.Live> live) {
         final View triple = SsRows.row(a, null, "Magnify with triple-tap", SsAccessRules.onOff(flag(a, MAG_TRIPLE)), SsRows.INERT);
         final View shortcut = SsRows.row(a, null, "Magnify with shortcut", SsAccessRules.onOff(flag(a, MAG_SHORTCUT)), SsRows.INERT);

@@ -319,7 +319,7 @@ final class SsPagesStorage {
     /**
      * One category row, built like layout/storage_item.xml: a vertical root (min height 48 dp, 14 dp above and below, 16 dp at the end) holding a horizontal row (16 dp at the start) with the 56 dp icon frame
      * (24 dp icon, 4 dp above and below) and a RelativeLayout with the title, the size at its end and the 8 dp progress bar 12 dp below the title: 15 + 28 + 13 + 9 + 4 + 15 = 84 px at 170 dpi and font scale 1.2.
-     * The bar is the platform's own horizontal ProgressBar (max 100), so its track, fill and square ends are the stock ones by construction. The row does nothing when tapped, except System (see
+     * The bar is the platform's own horizontal ProgressBar (max 100), so its track, fill and square ends are the stock ones by construction. The row opens nothing when tapped (it shows the press ripple, v0.9.39), except System (see
      * {@link #SYSTEM_ROW_OPENS_DIALOG}). {@code dividerAbove} lays a 1 px hairline over the first pixel row of the row: AOSP's DividerDecoration draws the divider ABOVE the Photos row on the row's own top line
      * (settings:allowDividerAbove), it takes no space of its own.
      */
