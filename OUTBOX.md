@@ -1971,3 +1971,7 @@
 ## 2026-12-14T01:07:19Z
 > Re-running variants B (animation flag reverted) and C (planning move reverted) once more each to firm up the result.
 <!-- sha:682f67b2517e -->
+
+## 2026-12-14T01:16:19Z
+> The final head is now being checked with `td` (#49190528492) and a core run (`rb,n,e1,x1,last`). I'll build and release once both are green.
+<!-- sha:825f294f5bd2 -->
