@@ -277,11 +277,14 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     /** BE2: presses "Close" on EVERY Recents card whose description starts with one of {@code blockedLower} (lower-case app labels), all found in ONE pass over the tree; returns the labels closed. Main thread. */
-    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower) {
+    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower) { return closeRecentsCards(blockedLower, false); }
+
+    /** {@code exact}: only a card titled exactly the label (or the label and a comma) matches (v0.9.39, the Solitaire card in Quickstep: another app named "Solitaire ..." keeps its card). */
+    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower, boolean exact) {
         java.util.List<String> done = new java.util.ArrayList<>();
         for (AccessibilityNodeInfo card : findTaskCards()) {
             CharSequence d = card.getContentDescription();
-            String hit = RecentsFilter.matchingLabel(d == null ? null : d.toString(), blockedLower);
+            String hit = exact ? RecentsFilter.exactLabel(d == null ? null : d.toString(), blockedLower) : RecentsFilter.matchingLabel(d == null ? null : d.toString(), blockedLower);
             if (hit == null) continue;
             for (AccessibilityNodeInfo.AccessibilityAction act : card.getActionList()) {
                 if (act.getLabel() != null && "close".equalsIgnoreCase(act.getLabel().toString().trim()) && card.performAction(act.getId())) { done.add(hit); break; }

@@ -79,6 +79,20 @@ final class RecentsFilter {
         return best;
     }
 
+    /** v0.9.39 (owner: Solitaire must not stay in Quickstep's Recents; no helper on the tablet): pure, does the Quickstep-side close of the Solitaire card work now? Solitaire mode ON, Quickstep in front, unlocked, no crash breaker, no reset driving Recents. */
+    static boolean solitaireCardWanted(boolean solitaireMode, boolean custom, boolean locked, boolean automationOff, boolean resetRunning) {
+        return solitaireMode && !custom && !locked && !automationOff && !resetRunning;
+    }
+
+    /** Pure: the label when the card is titled exactly like it ("Solitaire" or "Solitaire, ..."), else null. Stricter than {@link #matchingLabel}: "Solitaire Collection" is another app. */
+    static String exactLabel(String description, Set<String> labelsLower) {
+        if (description == null || labelsLower == null) return null;
+        String d = description.trim().toLowerCase(Locale.ROOT);
+        if (d.isEmpty()) return null;
+        for (String x : labelsLower) if (x != null && !x.isEmpty() && (d.equals(x) || d.startsWith(x + ","))) return x;
+        return null;
+    }
+
     /**
      * Pure: can this event mean "the Recents screen just opened"? A window change of the stock launcher (it hosts Quickstep's Recents), or of SystemUI ONLY when the window says "Recents": SystemUI also owns the
      * shade and the quick settings, and a scan there (a tree walk run by SystemUI's own UI thread) is exactly what must not happen while Tj taps a tile (AN1).
@@ -115,11 +129,66 @@ final class RecentsFilter {
             if (!mayOpenRecents(e.getEventType(), pkg.toString(), svc.stockPackageOrNull(), e.getClassName())) return;
             // BE2: with the shell helper the cards of non-drawer apps are removed by id (no animation, no card to see); the label-based closing below is the fallback when no helper answers
             if (Mode.isCustom(svc) && !svc.keyguardLockedNow() && !svc.resetDrivesRecents()) RecentsSweep.requestAsync(svc.getApplicationContext(), "the Recents screen opened", RecentsSweep.HIDDEN_ONLY, null, 2500);
-            if (!wanted(Mode.isCustom(svc), Features.get(svc, KEY, true), svc.keyguardLockedNow(), CrashGuard.automationOff(svc), svc.resetDrivesRecents())) return;
+            if (!wanted(Mode.isCustom(svc), Features.get(svc, KEY, true), svc.keyguardLockedNow(), CrashGuard.automationOff(svc), svc.resetDrivesRecents())) {
+                if (solitaireCardWanted(SolitaireMode.on(svc), Mode.isCustom(svc), svc.keyguardLockedNow(), CrashGuard.automationOff(svc), svc.resetDrivesRecents())) solStart();   // v0.9.39: Quickstep's Recents: Solitaire's card goes
+                return;
+            }
             schedule(FIRST_LOOK_MS);
             rounds = 0; looks = 0;
             if (buildNeeded(labelsFresh(blocked != null, blockedAt, android.os.SystemClock.uptimeMillis()), building)) build();   // BY1a C1: start at the event; the first look finds the set ready or waits for it
         } catch (Throwable t) { Log.e(TAG, "recents guard event failed", t); }
+    }
+
+    // ---------------------------------------------------------------- v0.9.39: Solitaire's card in Quickstep's Recents (main thread; the label is looked up once on the worker)
+    private Set<String> solSet = null;     // {the target app's label, lower case}; null = not known yet
+    private long solSetAt = 0;
+    private boolean solBuilding = false;
+    private int solLooks = 0, solRounds = 0;
+    private static final long SOL_LABEL_TTL_MS = 10 * 60_000;
+
+    private void solStart() {
+        pending = true; solLooks = 0; solRounds = 0;
+        long now = android.os.SystemClock.uptimeMillis();
+        if ((solSet == null || now - solSetAt > SOL_LABEL_TTL_MS) && !solBuilding) {
+            solBuilding = true;
+            try {
+                Labels.EX.execute(new Runnable() { @Override public void run() {
+                    Set<String> s = null;
+                    try {
+                        Context app = svc.getApplicationContext();
+                        String pkg = ReturnReset.targetPackage(app);
+                        if (pkg != null) {
+                            PackageManager pm = app.getPackageManager();
+                            s = new HashSet<>();
+                            s.add(String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))).trim().toLowerCase(Locale.ROOT));
+                            try { Intent li = pm.getLaunchIntentForPackage(pkg); if (li != null && li.getComponent() != null) s.add(String.valueOf(pm.getActivityInfo(li.getComponent(), 0).loadLabel(pm)).trim().toLowerCase(Locale.ROOT)); } catch (Throwable ignored) { }
+                        }
+                    } catch (Throwable t) { Log.e(TAG, "could not read the Solitaire label", t); }
+                    final Set<String> result = s;
+                    handler.post(new Runnable() { @Override public void run() { solBuilding = false; solSet = result == null ? new HashSet<String>() : result; solSetAt = android.os.SystemClock.uptimeMillis(); } });
+                } });
+            } catch (Throwable t) { solBuilding = false; Log.e(TAG, "could not start the Solitaire label read", t); }
+        }
+        handler.postDelayed(solRun, FIRST_LOOK_MS);
+    }
+
+    private final Runnable solRun = new Runnable() { @Override public void run() { solLook(); } };
+
+    private void solLook() {
+        pending = false;
+        try {
+            if (!solitaireCardWanted(SolitaireMode.on(svc), Mode.isCustom(svc), svc.keyguardLockedNow(), CrashGuard.automationOff(svc), svc.resetDrivesRecents())) return;
+            Set<String> s = solSet;
+            if (s == null) { if (solLooks++ < 6) { pending = true; handler.postDelayed(solRun, 250); } return; }   // the label is still being read: a few short waits, then give up (the next Recents open tries again)
+            if (s.isEmpty()) return;
+            java.util.List<String> closed = svc.closeRecentsCards(s, true);
+            if (!closed.isEmpty()) {
+                LockLog.add(svc.getApplicationContext(), "RECENTS", "closed the Solitaire card ('" + closed.get(0) + "') in Quickstep's Recents");
+                if (++solRounds < 4) { pending = true; handler.postDelayed(solRun, 70); }
+            } else if (solLooks < LOOK_DELAYS_MS.length) {
+                pending = true; handler.postDelayed(solRun, LOOK_DELAYS_MS[solLooks++]);
+            }
+        } catch (Throwable t) { Log.e(TAG, "solitaire card look failed", t); }
     }
 
     private void schedule(long delayMs) {
