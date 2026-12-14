@@ -1,22 +1,22 @@
-# CHECKPOINT 1932 — read me first, then TASKS.md
+# CHECKPOINT 1933 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T02:42:33Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/high-effort-task-yckvme` · **builds on:** `5e8232f1` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T02:53:05Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/high-effort-task-yckvme` · **builds on:** `a88bb839` (this checkpoint is the commit after it)
 
 ## Just done
-HS5: SolitaireMode + SolitaireShot written; TASKS HS5
+HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green, lint, handoff 57/0
 
 ## Do this next
-wire ReturnReset (ending, guard, openApp force), ProfileSession prime skip, TjHooks boot, ControlActivity switch, unlock branch, patch flavour + calibration in TjAccessibilityService; tests; v0.9.36 code 75
+dispatch android.yml on claude/high-effort-task-yckvme (check inputs: no Release publish), report APK location
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  2df0ea07 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
   2ff81717 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   57c38c37 ckpt 1930: dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be dele
   286b5b42 ckpt 1928: AI Hub 0.9.35 round: kept nothing. Fixes 3,4,5 tried; td TD5 failed 3 runs (
@@ -26,8 +26,7 @@ wire ReturnReset (ending, guard, openApp force), ProfileSession prime skip, TjHo
   f091646a ckpt 1926: pre-ship: Return paths: Launcher3 start without window animation on a return
   5d98deac ckpt 1925: gated v0.9.34 (code 73) and pushed it: the handoff self-test, the full unit 
   eda7cbc7 ckpt 1924: pre-ship: AI Hub audit: triple-Home escape works (HS1d), stale PIN-pad rescu
-  69232dbe ckpt 1923: HS3d: Tj keeps the reset/fresh-install defaults; HS2/HS3 done
 ```
 
-(5 automatic checkpoint(s) since the last deliberate one — the
+(10 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
