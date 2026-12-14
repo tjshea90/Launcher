@@ -23,10 +23,11 @@ public class PocketRulesTest {
         }
     }
 
-    @Test public void onlyTheTileAndTheIconCount() {
+    @Test public void onlyTheTileTheIconAndDoubleHomeCount() {
         assertTrue(PocketRules.active(true, PocketRules.VIA_TILE));
         assertTrue(PocketRules.active(true, PocketRules.VIA_ICON));
-        for (String via : new String[] { "home2", "volcode", "backs", "volboth", "flurry", "rshake", "rknock", "", null, "TILE", "plain-pin" }) {
+        assertTrue("Tj 2026-12-14: double Home does what the tile does", PocketRules.active(true, PocketRules.VIA_HOME2));
+        for (String via : new String[] { "volcode", "backs", "volboth", "flurry", "rshake", "rknock", "", null, "TILE", "plain-pin" }) {
             assertFalse("via " + via, PocketRules.active(true, via));
         }
     }

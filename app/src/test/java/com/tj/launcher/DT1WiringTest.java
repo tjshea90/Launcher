@@ -67,8 +67,10 @@ public class DT1WiringTest {
         assertEquals("F3/H1: no commit of failsafe_last", 0, count(p, "Features.setString(app, FailsafeKeys.LAST_KEY"));
         assertEquals("F3/H1", 2, count(p, "Features.setStringAsync(app, FailsafeKeys.LAST_KEY"));
         assertEquals("F3: boot report", 0, count(p, "Features.setString(c, PREARM_REPORT_KEY"));
-        String ret = method(p, "public static void returnToCustom(Context c, String why, String pocketVia) {");
-        assertTrue("the mode itself stays a commit, before the HOME start", at(ret, "Mode.set(app, Mode.CUSTOM)") < at(ret, "app.startActivity("));
+        String ret = method(p, "public static Return beginReturn(Context c, String why, String pocketVia) {");
+        assertTrue("the mode itself stays a commit, before the display text", at(ret, "Mode.set(app, Mode.CUSTOM)") < at(ret, "Features.setStringAsync(app, FailsafeKeys.LAST_KEY"));
+        String rt = method(p, "public static void returnToCustom(Context c, String why, String pocketVia) {");
+        assertTrue("beginReturn (the commit) comes before the HOME start", at(rt, "beginReturn(app") < at(rt, "app.startActivity(") && at(rt, "app.startActivity(") < at(rt, "finishReturn("));
         assertTrue(method(p, "public static void goToQuickstep(Context c, String why) {").contains("Mode.set(app, Mode.QUICKSTEP)"));
         String t = method(read("TjAccessibilityService.java"), "private void probeFlush(boolean force) {");
         assertTrue("F3: probe report", t.contains("Features.setStringAsync(this, FailsafeKeys.PROBE_REPORT_KEY"));

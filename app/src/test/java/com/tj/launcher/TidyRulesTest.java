@@ -51,7 +51,8 @@ public class TidyRulesTest {
     @Test public void onlyTheTileAndTheIconTidy() {
         assertTrue(TidyRules.active(true, PocketRules.VIA_TILE));
         assertTrue(TidyRules.active(true, PocketRules.VIA_ICON));
-        for (String via : new String[] { "home2", "volcode", "backs", "volboth", "flurry", "rshake", "rknock", "", null, "TILE", "plain-pin" }) assertFalse("via " + via, TidyRules.active(true, via));
+        assertTrue("Tj 2026-12-14: double Home tidies like the tile", TidyRules.active(true, PocketRules.VIA_HOME2));
+        for (String via : new String[] { "volcode", "backs", "volboth", "flurry", "rshake", "rknock", "", null, "TILE", "plain-pin" }) assertFalse("via " + via, TidyRules.active(true, via));
     }
 
     @Test public void tidyDoesNotDependOnThePocketSwitch() {
