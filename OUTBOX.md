@@ -2185,3 +2185,37 @@
 > - **Solitaire mode:** the switch is off by default, so an install behaves like v0.9.35 until you turn it on. The tablet checklist is in `research/HS5_SOLITAIRE_MODE_2026-12-14.md`. The risky parts are the ending on Solitaire after a return or unlock, and the Screenshot hider (a patch over that button).
 > - **Solitaire colour:** the saved Solitaire picture can't notice if you change Solitaire's table colour or theme. If that happens, switch the patch off and on, or tell me and I'll add a check.
 <!-- sha:6feb20cd61c9 -->
+
+## 2026-12-14T21:20:50Z
+> v0.9.39 is built and pushed, but it is not released yet. The release build (run 49395315594) and two emulator runs are still going. The emulator runs are 49395307945 for the lock-safety set and 49395311057 for `ss,sp,rt,ul`. I'll read the results when they finish, and only then record the release.
+>
+> Locally, the unit tests, the handoff self-test and the ship gate passed. Local lint was blocked by Maven 429 rate limiting, so lint will run for the first time in the CI build.
+>
+> **Started from:** `claude/solitaire-patch-fix` at commit `9ad0596` (v0.9.38).
+> **Finished on:** `claude/solitaire-patch-fix` at `c531696c`. It is a fast-forward of the work branch `claude/launcher-audit-fixes-ok2ihd`, which I did not delete. `main` is at the same commit.
+> **Tag:** v0.9.39 is created by the CI run; I will not move or delete any tag.
+>
+> **Kept**
+> - **Solitaire card in Quickstep Recents** (your answers 1 and 2):
+>   - **What it does:** when Recents opens in the unlocked Quickstep launcher with Solitaire mode on, the card titled exactly "Solitaire" is closed with its own Close action. This is in `RecentsFilter.java`, and `TjAccessibilityService.closeRecentsCards` gained an exact-match option.
+>   - **No helper code:** I wrote nothing that needs the shell helper, since it never runs on your tablet.
+>   - **What I checked:** every return, PIN unlock, lock pre-arm and boot starts Solitaire by component, so it reopens by itself on the custom side. The match is stricter than the existing one, so an app called "Solitaire Collection" keeps its card. It does nothing when locked, in the custom launcher, with the mode off, or while a return is running. It makes only 3 looks at the card list instead of the custom side's 5, and only when the stock launcher shows a window. It adds no work at start-up. Tests are in `RecentsFilterTest`.
+>   - **The handshake:** a handshake cannot close Solitaire on its own without the helper. The card goes the next time you open Recents.
+> - **Late Solitaire launch:** `ReturnReset.scheduleVerify` and the `TjHooks` start-up runnable now check the mode first. A delayed start no longer puts Solitaire over Quickstep after a handshake or triple Home. In a normal return nothing changes. This costs nothing.
+> - **Resume app:** `startQuickstepFront` no longer resumes Solitaire as the Quickstep app to come back to. The cost is one cached lookup.
+> - **Settings rows:** the nine System rows, two Magnification rows, the Battery Solitaire row and the six Storage category rows now show the press ripple. They still open nothing. This costs one shared listener object and one theme lookup per Storage row.
+> - **Speedups (answer 3):**
+>   - **Shade label wait:** it is skipped when the shade has no rows. The result was already empty, so only the delay goes.
+>   - **Time formatting:** `TimeFmt` replaces a new `SimpleDateFormat` in `ProfileSession` (twice) and `Mode`. The output is the same.
+>   - **Tile return label:** it now says "tile" for a tile return. This is display only.
+> - **Version an
+> [... 166 characters omitted ...]
+> our tablet.
+> - **Reordering the tile or double-Home return:** I could not prove it is faster without a tablet timing, and you said not to risk slowing it.
+> - **Moving work off the main thread, the helper-reachability wait, and capping the 5 verify launches:** the reports disagree or the gain is unmeasured.
+> - **Excluding Solitaire from Recents, and the "return-reset off" idea:** the first would also hide it from the custom Recents, and the second is your decision.
+> - **Node recycling, handler cleanup and the other wide edits:** I did not verify them, and they are risky.
+> - **Dialogs and sliders in Settings:** they add new content, and you asked only for pressable rows.
+>
+> **Still waiting on you:** HS8e is a tablet test. Open Recents in Quickstep with Solitaire open and check its card closes. Then check that a PIN unlock and a return still end on Solitaire. I could not run this on a real tablet.
+<!-- sha:e714e5a47873 -->
