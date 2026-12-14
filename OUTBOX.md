@@ -1967,3 +1967,7 @@
 ## 2026-12-14T01:00:21Z
 > The three variant runs are going: A has the theme reverted, B has the animation flag reverted, and C has the planning move reverted. I'm waiting for them.
 <!-- sha:db793dd89f79 -->
+
+## 2026-12-14T01:07:19Z
+> Re-running variants B (animation flag reverted) and C (planning move reverted) once more each to firm up the result.
+<!-- sha:682f67b2517e -->
