@@ -2114,3 +2114,25 @@
 > - Tell me to release it as v0.9.36 and merge it to `main`.
 > - Tell me to leave it as it is.
 <!-- sha:c04d96ce653d -->
+
+## 2026-12-14T04:41:49Z
+> The 7 emulator runs are in progress. I'll check them when they finish, in about 35 minutes. Nothing has been released or merged yet. If everything is green, the next steps are `ship.sh`, then the signed `android.yml` build with a Release, then `record-release.sh`.
+>
+> Done so far:
+> - **Merged the build:** I merged the v0.9.36 (versionCode 75) branch into mine.
+> - **Local checks:** unit tests, lint and the handoff self-test pass.
+> - **Review fixes:** a code review turned up a few real bugs in the Solitaire patch calibration, so I fixed them:
+>   - A crop could be saved under the wrong rotation.
+>   - Two workers could process the same screenshot.
+>   - A calibration that aborted before any screenshot still used up one of the day's three tries.
+>   - The 5-second re-check loop had no deadline.
+>   - The stored crop measured only the Screenshot slot, not its margin.
+> - **Other review findings:** I left the others as they are and noted them in `TASKS.md`.
+> - **Why 7 runs:** the first session only ran the core emulator tests. This change touches a lot of lock and return code, so the gate lists 7 runs, and I dispatched all of them.
+>
+> Still open from the review:
+> - **Colour changes:** the stored Solitaire picture can't detect a change to Solitaire's table colour or theme. This is a known limit, and the tablet checklist covers it.
+> - **Tablet test:** the Solitaire mode switch is off by default, and nobody has tested it on the tablet. That check is still HS5c.
+>
+> I ignored the AI Hub message, as you asked.
+<!-- sha:fa6c726d13d2 -->
