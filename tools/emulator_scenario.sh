@@ -6084,13 +6084,13 @@ check "PK2: the VPN step ran" grep -q ' POCKET VPN:' "$OUT/pk-b-log.txt"
 check "PK2: the preload step ran" grep -qE ' POCKET preload|POCKET preload' "$OUT/pk-b-log.txt"
 check "PK2: the steps are in order (start, phone, Wi-Fi)" bash -c "a=\$(grep -n ' POCKET start via' $OUT/pk-b-log.txt | head -1 | cut -d: -f1); b=\$(grep -n ' POCKET phone:' $OUT/pk-b-log.txt | head -1 | cut -d: -f1); c=\$(grep -nE ' POCKET tablet Wi-Fi' $OUT/pk-b-log.txt | head -1 | cut -d: -f1); [ -n \"\$a\" ] && [ -n \"\$b\" ] && [ -n \"\$c\" ] && [ \"\$a\" -lt \"\$b\" ] && [ \"\$b\" -lt \"\$c\" ]"
 check "PK2: the pocket return leaves the radios to the pocket steps (no Bluetooth off by the reset)" grep -q 'radios left to the pocket return' "$OUT/pk-b-reset.txt"
-# C: the double Home is NOT a pocket return, even with the switch ON
+# C: the double Home IS a pocket return with the switch ON (Tj 2026-12-14: it does exactly what the tile does)
 pkfeat true; setmode quickstep; rebind; home; sleep 2
 PK_C="$(pknow)"
 adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME"; sleep 9
 getmode > "$OUT/pk-c-mode.txt"; pklog "$PK_C" > "$OUT/pk-c-log.txt"
-check "PK3: double Home with the switch ON still returns to custom" grep -q custom "$OUT/pk-c-mode.txt"
-check "PK3: and it is not a pocket return (no POCKET line)" bash -c "! grep -q ' POCKET ' $OUT/pk-c-log.txt"
+check "PK3: double Home with the switch ON returns to custom" grep -q custom "$OUT/pk-c-mode.txt"
+check "PK3: and it is a pocket return, like the tile (a POCKET line)" bash -c "grep -q ' POCKET ' $OUT/pk-c-log.txt"
 # D: the lock preparation starts at once with the switch ON (0, 250, 700 ms)
 home; sleep 1
 PK_D="$(pknowms)"; adb shell input keyevent KEYCODE_SLEEP; sleep 1.6
@@ -6167,13 +6167,13 @@ info "TD C (app in front when the tile is pressed): before: $TD_C0; after: $TD_C
 check "TD3: the tile returned to the custom launcher" grep -q custom "$OUT/td-c-mode.txt"
 check "TD3: no notification of the test app is left, although its hold starts while the tidy runs" bash -c "[ \"$(tdnotif)\" = 0 ]"
 check "TD3: the test app's process is gone" bash -c "[ -z \"$(tdpid)\" ]"
-# ---- E: double Home is NOT a tidy return (Tj: it stays as it is)
+# ---- E: double Home IS a tidy return, like the tile (Tj 2026-12-14)
 tdstart true; tdhold
 TD_E="$(tdnow)"
 adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME"; sleep 9
 getmode > "$OUT/td-e-mode.txt"; tdlog "$TD_E" > "$OUT/td-e-log.txt"
-check "TD4: double Home with the switch ON still returns to custom" grep -q custom "$OUT/td-e-mode.txt"
-check "TD4: and it is not a tidy return (no TIDY line)" bash -c "! grep -q ' TIDY ' $OUT/td-e-log.txt"
+check "TD4: double Home with the switch ON returns to custom" grep -q custom "$OUT/td-e-mode.txt"
+check "TD4: and it is a tidy return, like the tile (a TIDY line)" bash -c "grep -q ' TIDY ' $OUT/td-e-log.txt"
 # ---- D: NO helper. (td run #801 found it: Android stops a service with its task ONLY when the manifest says stopWithTask="true"; the DEFAULT IS FALSE, Kestrel's manifest believes the opposite.)
 # D1 (DB2b, Tj 2026-11-28 19:03: "I don't have the helper ... the return button should close all apps that are unnecessary"): a hold like Kestrel's today (plain foreground service, stopWithTask NOT set): the Recents clear takes the card, the
 # service stays (Android's rule), so the return reads the shade (its ongoing row stays after "Clear all"), finds the app by its name and force-stops it through Settings > App info, behind the cover: notification, process and card must be gone.
