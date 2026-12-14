@@ -1,13 +1,17 @@
-# CHECKPOINT 1937 — read me first, then TASKS.md
+# CHECKPOINT 1938 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T04:40:32Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/high-effort-task-yx0cii` · **builds on:** `0afe1e84` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T06:00:02Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/high-effort-task-yx0cii` · **builds on:** `8d8bdfc8` (this checkpoint is the commit after it)
 
 ## Just done
-merged yckvme (HS5 v0.9.36 code 75) + code-review fixes in Solitaire calibration; local tests+lint green; gate dispatch next
+gated v0.9.36 (code 75) and pushed it: the handoff self-test, the full unit suite + lint
+and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
 
 ## Do this next
-dispatch emulator.yml per 'bash tools/gate.sh 26ab38b8' (7 runs) on branch claude/high-effort-task-yx0cii; when all green: bash ship.sh then android.yml full_build=true; then record-release.sh v0.9.36
+TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
+android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
+confirm the Release is published (get_release_by_tag is enough) and then run:
+  bash tools/record-release.sh v0.9.36 "Solitaire mode (default off): the return ends on Solitaire, plain PIN unlock, boot and restart; a Solitaire patch that hides the Screenshot button; double Home does the tile's return"
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +20,7 @@ dispatch emulator.yml per 'bash tools/gate.sh 26ab38b8' (7 runs) on branch claud
 
 ## Last ten checkpoints
 ```
+  502d7b55 ckpt 1937: merged yckvme (HS5 v0.9.36 code 75) + code-review fixes in Solitaire calibra
   01cd6880 ckpt 1936: emulator core run 49201861353 green (101 PASS 0 FAIL, base,n,o,ac,e1,x1,rb,l
   00c5f9b4 ckpt 1935: android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-
   553d491c ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as 
@@ -25,8 +30,7 @@ dispatch emulator.yml per 'bash tools/gate.sh 26ab38b8' (7 runs) on branch claud
   57c38c37 ckpt 1930: dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be dele
   286b5b42 ckpt 1928: AI Hub 0.9.35 round: kept nothing. Fixes 3,4,5 tried; td TD5 failed 3 runs (
   77d4243e ckpt 1929: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
-  4adcae96 ckpt 1928: HS4: double Home = tile path (beginReturn/finishReturn, VIA_HOME2), tests + 
 ```
 
-(6 automatic checkpoint(s) since the last deliberate one — the
+(8 automatic checkpoint(s) since the last deliberate one — the
 session was still mid-step. `git diff` against it shows what changed.)
