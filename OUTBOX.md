@@ -1975,3 +1975,7 @@
 ## 2026-12-14T01:16:19Z
 > The final head is now being checked with `td` (#49190528492) and a core run (`rb,n,e1,x1,last`). I'll build and release once both are green.
 <!-- sha:825f294f5bd2 -->
+
+## 2026-12-14T01:25:41Z
+> The `td` run on the final head passed 38/0. The core run failed DM1e, which the previous session also saw once and which passed solo. I've dispatched `base` and `e1,x1,last` as separate runs to confirm it's a flake.
+<!-- sha:91d30ac14cef -->
