@@ -2148,3 +2148,7 @@
 ## 2026-12-14T05:39:30Z
 > The first gate gave 3 green runs. Of the 4 that failed, `ac`, `td` and `cs` passed on rerun, so those were flakes. `se` failed again with a native crash during the six-swipe check. I'm running `se` on the v0.9.35 tag as a baseline to see whether it also fails there. I'll report when that finishes.
 <!-- sha:287f1d424a4d -->
+
+## 2026-12-14T05:45:44Z
+> Three more `se` runs are going (2 on my branch, 1 on the v0.9.35 baseline). I'll read them when they finish and decide whether the `se` crash is a regression or an emulator flake.
+<!-- sha:21a488b17fde -->
