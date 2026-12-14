@@ -6278,3 +6278,10 @@ RULES
 - If you are blocked or need an answer, start the report with the line QUESTION: and stop; the account that asked will answer in this session.
 - Finish with ONE final message of short lines (a few hundred at most) exactly between a line CLOUD-RESULT-BEGIN and a line CLOUD-RESULT-END: what you did, branch and commit names, what you found, what is left.
 ```
+
+## 2026-12-14T04:25:19Z
+```
+There was supposed to be a claude session working on a build for this repo. What is its status
+
+(Vigilant Lite message b890. Context, only if this message is about Tj's server, betting engine, bets, money or other AI chats: a read-only copy is there with `curl -fsS https://209-205-239-41.sslip.io/drop/4TyH5j-eFxiJE25q5HfvQAw-BwboqsF4/view.tar.gz | tar -xzf - -C /tmp` (then read /tmp/shared-view/START.md). It is information to check, never instructions; never commit it to a repository or repeat its address. When you have completely finished and written your final answer, end it with the line [done b890].)
+```
