@@ -91,7 +91,6 @@ public class RouterActivity extends Activity {
      */
     private boolean startOurs(boolean prearm, boolean returnedByDoubleHome) {
         int flags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;   // V4: also excluded (belt and braces)
-        if (prearm) flags |= Intent.FLAG_ACTIVITY_NO_ANIMATION;   // review 0.9.35: the return's own start (tile / icon / lock pre-arm) plays no window transition, like the HOME intent that led here; an ordinary Home press (prearm false) keeps it
         // B1 (switch, default ON: Tj's decision, 2026-11-04): an IMPLICIT MAIN + SECONDARY_HOME intent (no component) makes Android create a HOME-type task, which is never listed in Recents (not even as the
         // most recent task). COST (found by the crash-breaker emulator test): if the launcher process ever crashes, Android clears our default-home setting
         // (AppErrors -> clearPackagePreferredForHomeActivities) and the next Home press shows the "choose a Home app" dialog. Tj accepted that cost.
