@@ -81,7 +81,7 @@ public final class ReturnReset {
      * app on every locked wake whatever the switch said, and every wake left a Solitaire task that Quickstep's Recents then listed. The preparation now asks this first.
      * (The RETURN reset keeps its own controls, the app-name box and "Plain (no app)": Tj asked for that behaviour on 2026-11-02.)
      */
-    public static boolean autoOpenWanted(Context c) { return !cleanStart(c) && Features.get(c, TjHooks.STARTUP_KEY, true); }   // BE3: a clean start never opens a stand-in app
+    public static boolean autoOpenWanted(Context c) { return SolitaireMode.autoOpen(SolitaireMode.on(c), cleanStart(c), Features.get(c, TjHooks.STARTUP_KEY, true)); }   // BE3: a clean start never opens a stand-in app; HS5: Solitaire mode always does
     public static String appLabel(Context c) { return Features.getString(c, APP_KEY, DEFAULT_APP); }
 
     /**
@@ -105,7 +105,7 @@ public final class ReturnReset {
         String ime = null;
         String cur = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         if (cur != null && cur.contains("/")) ime = cur.substring(0, cur.indexOf('/'));
-        String target = cleanStart(c) ? null : targetPackage(c);   // BE3: a clean start has no stand-in: Solitaire is an app like any other
+        String target = SolitaireMode.keepTarget(SolitaireMode.on(c), cleanStart(c), null) == null && !SolitaireMode.on(c) && cleanStart(c) ? null : targetPackage(c);   // BE3: a clean start has no stand-in: Solitaire is an app like any other; HS5: Solitaire mode keeps it
         java.util.Set<String> pkgs = new java.util.LinkedHashSet<>();
         if (AppOrigin.tracked(c)) pkgs.addAll(AppOrigin.pending(c));
         else {
@@ -131,14 +131,16 @@ public final class ReturnReset {
         String cur = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         final String ime = (cur != null && cur.contains("/")) ? cur.substring(0, cur.indexOf('/')) : null;
         final String self = c.getPackageName();
-        return new TaskOrigin.Guard() { @Override public boolean mayClose(String pkg) { return ResetPolicy.shouldKill(pkg, self, stockPkg, ime); } };
+        final boolean sol = SolitaireMode.on(c);
+        final String keep = sol ? targetPackage(c) : null;   // HS5: in Solitaire mode no clean-up (force-stop, Recents by id, tidy, pocket, the hidden-app sweep) ever closes the app the return ends on
+        return new TaskOrigin.Guard() { @Override public boolean mayClose(String pkg) { return SolitaireMode.mayClose(sol, keep, pkg, ResetPolicy.shouldKill(pkg, self, stockPkg, ime)); } };
     }
 
     /**
      * Solitaire (or the target app) at once; the Quickstep apps are force-stopped BEHIND it: Recents cards, notifications and processes vanish with no shade, no Recents screen, no cover.
      * BE3: in a clean start nothing is opened at all: the custom home is already the screen, and every Recents task is removed by id behind it (complete clear).
      */
-    private static void runInvisible(final Context app, final boolean clean, final boolean pocket, final String tidyVia) {
+    private static void runInvisible(final Context app, final boolean clean, final boolean pocket, final String tidyVia, final boolean sol) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         new Thread(new Runnable() { @Override public void run() {
             // review 0.9.35: the planning (usage-log query, Settings read, first-run launcher query) runs here, not on the main thread before the home is settled; every value is used only below.
@@ -147,7 +149,7 @@ public final class ReturnReset {
             try {   // an uncaught throw on this thread would kill the process (it used to surface on the caller's thread): log and skip the clean-up instead
                 pkgs = invisibleTargets(app);
                 first = !AppOrigin.tracked(app);
-                target = clean ? null : targetPackage(app);
+                target = SolitaireMode.keepTarget(sol, clean, clean && !sol ? null : targetPackage(app));
                 guard = guard(app);
             } catch (Throwable t) { Log.e(TAG, "return planning failed", t); invisAt = 0; return; }
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
@@ -168,7 +170,18 @@ public final class ReturnReset {
                 if (n >= 0) tidyLook(app, tidyVia, td, t0);
             }
         } }, "tj-reset-invisible").start();
-        try { if (clean) settleHome(app); else openApp(app); } catch (Throwable t) { Log.e(TAG, "open app failed", t); }
+        finalStep(app, clean, sol);
+    }
+
+    /** HS5: the last step of every return: Solitaire (Solitaire mode), else the home (a clean clean-up) or the target app, exactly as before. */
+    private static void finalStep(Context app, boolean clean, boolean sol) {
+        try {
+            switch (SolitaireMode.ending(sol, clean)) {
+                case SolitaireMode.END_SOLITAIRE: openApp(app, true); break;
+                case SolitaireMode.END_HOME: settleHome(app); break;
+                default: openApp(app);
+            }
+        } catch (Throwable t) { Log.e(TAG, "open app failed", t); }
     }
 
     /**
@@ -182,7 +195,8 @@ public final class ReturnReset {
         final boolean clean = cleanStart(app);
         final java.util.List<String> pkgs = invisibleTargets(app);
         final boolean first = !AppOrigin.tracked(app);
-        final String target = clean ? null : targetPackage(app);
+        final boolean sol = SolitaireMode.on(app);
+        final String target = SolitaireMode.keepTarget(sol, clean, clean && !sol ? null : targetPackage(app));
         final TaskOrigin.Guard guard = guard(app);
         new Thread(new Runnable() { @Override public void run() {
             try { radiosOff(app); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
@@ -227,19 +241,20 @@ public final class ReturnReset {
         final Context app = c.getApplicationContext();
         final boolean tidy = tidyVia != null;
         final boolean clean = cleanStart(app) || pocket || tidy;
-        if (invisibleReady(app)) { NotifSightings.takeSince(app); runInvisible(app, clean, pocket, tidyVia); return; }   // DB2b review: the "heard since the last tidy" list never outlives a return that did not read it
+        final boolean sol = SolitaireMode.on(app);   // HS5: the return ends in Solitaire whatever the clean-up was; OFF = every line below as in v0.9.35
+        if (invisibleReady(app)) { NotifSightings.takeSince(app); runInvisible(app, clean, pocket, tidyVia, sol); return; }   // DB2b review: the "heard since the last tidy" list never outlives a return that did not read it
         if (!tidy) NotifSightings.takeSince(app);
         // DB2b: a tidy return WITHOUT the helper reads the names of the installed apps while the Recents clear runs (the shade rows are matched against them at the end)
         // DT1 F6b: only when the accessibility service runs (only runTidyNoHelper reads the names); a service that came up in between gets its task below, started late
         final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask = !tidy || TjAccessibilityService.get() == null ? null : startLabels(app);
         // W1: the slow, blocking parts (a binder call per app, Wi-Fi/Bluetooth) run on their own thread, so the main thread starts pressing "Clear all" at once.
         new Thread(new Runnable() { @Override public void run() {
-            try { killApps(app, pocket || tidy); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
+            try { killApps(app, pocket || tidy, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
-        if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app)); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
+        if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app), sol); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
         if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DT1 F6b: nothing reads the "heard since" list on this path, so it goes (the DB2b rule above)   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {
             // B4: look first. Nothing in the status bar = no shade step; Recents untouched since the last clear = no Recents step. Both skipped = the home at once, nothing else on screen.
@@ -257,9 +272,9 @@ public final class ReturnReset {
             LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + "tracked=" + tracked + ", Recents step=" + doRecents + ", shade step=" + doShade + " (icons=" + icons + ", seen=" + seen + "), pending=" + pendPkgs.size() + ", kept(custom)=" + AppOrigin.custom(app).size() + ", cards to close=" + labels + ", opened in Quickstep=" + pendPkgs);
             if (!doShade && !doRecents) {
                 fastActive = false;
-                svc.appendReport("nothing to clear (status bar shows no notifications" + (recents ? ", no app was opened from Quickstep since the last clear" : "") + "): " + (clean ? "the custom home stays" : "Solitaire at once"));
-                Log.i(TAG, "RESET nothing to clear: " + (clean ? "the custom home stays" : "Solitaire at once"));
-                try { if (clean) settleHome(app); else openApp(app); } catch (Throwable t) { Log.e(TAG, "open app failed", t); }
+                svc.appendReport("nothing to clear (status bar shows no notifications" + (recents ? ", no app was opened from Quickstep since the last clear" : "") + "): " + (clean && !sol ? "the custom home stays" : "Solitaire at once"));
+                Log.i(TAG, "RESET nothing to clear: " + (clean && !sol ? "the custom home stays" : "Solitaire at once"));
+                finalStep(app, clean, sol);
                 return;
             }
             final boolean fast = AnimationSpeedup.begin(app);   // Y2b: no animations while the reset runs (restored below, and by three failsafes)
@@ -267,8 +282,8 @@ public final class ReturnReset {
             if (Features.get(app, COVER_KEY, true)) svc.showResetCover();   // the shade / Recents are driven behind a black cover: you never see them flicker
             // Android Go has no Notification access, and killBackgroundProcesses is not enough: press "Clear all" in the real shade / Recents, THEN open the app (BE3: then show the home).
             try { svc.runReset(doShade, doRecents, labels, seen, clean, new Runnable() { @Override public void run() {
-                try { if (clean) settleHome(app); else openApp(app); } catch (Throwable t) { Log.e(TAG, "open app failed", t); }   // the flags (dirty, boot) are cleared by the Recents step ITSELF, and only when it really finished (code review 2026-11-07)
-                AnimationSpeedup.restoreLater(app, clean ? 2000 : (fast ? 700 : 0)); } }); return; }   // BF1: a clean start releases the animations the moment the custom home is in front (TjAccessibilityService.settleHome, or its own 1.5 s timeout); this timer is only the backstop. The Solitaire flow keeps its 700 ms
+                finalStep(app, clean, sol);   // the flags (dirty, boot) are cleared by the Recents step ITSELF, and only when it really finished (code review 2026-11-07)
+                AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : (fast ? 700 : 0)); } }); return; }   // BF1: a clean start releases the animations the moment the custom home is in front (TjAccessibilityService.settleHome, or its own 1.5 s timeout); this timer is only the backstop. The Solitaire flow keeps its 700 ms
             catch (Throwable t) { Log.e(TAG, "accessibility reset failed, using the simple reset", t); svc.hideResetCover(); }
         } else if (svc == null && (notif || recents)) {
             Features.setStringAsync(app, TjAccessibilityService.RESET_REPORT_KEY, "Accessibility helper is OFF: notifications and Recents were NOT cleared (turn it on in Accessibility settings).");
@@ -276,7 +291,7 @@ public final class ReturnReset {
             Features.setStringAsync(app, TjAccessibilityService.RESET_REPORT_KEY, "Both Clear all switches are OFF.");
         }
         if (notif) { try { clearNotifications(); } catch (Throwable t) { Log.e(TAG, "notifications failed", t); } }
-        try { if (clean) settleHome(app); else openApp(app); } catch (Throwable t) { Log.e(TAG, "open app failed", t); }
+        finalStep(app, clean, sol);
         AnimationSpeedup.restoreLater(app, 0);
     }
 
@@ -306,9 +321,9 @@ public final class ReturnReset {
         return out;
     }
 
-    private static void killApps(Context c) { killApps(c, false); }
+    private static void killApps(Context c) { killApps(c, false, false); }
 
-    private static void killApps(Context c, boolean pocket) {
+    private static void killApps(Context c, boolean pocket, boolean sol) {
         PackageManager pm = c.getPackageManager();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         ComponentName stock = StockLauncher.find(c);
@@ -317,11 +332,13 @@ public final class ReturnReset {
         if (cur != null && cur.contains("/")) ime = cur.substring(0, cur.indexOf('/'));
         Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         java.util.Set<String> keep = AppOrigin.custom(c);
+        String solPkg = sol ? targetPackage(c) : null;   // HS5: the app the return ends on is never asked to close
         int n = 0;
         for (ResolveInfo ri : pm.queryIntentActivities(launcher, 0)) {
             String pkg = ri.activityInfo.packageName;
             if (!pocket && keep.contains(pkg)) continue;   // D5: apps opened from the custom launcher stay open (CH1: not in a pocket return: every open app closes)
             if (pocket && (PocketRules.keepPackage(pkg) || isSystemApp(c, pkg))) continue;
+            if (!SolitaireMode.mayClose(sol, solPkg, pkg, true)) continue;
             if (ResetPolicy.shouldKill(pkg, c.getPackageName(), stock == null ? null : stock.getPackageName(), ime)) {
                 am.killBackgroundProcesses(pkg);
                 n++;
@@ -405,14 +422,14 @@ public final class ReturnReset {
      * {@link ShadeStopRules#MAX_APPS}, never one that must live, never one that is already stopped) are force-stopped through Settings > App info, one after the other, (4) the custom home settles as always.
      * Nothing here waits on the main thread; the shade and Settings steps are accessibility looks every 40 / 120 ms; with nothing in the status bar and no notification heard since the last tidy the whole of (2) and (3) is skipped.
      */
-    private static void runTidyNoHelper(final Context app, final TjAccessibilityService svc, final String via, final boolean recents, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask) {
+    private static void runTidyNoHelper(final Context app, final TjAccessibilityService svc, final String via, final boolean recents, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final boolean sol) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final boolean fast = AnimationSpeedup.begin(app);   // no animations while it runs (restored below and by the usual failsafes)
         fastActive = fast;
         if (Features.get(app, COVER_KEY, true)) { svc.showResetCover(); svc.keepResetCover(11_000L); }   // the usual 4.5 s failsafe is shorter than Recents + the shade read; the Settings queue moves it again for its own budget
         final Runnable finish = new Runnable() { @Override public void run() {
-            try { settleHome(app); } catch (Throwable t) { Log.e(TAG, "open home failed", t); }
-            AnimationSpeedup.restoreLater(app, 2000);
+            finalStep(app, true, sol);   // HS5: Solitaire mode ends in Solitaire (cold start: the Recents clear above closed its task), else the home as before
+            AnimationSpeedup.restoreLater(app, sol ? 700 : 2000);
         } };
         final Runnable tail = new Runnable() { @Override public void run() { try { tidyTail(app, svc, via, labelsTask, t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } } };
         LockLog.add(app, "RESET", "plan: tidy without the helper, Recents step=" + recents + ", the shade is read at the end");
@@ -707,13 +724,27 @@ public final class ReturnReset {
     }
 
     /** Puts the target app in front because the custom launcher just STARTED (boot / restart). Same safe, verified launch as the return reset; nothing else is touched. */
-    public static void openStartupApp(Context c) { openApp(c.getApplicationContext()); }
+    public static void openStartupApp(Context c) { Context app = c.getApplicationContext(); openApp(app, SolitaireMode.on(app)); }
+
+    /**
+     * HS5: a plain PIN unlock of a custom session in Solitaire mode: Solitaire in front (the lock preparation usually started it behind the keyguard already: then this only confirms it and takes the cover away).
+     * Returns false (nothing done) when Solitaire mode is off.
+     */
+    public static boolean openSolitaireAfterUnlock(Context c) {
+        Context app = c.getApplicationContext();
+        if (!SolitaireMode.on(app) || !enabled(app)) return false;
+        openApp(app, true);
+        return true;
+    }
 
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
 
     /** Starts the target app and makes sure it ends up in FRONT: re-starts it (harmless if already on top) up to 3 more times, checking with the accessibility helper when it is on. */
-    private static void openApp(final Context c) {
-        if (cleanStart(c)) { settleHome(c); return; }   // BE3: a clean start never starts a stand-in app
+    private static void openApp(final Context c) { openApp(c, false); }
+
+    /** HS5: {@code solitaire} = Solitaire mode: started whatever the clean start says, without the window animation, and not started again when it is already in front. */
+    private static void openApp(final Context c, final boolean solitaire) {
+        if (!solitaire && cleanStart(c)) { settleHome(c); return; }   // BE3: a clean start never starts a stand-in app
         final long t0 = android.os.SystemClock.elapsedRealtime();
         final List<String> labels = new ArrayList<>();
         String targetPkg = targetForAction(c);                     // AB2: cached, no label loading for every installed app (LOW2: an unchecked stored "none" is checked once)
@@ -729,14 +760,21 @@ public final class ReturnReset {
         }
         final ResolveInfo ri = ris.get(i);
         final String label = labels.get(i);
-        launchOnce(c, ri, 0);
+        if (solitaire) {
+            TjAccessibilityService svc = TjAccessibilityService.get();
+            if (svc != null && svc.isForeground(ri.activityInfo.packageName)) { svc.hideResetCover(); report(c, "app: " + label + " is already on screen (Solitaire mode)"); return; }   // the lock preparation put it there: no second start, no flicker
+        }
+        launchOnce(c, ri, 0, solitaire);
         scheduleVerify(c, ri, label, 1);
     }
 
-    private static void launchOnce(Context c, ResolveInfo ri, int attempt) {
+    private static void launchOnce(Context c, ResolveInfo ri, int attempt) { launchOnce(c, ri, attempt, SolitaireMode.on(c)); }
+
+    private static void launchOnce(Context c, ResolveInfo ri, int attempt, boolean solitaire) {
         Intent it = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | (attempt > 0 ? Intent.FLAG_ACTIVITY_REORDER_TO_FRONT : 0));
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | (attempt > 0 ? Intent.FLAG_ACTIVITY_REORDER_TO_FRONT : 0)
+                        | (SolitaireMode.noAnimation(solitaire) ? Intent.FLAG_ACTIVITY_NO_ANIMATION : 0));   // HS5: Solitaire mode = full screen at once, no slide
         c.startActivity(it);
         Log.i(TAG, "start app attempt " + (attempt + 1));
     }
