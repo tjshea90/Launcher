@@ -1,17 +1,13 @@
-# CHECKPOINT 1927 — read me first, then TASKS.md
+# CHECKPOINT 1928 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T00:17:41Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-security-audit-wffkeq` · **builds on:** `f091646a` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T01:08:35Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-security-audit-wffkeq` · **builds on:** `aab31a90` (this checkpoint is the commit after it)
 
 ## Just done
-gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit suite + lint
-and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
+AI Hub 0.9.35 round: kept nothing. Fixes 3,4,5 tried; td TD5 failed 3 runs (49186934211, 49187795006, 49188631530) even with only fix 3; v0.9.34 td passed (49186146818). App code restored to v0.9.34. Skipped 1,2,6,7 (owner decisions).
 
 ## Do this next
-TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
-android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
-confirm the Release is published (get_release_by_tag is enough) and then run:
-  bash tools/record-release.sh v0.9.35 "Return paths: Launcher3 start without window animation on a return, back-to-custom tile activity without a window, return planning off the main thread"
+Nothing to ship. Optional: rerun td on v0.9.34 to see whether TD5 is flaky there too; if fix 3 (NO_ANIMATION in RouterActivity.startOurs when prearm) is wanted, retry with the emulator td section.
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -20,6 +16,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
 
 ## Last ten checkpoints
 ```
+  aec32a66 ckpt 1927: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   f091646a ckpt 1926: pre-ship: Return paths: Launcher3 start without window animation on a return
   5d98deac ckpt 1925: gated v0.9.34 (code 73) and pushed it: the handoff self-test, the full unit 
   eda7cbc7 ckpt 1924: pre-ship: AI Hub audit: triple-Home escape works (HS1d), stale PIN-pad rescu
@@ -29,5 +26,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
   db7010fe ckpt 1920: HS2d green: ci.yml 49012806640 (unit tests + lint), android.yml gates 490127
   667c618b ckpt 1919: HS2: remove v0.9.33's one-time double erase reset (HandshakeReset); guard te
   28eb90df ckpt 1918: HS1 SHIPPED v0.9.33 (code 72), recorded
-  c400a939 ckpt 1917: HS1c gate green (#75 #930 #931 #932); dispatching android.yml full_build=tru
 ```
+
+(1 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
