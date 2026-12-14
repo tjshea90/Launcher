@@ -2140,3 +2140,7 @@
 ## 2026-12-14T04:41:56Z
 > The seven gate runs are still going. I'm waiting on the background watcher, which will report when they finish.
 <!-- sha:47b74be8c8d3 -->
+
+## 2026-12-14T05:30:30Z
+> Four reruns are going (`ac`, `se`, `td`, `cs`). The first gate had 3 passing runs and 4 failing ones. Three of the failing runs hit the emulator's known native crash, and the fourth, `cs`, has a log-check failure I'm investigating. I'll report when the reruns land.
+<!-- sha:8b35d7ed1981 -->
