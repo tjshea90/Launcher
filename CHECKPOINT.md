@@ -1,17 +1,13 @@
-# CHECKPOINT 1931 — read me first, then TASKS.md
+# CHECKPOINT 1936 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T01:34:44Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-security-audit-wnlevu` · **builds on:** `2463bad3` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T03:21:01Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/high-effort-task-yckvme` · **builds on:** `00c5f9b4` (this checkpoint is the commit after it)
 
 ## Just done
-gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit suite + lint
-and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
+emulator core run 49201861353 green (101 PASS 0 FAIL, base,n,o,ac,e1,x1,rb,last) on 553d491c
 
 ## Do this next
-TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
-android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
-confirm the Release is published (get_release_by_tag is enough) and then run:
-  bash tools/record-release.sh v0.9.35 "Return paths: double Home now does the tile's return (tidy, pocket, prime); back-to-custom tile activity without a window; return planning off the main thread"
+HS5 waits on the owner: install the artifact APK (run 49201816207) and run the tablet list in research/HS5_SOLITAIRE_MODE_2026-12-14.md; release/merge only on the owner's word
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -20,17 +16,14 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
 
 ## Last ten checkpoints
 ```
+  00c5f9b4 ckpt 1935: android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-
+  553d491c ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as 
+  b4d9e067 ckpt 1933: HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green,
+  2df0ea07 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
+  2ff81717 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   57c38c37 ckpt 1930: dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be dele
+  286b5b42 ckpt 1928: AI Hub 0.9.35 round: kept nothing. Fixes 3,4,5 tried; td TD5 failed 3 runs (
   77d4243e ckpt 1929: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   4adcae96 ckpt 1928: HS4: double Home = tile path (beginReturn/finishReturn, VIA_HOME2), tests + 
   aec32a66 ckpt 1927: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
-  f091646a ckpt 1926: pre-ship: Return paths: Launcher3 start without window animation on a return
-  5d98deac ckpt 1925: gated v0.9.34 (code 73) and pushed it: the handoff self-test, the full unit 
-  eda7cbc7 ckpt 1924: pre-ship: AI Hub audit: triple-Home escape works (HS1d), stale PIN-pad rescu
-  69232dbe ckpt 1923: HS3d: Tj keeps the reset/fresh-install defaults; HS2/HS3 done
-  9cc55059 ckpt 1922: HS3c green: ci.yml 49013410355; no release
-  c5e79d2c ckpt 1921: HS3: guard both ways (only Tj's toggle writes unlock switches; stored ON sta
 ```
-
-(2 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)

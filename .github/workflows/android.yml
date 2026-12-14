@@ -27,6 +27,10 @@ on:
         description: 'Build the APK (~6-10 min of Actions minutes). Leave OFF for a ~1 min check that the setup still works.'
         type: boolean
         default: false
+      publish_release:
+        description: 'Signed full build only: publish it as a GitHub Release (default). OFF = keep the signed APKs as a 14-day workflow artifact instead (a branch build the owner tries before deciding).'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -173,7 +177,7 @@ jobs:
       # GitHub creates the tag itself (`gh release create --target`): a tag PUSH from a Claude
       # container is refused (403), only branch pushes are allowed.
       - name: Publish the Release (signed builds only)
-        if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
+        if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true' && github.event.inputs.publish_release != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.v.outputs.vname }}
@@ -205,6 +209,17 @@ jobs:
             gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"
           fi
           echo "Published $TAG -> $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the signed APKs (14 days, not a Release; publish_release OFF)
+        if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true' && github.event.inputs.publish_release == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-signed-apk-unpublished
+          path: |
+            Launcher-v*.apk
+            PhoneGuide-v*.apk
+            Eleven-v*.apk
+          retention-days: 14
 
       - name: Keep the preview APK (14 days, not a Release)
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release != 'true'
