@@ -1983,3 +1983,43 @@
 ## 2026-12-14T01:36:22Z
 > The release build (android.yml run #79) is running on `wffkeq` at 26ab38b8. I'm waiting for it.
 <!-- sha:098c1b054908 -->
+
+## 2026-12-14T01:39:09Z
+> I released v0.9.35 (versionCode 74) with the three fixes below. The Solitaire work (report items 6 and 7) is not built.
+>
+> **Branches and commits**
+> - **Started from:** `claude/launcher-security-audit-wffkeq` at `567bc711`.
+> - **Finished on:** the same branch at `bf8a900c`, the BUILDLOG record of v0.9.35. The release was built from `26ab38b8` (android.yml run #79, green). `main` equals `bf8a900c` (fast-forward only, nothing forced, rewritten or deleted).
+> - **Other branches:** I also pushed to the session branch `claude/launcher-security-audit-wnlevu`. The `claude/tmp-a/b/c` branches I made are deleted locally. Their remote deletion failed, so those three still exist on GitHub and are safe to delete.
+> - **Tag:** `v0.9.35`, made by GitHub on `wffkeq`. It has `Launcher-v0.9.35.apk`, `Eleven-v0.9.35.apk` and `PhoneGuide-v0.9.35.apk`. No older tag was moved.
+> - **Release link:** https://github.com/tjshea90/Launcher/releases/tag/v0.9.35
+>
+> **What the release contains**
+> - **Double Home does the tile's return.** The router now calls `ProfileSession.beginReturn` and `finishReturn`, the same two steps the tile uses, with a new `PocketRules.VIA_HOME2`. So double Home also runs tidy, the pocket steps (if that switch is on) and the power-menu prime.
+>   - It is not gated on the tile switch.
+>   - `PocketRulesTest`, `TidyRulesTest` and `DT1WiringTest` are updated, and emulator checks PK3 and TD4 now expect a pocket and a tidy line. Both passed (run for `pk`, 21/0; `td` passes below).
+>   - The tidy and pocket switch texts now say double Home does the same.
+>   - Cost: nothing, it only runs on a double press.
+> - **Back-to-custom tile activity has no window** (`Theme.NoDisplay`). It always calls `finish()` in `onCreate`. I could not test a real tile tap here, so please try the tile and the drawer icon.
+> - **Return planning runs on the worker thread, not the main thread.** It is guarded, so a failed plan is logged and the clean-up skipped. The speed gain is unmeasured.
+>
+> **Tests**
+> - Unit tests, lint and the handoff self-test pass.
+> - Emulator runs on the final code:
+>   - `td` 38/0.
+>   - `base` 29/0.
+>   - `e1,x1,last` 14/0.
+>   - `rb,n` 21/0 and `pk` 21/0, both run before I dropped fix 3 below.
+>   - Fix 3 was the only difference afterwards.
+> - A combined `rb,n,e1,x1,last` run failed DM1e once. DM1e then passed solo in `base`, and the previous session saw the same one-off failure.
+>
+> **Dropped:** `NO_ANIMATION` on the return's Launcher3 start (fix 3). It made the `td` check TD5 fail in 5 of 7 solo runs. With it removed, `td` passed in the runs I could compare. The reason is written in `LESSONS.md`.
+>
+> **Another session worked on the same branch.** While I was building, it pushed commits to `wffkeq` that put the app code back to v0.9.34 and released nothing. I merged its commits without force and kept this branch's app code, because my bisect cleared fixes 4 and 5. If that session is still running, it will find the branch moved.
+>
+> **Skipped**
+> - Items 6 and 7 (the Solitaire switch, Solitaire at boot or launcher restart, the cold start with no helper, the patch and capture). Your answers decide the questions, but this is a large change to the lock and power-menu code, and I can't test it without the tablet. I wrote it into `TASKS.md` (HS4b) as its own release: switch off by default, no-helper cold start first, patch last.
+> - Everything in the report's "Left out" list.
+>
+> Please test double Home on the tablet, with tidy on and pocket off first. A double Home now force-stops apps and clears Recents, as the tile does.
+<!-- sha:189a038ecf75 -->
