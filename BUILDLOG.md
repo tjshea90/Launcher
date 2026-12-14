@@ -85,3 +85,4 @@ No releases yet.
 | v0.9.35 | code 74 | 2026-12-14T01:38Z | Return paths: double Home does the tile's return (tidy, pocket, prime); back-to-custom tile activity without a window; return planning off the main thread
 | v0.9.36 | code 75 | 2026-12-14T06:04Z | Solitaire mode (default off): the return ends on Solitaire, plain PIN unlock, boot and restart; a Solitaire patch that hides the Screenshot button; double Home does the tile's return
 | v0.9.37 | code 76 | 2026-12-14T07:06Z | HS6: the Solitaire patch keeps every screenshot of Solitaire (cards under the slot no longer refused), menu kept out by time, crop valid while it covers the menu (no 1-2 px wobble reset); android.yml #83 run 49231924910 green; gate #979-#982 green
+| v0.9.38 | code 77 | 2026-12-14T09:04Z | HS7: the Solitaire patch over the stock menu (root cause: our overlay windows took Solitaire's place as the app in front); home + Solitaire patches switched in place; patch goes at once
