@@ -1158,9 +1158,9 @@ public class TjAccessibilityService extends AccessibilityService {
         return v;
     }
 
-    private String solSig(String pkg, Rect win) {
+    private String solSig(String pkg) {   // HS6: no window in it (a 1-2 px wobble of the re-measured menu threw the crop away); SolitaireShot.has / loadSolShot check that the crop covers the window
         android.util.DisplayMetrics dm = realMetrics();
-        return SolitaireMode.sig(pkg, solUpdated(pkg), rotation(), dm.widthPixels, dm.heightPixels, win.left, win.top, win.right, win.bottom);
+        return SolitaireMode.sig(pkg, solUpdated(pkg), rotation(), dm.widthPixels, dm.heightPixels);
     }
 
     /** The Solitaire patch's window rectangle (the lock / home slot window: it is the same stock dialog), or null with the reason in the status line; {@link #solNeedsCal} = only the crop is missing. */
@@ -1179,10 +1179,10 @@ public class TjAccessibilityService extends AccessibilityService {
         f.rectKnown = card != null || !f.targetInFront;
         f.calibrating = solCalRunning || homeCalRunning || calibrating();
         Rect win = card == null ? null : patchRect(card, true);
-        f.cropValid = win != null && SolitaireShot.has(this, rotation(), solSig(tgt, win));
+        f.cropValid = win != null && SolitaireShot.has(this, rotation(), solSig(tgt), win.left, win.top, win.right, win.bottom);   // HS6: valid = this app / rotation / screen AND the crop still covers the window
         String why = SolitaireMode.patchWhyNot(f);
         if (!why.isEmpty()) {
-            solNeedsCal = SolitaireMode.needsCalibration(f) && !solRefusedToday(tgt, win);
+            solNeedsCal = SolitaireMode.needsCalibration(f);   // HS6: no crop is refused any more, so there is no "refused today" to wait for
             if (!solCalRunning) solStatus("away: " + why + (solNeedsCal ? " (it is taken once Solitaire has settled)" : ""));
             return null;
         }
@@ -1196,7 +1196,7 @@ public class TjAccessibilityService extends AccessibilityService {
         try {
             String tgt = ReturnReset.targetPackage(this);
             if (tgt == null) return;
-            PatchShot.Loaded l = SolitaireShot.load(this, rotation(), solSig(tgt, rect));
+            PatchShot.Loaded l = SolitaireShot.load(this, rotation(), solSig(tgt));
             if (l == null) { solStatus("the stored picture of Solitaire could not be read: the card is used"); return; }
             if (!PatchShot.covers(l.left, l.top, l.bmp.getWidth(), l.bmp.getHeight(), rect.left, rect.top, rect.right, rect.bottom)) {
                 SolitaireShot.invalidate(this, rotation());
@@ -1247,15 +1247,6 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { return 0; }
     }
 
-    /** A crop for this very signature was refused today (cards or movement under the slot): no second flash for it today. */
-    private boolean solRefusedToday(String tgt, Rect win) {
-        try {
-            if (tgt == null || win == null) return false;
-            String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
-            return (day + "|" + solSig(tgt, win)).equals(Features.getString(this, "sol_cal_refused", ""));
-        } catch (Throwable t) { return false; }
-    }
-
     private void maybeSolCalibrate() {
         if (solCalRunning) return;
         appPatchTarget();
@@ -1276,7 +1267,7 @@ public class TjAccessibilityService extends AccessibilityService {
         Rect card = cachedCard();
         if (card == null) return;
         Rect win = patchRect(card, true);
-        solCalWin = new Rect(win); solCalPkg = tgt; solCalSig = solSig(tgt, win); solCalRot = rotation(); solCalRepolls = 0;
+        solCalWin = new Rect(win); solCalPkg = tgt; solCalSig = solSig(tgt); solCalRot = rotation(); solCalRepolls = 0;
         solCalStartsToday(true);
         solCalGen++;
         solCalRunning = true; solCalAskedWall = System.currentTimeMillis(); solCalLastStartUp = android.os.SystemClock.uptimeMillis();
@@ -1290,9 +1281,11 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void solCalFinishIf(int gen, boolean ok, String msg) { if (gen == solCalGen && solCalRunning) solCalFinish(ok, msg); }
 
-    /** The media store changed while the Solitaire calibration runs: is our screenshot in it? Cut the slot region out of it, check it is a still table, store it, delete the screenshot (worker thread). */
+    /** The media store changed while the Solitaire calibration runs: is our screenshot in it? Cut the slot region out of it, store it (HS6: whatever Solitaire shows there), delete the screenshot (worker thread). */
     private void solShotObserved() {
         if (!solCalRunning) return;
+        if (SolitaireMode.menuSinceAsked(menuUpAtMs, solCalLastStartUp)) { solCalFinish(false, "the power menu was opened during the screenshot"); return; }   // HS6: the menu is kept out by TIME (white cards look like the menu's panel, so the old colour test threw good crops away)
+        final long askedUp = solCalLastStartUp;
         final android.content.Context app = getApplicationContext();
         final long asked = solCalAskedWall; final Rect win = solCalWin == null ? null : new Rect(solCalWin); final int rot = solCalRot; final String sig = solCalSig;
         final android.util.DisplayMetrics dm = realMetrics();
@@ -1312,8 +1305,8 @@ public class TjAccessibilityService extends AccessibilityService {
                 if (full == null) { handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "the screenshot could not be read"); } }); return; }
                 int W = full.getWidth(), H = full.getHeight();
                 if (W != dm.widthPixels || H != dm.heightPixels) { full.recycle(); PatchShot.deleteQuietly(app, row.uri); handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "the screenshot has another size than the screen"); } }); return; }
-                // the mean and the spread of every channel over the slot window (every 2nd pixel): the power menu must not be in it, and the table there must be still (one colour)
-                final int[] cr = PatchShot.cropRect(win.left, win.top, win.right, win.bottom, PatchShot.MARGIN_PX, W, H);   // review: the stored picture is the window PLUS its margin: all of it must be still
+                // the spread of every channel over the stored picture (every 2nd pixel), for the status line only (HS6: nothing is refused for what Solitaire shows there)
+                final int[] cr = PatchShot.cropRect(win.left, win.top, win.right, win.bottom, PatchShot.MARGIN_PX, W, H);   // the stored picture is the window PLUS its margin
                 double[] sum = new double[3], sq = new double[3]; int n = 0;
                 for (int y = Math.max(0, cr[1]); y < Math.min(H, cr[3]); y += 2) for (int x = Math.max(0, cr[0]); x < Math.min(W, cr[2]); x += 2) {
                     int q = full.getPixel(x, y); int r = (q >> 16) & 255, g = (q >> 8) & 255, b = q & 255;
@@ -1322,14 +1315,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 if (n == 0) { full.recycle(); PatchShot.deleteQuietly(app, row.uri); handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "the window lies outside the screen"); } }); return; }
                 double[] mean = new double[3], sd = new double[3];
                 for (int k = 0; k < 3; k++) { mean[k] = sum[k] / n; sd[k] = Math.sqrt(Math.max(0, sq[k] / n - mean[k] * mean[k])); }
-                if (PatchShot.looksLikeMenu(mean[0], mean[1], mean[2])) { full.recycle(); PatchShot.deleteQuietly(app, row.uri); handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "the power menu was in that screenshot"); } }); return; }
-                if (!SolitaireMode.uniformEnough(sd[0], sd[1], sd[2])) {
-                    full.recycle(); final boolean del = PatchShot.deleteQuietly(app, row.uri);
-                    final String sds = Math.round(sd[0]) + "/" + Math.round(sd[1]) + "/" + Math.round(sd[2]);
-                    try { Features.setStringAsync(app, "sol_cal_refused", new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date()) + "|" + sig); } catch (Throwable ignored) { }
-                    handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "Solitaire shows cards or moving content where the Screenshot button sits (spread " + sds + "): the card hides the button instead; tried again tomorrow" + (del ? "" : "; the screenshot stays in the gallery")); } });
-                    return;
-                }
+                final String sds = Math.round(sd[0]) + "/" + Math.round(sd[1]) + "/" + Math.round(sd[2]);   // HS6: information only (cards under the slot give a high spread); the crop is kept whatever it shows
                 android.graphics.Bitmap crop = android.graphics.Bitmap.createBitmap(full, cr[0], cr[1], cr[2] - cr[0], cr[3] - cr[1]);
                 full.recycle();
                 if (gen != solCalGen) { crop.recycle(); PatchShot.deleteQuietly(app, row.uri); return; }
@@ -1337,7 +1323,10 @@ public class TjAccessibilityService extends AccessibilityService {
                 final String dims = crop.getWidth() + "x" + crop.getHeight();
                 crop.recycle();
                 final boolean deleted = PatchShot.deleteQuietly(app, row.uri);
-                handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, saved, saved ? "SOLITAIRE PATCH CALIBRATED (" + dims + ")" + (deleted ? "; the screenshot was removed from the gallery again" : "; the screenshot itself stays in the gallery") : "the crop could not be stored"); } });
+                handler.post(new Runnable() { @Override public void run() {
+                    if (saved && gen == solCalGen && solCalRunning && SolitaireMode.menuSinceAsked(menuUpAtMs, askedUp)) { SolitaireShot.invalidate(app, rot); solCalFinish(false, "the power menu was opened during the screenshot"); return; }   // HS6: read on the main thread (no torn long on the 32-bit tablet)
+                    solCalFinishIf(gen, saved, saved ? "SOLITAIRE PATCH CALIBRATED (" + dims + ", spread " + sds + ")" + (deleted ? "; the screenshot was removed from the gallery again" : "; the screenshot itself stays in the gallery") : "the crop could not be stored");
+                } });
             } catch (final Throwable t) { Log.e(TAG, "solitaire shot ingest failed", t); handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "failed: " + t); } }); }
         } }, "tj-solshot").start();
     }

@@ -96,23 +96,48 @@ public class SolitaireModeTest {
         assertFalse("screen just on", SolitaireMode.calAllowed(0, Long.MAX_VALUE, Long.MAX_VALUE, SolitaireMode.CAL_SETTLE_MS - 1, false, true));
     }
 
-    @Test public void onlyAStillTableIsStored() {
-        assertTrue(SolitaireMode.uniformEnough(3, 4, 2));
-        assertTrue(SolitaireMode.uniformEnough(SolitaireMode.UNIFORM_MAX_SD, 0, 0));
-        assertFalse(SolitaireMode.uniformEnough(40, 4, 2));
-        assertFalse(SolitaireMode.uniformEnough(2, 2, SolitaireMode.UNIFORM_MAX_SD + 0.1));
+    /** HS6 (Tj, 2026-12-14): the screenshot was taken but the menu showed the replacement card. Every screenshot of Solitaire is kept now; only a menu opened after the request keeps one out. */
+    @Test public void everyScreenshotOfSolitaireIsKept() throws Exception {
+        assertTrue("menu opened after the request", SolitaireMode.menuSinceAsked(5000, 4000));
+        assertTrue("menu opened at the request", SolitaireMode.menuSinceAsked(4000, 4000));
+        assertFalse("menu closed long before the request", SolitaireMode.menuSinceAsked(1000, 4000));
+        String s = read("TjAccessibilityService.java");
+        int a = s.indexOf("private void solShotObserved()"), b = s.indexOf("private void solCalFinish(boolean ok", a);
+        assertTrue(a > 0 && b > a);
+        String ingest = s.substring(a, b);
+        assertFalse("no refusal for cards under the slot (v0.9.36 threw those crops away)", ingest.contains("uniformEnough("));
+        assertFalse("no colour test for the menu (white cards look like the menu's panel)", ingest.contains("looksLikeMenu("));
+        assertFalse(ingest.contains("sol_cal_refused"));
+        assertTrue("the menu is kept out by time", ingest.contains("SolitaireMode.menuSinceAsked(menuUpAtMs, solCalLastStartUp)"));
+        assertTrue("the crop is stored", ingest.contains("SolitaireShot.save(app, rot, crop, sig, cr[0], cr[1])"));
+        assertFalse("v0.9.36's refused crops left no 'refused today' to wait for", s.contains("solRefusedToday("));
+        assertFalse("a fresh day counter: the update may calibrate today", "sol_cal_day".equals(SolitaireMode.CAL_DAY_KEY));
     }
 
+    /** HS6: the menu's place is measured again at every opening and moves by 1-2 px; that must not throw the crop away (v0.9.36 had the exact window in the signature). */
     @Test public void signatureAndMeta() {
-        String a = SolitaireMode.sig("p", 5, 0, 600, 1024, 1, 2, 3, 4);
-        assertFalse(a.equals(SolitaireMode.sig("p", 6, 0, 600, 1024, 1, 2, 3, 4)));   // the app was updated
-        assertFalse(a.equals(SolitaireMode.sig("p", 5, 1, 600, 1024, 1, 2, 3, 4)));   // rotation
-        assertFalse(a.equals(SolitaireMode.sig("p", 5, 0, 600, 1024, 1, 2, 3, 5)));   // the menu moved
-        assertTrue(SolitaireShot.metaMatches(a + "#10#20", a));
-        assertFalse(SolitaireShot.metaMatches(a + "#10#20", a + "x"));
-        assertFalse(SolitaireShot.metaMatches("", a));
-        assertFalse(SolitaireShot.metaMatches(a + "#10#20", ""));
-        assertFalse(SolitaireShot.metaMatches("#1", a));
+        String a = SolitaireMode.sig("p", 5, 0, 600, 1024);
+        assertFalse(a.equals(SolitaireMode.sig("p", 6, 0, 600, 1024)));   // the app was updated
+        assertFalse(a.equals(SolitaireMode.sig("p", 5, 1, 600, 1024)));   // rotation
+        assertFalse(a.equals(SolitaireMode.sig("p", 5, 0, 1024, 600)));   // display size
+        assertFalse(a.equals(SolitaireMode.sig("q", 5, 0, 600, 1024)));   // another target app
+        // a crop = window (450,560)-(582,705) + 24 px margin
+        String meta = SolitaireShot.meta(a, 426, 536, 180, 193);
+        int[] p = SolitaireShot.metaPos(meta, a);
+        assertTrue(p != null && p[0] == 426 && p[1] == 536 && p[2] == 180 && p[3] == 193);
+        assertTrue("the window it was taken for", SolitaireShot.metaFits(meta, a, 450, 560, 582, 705));
+        assertTrue("the menu re-measured 2 px off", SolitaireShot.metaFits(meta, a, 452, 558, 584, 707));
+        assertFalse("the menu really moved (font size): taken again", SolitaireShot.metaFits(meta, a, 450, 600, 582, 745));
+        assertFalse("another signature", SolitaireShot.metaFits(meta, a + "x", 450, 560, 582, 705));
+        assertTrue("a v0.9.36 meta (no size, window in the signature) is no match", SolitaireShot.metaPos(a + "|450,560,582,705#426#536", a + "|450,560,582,705") == null);
+        assertTrue(SolitaireShot.metaPos("", a) == null);
+        assertTrue(SolitaireShot.metaPos(meta, "") == null);
+        assertTrue(SolitaireShot.metaPos(a + "#1#2#0#5", a) == null);
+        assertTrue(SolitaireShot.metaPos(a + "#1#2#x#5", a) == null);
+        // the patch path end to end (pure part): a stored crop + a wobbled menu = the patch window may exist, no calibration
+        SolitaireMode.PatchFacts f = ready(); f.cropValid = SolitaireShot.metaFits(meta, a, 452, 558, 584, 707);
+        assertEquals("", SolitaireMode.patchWhyNot(f));
+        assertFalse(SolitaireMode.needsCalibration(f));
     }
 
     @Test public void wiringInTheReturn() throws Exception {
@@ -137,6 +162,9 @@ public class SolitaireModeTest {
         assertTrue("plain PIN unlock", s.contains("ReturnReset.openSolitaireAfterUnlock(app)"));
         assertTrue("no home curtain before Solitaire", s.contains("!SolitaireMode.curtainAllowed(SolitaireMode.on(this))"));
         assertTrue("the third flavour is chosen", s.contains("if (solReal != null) { targetIsLock = true; targetIsApp = true; return solReal; }"));
+        assertTrue("HS6: the crop is valid when it covers the window (not for one exact window)", s.contains("SolitaireShot.has(this, rotation(), solSig(tgt), win.left, win.top, win.right, win.bottom)"));
+        assertTrue("HS6: the stored crop is loaded with the window-free signature", s.contains("SolitaireShot.load(this, rotation(), solSig(tgt))"));
+        assertTrue("HS6: a crop that no longer covers the window is taken again", s.contains("if (!PatchShot.covers(l.left, l.top, l.bmp.getWidth(), l.bmp.getHeight(), rect.left, rect.top, rect.right, rect.bottom)) {"));
         assertTrue("cardless over Solitaire only with its crop", s.contains("return !homePatchReady() && !appPatchReady();"));
         assertTrue("no crop = the card over the whole panel", s.contains("if ((patchHomeMode || patchAppMode) && !patchRestable) return full;"));
         assertTrue("never resting over the live game", s.contains("else if (patchAppMode) { patchRestable = patchShotBmp != null; vis = false; }"));

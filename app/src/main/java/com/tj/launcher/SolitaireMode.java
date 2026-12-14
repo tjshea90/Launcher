@@ -16,8 +16,8 @@ public final class SolitaireMode {
     public static final String KEY = "solitaire_mode";
     /** Status line of the Solitaire patch (calibration, store, why not): Launcher control and the tablet report. */
     public static final String STATUS_KEY = "sol_patch_status";
-    /** "yyyyMMdd:n": how many Solitaire calibrations started today (each is one visible screenshot flash). */
-    public static final String CAL_DAY_KEY = "sol_cal_day";
+    /** "yyyyMMdd:n": how many Solitaire calibrations started today (each is one visible screenshot flash). HS6 (v0.9.37): a new key, so the update may calibrate today even when v0.9.36 used up its 3 tries on crops it refused. */
+    public static final String CAL_DAY_KEY = "sol_cal_day2";
 
     public static boolean defaultOn() { return false; }
     public static boolean on(Context c) { return Features.get(c, KEY, defaultOn()); }
@@ -93,15 +93,19 @@ public final class SolitaireMode {
     }
 
     /**
-     * Pure: is a crop of Solitaire safe to show as a still picture? Only when the region is (nearly) one colour: the felt of the table. Cards or an animation there would make a still copy look wrong as soon
-     * as the game changes, so such a crop is refused and the menu keeps the replacement card over the whole panel (the Screenshot button never shows either way).
-     * {@code sd} = the standard deviation of each channel over the crop (0..255).
+     * HS6 (Tj, 2026-12-14: "it took a screenshot of the solitaire app for the power menu patch, but it isn't using it to cover the screenshot button"): v0.9.36 REFUSED a crop whose region was not one colour
+     * (cards under the slot; the stock panel sits at the right edge, over Solitaire's right-hand column) and also refused a bright, colourless crop as "the power menu" (white cards look like it), so the
+     * flash happened and the card was used. Every screenshot of Solitaire is now kept: the menu is excluded by TIME instead of colour.
+     * Pure: was the power menu up at or after the moment the screenshot was asked for ({@code menuUpAt} and {@code askedAt} on the same uptime clock)? Then it may be in the picture: not kept.
      */
-    public static final double UNIFORM_MAX_SD = 14.0;
-    public static boolean uniformEnough(double sdR, double sdG, double sdB) { return sdR <= UNIFORM_MAX_SD && sdG <= UNIFORM_MAX_SD && sdB <= UNIFORM_MAX_SD; }
+    public static boolean menuSinceAsked(long menuUpAt, long askedAt) { return menuUpAt >= askedAt; }
 
-    /** Pure: the signature a stored Solitaire crop must have been taken for: the app (package + its last update), the rotation, the display size and the patch window. */
-    public static String sig(String pkg, long appUpdatedMs, int rotation, int dispW, int dispH, int wl, int wt, int wr, int wb) {
-        return pkg + "|" + appUpdatedMs + "|r" + rotation + "|" + dispW + "x" + dispH + "|" + wl + "," + wt + "," + wr + "," + wb;
+    /**
+     * Pure: the signature a stored Solitaire crop must have been taken for: the app (package + its last update), the rotation and the display size. HS6: NOT the patch window any more. The menu's place is
+     * measured again at every opening and moves by 1-2 px; with the exact window in the signature that wobble threw the crop away (the card, and one more flash). Whether the crop still covers the window
+     * is {@link PatchShot#covers}' job (the crop is the window plus {@link PatchShot#MARGIN_PX}), exactly as for the lock-screen and home crops.
+     */
+    public static String sig(String pkg, long appUpdatedMs, int rotation, int dispW, int dispH) {
+        return pkg + "|" + appUpdatedMs + "|r" + rotation + "|" + dispW + "x" + dispH;
     }
 }

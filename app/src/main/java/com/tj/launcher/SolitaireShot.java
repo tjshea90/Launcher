@@ -10,7 +10,7 @@ import java.io.FileOutputStream;
 /**
  * HS5: the stored crop of SOLITAIRE around the power menu's Screenshot slot (the counterpart of {@link PatchShot} for the lock screen and {@link HomeShot} for the home screen). Another app's window cannot be
  * copied live (PixelCopy reaches only this process's own windows), so one system screenshot is taken once while Solitaire is in front ({@link SolitaireMode#CAL_MAX_PER_DAY} at most), the slot region is cut out,
- * the screenshot is deleted again, and only the crop is kept: one PNG per rotation in the app's private files plus its meta ({@code signature#left#top}) in a preference. Write order = PatchShot.save's
+ * the screenshot is deleted again, and only the crop is kept: one PNG per rotation in the app's private files plus its meta ({@code signature#left#top#width#height}, HS6) in a preference. Write order = PatchShot.save's
  * (temporary file, size check, rename, then the meta), so a failed write never becomes "the crop".
  */
 public final class SolitaireShot {
@@ -30,35 +30,45 @@ public final class SolitaireShot {
             try { written = crop.compress(Bitmap.CompressFormat.PNG, 100, o); } finally { o.close(); }
             if (!written || tmp.length() <= 0) { tmp.delete(); Log.e(TAG, "the Solitaire shot could not be written (disk full?)"); return false; }
             if (!tmp.renameTo(f)) { tmp.delete(); return false; }
-            Features.setString(c, metaKey(rot), signature + "#" + left + "#" + top);
+            Features.setString(c, metaKey(rot), meta(signature, left, top, crop.getWidth(), crop.getHeight()));
             return true;
         } catch (Throwable t) { if (tmp != null) tmp.delete(); Log.e(TAG, "saving the Solitaire shot failed", t); return false; }
     }
 
-    /** Pure: does a stored meta line belong to {@code signature}? */
-    static boolean metaMatches(String meta, String signature) {
-        if (meta == null || signature == null || signature.isEmpty()) return false;
-        int a = meta.lastIndexOf('#');
-        if (a <= 0) return false;
-        int b = meta.lastIndexOf('#', a - 1);
-        return b > 0 && meta.substring(0, b).equals(signature);
+    /** Pure: the meta line stored with a crop (HS6: with its size, so {@link #has} can tell without decoding whether it still covers the patch window). */
+    static String meta(String signature, int left, int top, int w, int h) { return signature + "#" + left + "#" + top + "#" + w + "#" + h; }
+
+    /** Pure: {left, top, width, height} of a stored meta line that belongs to {@code signature}, else null (a v0.9.36 line without the size is no match: its signature held the window). */
+    static int[] metaPos(String meta, String signature) {
+        if (meta == null || signature == null || signature.isEmpty()) return null;
+        String[] p = meta.split("#", -1);
+        if (p.length != 5 || !p[0].equals(signature)) return null;
+        try {
+            int[] r = { Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]) };
+            return r[2] > 0 && r[3] > 0 ? r : null;
+        } catch (NumberFormatException e) { return null; }
     }
 
-    /** Cheap (no decoding): is a crop stored for this rotation and valid for {@code signature}? Never throws. */
-    public static boolean has(Context c, int rot, String signature) {
-        try { return metaMatches(Features.getString(c, metaKey(rot), ""), signature) && file(c, rot).isFile(); } catch (Throwable t) { return false; }
+    /** Pure: does the stored meta line belong to {@code signature} AND does its crop contain the whole patch window (wl, wt, wr, wb)? */
+    static boolean metaFits(String meta, String signature, int wl, int wt, int wr, int wb) {
+        int[] r = metaPos(meta, signature);
+        return r != null && PatchShot.covers(r[0], r[1], r[2], r[3], wl, wt, wr, wb);
+    }
+
+    /** Cheap (no decoding): is a crop stored for this rotation, valid for {@code signature} and covering the patch window? Never throws. */
+    public static boolean has(Context c, int rot, String signature, int wl, int wt, int wr, int wb) {
+        try { return metaFits(Features.getString(c, metaKey(rot), ""), signature, wl, wt, wr, wb) && file(c, rot).isFile(); } catch (Throwable t) { return false; }
     }
 
     /** The stored crop for this rotation if valid for {@code signature}, else null. Decodes the PNG. Never throws. */
     public static PatchShot.Loaded load(Context c, int rot, String signature) {
         try {
-            String meta = Features.getString(c, metaKey(rot), "");
-            if (!metaMatches(meta, signature)) return null;
+            int[] r = metaPos(Features.getString(c, metaKey(rot), ""), signature);
+            if (r == null) return null;
             File f = file(c, rot);
             if (!f.isFile()) return null;
-            int a = meta.lastIndexOf('#'), b = meta.lastIndexOf('#', a - 1);
             Bitmap bmp = BitmapFactory.decodeFile(f.getPath());
-            return bmp == null ? null : new PatchShot.Loaded(bmp, Integer.parseInt(meta.substring(b + 1, a)), Integer.parseInt(meta.substring(a + 1)));
+            return bmp == null ? null : new PatchShot.Loaded(bmp, r[0], r[1]);
         } catch (Throwable t) { Log.e(TAG, "loading the Solitaire shot failed", t); return null; }
     }
 
