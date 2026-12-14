@@ -2160,3 +2160,28 @@
 ## 2026-12-14T06:00:36Z
 > Waiting for the build to finish. When it's green and the Release exists, I'll run `record-release.sh` and give you the link.
 <!-- sha:ce3d55f0b639 -->
+
+## 2026-12-14T06:05:56Z
+> v0.9.36 is released and merged to `main`. I haven't tested Solitaire mode on a tablet, and the emulator can't prove it.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.36
+>
+> **What I checked before releasing**
+> - **Build:** the signed build (run 49223616903) is green, and the Release has `Launcher-v0.9.36.apk`, `PhoneGuide-v0.9.36.apk` and `Eleven-v0.9.36.apk`. The release is recorded in `BUILDLOG.md`, and `main` and my branch are at the same commit, 2b937577.
+> - **Local checks:** the unit tests, lint and the handoff self-test pass.
+> - **Code review:** it found real bugs in the Solitaire screenshot calibration, and I fixed them before building:
+>   - The saved crop could be filed under the wrong screen rotation.
+>   - Two workers could process the same screenshot.
+>   - A calibration that aborted before any screenshot still used up one of the day's three tries.
+>   - The 5-second retry loop had no time limit.
+>   - Only the Screenshot slot was checked for stillness, not the margin around it.
+> - **Emulator tests:** the diff touches a lot of lock-screen and return code, so I ran the full set the gate lists, 7 runs covering 41 sections. All 41 passed at least once on the final code.
+> - **Flaky failures:** five checks failed in the first pass, all on the same code, and passed on rerun.
+>   - `ac`, `td` and `se` failed right after the emulator's known native crash.
+>   - `cs` failed on one log-line check (CS-A4).
+>   - `se` failed twice, so I ran it on the v0.9.35 tag as well, which passed twice. I then ran `se` on my branch twice more and it passed both times.
+>
+> **Still open**
+> - **Solitaire mode:** the switch is off by default, so an install behaves like v0.9.35 until you turn it on. The tablet checklist is in `research/HS5_SOLITAIRE_MODE_2026-12-14.md`. The risky parts are the ending on Solitaire after a return or unlock, and the Screenshot hider (a patch over that button).
+> - **Solitaire colour:** the saved Solitaire picture can't notice if you change Solitaire's table colour or theme. If that happens, switch the patch off and on, or tell me and I'll add a check.
+<!-- sha:6feb20cd61c9 -->
