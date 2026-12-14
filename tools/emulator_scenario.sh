@@ -6972,6 +6972,73 @@ sleep 8
 info "RX start: $(tr -d '\r' < "$OUT/rx-start.txt" | tr '\n' ' ' | cut -c1-160); resumed: $(resumed | tr -s ' ' | cut -c1-120)"
 fi # section rx
 
+if want sp; then # section sp
+ensurehome
+# ---- HS7 (Tj, 2026-12-14 07:29Z: "It should use the stock power menu with no changes, and the solitaire patch simply covers where the screenshot button appears ... the solitaire patch overlay should immediately
+#      disappear ... when solitaire app is no longer on the screen, such as when the recent apps list opens or i go back to the home screen"). Calendar stands in for Solitaire. Phase A: the menu is learned on the home
+#      screen. Phase B: Calendar in front: the one calibration screenshot. Phase C: the menu over Calendar is the STOCK menu (cardless path) and the redrawn card is never built. Phase D: the patch window is gone at
+#      once at Home, at Recents (menu open and menu closed). sp was missing before v0.9.38: no section ever opened the menu over the Solitaire stand-in, so HS5 / HS6 shipped untested end to end.
+beat "before SP"
+adb shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+spinit(){ adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs files; rm -f files/solshot_*; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"patch_auto_cal\\\" value=\\\"false\\\" /><boolean name=\\\"scrim_measure\\\" value=\\\"false\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><string name=\\\"return_app_label\\\">Calendar</string><string name=\\\"power_mode\\\">hide_screenshot</string></map>\" > shared_prefs/tj_features.xml'"; }
+spcal(){ adb shell monkey -p com.android.calendar -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
+spstatus(){ adb shell "run-as $PKG cat shared_prefs/tj_features.xml" 2>/dev/null | grep -o 'name="sol_patch_status">[^<]*' | cut -d'>' -f2 | tr -d '\r' | cut -c1-200; }
+spwin(){ adb shell dumpsys window windows 2>/dev/null | grep -cE '^ +Window #.*TjWallpaperPatch' | tr -d ' \r\n'; }
+spcards(){ grep 'CARD area' "$1" | grep -vc 'stock=true' | tr -d ' \r\n'; }   # a CARD line WITHOUT stock=true = the redrawn Power off / Restart card was built
+# ---------------- phase A: the first menu on the home screen teaches where the stock menu sits
+spinit
+setmode custom; rebind; adb logcat -c; home
+hpopen; hpclose; sleep 1
+hplog | grep "CARD area" > "$OUT/sp-a-log.txt"
+check "SP0: the stock menu was learned on the home screen (a CARD line)" grep -q "CARD area" "$OUT/sp-a-log.txt"
+# ---------------- phase B: Calendar (the Solitaire stand-in) in front: one calibration screenshot by itself
+adb logcat -c
+spcal
+SP_T1="$(hpwait 'SOLPATCH calibration end' 45)"
+sleep 3
+hplog | grep -E "SOLPATCH|PATCH window|PATCH removed" > "$OUT/sp-b-log.txt"
+info "SP B: calibration ended after $SP_T1 s; in front: $(resumed | cut -c1-110); patch windows: $(spwin); status: $(spstatus); log: $(cut -c25-140 "$OUT/sp-b-log.txt" | tr '\n' '|' | cut -c1-700)"
+check "SP1: the Solitaire calibration ended OK (one screenshot of the stand-in kept)" grep -q "SOLPATCH calibration end: ok=true" "$OUT/sp-b-log.txt"
+check "SP1: ... and the stand-in is still in front" bash -c "resumed(){ adb shell dumpsys activity activities | grep -E 'mResumedActivity|ResumedActivity' | head -1; }; resumed | grep -qi calendar"
+# ---------------- phase C: the menu over the stand-in: the stock menu, the patch over the Screenshot slot, never the redrawn card
+adb logcat -c
+hpopen
+shot 170-sp-open
+SP_WO="$(spwin)"
+hplog > "$OUT/sp-c-full.txt"
+grep -E "CARD area|PATCH fast|SOLPATCH|PATCH window|PATCH removed|menuOpen=" "$OUT/sp-c-full.txt" > "$OUT/sp-c-log.txt"
+info "SP C: menu open over the stand-in: patch windows $SP_WO; status: $(spstatus); log: $(cut -c25-150 "$OUT/sp-c-log.txt" | tr '\n' '|' | cut -c1-900)"
+check "SP2: the menu over the stand-in opened on the CARDLESS path (log 'stock=true')" grep -q "stock=true" "$OUT/sp-c-log.txt"
+check "SP2: the redrawn Power off / Restart card was NEVER built over the stand-in" bash -c "[ \"\$(grep 'CARD area' $OUT/sp-c-log.txt | grep -vc 'stock=true')\" = 0 ]"
+check "SP2: the patch window is up while the menu is open" bash -c "[ '${SP_WO:-0}' -ge 1 ]"
+# ---------------- phase D: the patch goes at once when the stand-in leaves the screen
+adb shell input keyevent KEYCODE_HOME; sleep 1
+SP_WH="$(spwin)"; shot 171-sp-home
+hplog | grep -E "SOLPATCH gone|PATCH removed|CARD area" | tail -n 4 > "$OUT/sp-d1-log.txt"
+info "SP D1: 1 s after Home (menu was open): patch windows $SP_WH; log: $(cut -c25-140 "$OUT/sp-d1-log.txt" | tr '\n' '|' | cut -c1-500)"
+check "SP3: Home with the menu open: the Solitaire patch window is gone 1 s later" bash -c "[ '${SP_WH:-1}' = 0 ]"
+sleep 2; spcal; sleep 2
+SP_WP="$(spwin)"
+adb logcat -c
+adb shell input keyevent KEYCODE_APP_SWITCH; sleep 1
+SP_WR="$(spwin)"; shot 172-sp-recents
+hplog | grep -E "SOLPATCH gone|PATCH removed" | tail -n 3 > "$OUT/sp-d2-log.txt"
+info "SP D2: stand-in in front (menu closed): patch windows $SP_WP; 1 s after Recents: $SP_WR; log: $(cut -c25-140 "$OUT/sp-d2-log.txt" | tr '\n' '|' | cut -c1-400)"
+check "SP4: Recents (menu closed): the Solitaire patch window is gone 1 s later" bash -c "[ '${SP_WR:-1}' = 0 ]"
+adb shell input keyevent KEYCODE_HOME; sleep 2; spcal; sleep 2
+adb logcat -c
+hpopen
+adb shell input keyevent KEYCODE_APP_SWITCH; sleep 1
+SP_WM="$(spwin)"; shot 173-sp-recents-menu
+hplog > "$OUT/sp-d3-full.txt"
+info "SP D3: 1 s after Recents with the menu open: patch windows $SP_WM; CARD lines without stock=true: $(spcards $OUT/sp-d3-full.txt); log: $(grep -E 'SOLPATCH gone|PATCH removed|CARD area' $OUT/sp-d3-full.txt | cut -c25-140 | tail -n 4 | tr '\n' '|' | cut -c1-500)"
+check "SP5: Recents with the menu open: the Solitaire patch window is gone 1 s later" bash -c "[ '${SP_WM:-1}' = 0 ]"
+check "SP5: ... and no redrawn card on that menu either" bash -c "[ \"\$(grep 'CARD area' $OUT/sp-d3-full.txt | grep -vc 'stock=true')\" = 0 ]"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+hpkey solitaire_mode false
+setmode custom; rebind; home
+fi # section sp
 if want last; then # section last
 beat "before LAST STEP"
 # the step needs the UNLOCKED custom home (v0.8.13 gate: after `fp` it started on the lock screen and the stock menu was open over the PIN pad, no card): unlock first, whatever ran before
