@@ -1,17 +1,13 @@
-# CHECKPOINT 1929 — read me first, then TASKS.md
+# CHECKPOINT 1930 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T00:36:24Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-security-audit-wnlevu` · **builds on:** `4adcae96` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T01:15:45Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-security-audit-wnlevu` · **builds on:** `ea7fbc59` (this checkpoint is the commit after it)
 
 ## Just done
-gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit suite + lint
-and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
+dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be deleted
 
 ## Do this next
-TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
-android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
-confirm the Release is published (get_release_by_tag is enough) and then run:
-  bash tools/record-release.sh v0.9.35 "Return paths: double Home now does the tile's return (tidy, pocket, prime); Launcher3 start without window animation on a return; back-to-custom tile activity without a window; return planning off the main thread"
+re-run td twice on head, then ship.sh + android.yml full_build + record-release v0.9.35
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -20,6 +16,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
 
 ## Last ten checkpoints
 ```
+  77d4243e ckpt 1929: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   4adcae96 ckpt 1928: HS4: double Home = tile path (beginReturn/finishReturn, VIA_HOME2), tests + 
   aec32a66 ckpt 1927: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
   f091646a ckpt 1926: pre-ship: Return paths: Launcher3 start without window animation on a return
@@ -29,5 +26,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
   9cc55059 ckpt 1922: HS3c green: ci.yml 49013410355; no release
   c5e79d2c ckpt 1921: HS3: guard both ways (only Tj's toggle writes unlock switches; stored ON sta
   db7010fe ckpt 1920: HS2d green: ci.yml 49012806640 (unit tests + lint), android.yml gates 490127
-  667c618b ckpt 1919: HS2: remove v0.9.33's one-time double erase reset (HandshakeReset); guard te
 ```
+
+(5 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
