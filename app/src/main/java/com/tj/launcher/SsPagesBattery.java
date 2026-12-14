@@ -183,7 +183,7 @@ final class SsPagesBattery {
         final ImageView iv = new ImageView(a);
         iv.setImageDrawable(a.getPackageManager().getDefaultActivityIcon());
         iv.setLayoutParams(new android.widget.FrameLayout.LayoutParams(SsRows.dp(a, 32), SsRows.dp(a, 32), Gravity.START | Gravity.CENTER_VERTICAL));
-        list.addView(SsRows.row(a, iv, "Solitaire", null, null));
+        list.addView(SsRows.row(a, iv, "Solitaire", null, SsRows.INERT));
         final Context app = a.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
         Thread t = new Thread(new Runnable() {

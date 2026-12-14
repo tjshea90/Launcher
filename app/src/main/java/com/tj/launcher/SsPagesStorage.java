@@ -380,9 +380,10 @@ final class SsPagesStorage {
             blp.addRule(RelativeLayout.ALIGN_START, title.getId());
             rel.addView(bar, blp);
 
-            if (r == SsStorageRules.Row.SYSTEM && SYSTEM_ROW_OPENS_DIALOG) {
-                TypedValue tv = new TypedValue();
-                if (c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) root.setBackgroundResource(tv.resourceId);
+            TypedValue tv = new TypedValue();   // v0.9.39: every category row shows the press ripple; only System opens something
+            if (c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) root.setBackgroundResource(tv.resourceId);
+            if (!(r == SsStorageRules.Row.SYSTEM && SYSTEM_ROW_OPENS_DIALOG)) root.setOnClickListener(SsRows.INERT);
+            else {
                 root.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         try {

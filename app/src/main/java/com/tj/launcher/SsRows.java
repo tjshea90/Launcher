@@ -101,13 +101,16 @@ final class SsRows {
             col.addView(s);
         }
         r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (click != null) {
+        if (click != null) {   // a row that opens nothing passes INERT: it still gets the press ripple (v0.9.39, owner's order)
             TypedValue tv = new TypedValue();
             if (c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) r.setBackgroundResource(tv.resourceId);
             r.setOnClickListener(click);
         }
         return r;
     }
+
+    /** v0.9.39: the listener of a row that opens nothing: the row still shows the press ripple like the stock rows do. */
+    static final View.OnClickListener INERT = new View.OnClickListener() { @Override public void onClick(View v) { } };
 
     /** BN1p D2: a summary that is not known yet is one no-break space, not "": the row keeps its two lines, so nothing below it moves when the real text arrives (Tj's screenshots have the line from the first frame). */
     static final String BLANK = "\u00A0";

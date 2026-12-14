@@ -103,8 +103,8 @@ final class SsPagesAccessibility {
 
     /** The Magnification page: two rows with the real On / Off state; their pages are not among Tj's pages, so they open nothing (as agreed for every row outside his list). */
     static void magnification(final Activity a, LinearLayout list, List<SsPages.Live> live) {
-        final View triple = SsRows.row(a, null, "Magnify with triple-tap", SsAccessRules.onOff(flag(a, MAG_TRIPLE)), null);
-        final View shortcut = SsRows.row(a, null, "Magnify with shortcut", SsAccessRules.onOff(flag(a, MAG_SHORTCUT)), null);
+        final View triple = SsRows.row(a, null, "Magnify with triple-tap", SsAccessRules.onOff(flag(a, MAG_TRIPLE)), SsRows.INERT);
+        final View shortcut = SsRows.row(a, null, "Magnify with shortcut", SsAccessRules.onOff(flag(a, MAG_SHORTCUT)), SsRows.INERT);
         list.addView(triple);
         list.addView(shortcut);
         live.add(new SsWatcher(a, new Runnable() {

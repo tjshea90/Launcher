@@ -33,33 +33,33 @@ final class SsPagesSystem {
      * (AOSP category rule). Languages, Virtual keyboard, Physical keyboard, Spell checker and Pointer speed open nothing (their pages are not among Tj's pages).
      */
     static void languages(Activity a, LinearLayout list) {
-        list.addView(SsRows.row(a, SsRows.icon(a, R.drawable.ss_ic_translate), "Languages", SsSystemInfo.localeSummary(), null));
+        list.addView(SsRows.row(a, SsRows.icon(a, R.drawable.ss_ic_translate), "Languages", SsSystemInfo.localeSummary(), SsRows.INERT));
         list.addView(SsRows.divider(a));
         list.addView(SsRows.heading(a, "Keyboards"));
-        list.addView(SsRows.row(a, null, "Virtual keyboard", SsSystemInfo.enabledKeyboards(a), null));
-        list.addView(SsRows.row(a, null, "Physical keyboard", SsSystemInfo.physicalKeyboardSummary(a), null));
+        list.addView(SsRows.row(a, null, "Virtual keyboard", SsSystemInfo.enabledKeyboards(a), SsRows.INERT));
+        list.addView(SsRows.row(a, null, "Physical keyboard", SsSystemInfo.physicalKeyboardSummary(a), SsRows.INERT));
         list.addView(SsRows.divider(a));
         list.addView(SsRows.heading(a, "Tools"));
-        list.addView(SsRows.row(a, null, "Spell checker", SsSystemInfo.spellCheckerLabel(a), null));
+        list.addView(SsRows.row(a, null, "Spell checker", SsSystemInfo.spellCheckerLabel(a), SsRows.INERT));
         list.addView(SsRows.divider(a));
-        list.addView(SsRows.row(a, null, "Pointer speed", null, null));
+        list.addView(SsRows.row(a, null, "Pointer speed", null, SsRows.INERT));
         list.addView(SsRows.row(a, null, SsPage.TTS.title, null, open(a, SsPage.TTS)));
     }
 
     /** About tablet: no owner header; Legal information, Model & hardware, Android version, a divider, Custom build version. Only Legal information opens something. */
     static void about(Activity a, LinearLayout list) {
         list.addView(SsRows.row(a, null, "Legal information", null, open(a, SsPage.LEGAL)));
-        list.addView(SsRows.row(a, null, "Model & hardware", "Model: " + Build.MODEL, null));   // Tj, 2026-11-09 02:47 UTC: it "can't be opened"
-        list.addView(SsRows.row(a, null, "Android version", Build.VERSION.RELEASE, null));       // its page would show the Build number: not a page of Tj's
+        list.addView(SsRows.row(a, null, "Model & hardware", "Model: " + Build.MODEL, SsRows.INERT));   // Tj, 2026-11-09 02:47 UTC: it "can't be opened"
+        list.addView(SsRows.row(a, null, "Android version", Build.VERSION.RELEASE, SsRows.INERT));       // its page would show the Build number: not a page of Tj's
         list.addView(SsRows.divider(a));
-        list.addView(SsRows.row(a, null, "Custom build version", CUSTOM_BUILD_VERSION, null));
+        list.addView(SsRows.row(a, null, "Custom build version", CUSTOM_BUILD_VERSION, SsRows.INERT));
     }
 
     /** Legal information as on Tj's screenshot: two licence screens (the real, read-only ones, through their public intents) and the wallpaper credits (a plain text row). */
     static void legal(final Activity a, LinearLayout list) {
         list.addView(SsRows.row(a, null, "Third-party licenses", null, licence(a, "android.settings.LICENSE")));
         list.addView(SsRows.row(a, null, "System WebView licenses", null, licence(a, "android.settings.WEBVIEW_LICENSE")));
-        list.addView(SsRows.row(a, null, "Wallpapers", "Satellite imagery providers:\n©2014 CNES / Astrium, DigitalGlobe, Bluesky", null));
+        list.addView(SsRows.row(a, null, "Wallpapers", "Satellite imagery providers:\n©2014 CNES / Astrium, DigitalGlobe, Bluesky", SsRows.INERT));
     }
 
     private static View.OnClickListener licence(final Activity a, final String action) {
