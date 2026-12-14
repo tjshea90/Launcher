@@ -87,4 +87,21 @@ public class RecentsFilterTest {
         assertFalse("nobody waited (a build started at the event and ended before the first look)", RecentsFilter.lookAfterBuild(false, true));
         assertFalse(RecentsFilter.lookAfterBuild(false, false));
     }
+    @Test public void solitaireCardClosesOnlyInUnlockedQuickstepWithTheModeOn() {
+        assertTrue(RecentsFilter.solitaireCardWanted(true, false, false, false, false));
+        assertFalse(RecentsFilter.solitaireCardWanted(false, false, false, false, false));   // mode off = v0.9.38
+        assertFalse(RecentsFilter.solitaireCardWanted(true, true, false, false, false));     // custom: Solitaire belongs there
+        assertFalse(RecentsFilter.solitaireCardWanted(true, false, true, false, false));     // locked
+        assertFalse(RecentsFilter.solitaireCardWanted(true, false, false, true, false));     // crash breaker
+        assertFalse(RecentsFilter.solitaireCardWanted(true, false, false, false, true));     // a reset drives Recents
+    }
+    @Test public void solitaireCardMatchIsExact() {
+        Set<String> b = set("solitaire");
+        assertEquals("solitaire", RecentsFilter.exactLabel("Solitaire", b));
+        assertEquals("solitaire", RecentsFilter.exactLabel(" Solitaire, 2 min ", b));
+        assertNull(RecentsFilter.exactLabel("Solitaire Collection", b));
+        assertNull(RecentsFilter.exactLabel("Solitaires", b));
+        assertNull(RecentsFilter.exactLabel(null, b));
+        assertNull(RecentsFilter.exactLabel("Solitaire", null));
+    }
 }

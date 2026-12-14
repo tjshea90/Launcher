@@ -145,6 +145,7 @@ final class RecentsFilter {
     private boolean solBuilding = false;
     private int solLooks = 0, solRounds = 0;
     private static final long SOL_LABEL_TTL_MS = 10 * 60_000;
+    private static final int SOL_MAX_LOOKS = 2;   // after the first look: one at 0.45 s and one at 1.15 s
 
     private void solStart() {
         pending = true; solLooks = 0; solRounds = 0;
@@ -185,7 +186,7 @@ final class RecentsFilter {
             if (!closed.isEmpty()) {
                 LockLog.add(svc.getApplicationContext(), "RECENTS", "closed the Solitaire card ('" + closed.get(0) + "') in Quickstep's Recents");
                 if (++solRounds < 4) { pending = true; handler.postDelayed(solRun, 70); }
-            } else if (solLooks < LOOK_DELAYS_MS.length) {
+            } else if (solLooks < SOL_MAX_LOOKS) {   // fewer looks than the custom side: every home press in Quickstep also lands here, and each look walks the launcher's tree
                 pending = true; handler.postDelayed(solRun, LOOK_DELAYS_MS[solLooks++]);
             }
         } catch (Throwable t) { Log.e(TAG, "solitaire card look failed", t); }
