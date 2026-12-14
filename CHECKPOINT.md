@@ -1,26 +1,23 @@
-# CHECKPOINT 1941 — read me first, then TASKS.md
+# CHECKPOINT 1942 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T06:36:23Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/solitaire-patch-fix` · **builds on:** `9db137e` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T06:39:36Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-patch-fix` · **builds on:** `2f4a2de` (this checkpoint is the commit after it)
 
 ## Just done
-HS6a coded: crop always kept, menu by time, window-free signature + covers check, day key sol_cal_day2; v0.9.37 code 76; SolitaireModeTest updated (local Gradle impossible: dl.google.com blocked by the proxy)
+HS6b: dispatched android.yml #82 run 49228468925 (full_build, publish_release=false) + emulator gate runs 49228471376 [o,t,bl,last], 49228474337 [x1,ac,rb,ul], 49228477059 [base,e1,n,bs,an] on 2f4a2de1
 
 ## Do this next
-HS6b: run the unit suite + lint on GitHub (android.yml full_build=false on claude/solitaire-patch-fix), then emulator gate runs from tools/gate.sh 32cf6dcc, then full build
+read those 4 runs (gh api runs/<id> status; emulator: jobs log grep RESULTS/FAIL); all green = dispatch android.yml full_build=true publish_release=true on claude/solitaire-patch-fix, then record-release.sh v0.9.37
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M app/build.gradle.kts
-     M app/src/main/java/com/tj/launcher/SolitaireMode.java
-     M app/src/main/java/com/tj/launcher/SolitaireShot.java
-     M app/src/main/java/com/tj/launcher/TjAccessibilityService.java
-     M app/src/test/java/com/tj/launcher/SolitaireModeTest.java
+     M research/HS5_SOLITAIRE_MODE_2026-12-14.md
 
 ## Last ten checkpoints
 ```
+  2f4a2de ckpt 1941: HS6a coded: crop always kept, menu by time, window-free signature + covers ch
   9db137e ckpt 1940: HS6 written into TASKS (Solitaire crop refused / signature wobble)
   2b93757 ckpt 1939: v0.9.36 RELEASED (android.yml run 49223616903 green, Release published) and o
   b4d915d ckpt 1938: gated v0.9.36 (code 75) and pushed it: the handoff self-test, the full unit s
@@ -30,5 +27,4 @@ HS6b: run the unit suite + lint on GitHub (android.yml full_build=false on claud
   553d491 ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as a
   b4d9e06 ckpt 1933: HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green, 
   2df0ea0 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
-  2ff8171 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit s
 ```

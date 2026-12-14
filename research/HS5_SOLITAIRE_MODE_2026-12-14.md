@@ -31,3 +31,18 @@ Branch `claude/high-effort-task-yckvme`, started from the v0.9.35 tag commit `26
 7. Side key over Solitaire: the Screenshot entry is hidden by a Solitaire-coloured patch, no flicker, no seam; a tap on the hidden spot closes the menu. If the line says "Solitaire shows cards or moving content ...": the card covers the whole panel instead (tell Claude the spread numbers; the limit is `SolitaireMode.UNIFORM_MAX_SD` = 14).
 8. Switch OFF: everything as in v0.9.35 (home ending, no patch over apps).
 9. Known costs: Solitaire is started behind the lock at every locked wake while the switch is ON (as the old "Open Solitaire automatically" did); a handshake into Quickstep may then show a Solitaire card in Quickstep's Recents. The home patch window is rebuilt after Solitaire (not kept hidden while Solitaire is in front).
+
+## HS6 (v0.9.37, code 76, 2026-12-14): the Solitaire screenshot was taken but the card was used
+
+**Tj (verbatim):** "it took a screenshot of the solitaire app for the power menu patch, but it isn't using it to cover the screenshot button in the power menu. Instead, it is reverting back to the older power menu which draws a whole new power off and restart button, without the solitaire patch"
+
+**Causes (from the code; the tablet's status line was not available):**
+1. `solShotObserved` REFUSED the crop when the slot region was not one colour (`SolitaireMode.uniformEnough`, SD <= 14). The stock panel sits at the right edge, over Solitaire's right-hand card column, so the region nearly always holds cards: screenshot taken (the flash), crop thrown away, card over the whole panel, "tried again tomorrow".
+2. The same ingest refused a bright, colourless region as "the power menu was in that screenshot" (`PatchShot.looksLikeMenu`): white cards look like the menu's panel.
+3. The crop's signature held the EXACT patch window. The menu's place is stored again at every opening (`cardKey()`, it moves 1-2 px), so a stored crop stopped matching after a later opening: card + one more calibration flash.
+
+**Fix:** every screenshot of Solitaire is kept (the spread is shown in the status line for information only); the menu is kept out by TIME (`SolitaireMode.menuSinceAsked`: a menu opened at or after the request = not kept, checked on the main thread); the signature is app + last update + rotation + display size, and the meta stores the crop's size so `SolitaireShot.has` checks that the crop COVERS the window (`PatchShot.covers`, 24 px margin), as for the lock and home crops. A v0.9.36 crop (old meta) counts as missing: ONE new calibration flash. The day counter key is new (`sol_cal_day2`), so the update can calibrate today even if v0.9.36 used its 3 tries. Guards: `SolitaireModeTest.everyScreenshotOfSolitaireIsKept`, `signatureAndMeta`, `wiringInTheService`.
+
+**Known cost (accepted by the fix, tell Tj):** the picture is a still copy of Solitaire as it was at the calibration. Under the open menu the hidden spot shows those cards (dimmed like the rest), even after the game moved on. It is taken again only when Solitaire is updated, the rotation / screen size changes or the menu moves out of the picture.
+
+**Tablet check:** Solitaire mode ON, power menu mode "hide Screenshot". After the update, Solitaire in front: ONE flash about 1.5 s later; Launcher control line "Patch: ... SOLITAIRE PATCH CALIBRATED (WxH, spread a/b/c)". Then the side key over Solitaire: Power off and Restart are the STOCK entries, the Screenshot entry is covered by the Solitaire picture, no replacement card. Open the menu a few times: no new flash.
