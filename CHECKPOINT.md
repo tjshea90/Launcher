@@ -1,31 +1,32 @@
-# CHECKPOINT 1939 — read me first, then TASKS.md
+# CHECKPOINT 1940 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T06:05:43Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/high-effort-task-yx0cii` · **builds on:** `83081f83` (this checkpoint is the commit after it)
+**Written:** 2026-12-14T06:31:54Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-patch-fix` · **builds on:** `32cf6dc` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.36 RELEASED (android.yml run 49223616903 green, Release published) and on main; gate: all 41 sections passed at least once (flakes: native crashes in ac/se/td, cs CS-A4 log line, each green on rerun, se baseline v0.9.35 also green)
+HS6 written into TASKS (Solitaire crop refused / signature wobble)
 
 ## Do this next
-nothing Claude-owned: Tj tests HS5c on the tablet (research/HS5_SOLITAIRE_MODE_2026-12-14.md)
+HS6a: edit SolitaireMode / SolitaireShot / TjAccessibilityService solShotObserved+solSig, then tests
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M TASKS.md
 
 ## Last ten checkpoints
 ```
-  b4d915dc ckpt 1938: gated v0.9.36 (code 75) and pushed it: the handoff self-test, the full unit 
-  502d7b55 ckpt 1937: merged yckvme (HS5 v0.9.36 code 75) + code-review fixes in Solitaire calibra
-  01cd6880 ckpt 1936: emulator core run 49201861353 green (101 PASS 0 FAIL, base,n,o,ac,e1,x1,rb,l
-  00c5f9b4 ckpt 1935: android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-
-  553d491c ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as 
-  b4d9e067 ckpt 1933: HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green,
-  2df0ea07 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
-  2ff81717 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit 
-  57c38c37 ckpt 1930: dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be dele
-  286b5b42 ckpt 1928: AI Hub 0.9.35 round: kept nothing. Fixes 3,4,5 tried; td TD5 failed 3 runs (
+  2b93757 ckpt 1939: v0.9.36 RELEASED (android.yml run 49223616903 green, Release published) and o
+  b4d915d ckpt 1938: gated v0.9.36 (code 75) and pushed it: the handoff self-test, the full unit s
+  502d7b5 ckpt 1937: merged yckvme (HS5 v0.9.36 code 75) + code-review fixes in Solitaire calibrat
+  01cd688 ckpt 1936: emulator core run 49201861353 green (101 PASS 0 FAIL, base,n,o,ac,e1,x1,rb,la
+  00c5f9b ckpt 1935: android.yml run 49201816207 green: signed v0.9.36 APKs as artifact launcher-s
+  553d491 ckpt 1934: android.yml: publish_release input (default true) to keep a signed build as a
+  b4d9e06 ckpt 1933: HS5 built: Solitaire mode + patch flavour, v0.9.36 code 75; unit 1428 green, 
+  2df0ea0 ckpt 1932: HS5: SolitaireMode + SolitaireShot written; TASKS HS5
+  2ff8171 ckpt 1931: gated v0.9.35 (code 74) and pushed it: the handoff self-test, the full unit s
+  57c38c3 ckpt 1930: dropped fix 3 (NO_ANIMATION) after td bisect; tmp branches a,b,c can be delet
 ```
 
 (1 automatic checkpoint(s) since the last deliberate one — the
