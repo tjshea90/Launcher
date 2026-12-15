@@ -6611,3 +6611,8 @@ Start an Android emulator on the vps matching my tablet hardware as closely as p
 ```
 Yes, build that return-path A/B. You cannot reach the VPS emulator from here, so run it on GitHub instead (CI emulator on the Launcher repo, tablet-sized screen, 2 GB RAM, Android 10 if you can), comparing the launcher as it is against each speed idea, and report the numbers and which ideas to keep.
 ```
+
+## 2026-12-15T05:56:14Z
+```
+In the launcher app, the solitaire keeps showing up in the "unlocked" launcher side after i do the secret handshake. See if it is possible to never have solitaire open at all when I'm in the unlocked launcher without breaking anything and while always opening it when i go to the custom launcher. Only do this if it doesn't interfere with the solitaire opening immediately when i open the custom launcher. I never need to use solitaire inside the unlocked launcher
+```
