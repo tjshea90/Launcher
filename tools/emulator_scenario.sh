@@ -80,7 +80,7 @@ check "C2: adb pm grant DUMP works and shows granted=true" bash -c "! grep -qi '
 
 # ---- SECTIONS: the Emulator check can run only some parts (N9, Tj 2026-11-04: "make the test runs fast").
 #      SECTIONS="n,n6" bash tools/emulator_scenario.sh   -> only those sections (~4-5 min instead of ~15);  empty = EVERYTHING (the release run).
-#      Names: base legacy x1 e1 y2 b6 b4 n n6 o t u s p x v g rs rs2 rs3 rs4 ka ac rt im gc pf rb last an gear wf bt mu fl gm hm cd1 cd2 cd2h cd3 cd3n cd4 cd3u ro sr (the full list with their cost: tools/gate-map.txt; cd1 = research, the stock launcher's memory, TASKS CD1i). Setup, the install and the helper functions below always run.
+#      Names: base legacy x1 e1 y2 b6 b4 n n6 o t u s p x v g rs rs2 rs3 rs4 ka ac rt im gc pf rb last an gear wf bt mu fl gm hm cd1 cd2 cd2h cd3 cd3n cd4 cd3u ro sr ra (the full list with their cost: tools/gate-map.txt; cd1 = research, the stock launcher's memory, TASKS CD1i). Setup, the install and the helper functions below always run.
 SECTIONS="${SECTIONS:-}"
 # CV1 (one launcher for both worlds): the token `unified` in the sections list (it names no section) switches the debug build to the one-launcher behaviour for the WHOLE run, through the debug-only global setting
 # tj_unified_launcher (Unified.debugOverride; a release build never reads it). The Quickstep home is then OUR launcher (unlocked profile), so every check "the stock launcher is on screen in Quickstep" reads QSHOME_RE.
@@ -6735,6 +6735,60 @@ grep -E 'INFO  PR2 ' "$OUT/results.txt" > "$OUT/pr-summary2.txt"
 setmode custom; home
 fi # section pr2
 
+if want ra; then # section ra
+# ---- HS9 (Tj, 2026-12-15: "build that return-path A/B ... comparing the launcher as it is against each speed idea"): research, one checked fact (every return ends on the stand-in).
+#      ONE debug build, ONE emulator boot, no shell helper (the tablet has none). The return is the quick-settings tile's (BackToCustomActivity --es via tile), which runs the same beginReturn / finishReturn as the double Home.
+#      The ideas are debug-only switches carried by the intent extra "exp" (Exp.java): base = the launcher as it is, nopre = the router does not start Solitaire behind the home (finishReturn's own start is the only one),
+#      modeasync = Mode.set writes with apply() instead of commit(). Rounds are INTERLEAVED (base, nopre, modeasync, both, base, ...) so a drifting runner hits every variant alike; round 1 is a warm-up (not counted).
+#      Per return: ms from the activity's first line to the first / last time the stand-in was the resumed activity, how many windows resumed in between (flapping), the main-thread phases of returnToCustom
+#      (begin = mode flip, homeStart = startActivity, finish = finishReturn), the CPU ticks (10 ms) our process used in the 6 s after. Emulator = x86 + fast host: ratios carry over, milliseconds do not.
+beat "before RA"
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+ensurehome
+RA_N="${RA_N:-9}"
+rafeat(){ # $1 = "plain" (debug defaults) or "rel" (the release defaults of the tidy and the clean start)
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  local extra=""; [ "$1" = rel ] && extra='<boolean name=\"tidy_return\" value=\"true\" /><boolean name=\"clean_start\" value=\"true\" />'
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"false\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" />$extra<string name=\\\"return_app_label\\\">Calendar</string></map>\" > shared_prefs/tj_features.xml'"
+}
+raticks(){ local p; p=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'); [ -n "$p" ] && adb shell "cat /proc/$p/stat" 2>/dev/null | tr -d '\r' | awk '{print $14+$15}' || echo 0; }
+ramed(){ printf '%s\n' "$@" | grep -E '^[0-9]+$' | sort -n | awk '{a[NR]=$1} END{if(NR==0) print "?"; else if(NR%2) print a[(NR+1)/2]; else printf "%d\n", (a[NR/2]+a[NR/2+1])/2}'; }
+RA_BAD=0
+ra1(){ # ra1 <config> <variant> <round>: one return; appends "first last n cpu" to $OUT/ra-<config>-<variant>.txt
+  local cfg="$1" v="$2" r="$3" f="$OUT/ra-$1-$(echo "$2" | tr ',' '+').txt" t0 t1 res
+  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 3
+  adb shell am start -n com.android.contacts/.activities.PeopleActivity >/dev/null 2>&1; sleep 2.5
+  adb logcat -c; adb logcat -b events -c
+  t0=$(raticks)
+  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$v" >/dev/null 2>&1; sleep 6.5
+  t1=$(raticks)
+  adb logcat -d -b main,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' RA *: |wm_set_resumed_activity|am_set_resumed_activity' > "$OUT/ra-raw-$cfg-$r.txt"
+  [ -s "$OUT/ra-first-events.txt" ] || cp "$OUT/ra-raw-$cfg-$r.txt" "$OUT/ra-first-events.txt"
+  res=$(awk -v ex="calendar" '
+    / RA *: begin/ { b=$1; next }
+    / RA *: phases/ { ph=$0; sub(/.*phases /,"",ph); next }
+    /resumed_activity/ { if (b=="") next; t=($1-b)*1000; if (tolower($0) ~ ex) { n++; if (f=="") f=t; l=t } }
+    END { if (f=="") f=-1; if (l=="") l=-1; printf "%d %d %d |%s", f, l, n, ph }' "$OUT/ra-raw-$cfg-$r.txt")
+  echo "$res cpu=$((t1 - t0))" >> "$f"
+  [ "$r" -ge 2 ] || return 0
+  resumed | grep -qi calendar || RA_BAD=$((RA_BAD+1))
+}
+for CFG in plain rel; do
+  rafeat "$CFG"; setmode quickstep; rebind; home; sleep 2
+  rm -f "$OUT"/ra-"$CFG"-*.txt
+  for r in $(seq 1 "$RA_N"); do for v in base nopre modeasync nopre,modeasync; do ra1 "$CFG" "$v" "$r"; done; done
+  for v in base nopre modeasync nopre+modeasync; do
+    f="$OUT/ra-$CFG-$v.txt"; [ -s "$f" ] || continue
+    tail -n +2 "$f" > "$f.cnt"   # drop the warm-up round (the first line of each variant)
+    FM=$(ramed $(awk '{print $1}' "$f.cnt")); LM=$(ramed $(awk '{print $2}' "$f.cnt")); NM=$(ramed $(awk '{print $3}' "$f.cnt"))
+    BM=$(ramed $(sed -n 's/.*begin=\([0-9]*\).*/\1/p' "$f.cnt")); HM=$(ramed $(sed -n 's/.*homeStart=\([0-9]*\).*/\1/p' "$f.cnt")); XM=$(ramed $(sed -n 's/.*finish=\([0-9]*\).*/\1/p' "$f.cnt")); CM=$(ramed $(sed -n 's/.*cpu=\([0-9]*\).*/\1/p' "$f.cnt"))
+    info "RA $CFG $v: first stand-in resume median ${FM} ms, last ${LM} ms, resumes ${NM}; main thread: begin ${BM} + homeStart ${HM} + finish ${XM} ms; cpu ${CM} ticks | first: $(awk '{printf "%s ", $1}' "$f.cnt") | last: $(awk '{printf "%s ", $2}' "$f.cnt")"
+  done
+done
+info "RA first events of the first return (to check the parser): $(head -n 14 "$OUT/ra-first-events.txt" | cut -c1-150 | tr '\n' '|')"
+check "RA: every counted return ended with the stand-in in front (${RA_BAD} did not)" [ "$RA_BAD" = 0 ]
+setfeat; setmode custom; home
+fi # section ra
 if want pr3; then # section pr3
 # ---- DE2 (Tj, 2026-12-02: "Whatever could possibly improve speed and ram and cpu efficiency, try it in the emulator and see if it helps"): PAIRED A/B of a build variant against what ships today. Research only, zero checks.
 #      emulator.yml builds the release variant twice (debug-signed, not debuggable): pr3-base.apk = the normal release build, pr3-exp.apk = the same source with the switches of the workflow input `exp` (trim, loc, r8s, r8f;
