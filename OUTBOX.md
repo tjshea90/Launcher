@@ -2285,3 +2285,30 @@
 >
 > Nothing here is released. The experiment code is debug-only and sits on the work branch. `main` mirrors that branch, so it now differs from `claude/solitaire-patch-fix`. v0.9.39 is unchanged.
 <!-- sha:503ec04128e5 -->
+
+## 2026-12-15T01:20:15Z
+> None of the speed ideas won, so I'm keeping none and releasing nothing. All eight variants completed (run 49434277132, 5 checks pass, 0 fail). Every counted return ended with the stand-in in front.
+>
+> The test was on GitHub's Android 10 emulator at 600x1024, 170 dpi, with no shell helper. I couldn't set 2 GB of RAM or the tablet's A53 cores and Mali GPU, so absolute milliseconds won't match the tablet, only the comparison between variants. I ran 8 counted rounds per variant, interleaved, after one warm-up round.
+>
+> | config | variant | stand-in first in front | last | main thread (mode flip + home start + clean-up) | CPU |
+> | :- | :- | -: | -: | -: | -: |
+> | debug defaults | as it is | 149 ms | 2215 ms | 5+3+21 ms | 18 ticks |
+> | debug defaults | one Solitaire start | 2200 ms | 2205 ms | 6+4+26 ms | 20 ticks |
+> | debug defaults | `apply()` for the mode | 152 ms | 2192 ms | 3+2+21 ms | 18 ticks |
+> | release defaults | as it is | 880 ms | 880 ms | 7+3+14 ms | 14 ticks |
+> | release defaults | one Solitaire start | 873 ms | 873 ms | 5+3+14 ms | 15 ticks |
+> | release defaults | `apply()` for the mode | 871 ms | 871 ms | 4+3+15 ms | 14 ticks |
+>
+> One tick is 10 ms of CPU. "Release defaults" means tidy and clean start on, which your tablet uses. Run-to-run spread is about 50 ms, so the 880 against 857–873 ms differences on the release-default rows are noise. I also ran both ideas together, and the result was the same as either alone.
+>
+> - **Removing the second Solitaire start: drop.** With debug defaults it makes Solitaire appear about 2 seconds later. With release defaults nothing changes, because there is already only one start.
+> - **`apply()` instead of `commit()` for the mode: drop.** It saves 2–3 ms of a return that costs about 25 ms of main-thread time. It has no effect on CPU or end-to-end time. It would also give up the guarantee that the mode is on disk before anything else reads it.
+> - **Where the time goes:** the whole return costs about 25 ms of main-thread time. The 0.9 s on release defaults is the clean-up (clearing Recents), which no reordering makes faster.
+>
+> I did not measure the shell-helper wait or the cap on 5 verify launches. Without the helper the helper wait is a refused local connection that answers in milliseconds, and the cap only matters with the accessibility helper off. I did not measure the label wait either, because the emulator shows no notification rows.
+>
+> The experiment switches (`Exp.java`) and the `ra` section are on `claude/launcher-audit-fixes-ok2ihd` only, and they work only in debug builds. `claude/solitaire-patch-fix` and v0.9.39 are unchanged. The full table and verdicts are in `research/HS9_RETURN_AB_2026-12-15.md`.
+>
+> The two tablet tests on your side are still open: HS8e (Solitaire card closes in Recents) and HS7f (the Solitaire patch over the power menu).
+<!-- sha:3cb298ad20fa -->
