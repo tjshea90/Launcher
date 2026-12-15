@@ -11,6 +11,11 @@ public class BackToCustomActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         try {
+            if (ReturnReset.isDebuggable(this)) {   // HS9: research switches, debug builds only
+                Exp.cur = String.valueOf(getIntent().getStringExtra("exp") == null ? "" : getIntent().getStringExtra("exp")) + (getIntent().getBooleanExtra("ra_q", false) ? "" : ",");
+                if (getIntent().getBooleanExtra("ra_q", false)) { ProfileSession.goToQuickstep(this, "ra"); Exp.cur = ""; finish(); overridePendingTransition(0, 0); return; }
+                Exp.log("begin exp=" + Exp.cur);
+            }
             boolean isTile = PocketRules.VIA_TILE.equals(getIntent().getStringExtra(EXTRA_VIA));   // CH1: the tile says so; the drawer icon has no extra
             if (!Mode.isCustom(this) && ReturnMethods.on(this, isTile ? ReturnMethods.Method.TILE : ReturnMethods.Method.ICON)) {   // each way obeys its own switch
                 String via = isTile ? PocketRules.VIA_TILE : PocketRules.VIA_ICON;

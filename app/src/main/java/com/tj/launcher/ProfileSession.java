@@ -133,11 +133,15 @@ public final class ProfileSession {
      */
     public static void returnToCustom(Context c, String why, String pocketVia) {
         Context app = c.getApplicationContext();
+        long t0 = android.os.SystemClock.uptimeMillis();
         Return r = beginReturn(app, why, pocketVia);
         if (r == null) return;
+        long t1 = android.os.SystemClock.uptimeMillis();
         app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
-                .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                .putExtra(RouterActivity.EXTRA_PREARM, "custom").putExtra("ra_nopre", Exp.has("nopre")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        long t2 = android.os.SystemClock.uptimeMillis();
         finishReturn(app, r, pocketVia);
+        Exp.log("phases begin=" + (t1 - t0) + " homeStart=" + (t2 - t1) + " finish=" + (android.os.SystemClock.uptimeMillis() - t2) + " ms (main thread)");
     }
 
     /** What {@link #beginReturn} decided; {@link #finishReturn} runs it. */
