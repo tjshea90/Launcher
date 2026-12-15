@@ -158,6 +158,14 @@ gbtopen1(){ # gbtopen1 <tag>: one drawer open under atrace (app sections of $PKG
   adb shell input keyevent KEYCODE_BACK; sleep 1.5
   python3 -I tools/gb_trace.py "$f" "${p:-0}" 10
 }
+gbthome1(){ # gbthome1 <tag>: one Home press through the router from an app in front, under atrace: activityStart (router) / activityResume (Launcher) and the rest of that press
+  local f="$OUT/gb-trace-home-$1.txt" p
+  gbfront; p=$(gbpid "$PKG")
+  adb shell atrace --async_start -a "$PKG" -b 16384 gfx view am dalvik res wm >/dev/null 2>&1
+  adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 1.5
+  adb shell atrace --async_stop > "$f" 2>/dev/null
+  python3 -I tools/gb_trace.py "$f" "${p:-0}" 10
+}
 gbdrawer1(){ # gbdrawer1 <variant tag> <round>: app drawer opened once (frames of that ONE animation), then flings + close (smoothness), the launcher's CPU ticks over it
   local f1="$OUT/gb-dopen-$1-$2.txt" f2="$OUT/gb-dfling-$1-$2.txt" a b p t0 t1
   home >/dev/null; sleep 2
@@ -212,6 +220,7 @@ for r in $(seq 1 $GBROUNDS); do
     gbmeasure "$v" "$r"
   done
 done
+for i in 1 2 3; do info "GB AT home press #$i (traced, launcher process): $(gbthome1 "$i")"; done
 for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
   [ "$GBVARS" != base ] && gbprep "$v-cold" "$([ "$v" = exp ] && echo "$GBEXPAPK" || echo "$GBAPK")"
   out=""; for i in 1 2 3 4 5 6 7 8 9; do out="$out $(gbcold1 "$v" "$i")"; done
