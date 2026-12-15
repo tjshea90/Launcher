@@ -2257,3 +2257,31 @@
 >
 > Do you want me to build that return-path A/B, or is the earlier result enough?
 <!-- sha:f62c410ca0de -->
+
+## 2026-12-15T01:00:42Z
+> The return-path A/B is running on GitHub's emulator, but I have no numbers yet. The run is 49434277132 on branch `claude/launcher-audit-fixes-ok2ihd`, and it should take about 12 to 15 minutes. I'll read the results when it finishes. Checking the section's own parser is the first thing I'll do with them.
+>
+> **How the test works:**
+> - **Setup:** one debug build in one emulator boot, with no shell helper, like your tablet.
+> - **Emulator:** the CI emulator is Android 10 at 600x1024 and 170 dpi. It is an x86 image on a fast host, so it cannot reproduce the tablet's A53 cores, 2 GB of RAM or Mali GPU. Ratios between variants should carry over, but absolute milliseconds will not.
+> - **Return tested:** the quick-settings tile return. It runs the same code as double Home.
+> - **Variants:**
+>   - `base`: the launcher as it is.
+>   - `nopre`: the router does not start Solitaire behind the home, so the return's own start is the only one.
+>   - `modeasync`: `Mode.set` saves with `apply()` instead of `commit()`.
+>   - `nopre+modeasync`: both together.
+> - **Rounds:** each variant runs 9 times, interleaved so drift hits all alike, and round 1 is a warm-up that is not counted.
+> - **Configurations:** each variant is run with debug defaults and with the release defaults for tidy and clean start.
+> - **Measured per return:**
+>   - the time until the stand-in app is first in front, and last in front;
+>   - how many times it resumed (flapping);
+>   - the main-thread cost of the mode flip, the home start and the clean-up;
+>   - the CPU ticks our process used.
+> - **Safety check:** every counted return must end with the stand-in in front, so a faster variant that breaks the return fails.
+>
+> **Left out of the A/B:**
+> - **`ShellHelper` wait and the 5-launch cap:** with no helper, the helper wait is a refused local connection that answers in milliseconds, so there is nothing to compare. The 5-launch cap only matters when the accessibility helper is off.
+> - **Time-format swap and the skipped label wait:** both are already shipped, and the time-format swap saves microseconds. I'll add the old-versus-new label wait only if the first run shows it matters.
+>
+> Nothing here is released. The experiment code is debug-only and sits on the work branch. `main` mirrors that branch, so it now differs from `claude/solitaire-patch-fix`. v0.9.39 is unchanged.
+<!-- sha:503ec04128e5 -->
