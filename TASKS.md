@@ -1620,3 +1620,9 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] HS9a read emulator.yml / pr3 and the return code; write the new section (return timing, base vs each idea, many repeats, one run)
   - [x] HS9b each idea behind a build switch (exp), default OFF, shipped default unchanged
   - [x] HS9c (run 49434277132: no idea wins, nothing to ship) run on CI, read INFO lines, write research/HS9_RETURN_AB_2026-12-15.md, answer Tj with numbers and keep / drop per idea
+
+- [ ] GO1 Tj (2026-12-15 05:21Z, verbatim): "Start a github runner with an android 10 go emulator which matches my tablet specs as much as possible and install the launcher app from my github repo. Do extensive a/b testing and logging. Experiment with different viable ways to speed up any part of the launcher and improve the code efficiency by testing different settings, different code, etc. Build a report with any verified improvements based on data from the emulator"
+  - [ ] GO1a emulator.yml input `device=go`: 2 GB RAM, 4 cores, ro.config.low_ram=true (checked at run time, fallback setprop + framework restart), 600x1024 / 170 dpi / font 1.2 (already the scenario default); shipped build and other runs unchanged
+  - [ ] GO1b section `gb` (research, zero checks): release apk speed-profile; Home press via Router vs direct (trampoline cost), cold start, drawer open time + jank with animations ON, animation scale 1 vs 0.5, keep_alive OFF vs ON under memory pressure (tmpfs hog, launcher kills + Home after pressure), PSS / CPU; interleaved rounds, medians + spread
+  - [ ] GO1c code variants behind -Pexp switches (default OFF) for what the data points at; A/B in the same section
+  - [ ] GO1d report research/GO1_GO_EMULATOR_AB_2026-12-15.md (+ /mnt/project-files/launcher/): every test, before/after, run counts, verified or not, what to ship; no release unless Tj asks
