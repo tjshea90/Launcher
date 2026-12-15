@@ -7113,6 +7113,66 @@ hpkey home_patch false
 hpkey solitaire_mode false
 setmode custom; rebind; home
 fi # section sp
+if want sk; then # section sk
+ensurehome
+# ---- HS10 (Tj, 2026-12-15: "never have solitaire open at all when I'm in the unlocked launcher ... while always opening it when i go to the custom launcher"; "Build it as an option in launcher settings i can
+#      toggle on or off, off should ensure that the launcher functions exactly as it does now"). Calendar stands in for Solitaire. A: switch OFF = as before (the stand-in started behind the lock is still alive
+#      after the handshake, in its own task, no host task). B: switch ON: the lock preparation starts the stand-in INSIDE our host task, a plain PIN shows it at once, Home keeps it alive (the task is not
+#      excluded / trimmed); the handshake closes it: no stand-in screen and no host task in the unlocked launcher; a plain PIN afterwards opens it again.
+beat "before SK"
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell locksettings set-pin 1234 > "$OUT/sk-setpin.txt" 2>&1
+skcal(){ adb shell dumpsys activity activities 2>/dev/null | grep -cE 'Hist #[0-9]+: ActivityRecord\{[^}]* com\.android\.calendar/' | tr -d ' \r\n'; }   # live stand-in screens
+skhost(){ adb shell dumpsys activity recents 2>/dev/null | grep -c 'A=com.tj.launcher.solhost' | tr -d ' \r\n'; }                                     # host tasks in Recents
+skinhost(){ adb shell dumpsys activity activities 2>/dev/null | awk '/TaskRecord\{/{h=($0 ~ /A=com\.tj\.launcher\.solhost/)} /Hist #[0-9]+: ActivityRecord\{[^}]* com\.android\.calendar\//{ if (h) n++ } END{print n+0}'; }   # stand-in screens INSIDE a host task
+skstatus(){ adb shell "run-as $PKG cat shared_prefs/tj_features.xml" 2>/dev/null | grep -o 'name="sol_keep_out_status">[^<]*' | cut -d'>' -f2 | tr -d '\r' | cut -c1-160; }
+sklog(){ adb logcat -d -s TjSolHost:I TjReset:I 2>/dev/null | grep -E 'TjSolHost|host' | cut -c19-170 | tail -n ${1:-6} | tr '\n' '|'; }
+# ---------------- A: switch OFF (the default): unchanged
+spinit
+setmode custom; rebind; home; sleep 2
+adb logcat -c
+lockpad; pad d d 1 2 3 4 e; sleep 7                      # lock (the preparation starts the stand-in) + the default handshake -> Quickstep
+SKA_MODE="$(getmode)"; SKA_CAL="$(skcal)"; SKA_HOST="$(skhost)"
+info "SK A (switch OFF): after the handshake: mode $SKA_MODE; stand-in screens $SKA_CAL; host tasks $SKA_HOST; in front: $(resumed | cut -c1-110); log: $(sklog)"
+check "SK0: switch OFF: the handshake gave a Quickstep session" bash -c "[ '$SKA_MODE' = quickstep ]"
+check "SK0: switch OFF: no host task was ever made (the launcher behaves as before)" bash -c "[ '${SKA_HOST:-9}' = 0 ]"
+lockpad; pad 1 2 3 4 e; sleep 7                          # a plain PIN: back to the custom launcher
+info "SK A2 (switch OFF): plain PIN after the session: mode $(getmode); in front: $(resumed | cut -c1-110)"
+check "SK0: switch OFF: a plain PIN puts the stand-in in front (Solitaire mode as before)" bash -c "resumed(){ adb shell dumpsys activity activities | grep -E 'mResumedActivity|ResumedActivity' | head -1; }; resumed | grep -qi calendar"
+# ---------------- B: switch ON
+adb shell am force-stop com.android.calendar >/dev/null 2>&1
+hpkey sol_keep_out true; setmode custom; rebind; home; sleep 2
+adb logcat -c
+lockpad                                                  # locked: the preparation starts the stand-in through the host (behind the keyguard)
+sleep 2
+SKB_IN="$(skinhost)"; SKB_HOST="$(skhost)"; SKB_CAL="$(skcal)"
+info "SK B1 (switch ON): locked, pad showing: stand-in screens $SKB_CAL (inside the host: $SKB_IN); host tasks $SKB_HOST; log: $(sklog)"
+check "SK1: switch ON: the lock preparation started the stand-in INSIDE the host task" bash -c "[ '${SKB_IN:-0}' -ge 1 ] && [ '${SKB_HOST:-0}' = 1 ]"
+adb logcat -b events -c; pad 1 2 3 4 e; sleep 6          # a plain PIN
+SKB_FRONT="$(resumed | cut -c1-120)"
+info "SK B2 (switch ON): plain PIN: mode $(getmode); in front: $SKB_FRONT; resumed in order: $(csev | awk '{print $3}' | tr '\n' ' ' | cut -c1-300)"
+check "SK2: switch ON: a plain PIN shows the stand-in at once (it is in front)" bash -c "echo '$SKB_FRONT' | grep -qi calendar"
+check "SK2: ... with ONE stand-in screen (no second copy in its own task)" bash -c "[ \"\$(adb shell dumpsys activity activities 2>/dev/null | grep -cE 'Hist #[0-9]+: ActivityRecord\{[^}]* com\.android\.calendar/' | tr -d ' \r\n')\" = 1 ]"
+adb shell input keyevent KEYCODE_HOME; sleep 4           # our home resumes (RecentsGuard runs): the host task must NOT be excluded / trimmed
+SKB_HOME_IN="$(skinhost)"
+info "SK B3 (switch ON): 4 s after Home: stand-in screens inside the host $SKB_HOME_IN; host tasks $(skhost); recents: $(csshow 6 | cut -c1-500)"
+check "SK3: switch ON: after Home the stand-in is still alive inside the host task (not trimmed with our own tasks)" bash -c "[ '${SKB_HOME_IN:-0}' -ge 1 ]"
+adb logcat -c
+lockpad; pad d d 1 2 3 4 e; sleep 7                      # the handshake -> Quickstep: the host task is closed
+SKC_MODE="$(getmode)"; SKC_CAL="$(skcal)"; SKC_HOST="$(skhost)"; SKC_FRONT="$(resumed | cut -c1-120)"
+info "SK C (switch ON): after the handshake: mode $SKC_MODE; stand-in screens $SKC_CAL; host tasks $SKC_HOST; in front: $SKC_FRONT; status: $(skstatus); log: $(sklog 8)"
+check "SK4: switch ON: the handshake still gives a Quickstep session" bash -c "[ '$SKC_MODE' = quickstep ]"
+check "SK5: switch ON: in the unlocked launcher NO stand-in screen is alive" bash -c "[ '${SKC_CAL:-9}' = 0 ]"
+check "SK5: ... and no host task (no card) is in Recents" bash -c "[ '${SKC_HOST:-9}' = 0 ]"
+check "SK5: ... and the stand-in is not in front" bash -c "! echo '$SKC_FRONT' | grep -qi calendar"
+lockpad; pad 1 2 3 4 e; sleep 7                          # a plain PIN: back to custom; the stand-in opens again (fresh)
+SKD_FRONT="$(resumed | cut -c1-120)"
+info "SK D (switch ON): plain PIN after the session: mode $(getmode); in front: $SKD_FRONT; inside the host: $(skinhost)"
+check "SK6: switch ON: back in the custom launcher the stand-in is in front again" bash -c "echo '$SKD_FRONT' | grep -qi calendar"
+hpkey sol_keep_out false
+hpkey solitaire_mode false
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+setmode custom; rebind; home
+fi # section sk
 if want gb; then # section gb (GO1: Go-device speed A/B, research, ZERO checks; the work is in tools/gb_section.sh)
 source tools/gb_section.sh
 fi # section gb
