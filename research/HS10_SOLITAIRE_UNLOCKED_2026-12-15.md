@@ -28,3 +28,19 @@ Tj's request is in TASKS.md HS10 (verbatim). Code read on main at 7da87ba (v0.9.
 
 Not built: the only invisible way slows the return tile and double Home, and Tj made "doesn't interfere with Solitaire
 opening immediately" the condition. Asked Tj (2026-12-15) whether that trade is acceptable.
+
+## Built (v0.9.40, Tj chose a switch 06:18Z)
+Switch "Keep Solitaire out of the unlocked launcher" (Launcher control, under Solitaire mode), key `sol_keep_out`, default OFF.
+- OFF: every new entry (SolHost.hostIntent / forDrawer / sweepSoon / removeIfQuickstep) returns after one preference read; the old start code runs unchanged. Emulator SK0 confirms (stand-in still alive after the handshake, as before).
+- ON, Solitaire start screen is standard/singleTop: started inside our own task (SolHostActivity, affinity com.tj.launcher.solhost, Recents card named after Solitaire). Going to Quickstep closes the task (AppTask.finishAndRemoveTask): no screen, no card. Emulator SK1-SK6 with Contacts.
+- ON, Solitaire start screen is singleTask/singleInstance/document: cannot be hosted; at the handshake its app process is closed (killBackgroundProcesses, never while on screen); its card is closed by the v0.9.39 Recents filter when Recents opens. Emulator SK7-SK8 with Calendar.
+- Launcher control's row says which kind is installed ("Here: ...") and the last thing it did ("Last: ...").
+- Known limit: turning it ON does not close a Solitaire already running in its own task; it is replaced after the next lock or once closed.
+
+## Tablet checklist (not tried on the tablet yet)
+1. Launcher control: turn on "Keep Solitaire out of the unlocked launcher"; read the "Here:" part (which kind of Solitaire you have).
+2. Lock, PIN unlock: Solitaire is in front at once.
+3. Lock, handshake: in Quickstep open Recents: no Solitaire card (own-task kind: the card closes a moment after Recents opens).
+4. Return tile or double Home: Solitaire opens (fresh game; note how long it takes).
+5. Lock, PIN: Solitaire instant again.
+6. Turn the switch off: everything as in v0.9.39.
