@@ -699,6 +699,17 @@ public final class ReturnReset {
         return labels.isEmpty() ? null : labels.get(i < 0 ? 0 : i);
     }
 
+    /** HS10: the start screen of the app we would open (the one {@link #launchOnce} starts), or null when none is installed. */
+    static android.content.pm.ActivityInfo targetLaunchInfo(Context c) {
+        String pkg = targetForAction(c);
+        if (pkg == null) return null;
+        List<String> labels = new ArrayList<>();
+        List<ResolveInfo> ris = launchablesOf(c, pkg, labels);
+        if (ris.isEmpty()) return null;
+        int i = ResetPolicy.pickLabel(labels, appLabel(c));
+        return ris.get(i < 0 ? 0 : i).activityInfo;
+    }
+
     private static List<ResolveInfo> launchables(Context c, List<String> labelsOut) {
         PackageManager pm = c.getPackageManager();
         List<ResolveInfo> ris = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);

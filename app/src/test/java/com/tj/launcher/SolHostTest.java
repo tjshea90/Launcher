@@ -62,6 +62,21 @@ public class SolHostTest {
         assertFalse(SolHost.removeWanted(false, true));
     }
 
+    @Test public void killFallbackOnlyForUnhostableAndNotOnScreen() {
+        assertTrue(SolHost.killInstead(true, false, false));
+        assertFalse("hostable: the task is removed instead", SolHost.killInstead(true, true, false));
+        assertFalse("on screen: never", SolHost.killInstead(true, false, true));
+        assertFalse("Solitaire mode OFF", SolHost.killInstead(false, false, false));
+    }
+
+    @Test public void killFallbackSitsBehindTheSwitch() throws Exception {
+        String s = src("SolHost.java");
+        int rq = s.indexOf("public static int removeIfQuickstep(");
+        String body = s.substring(rq, s.indexOf("\n    }\n", rq));
+        assertTrue(body.indexOf("if (!on(c)) return 0;") < body.indexOf("closeUnhostable(c, why)"));
+        assertTrue(body.indexOf("removeWanted(true, Mode.isCustom(c))") < body.indexOf("closeUnhostable(c, why)"));
+    }
+
     @Test public void isHostTaskRejectsNull() { assertFalse(SolHost.isHostTask(null, "com.tj.launcher")); }
 
     @Test public void sweepWaitsForQuickstep() {

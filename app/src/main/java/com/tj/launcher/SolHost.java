@@ -82,7 +82,7 @@ public final class SolHost {
         if (!on(c)) return null;
         boolean ok = hostable(ai);
         if (!routeStart(true, solitaireMode, ok)) {
-            if (solitaireMode && ai != null && !ok) status(c, "Solitaire always opens in its own task (its launch mode), so it cannot be kept out; it starts the normal way");
+            if (solitaireMode && ai != null && !ok) status(c, "Solitaire always opens in its own task, so it starts the normal way; at the handshake its app is closed instead");
             return null;
         }
         Intent it = new Intent(c, SolHostActivity.class)
@@ -109,6 +109,16 @@ public final class SolHost {
         } catch (Throwable t) { Log.e(TAG, "drawer route failed", t); return null; }
     }
 
+    /** Launcher control: how the switch will work with the Solitaire that is installed (one package-manager lookup; nothing when Solitaire mode is off). */
+    public static String describe(Context c) {
+        try {
+            if (!SolitaireMode.on(c)) return "Solitaire mode is off, so this switch does nothing";
+            ActivityInfo ai = ReturnReset.targetLaunchInfo(c);
+            if (ai == null) return "no Solitaire app found";
+            return hostable(ai) ? "your Solitaire can be held in a task this launcher closes" : "your Solitaire always opens in its own task, so at the handshake its app is closed instead (its card goes when Recents opens)";
+        } catch (Throwable t) { return "could not check"; }
+    }
+
     // ---------------------------------------------------------------- the removal
 
     private static Handler main;   // lazy: the pure rules above load this class in plain unit tests
@@ -131,13 +141,41 @@ public final class SolHost {
         try {
             if (!on(c)) return 0;
             if (!removeWanted(true, Mode.isCustom(c))) return 0;
-            return removeAll(c, why);
+            int n = removeAll(c, why);
+            if (n == 0) closeUnhostable(c, why);
+            return n;
         } catch (Throwable t) { Log.e(TAG, "remove failed", t); return 0; }
     }
 
     /** The switch was flipped (Launcher control): any hosted task is closed whatever the mode, so turning it OFF leaves no Solitaire behind in a task of ours (the next start is the normal one). */
     public static void switched(Context c, boolean nowOn) {
         try { removeAll(c, nowOn ? "switch turned ON" : "switch turned OFF"); status(c, nowOn ? "ON: Solitaire will open inside a task this launcher can close" : "OFF: Solitaire opens the normal way"); } catch (Throwable t) { Log.e(TAG, "switch tidy failed", t); }
+    }
+
+    /** Should Solitaire's process be closed instead? (it could not be hosted: it always opens in its own task, which only Android itself may remove) */
+    static boolean killInstead(boolean solitaireMode, boolean hostable, boolean inFront) {
+        return solitaireMode && !hostable && !inFront;
+    }
+
+    /**
+     * The fallback for a Solitaire that always opens in its own task (singleTask / singleInstance / document mode): its task cannot be removed by us, so its PROCESS is closed
+     * (killBackgroundProcesses, which Android only does for an app that is not on screen). Solitaire is then not running in the unlocked launcher; the card that stays is closed by the
+     * Recents filter (v0.9.39) when Recents opens. The next return starts Solitaire fresh, the same cost as the hosted way.
+     */
+    private static void closeUnhostable(Context c, String why) {
+        try {
+            if (!SolitaireMode.on(c)) return;
+            ActivityInfo ai = ReturnReset.targetLaunchInfo(c);
+            if (ai == null || hostable(ai)) return;
+            TjAccessibilityService svc = TjAccessibilityService.get();
+            boolean inFront = svc != null && svc.isForeground(ai.packageName);
+            if (!killInstead(true, false, inFront)) return;
+            ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return;
+            am.killBackgroundProcesses(ai.packageName);
+            status(c, "Solitaire opens in its own task, so its app was closed instead (" + why + "); its card is closed when Recents opens");
+            LockLog.add(c, "SOLHOST", "closed the Solitaire app (own task, cannot be hosted): " + why);
+        } catch (Throwable t) { Log.e(TAG, "close fallback failed", t); }
     }
 
     private static int removeAll(Context c, String why) {
