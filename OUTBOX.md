@@ -2232,3 +2232,28 @@
 >
 > HS8e is still open and is yours: on the tablet, open Recents in Quickstep with Solitaire open and check its card closes. Then check that a PIN unlock and a return still end on Solitaire. A handshake alone does not close Solitaire without the helper. It goes the next time Recents opens.
 <!-- sha:bd69e7ecd685 -->
+
+## 2026-12-15T00:40:17Z
+> I haven't started a new test, because this exact request was already run twice. Here is what I found.
+>
+> **Where I can't run it.** This session has no `vps` command and no `/dev/kvm`. A software-only x86 emulator here would be too slow to give useful numbers. The only emulator available is the GitHub Actions one (`emulator.yml`). It is a 600x1024, 170 dpi, Android 10 x86 image, and it already has a paired A/B section (`pr3`) that I'd use for this. It cannot match the tablet's four Cortex-A53 cores, 2 GB of RAM or Mali GPU, so absolute times will not match the tablet. Comparisons made inside one run still mean something.
+>
+> **Already tested.** On 2026-12-02 you sent "Whatever could possibly improve speed and ram and cpu efficiency, try it in the emulator and see if it helps" (TASKS DE2 and DF1). Over about 40 CI runs, I A/B-tested these against the shipped build:
+> - R8 shrink and full R8 (APK 9.8 MB down to 3.5 MB)
+> - trimming kotlinx-coroutines and packaging leftovers
+> - English/Spanish translations only
+> - accessibility service on vs off while scrolling
+> - thread pools, `commit()` to `apply()`, and narrowing accessibility events
+>
+> **Result.** Nothing sped up cold start or lowered CPU. R8 saved about 2 to 4 MB of reclaimable memory and about 3% cold start in the emulator, within noise. The conclusion recorded in `research/DE2_EMULATOR_EXPERIMENTS_2026-12-02.md` is to ship nothing. The switches (`-Pexp=trim,loc,r8s,r8f`) are still in the repo, off by default.
+>
+> **What is new since then.** The only fresh ideas are the return-path ones from this audit:
+> - reordering the tile and double-Home return so Solitaire starts only once
+> - moving the `Mode.set` work off the main thread
+> - the `ShellHelper` reachability wait
+> - capping the 5 verify launches
+>
+> I left them out earlier because I couldn't prove them. They need a purpose-built timing section: the same return, many repeats, base APK against experimental APK, in one run. I can build it, but it takes several CI runs, so I want your go-ahead first.
+>
+> Do you want me to build that return-path A/B, or is the earlier result enough?
+<!-- sha:f62c410ca0de -->
