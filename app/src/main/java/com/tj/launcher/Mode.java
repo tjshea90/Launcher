@@ -114,6 +114,7 @@ public final class Mode {
         if (quickstepEnds) ed.putLong("qsEndAt", nowMs);
         if (confirmedAtMs > 0) ed.putLong("qsConfirmedAt", confirmedAtMs);   // A7
         if (Exp.has("modeasync")) ed.apply(); else ed.commit();   // HS9: research switch (debug builds only)
+        if (quickstepBegins) SolHost.onQuickstepBegins(c);   // HS10: switch OFF (the default) = returns at once; ON = the hosted Solitaire task is closed a moment later
         try { AnimationSpeedup.syncNow(c, "mode " + m); } catch (Throwable ignored) { }   // BF1 (Tj: animations off ONLY inside Quickstep, back on "immediately ... in the custom launcher"): first thing after the mode is stored, before the slower profile switches below
         try { SettingsSpoof.syncSoon(c, "mode " + m); } catch (Throwable ignored) { }   // BN1: the Settings look-alike's drawer entry exists only in the custom mode (level-triggered, a few seconds late on a background thread: never on the unlock path)
         try { HomeProfile.syncNow(c, "mode " + m); } catch (Throwable ignored) { }   // CV1: the one launcher holds the custom OR the unlocked profile: a mode flip brings the model (layout database, app lists) in line, behind the lock screen / the return cover

@@ -268,6 +268,14 @@
             </intent-filter>
         </activity>
 
+        <!-- HS10: the invisible first screen of the task that holds Solitaire when "Keep Solitaire out of the unlocked launcher" is ON (SolHost). Its own task (affinity) so our app may close it at the handshake; in Recents it carries Solitaire's name and icon. -->
+        <activity
+            android:name="com.tj.launcher.SolHostActivity"
+            android:exported="false"
+            android:taskAffinity="com.tj.launcher.solhost"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:label="Solitaire host" />
         <!-- N4: "Back to custom": an app icon (the kill switch) for Quickstep's drawer; never shown in the custom drawer (our own icons are hidden there). -->
         <activity
             android:name="com.tj.launcher.BackToCustomActivity"

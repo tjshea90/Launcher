@@ -2609,6 +2609,7 @@ public class TjAccessibilityService extends AccessibilityService {
             try {
                 android.content.Context app = getApplicationContext();
                 if (Mode.isCustom(app) || keyguardLocked()) return;   // the choice changed meanwhile (a return method, a new lock): nothing to enforce
+                if (attempt == 0) SolHost.removeIfQuickstep(app, "after the handshake unlock");   // HS10: switch OFF = returns at once; ON = the hosted Solitaire task is closed (Quickstep is in front by now)
                 String target = ReturnReset.targetPackage(app);
                 boolean active = Unified.active(app);
                 String top = active && target == null ? null : activeWindowPackage();   // A6 (CW1): one look at the active window for both questions, none when neither is asked
@@ -3917,6 +3918,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private final java.util.HashMap<String, Boolean> ownActivityCache = new java.util.HashMap<>();
     /** HS7: is {@code cls} one of OUR activities (a real screen of ours: the Launcher, the router, the settings look-alike ...) rather than one of our overlay windows? Asked once per class name. */
     private boolean ownActivity(String cls) {
+        if (SolHostActivity.class.getName().equals(cls)) return false;   // HS10: the Solitaire host is an invisible first screen under Solitaire, not one of our screens (like the overlays above): Solitaire stays the app in front
         Boolean b = ownActivityCache.get(cls);
         if (b == null) {
             try { getPackageManager().getActivityInfo(new ComponentName(getPackageName(), cls), 0); b = true; } catch (Throwable t) { b = false; }

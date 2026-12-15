@@ -167,7 +167,8 @@ public abstract class BaseDraggingActivity extends BaseActivity
                     android.util.Log.d(TestProtocol.NO_START_TAG,
                             "startActivitySafely 2");
                 }
-                startActivity(intent, optsBundle);
+                Intent hosted = com.tj.launcher.SolHost.forDrawer(this, intent);   // HS10: switch OFF (the default) = null, nothing changes
+                startActivity(hosted != null ? hosted : intent, optsBundle);
                 AppLaunchTracker.INSTANCE.get(this).onStartApp(intent.getComponent(),
                         Process.myUserHandle(), sourceContainer);
             } else {

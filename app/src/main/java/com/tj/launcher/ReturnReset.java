@@ -773,6 +773,8 @@ public final class ReturnReset {
     private static void launchOnce(Context c, ResolveInfo ri, int attempt) { launchOnce(c, ri, attempt, SolitaireMode.on(c)); }
 
     private static void launchOnce(Context c, ResolveInfo ri, int attempt, boolean solitaire) {
+        Intent hosted = SolHost.hostIntent(c, ri.activityInfo, solitaire, SolitaireMode.noAnimation(solitaire));   // HS10: switch OFF (the default) = null after one preference read, the start below is unchanged
+        if (hosted != null) { c.startActivity(hosted); Log.i(TAG, "start app attempt " + (attempt + 1) + " (through the Solitaire host)"); return; }
         Intent it = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | (attempt > 0 ? Intent.FLAG_ACTIVITY_REORDER_TO_FRONT : 0)

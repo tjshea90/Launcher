@@ -35,6 +35,7 @@ public final class RecentsGuard {
             for (ActivityManager.AppTask t : tasks) {
                 ActivityManager.RecentTaskInfo info = taskInfo(t);
                 if (isSettingsLookAlike(info)) continue;   // BN1: like the real Settings, the look-alike is a normal card in Recents
+                if (isSolHost(c, info)) continue;   // HS10: the task that holds Solitaire (switch "Keep Solitaire out of the unlocked launcher") must stay a normal card: an excluded task is trimmed (its screens finished) behind the home screen
                 int id = info == null ? -1 : info.taskId;
                 if (!FLAGGED.needsFlag(id, onlyNew)) continue;
                 t.setExcludeFromRecents(true);
@@ -46,6 +47,11 @@ public final class RecentsGuard {
 
     private static ActivityManager.RecentTaskInfo taskInfo(ActivityManager.AppTask t) {
         try { return t.getTaskInfo(); } catch (Throwable ignored) { return null; }
+    }
+
+    /** HS10: true for a task whose root is SolHostActivity (exists only while that switch is or was ON). Never throws. */
+    private static boolean isSolHost(Context c, ActivityManager.RecentTaskInfo info) {
+        try { return info != null && info.baseIntent != null && SolHost.isHostTask(info.baseIntent.getComponent(), c.getPackageName()); } catch (Throwable ignored) { return false; }
     }
 
     /** BN1: true for the task whose root is the Settings look-alike (entered through the alias, or its page activity). Never throws. */
