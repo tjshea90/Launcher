@@ -1617,6 +1617,6 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [ ] HS8e tablet test (owner): open Recents in Quickstep with Solitaire open -> its card closes; PIN unlock / return still ends on Solitaire.
 
 - [ ] HS9 Tj (2026-12-15, verbatim): "Yes, build that return-path A/B. You cannot reach the VPS emulator from here, so run it on GitHub instead (CI emulator on the Launcher repo, tablet-sized screen, 2 GB RAM, Android 10 if you can), comparing the launcher as it is against each speed idea, and report the numbers and which ideas to keep."
-  - [ ] HS9a read emulator.yml / pr3 and the return code; write the new section (return timing, base vs each idea, many repeats, one run)
-  - [ ] HS9b each idea behind a build switch (exp), default OFF, shipped default unchanged
-  - [ ] HS9c run on CI, read INFO lines, write research/HS9_RETURN_AB_2026-12-15.md, answer Tj with numbers and keep / drop per idea
+  - [x] HS9a read emulator.yml / pr3 and the return code; write the new section (return timing, base vs each idea, many repeats, one run)
+  - [x] HS9b each idea behind a build switch (exp), default OFF, shipped default unchanged
+  - [x] HS9c (run 49434277132: no idea wins, nothing to ship) run on CI, read INFO lines, write research/HS9_RETURN_AB_2026-12-15.md, answer Tj with numbers and keep / drop per idea
