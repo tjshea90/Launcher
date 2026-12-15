@@ -87,3 +87,4 @@ No releases yet.
 | v0.9.37 | code 76 | 2026-12-14T07:06Z | HS6: the Solitaire patch keeps every screenshot of Solitaire (cards under the slot no longer refused), menu kept out by time, crop valid while it covers the menu (no 1-2 px wobble reset); android.yml #83 run 49231924910 green; gate #979-#982 green
 | v0.9.38 | code 77 | 2026-12-14T09:04Z | HS7: the Solitaire patch over the stock menu (root cause: our overlay windows took Solitaire's place as the app in front); home + Solitaire patches switched in place; patch goes at once
 | v0.9.39 | code 78 | 2026-12-14T21:41Z | v0.9.39: Solitaire card closes in Quickstep Recents (no helper), late launch no longer covers Quickstep, Solitaire never the resume app, Settings rows show press ripple, small speedups
+| v0.9.40 | code 79 | 2026-12-15T07:45Z | HS10: new switch in Launcher control 'Keep Solitaire out of the unlocked launcher' (off by default = v0.9.39)
