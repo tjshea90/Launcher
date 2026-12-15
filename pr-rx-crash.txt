@@ -1,0 +1,246 @@
+12-15 12:16:17.105  5367  5382 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 5382 (HeapTaskDaemon), pid 5367 (com.tj.launcher)
+12-15 12:16:17.169  5423  5423 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-15 12:16:17.170  5423  5423 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-15 12:16:17.170  5423  5423 F DEBUG   : Revision: '0'
+12-15 12:16:17.170  5423  5423 F DEBUG   : ABI: 'x86'
+12-15 12:16:17.170  5423  5423 F DEBUG   : Timestamp: 2026-12-15 12:16:17+0000
+12-15 12:16:17.170  5423  5423 F DEBUG   : pid: 5367, tid: 5382, name: HeapTaskDaemon  >>> com.tj.launcher <<<
+12-15 12:16:17.170  5423  5423 F DEBUG   : uid: 10116
+12-15 12:16:17.170  5423  5423 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4
+12-15 12:16:17.170  5423  5423 F DEBUG   : Cause: null pointer dereference
+12-15 12:16:17.170  5423  5423 F DEBUG   :     eax 00000000  ebx e60a9c34  ecx e842ef40  edx 00000000
+12-15 12:16:17.170  5423  5423 F DEBUG   :     edi 00000013  esi e8400eb4
+12-15 12:16:17.170  5423  5423 F DEBUG   :     ebp beb86748  esp beb86610  eip e5ff4196
+12-15 12:16:17.190  5423  5423 F DEBUG   : 
+12-15 12:16:17.190  5423  5423 F DEBUG   : backtrace:
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #00 pc 00070196  /apex/com.android.runtime/lib/bionic/libc.so (extent_recycle+1638) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #01 pc 0006fb17  /apex/com.android.runtime/lib/bionic/libc.so (je_extents_alloc+71) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #02 pc 00057c6b  /apex/com.android.runtime/lib/bionic/libc.so (arena_bin_malloc_hard+331) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #03 pc 0005783c  /apex/com.android.runtime/lib/bionic/libc.so (je_arena_tcache_fill_small+364) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #04 pc 00086006  /apex/com.android.runtime/lib/bionic/libc.so (je_tcache_alloc_small_hard+54) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #05 pc 0004aeb2  /apex/com.android.runtime/lib/bionic/libc.so (je_malloc+1234) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.190  5423  5423 F DEBUG   :       #06 pc 00046489  /apex/com.android.runtime/lib/bionic/libc.so (malloc+41) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #07 pc 00069af9  /system/lib/libc++.so (operator new(unsigned int)+57) (BuildId: da119c8dac8dad63397846fac8d85f56)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #08 pc 0023062a  /apex/com.android.runtime/lib/libart.so (_ZN3art2gc10accounting11SpaceBitmapILj8EE9SweepWalkERKS3_S5_jjPFvjPPNS_6mirror6ObjectEPvESA_+378) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #09 pc 002cc5c0  /apex/com.android.runtime/lib/libart.so (art::gc::space::ContinuousMemMapAllocSpace::Sweep(bool)+240) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #10 pc 00241fe5  /apex/com.android.runtime/lib/libart.so (art::gc::collector::ConcurrentCopying::Sweep(bool)+421) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #11 pc 002378f6  /apex/com.android.runtime/lib/libart.so (art::gc::collector::ConcurrentCopying::ReclaimPhase()+1574) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #12 pc 00234ae7  /apex/com.android.runtime/lib/libart.so (art::gc::collector::ConcurrentCopying::RunPhases()+1847) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #13 pc 00257520  /apex/com.android.runtime/lib/libart.so (art::gc::collector::GarbageCollector::Run(art::gc::GcCause, bool)+448) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #14 pc 0027c4d3  /apex/com.android.runtime/lib/libart.so (art::gc::Heap::CollectGarbageInternal(art::gc::collector::GcType, art::gc::GcCause, bool)+3027) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #15 pc 0029185e  /apex/com.android.runtime/lib/libart.so (art::gc::Heap::ConcurrentGC(art::Thread*, art::gc::GcCause, bool)+126) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #16 pc 00298643  /apex/com.android.runtime/lib/libart.so (art::gc::Heap::ConcurrentGCTask::Run(art::Thread*)+51) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #17 pc 002cec1d  /apex/com.android.runtime/lib/libart.so (art::gc::TaskProcessor::RunAllTasks(art::Thread*)+61) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #18 pc 004a3a45  /apex/com.android.runtime/lib/libart.so (art::VMRuntime_runHeapTasks(_JNIEnv*, _jobject*)+53) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #19 pc 0004d138  /system/framework/x86/boot-core-libart.oat (art_jni_trampoline+104) (BuildId: 6e90a1c34e5945941f1d1cb9bac9218325a4cd49)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #20 pc 00120d44  /system/framework/x86/boot-core-libart.oat (java.lang.Daemons$HeapTaskDaemon.runInternal+196) (BuildId: 6e90a1c34e5945941f1d1cb9bac9218325a4cd49)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #21 pc 000ba3c4  /system/framework/x86/boot-core-libart.oat (java.lang.Daemons$Daemon.run+148) (BuildId: 6e90a1c34e5945941f1d1cb9bac9218325a4cd49)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #22 pc 001b379a  /system/framework/x86/boot.oat (java.lang.Thread.run+74) (BuildId: 7913dbaef2e8d9971cb7619ef0d566987f8326a7)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #23 pc 0013e7d2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_stub+338) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #24 pc 00149a69  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+281) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #25 pc 0055a5a3  /apex/com.android.runtime/lib/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+99) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #26 pc 0055b9aa  /apex/com.android.runtime/lib/libart.so (art::InvokeVirtualOrInterfaceWithJValues(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, jvalue const*)+474) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #27 pc 005aab01  /apex/com.android.runtime/lib/libart.so (art::Thread::CreateCallback(void*)+1585) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #28 pc 0011a8e5  /apex/com.android.runtime/lib/bionic/libc.so (__pthread_start(void*)+53) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:16:17.191  5423  5423 F DEBUG   :       #29 pc 000af6a7  /apex/com.android.runtime/lib/bionic/libc.so (__start_thread+71) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.463 12583 12630 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x842c760 in tid 12630 (GrallocUploadTh), pid 12583 (com.tj.launcher)
+12-15 12:40:01.487 12633 12633 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-15 12:40:01.487 12633 12633 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-15 12:40:01.487 12633 12633 F DEBUG   : Revision: '0'
+12-15 12:40:01.487 12633 12633 F DEBUG   : ABI: 'x86'
+12-15 12:40:01.487 12633 12633 F DEBUG   : Timestamp: 2026-12-15 12:40:01+0000
+12-15 12:40:01.487 12633 12633 F DEBUG   : pid: 12583, tid: 12630, name: GrallocUploadTh  >>> com.tj.launcher <<<
+12-15 12:40:01.487 12633 12633 F DEBUG   : uid: 10116
+12-15 12:40:01.487 12633 12633 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x842c760
+12-15 12:40:01.487 12633 12633 F DEBUG   :     eax 00000000  ebx ffffffff  ecx e842c740  edx 07ffffff
+12-15 12:40:01.487 12633 12633 F DEBUG   :     edi 00000370  esi 00000000
+12-15 12:40:01.487 12633 12633 F DEBUG   :     ebp b9c78ad8  esp b9c78a70  eip e5fdc1e6
+12-15 12:40:01.508 12633 12633 F DEBUG   : 
+12-15 12:40:01.508 12633 12633 F DEBUG   : backtrace:
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #00 pc 000581e6  /apex/com.android.runtime/lib/bionic/libc.so (arena_bin_malloc_hard+1734) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #01 pc 0005783c  /apex/com.android.runtime/lib/bionic/libc.so (je_arena_tcache_fill_small+364) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #02 pc 00086006  /apex/com.android.runtime/lib/bionic/libc.so (je_tcache_alloc_small_hard+54) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #03 pc 0004aeb2  /apex/com.android.runtime/lib/bionic/libc.so (je_malloc+1234) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #04 pc 00046489  /apex/com.android.runtime/lib/bionic/libc.so (malloc+41) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #05 pc 00069af9  /system/lib/vndk-sp-29/libc++.so (operator new(unsigned int)+57) (BuildId: 4022e3ac8fea90fe5c7d4ed870fcbbba)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #06 pc 0000a201  /vendor/lib/libOpenglSystemCommon.so (HostConnection::queryGLExtensions(ExtendedRCEncoderContext*)+81) (BuildId: 225f41e0ae28869ceb95c79ae3265e99)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #07 pc 00008b65  /vendor/lib/libOpenglSystemCommon.so (HostConnection::setChecksumHelper(ExtendedRCEncoderContext*)+53) (BuildId: 225f41e0ae28869ceb95c79ae3265e99)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #08 pc 00008a3f  /vendor/lib/libOpenglSystemCommon.so (HostConnection::rcEncoder()+207) (BuildId: 225f41e0ae28869ceb95c79ae3265e99)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #09 pc 0000aa8a  /vendor/lib/egl/libEGL_emulation.so (eglChooseConfig+426) (BuildId: 07ca7189501c764dfb3fb50d76da1ff4)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #10 pc 0001e85d  /system/lib/libEGL.so (android::eglChooseConfigImpl(void*, int const*, void**, int, int*)+525) (BuildId: bfa346552f98b25f20656fdb944cc398)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #11 pc 0001cd5c  /system/lib/libEGL.so (eglChooseConfig+60) (BuildId: bfa346552f98b25f20656fdb944cc398)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #12 pc 00347e4f  /system/lib/libhwui.so (android::uirenderer::renderthread::EglManager::load8BitsConfig(void*, android::uirenderer::renderthread::EglManager::SwapBehavior)+159) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #13 pc 00347cef  /system/lib/libhwui.so (android::uirenderer::renderthread::EglManager::loadConfigs()+31) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.508 12633 12633 F DEBUG   :       #14 pc 00347989  /system/lib/libhwui.so (android::uirenderer::renderthread::EglManager::initialize()+201) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #15 pc 00347896  /system/lib/libhwui.so (_ZNSt3__120__packaged_task_funcIZN7android10uirenderer11EGLUploader13onBeginUploadEvEUlvE_NS_9allocatorIS4_EEFvvEEclEv+38) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #16 pc 002f47d0  /system/lib/libhwui.so (std::__1::packaged_task<void ()>::operator()()+96) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #17 pc 003a54a3  /system/lib/libhwui.so (_ZNSt3__110__function6__funcIZN7android10uirenderer9WorkQueue7runSyncIZNS3_11EGLUploader13onBeginUploadEvEUlvE_EEDTclfp_EEOT_EUlvE_NS_9allocatorISB_EEFvvEEclEv+35) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #18 pc 002cf38f  /system/lib/libhwui.so (android::uirenderer::WorkQueue::process()+255) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #19 pc 0037996f  /system/lib/libhwui.so (android::uirenderer::ThreadBase::threadLoop()+95) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #20 pc 00014166  /system/lib/libutils.so (android::Thread::_threadLoop(void*)+342) (BuildId: 288ba3aff5b46dbd7e74be954af88b83)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #21 pc 00013aa6  /system/lib/libutils.so (thread_data_t::trampoline(thread_data_t const*)+246) (BuildId: 288ba3aff5b46dbd7e74be954af88b83)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #22 pc 0011a8e5  /apex/com.android.runtime/lib/bionic/libc.so (__pthread_start(void*)+53) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:01.509 12633 12633 F DEBUG   :       #23 pc 000af6a7  /apex/com.android.runtime/lib/bionic/libc.so (__start_thread+71) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.582 12879 12879 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x842db60 in tid 12879 (com.tj.launcher), pid 12879 (com.tj.launcher)
+12-15 12:40:46.609 12928 12928 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-15 12:40:46.609 12928 12928 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-15 12:40:46.609 12928 12928 F DEBUG   : Revision: '0'
+12-15 12:40:46.609 12928 12928 F DEBUG   : ABI: 'x86'
+12-15 12:40:46.609 12928 12928 F DEBUG   : Timestamp: 2026-12-15 12:40:46+0000
+12-15 12:40:46.610 12928 12928 F DEBUG   : pid: 12879, tid: 12879, name: com.tj.launcher  >>> com.tj.launcher <<<
+12-15 12:40:46.610 12928 12928 F DEBUG   : uid: 10116
+12-15 12:40:46.610 12928 12928 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x842db60
+12-15 12:40:46.610 12928 12928 F DEBUG   :     eax 00000000  ebx ffffffff  ecx e842db40  edx 07ffffff
+12-15 12:40:46.610 12928 12928 F DEBUG   :     edi 000004d0  esi 00000000
+12-15 12:40:46.610 12928 12928 F DEBUG   :     ebp fface098  esp fface030  eip e5fdc1e6
+12-15 12:40:46.709 12928 12928 F DEBUG   : 
+12-15 12:40:46.709 12928 12928 F DEBUG   : backtrace:
+12-15 12:40:46.709 12928 12928 F DEBUG   :       #00 pc 000581e6  /apex/com.android.runtime/lib/bionic/libc.so (arena_bin_malloc_hard+1734) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.709 12928 12928 F DEBUG   :       #01 pc 0005783c  /apex/com.android.runtime/lib/bionic/libc.so (je_arena_tcache_fill_small+364) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.709 12928 12928 F DEBUG   :       #02 pc 00086006  /apex/com.android.runtime/lib/bionic/libc.so (je_tcache_alloc_small_hard+54) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.709 12928 12928 F DEBUG   :       #03 pc 0004aeb2  /apex/com.android.runtime/lib/bionic/libc.so (je_malloc+1234) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #04 pc 00046489  /apex/com.android.runtime/lib/bionic/libc.so (malloc+41) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #05 pc 00069af9  /system/lib/libc++.so (operator new(unsigned int)+57) (BuildId: da119c8dac8dad63397846fac8d85f56)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #06 pc 00357f84  /system/lib/libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas::drawRenderNode(android::uirenderer::RenderNode*)+612) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #07 pc 00100f54  /system/lib/libandroid_runtime.so (android::android_view_DisplayListCanvas_drawRenderNode(long long, long long)+36) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #08 pc 002a90c7  /system/framework/x86/boot-framework.oat (art_jni_trampoline+55) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #09 pc 006bf90d  /system/framework/x86/boot-framework.oat (android.graphics.RecordingCanvas.drawRenderNode+77) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #10 pc 009e815d  /system/framework/x86/boot-framework.oat (android.view.View.draw+3885) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #11 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #12 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #13 pc 00288f51  /data/app/com.tj.launcher-Ks5SaLpaYne71flTagYR4w==/oat/x86/base.odex (com.android.launcher3.LauncherRootView.dispatchDraw+49)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #14 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #15 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #16 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #17 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #18 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #19 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #20 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #21 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #22 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #23 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #24 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #25 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #26 pc 009e636b  /system/framework/x86/boot-framework.oat (android.view.View.draw+187) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #27 pc 00b6f741  /system/framework/x86/boot-framework.oat (com.android.internal.policy.DecorView.draw+49) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #28 pc 00a02e65  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+981) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #29 pc 009d6b02  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.updateViewTreeDisplayList+98) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #30 pc 009d687a  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.updateRootDisplayList+106) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #31 pc 009d6bb0  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.draw+128) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #32 pc 00a0cc62  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.draw+2242) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #33 pc 00a11f26  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.performDraw+726) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #34 pc 00a1631f  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.performTraversals+13999) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #35 pc 00a1a1f5  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.doTraversal+165) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #36 pc 0053c299  /system/framework/x86/boot-framework.oat (android.content.ContextWrapper.getAutofillClient [DEDUPED]+57) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #37 pc 0091c379  /system/framework/x86/boot-framework.oat (android.view.Choreographer.doCallbacks+921) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #38 pc 0091cd5e  /system/framework/x86/boot-framework.oat (android.view.Choreographer.doFrame+1630) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #39 pc 009c92bb  /system/framework/x86/boot-framework.oat (android.view.Choreographer$FrameDisplayEventReceiver.run+75) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #40 pc 00729a9d  /system/framework/x86/boot-framework.oat (android.os.Handler.dispatchMessage+77) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #41 pc 0072ce13  /system/framework/x86/boot-framework.oat (android.os.Looper.loop+1555) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #42 pc 004e081d  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.main+749) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #43 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #44 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+298) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.710 12928 12928 F DEBUG   :       #45 pc 0055a5a3  /apex/com.android.runtime/lib/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+99) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #46 pc 0055c3bf  /apex/com.android.runtime/lib/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+1327) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #47 pc 004c91e3  /apex/com.android.runtime/lib/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+83) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #48 pc 000c6bf8  /system/framework/x86/boot.oat (art_jni_trampoline+168) (BuildId: 7913dbaef2e8d9971cb7619ef0d566987f8326a7)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #49 pc 009910e9  /system/framework/x86/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #50 pc 00998b58  /system/framework/x86/boot-framework.oat (com.android.internal.os.ZygoteInit.main+1816) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #51 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #52 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+298) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #53 pc 0055a5a3  /apex/com.android.runtime/lib/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+99) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #54 pc 0055a23e  /apex/com.android.runtime/lib/libart.so (art::InvokeWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*)+430) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #55 pc 0043060d  /apex/com.android.runtime/lib/libart.so (art::JNI::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*)+893) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #56 pc 000b25fe  /system/lib/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+62) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #57 pc 000b628a  /system/lib/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+794) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #58 pc 00003632  /system/bin/app_process32 (main+1490) (BuildId: b7a60bc7d078521421fd5a8d201915ae)
+12-15 12:40:46.711 12928 12928 F DEBUG   :       #59 pc 000898e8  /apex/com.android.runtime/lib/bionic/libc.so (__libc_init+120) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.871 12949 12949 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x1c in tid 12949 (com.tj.launcher), pid 12949 (com.tj.launcher)
+12-15 12:41:07.894 13054 13054 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-15 12:41:07.894 13054 13054 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-15 12:41:07.894 13054 13054 F DEBUG   : Revision: '0'
+12-15 12:41:07.894 13054 13054 F DEBUG   : ABI: 'x86'
+12-15 12:41:07.894 13054 13054 F DEBUG   : Timestamp: 2026-12-15 12:41:07+0000
+12-15 12:41:07.894 13054 13054 F DEBUG   : pid: 12949, tid: 12949, name: com.tj.launcher  >>> com.tj.launcher <<<
+12-15 12:41:07.894 13054 13054 F DEBUG   : uid: 10116
+12-15 12:41:07.894 13054 13054 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x1c
+12-15 12:41:07.894 13054 13054 F DEBUG   : Cause: null pointer dereference
+12-15 12:41:07.894 13054 13054 F DEBUG   :     eax 00000000  ebx e8437f40  ecx 00000000  edx 00000000
+12-15 12:41:07.894 13054 13054 F DEBUG   :     edi e8437f40  esi e8400eb4
+12-15 12:41:07.894 13054 13054 F DEBUG   :     ebp ffacdb58  esp ffacdb30  eip e5ff33df
+12-15 12:41:07.996 13054 13054 F DEBUG   : 
+12-15 12:41:07.996 13054 13054 F DEBUG   : backtrace:
+12-15 12:41:07.996 13054 13054 F DEBUG   :       #00 pc 0006f3df  /apex/com.android.runtime/lib/bionic/libc.so (je_extent_heap_remove+671) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.996 13054 13054 F DEBUG   :       #01 pc 00070ff8  /apex/com.android.runtime/lib/bionic/libc.so (extents_remove_locked+216) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.996 13054 13054 F DEBUG   :       #02 pc 0006fcef  /apex/com.android.runtime/lib/bionic/libc.so (extent_recycle+447) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.996 13054 13054 F DEBUG   :       #03 pc 0006fb17  /apex/com.android.runtime/lib/bionic/libc.so (je_extents_alloc+71) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.996 13054 13054 F DEBUG   :       #04 pc 00057c6b  /apex/com.android.runtime/lib/bionic/libc.so (arena_bin_malloc_hard+331) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #05 pc 0005783c  /apex/com.android.runtime/lib/bionic/libc.so (je_arena_tcache_fill_small+364) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #06 pc 00086006  /apex/com.android.runtime/lib/bionic/libc.so (je_tcache_alloc_small_hard+54) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #07 pc 0004aeb2  /apex/com.android.runtime/lib/bionic/libc.so (je_malloc+1234) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #08 pc 0004e0cc  /apex/com.android.runtime/lib/bionic/libc.so (je_realloc+780) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #09 pc 00046661  /apex/com.android.runtime/lib/bionic/libc.so (realloc+49) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #10 pc 0062742f  /system/lib/libhwui.so (android::uirenderer::RecordingCanvas::onDrawDrawable(SkDrawable*, SkMatrix const*)+191) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #11 pc 001b2ef9  /system/lib/libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas::insertReorderBarrier(bool)+361) (BuildId: 10d1e316b7aa14d35052a448bd944fde)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #12 pc 00100eeb  /system/lib/libandroid_runtime.so (android::android_view_DisplayListCanvas_insertReorderBarrier(long long, unsigned char)+43) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #13 pc 002aa983  /system/framework/x86/boot-framework.oat (art_jni_trampoline+51) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #14 pc 006bf96d  /system/framework/x86/boot-framework.oat (android.graphics.RecordingCanvas.enableZ+61) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #15 pc 005853d9  /system/framework/x86/boot-framework.oat (android.graphics.Canvas.insertReorderBarrier+41) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #16 pc 00a89af6  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+822) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #17 pc 0029253e  /data/app/com.tj.launcher-Ks5SaLpaYne71flTagYR4w==/oat/x86/base.odex (com.android.launcher3.PagedView.dispatchDraw+238)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #18 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #19 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #20 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #21 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #22 pc 0030cec7  /data/app/com.tj.launcher-Ks5SaLpaYne71flTagYR4w==/oat/x86/base.odex (com.android.launcher3.dragndrop.DragLayer.dispatchDraw+119)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #23 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #24 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #25 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #26 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #27 pc 00288f51  /data/app/com.tj.launcher-Ks5SaLpaYne71flTagYR4w==/oat/x86/base.odex (com.android.launcher3.LauncherRootView.dispatchDraw+49)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #28 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #29 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #30 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #31 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #32 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #33 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #34 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #35 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #36 pc 00a02d05  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+629) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #37 pc 009e7734  /system/framework/x86/boot-framework.oat (android.view.View.draw+1284) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #38 pc 00a8d235  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.drawChild+69) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #39 pc 00a89dba  /system/framework/x86/boot-framework.oat (android.view.ViewGroup.dispatchDraw+1530) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #40 pc 009e636b  /system/framework/x86/boot-framework.oat (android.view.View.draw+187) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #41 pc 00b6f741  /system/framework/x86/boot-framework.oat (com.android.internal.policy.DecorView.draw+49) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #42 pc 00a02e65  /system/framework/x86/boot-framework.oat (android.view.View.updateDisplayListIfDirty+981) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #43 pc 009d6b02  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.updateViewTreeDisplayList+98) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.997 13054 13054 F DEBUG   :       #44 pc 009d687a  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.updateRootDisplayList+106) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #45 pc 009d6bb0  /system/framework/x86/boot-framework.oat (android.view.ThreadedRenderer.draw+128) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #46 pc 00a0cc62  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.draw+2242) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #47 pc 00a11f26  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.performDraw+726) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #48 pc 00a1631f  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.performTraversals+13999) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #49 pc 00a1a1f5  /system/framework/x86/boot-framework.oat (android.view.ViewRootImpl.doTraversal+165) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #50 pc 0053c299  /system/framework/x86/boot-framework.oat (android.content.ContextWrapper.getAutofillClient [DEDUPED]+57) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #51 pc 0091c379  /system/framework/x86/boot-framework.oat (android.view.Choreographer.doCallbacks+921) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #52 pc 0091cd5e  /system/framework/x86/boot-framework.oat (android.view.Choreographer.doFrame+1630) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #53 pc 009c92bb  /system/framework/x86/boot-framework.oat (android.view.Choreographer$FrameDisplayEventReceiver.run+75) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #54 pc 00729a9d  /system/framework/x86/boot-framework.oat (android.os.Handler.dispatchMessage+77) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #55 pc 0072ce13  /system/framework/x86/boot-framework.oat (android.os.Looper.loop+1555) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #56 pc 004e081d  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.main+749) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #57 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #58 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+298) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #59 pc 0055a5a3  /apex/com.android.runtime/lib/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+99) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #60 pc 0055c3bf  /apex/com.android.runtime/lib/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+1327) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #61 pc 004c91e3  /apex/com.android.runtime/lib/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+83) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #62 pc 000c6bf8  /system/framework/x86/boot.oat (art_jni_trampoline+168) (BuildId: 7913dbaef2e8d9971cb7619ef0d566987f8326a7)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #63 pc 009910e9  /system/framework/x86/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #64 pc 00998b58  /system/framework/x86/boot-framework.oat (com.android.internal.os.ZygoteInit.main+1816) (BuildId: 097530064b7d0bfb164cbc98bf1658c5348fddfb)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #65 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #66 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+298) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #67 pc 0055a5a3  /apex/com.android.runtime/lib/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+99) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #68 pc 0055a23e  /apex/com.android.runtime/lib/libart.so (art::InvokeWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*)+430) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #69 pc 0043060d  /apex/com.android.runtime/lib/libart.so (art::JNI::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*)+893) (BuildId: 26b0fc8885e87fc8f11e1081b83a9b8e)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #70 pc 000b25fe  /system/lib/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+62) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #71 pc 000b628a  /system/lib/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+794) (BuildId: 3643bee2c4fb7899d7781c565843060b)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #72 pc 00003632  /system/bin/app_process32 (main+1490) (BuildId: b7a60bc7d078521421fd5a8d201915ae)
+12-15 12:41:07.998 13054 13054 F DEBUG   :       #73 pc 000898e8  /apex/com.android.runtime/lib/bionic/libc.so (__libc_init+120) (BuildId: 471745f0fbbcedb3db1553d5bd6fcd8b)
