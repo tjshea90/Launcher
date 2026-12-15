@@ -77,7 +77,7 @@ public class SolHostTest {
         assertTrue(s.substring(hi, s.indexOf('\n', s.indexOf('{', hi) + 1) + 60).contains("if (!on(c)) return null;"));
         int fd = s.indexOf("public static Intent forDrawer(");
         assertTrue(s.substring(fd, fd + 260).contains("if (!on(c) || launch == null) return null;"));
-        int qb = s.indexOf("static void onQuickstepBegins(");
+        int qb = s.indexOf("public static void sweepSoon(");
         assertTrue(s.substring(qb, qb + 200).contains("if (!on(c)) return;"));
         int rq = s.indexOf("public static int removeIfQuickstep(");
         assertTrue(s.substring(rq, rq + 200).contains("if (!on(c)) return 0;"));
@@ -139,6 +139,9 @@ public class SolHostTest {
         int guard = vb.indexOf("if (Mode.isCustom(app) || keyguardLocked()) return;");
         int rm = vb.indexOf("SolHost.removeIfQuickstep(app,");
         assertTrue("removed only after the custom/keyguard guard", guard > 0 && rm > guard);
+        int sa = svc.indexOf("private void secretAccepted(");
+        int sw = svc.indexOf("SolHost.sweepSoon(app, \"handshake accepted\");", sa);
+        assertTrue("the handshake schedules the sweep (a session that outlived the lock does not flip the mode)", sw > sa && sw < svc.indexOf("private void secretWithdrawn(", sa));
         assertTrue("the host window never counts as the app in front", svc.contains("if (SolHostActivity.class.getName().equals(cls)) return false;"));
     }
 

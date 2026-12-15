@@ -2316,6 +2316,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (Mode.isCustom(app)) { Mode.set(app, Mode.QUICKSTEP, System.currentTimeMillis()); stampedWithMode = true; flippedByHandshake = true; qsApp = null; resumedPkg = null; }   // review RV1: the lock began in custom = no live Quickstep session, so nothing to resume (a stale app would be cold-started)   // A7 (CW1): the AC1 stamp below goes into the SAME commit as the flip
         if (ProfileSession.stockBehindLockOnHandshake()) startQuickstepFront("handshake");   // AD5 (the app that was open, else the stock home) / AC9: Quickstep in front NOW, whatever the pre-arm switch says: the custom stack may already be in front (prepared at the wake) and must be replaced before the unlock reveals it
         preArmedThisLock = true;
+        SolHost.sweepSoon(app, "handshake accepted");   // HS10: switch OFF (the default) = returns at once; ON = the Solitaire task (started behind the lock) is closed once Quickstep is in front
         Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  handshake '" + m.title + "' accepted -> Quickstep");
         profileNote("handshake '" + m.title + "' accepted: Quickstep in front behind the lock screen");
         if (!stampedWithMode) Mode.confirmQuickstep(app, System.currentTimeMillis());   // AC1: dates this session after the lock it came from, even if the helper dies before the unlock is processed (durable: commit; where the mode flipped just now the same stamp went into that commit, A7)

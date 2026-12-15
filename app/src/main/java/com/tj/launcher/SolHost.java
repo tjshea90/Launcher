@@ -115,11 +115,14 @@ public final class SolHost {
     private static Handler main() { if (main == null) main = new Handler(Looper.getMainLooper()); return main; }
 
     /** Mode.set: Quickstep just began. With the switch ON, close the hosted task a moment later (after Quickstep's home is in front). OFF: returns at once. */
-    static void onQuickstepBegins(Context c) {
+    static void onQuickstepBegins(Context c) { sweepSoon(c, "Quickstep began"); }
+
+    /** The same sweep, by name: the handshake was accepted (also when a Quickstep session outlived the lock, so the mode does not flip and Mode.set never calls {@link #onQuickstepBegins}). */
+    public static void sweepSoon(Context c, final String why) {
         try {
             if (!on(c)) return;
             final Context app = c.getApplicationContext();
-            for (long d : SWEEP_DELAYS_MS) main().postDelayed(new Runnable() { @Override public void run() { removeIfQuickstep(app, "Quickstep began"); } }, d);
+            for (long d : SWEEP_DELAYS_MS) main().postDelayed(new Runnable() { @Override public void run() { removeIfQuickstep(app, why); } }, d);
         } catch (Throwable t) { Log.e(TAG, "schedule failed", t); }
     }
 
