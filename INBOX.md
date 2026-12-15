@@ -6616,3 +6616,8 @@ Yes, build that return-path A/B. You cannot reach the VPS emulator from here, so
 ```
 In the launcher app, the solitaire keeps showing up in the "unlocked" launcher side after i do the secret handshake. See if it is possible to never have solitaire open at all when I'm in the unlocked launcher without breaking anything and while always opening it when i go to the custom launcher. Only do this if it doesn't interfere with the solitaire opening immediately when i open the custom launcher. I never need to use solitaire inside the unlocked launcher
 ```
+
+## 2026-12-15T06:18:48Z
+```
+Build it as an option in launcher settings i can toggle on or off, off should ensure that the launcher functions exactly as it does now without this feature
+```
