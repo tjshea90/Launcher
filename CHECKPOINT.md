@@ -1,22 +1,24 @@
-# CHECKPOINT 1967 — read me first, then TASKS.md
+# CHECKPOINT 1968 — read me first, then TASKS.md
 
-**Written:** 2026-12-15T09:55:28Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/go-perf-ab` · **builds on:** `e728926` (this checkpoint is the commit after it)
+**Written:** 2026-12-15T10:00:14Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/go-perf-ab` · **builds on:** `7a263eb` (this checkpoint is the commit after it)
 
 ## Just done
-GO1: research switch pw (pre-draw hidden app drawer after bind, off by default) committed; run5 49503350257 still running
+GO1: run5 49503350257 valid (first drawer open 754 vs 423 ms, trace: UI-thread draw); report draft; homecheck resolve fix; run6 49512960226 exp=pw running
 
 ## Do this next
-read run5 INFO GB lines (CT first/second open traces), then dispatch gb with exp=pw
+read run6 base vs pw, finish report BOTTOM LINE
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-    ?? research/GO1_GO_EMULATOR_AB_2026-12-15.md
+     M research/GO1_GO_EMULATOR_AB_2026-12-15.md
+     M tools/gb_section.sh
 
 ## Last ten checkpoints
 ```
+  7a263eb ckpt 1967: GO1: research switch pw (pre-draw hidden app drawer after bind, off by defaul
   d90db54 ckpt 1966: GO1 run4 49493287519 invalid: default home lost in round 1; added HOME check/
   48af354 ckpt 1965: GO1 run3 49484850956: trampoline ~12.5ms of 35; first drawer open 904 vs 438m
   31af1a7 ckpt 1964: GO1 run2 49478174802 read: router +15ms vs direct, cold 320ms, drawer first o

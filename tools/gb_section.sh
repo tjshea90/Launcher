@@ -199,7 +199,7 @@ gbmem1(){ # gbmem1 <variant tag>: PSS split after one scripted use + 20 s quiet,
 }
 gbhomecheck(){ # gbhomecheck <where>: HOME must resolve to our router (run 49493287519 lost it in round 1 and measured the stock launcher for the rest); logs and repairs it, counts our crashes so far
   local h c
-  h=$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | tail -1)
+  h=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | tail -1)
   c=$(adb logcat -d -b crash 2>/dev/null | tr -d '\r' | grep -cE "Process: $PKG|>>> $PKG <<<|\($PKG\)")
   case "$h" in *RouterActivity*) ;; *)
     info "GB HOMECHECK $1: HOME resolved to '$h' (not our router); our crash-buffer lines so far: $c; resumed: $(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m1 mResumedActivity | tr -s ' ')"
