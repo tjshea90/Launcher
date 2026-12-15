@@ -6606,3 +6606,8 @@ It marked each proposed change KEEP, RISKY or DROP. Treat every RISKY and DROP a
 ```
 Start an Android emulator on the vps matching my tablet hardware as closely as possible and A/B test the new speed enhancement ideas against the launcher as it already is. Try all different experimental speed improvements and look for anything that speeds up the launcher functions or lessens ram or cpu usage without breaking any functions
 ```
+
+## 2026-12-15T00:52:58Z
+```
+Yes, build that return-path A/B. You cannot reach the VPS emulator from here, so run it on GitHub instead (CI emulator on the Launcher repo, tablet-sized screen, 2 GB RAM, Android 10 if you can), comparing the launcher as it is against each speed idea, and report the numbers and which ideas to keep.
+```
