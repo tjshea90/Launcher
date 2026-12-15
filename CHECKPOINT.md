@@ -1,21 +1,23 @@
-# CHECKPOINT 1958 — read me first, then TASKS.md
+# CHECKPOINT 1959 — read me first, then TASKS.md
 
-**Written:** 2026-12-14T21:20:28Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-audit-fixes-ok2ihd` · **builds on:** `c531696c` (this checkpoint is the commit after it)
+**Written:** 2026-12-15T00:54:44Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-audit-fixes-ok2ihd` · **builds on:** `cbac65ca` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.39 shipped to claude/solitaire-patch-fix; android run 49395315594, emulator runs 49395307945 (base set) and 49395311057 (ss,sp,rt,ul) in flight
+HS9 written (return-path A/B on CI)
 
 ## Do this next
-when all 3 green: gh release check v0.9.39, bash tools/record-release.sh v0.9.39 note; on red read FAILs (get_job_logs tail 80); tablet test HS8e waits on Tj
+read .github/workflows/emulator.yml + tools scenario for pr3 pattern, design section ra
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M TASKS.md
 
 ## Last ten checkpoints
 ```
+  e6fa0cd7 ckpt 1958: v0.9.39 shipped to claude/solitaire-patch-fix; android run 49395315594, emul
   c531696c ckpt 1957: gated v0.9.39 (code 78) and pushed it: the handoff self-test, the full unit 
   8983c3a7 ckpt 1956: pre-ship: v0.9.39: Solitaire card closes in Quickstep Recents (no helper), l
   9ad0596d ckpt 1955: SHIPPED v0.9.38 (android 49249809760); HS7a-e,g done; HS7f = tablet test wai
@@ -25,5 +27,7 @@ when all 3 green: gh release check v0.9.39, bash tools/record-release.sh v0.9.39
   62746f78 ckpt 1951: HS7: v0.9.38 code 77; TASKS HS7g + no-ADB rule + root cause
   495fc053 ckpt 1950: HS7: healFront (window-list second opinion, 1.5 s quiet, cached 400 ms) in s
   562ae4c4 ckpt 1949: HS7: root cause fix - trackForeground ignores our own overlay windows; healF
-  f6828dff ckpt 1948: HS7 code part 1: never the card over Solitaire, Solitaire before home in pat
 ```
+
+(5 automatic checkpoint(s) since the last deliberate one — the
+session was still mid-step. `git diff` against it shows what changed.)
