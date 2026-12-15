@@ -58,6 +58,7 @@ import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Parcelable;
 import android.os.Process;
 import android.os.StrictMode;
@@ -83,6 +84,7 @@ import com.android.launcher3.allapps.AllAppsContainerView;
 import com.android.launcher3.allapps.AllAppsStore;
 import com.android.launcher3.allapps.AllAppsTransitionController;
 import com.android.launcher3.allapps.DiscoveryBounce;
+import com.android.launcher3.anim.AlphaUpdateListener;
 import com.android.launcher3.anim.PropertyListBuilder;
 import com.android.launcher3.compat.AppWidgetManagerCompat;
 import com.android.launcher3.compat.LauncherAppsCompatVO;
@@ -2357,6 +2359,33 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
      */
     public void bindAllApplications(ArrayList<AppInfo> apps) {
         mAppsView.getAppsStore().setApps(apps);
+        if (BuildConfig.GO1_PREWARM) go1PrewarmAllApps();
+    }
+
+    private boolean mGo1Prewarmed;
+
+    /**
+     * GO1 research switch (BuildConfig.GO1_PREWARM, off unless built with -Pexp=pw): once per process, when the main
+     * thread is idle after the apps are bound, the hidden all-apps list is made VISIBLE (its alpha stays 0, so nothing
+     * shows) for two frames, so its icons' display lists are recorded and their bitmaps reach the GPU before the first
+     * drawer open. Then the normal visibility rule (alpha 0 = INVISIBLE) is applied again.
+     */
+    private void go1PrewarmAllApps() {
+        if (mGo1Prewarmed) return;
+        mGo1Prewarmed = true;
+        Looper.myQueue().addIdleHandler(() -> {
+            final View content = mAppsView.getContentView();
+            if (content == null || !isInState(NORMAL) || content.getAlpha() > 0f
+                    || content.getVisibility() == View.VISIBLE) {
+                return false;
+            }
+            Log.d(TAG, "GO1 prewarm: drawing the hidden app list once");
+            content.setVisibility(View.VISIBLE);
+            content.postOnAnimation(() -> content.postOnAnimation(() -> {
+                if (content.getAlpha() == 0f) AlphaUpdateListener.updateVisibility(content);
+            }));
+            return false;
+        });
     }
 
     /**

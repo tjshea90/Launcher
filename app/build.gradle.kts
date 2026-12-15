@@ -31,6 +31,9 @@ android {
         targetSdk = 28   // AOSP Launcher3 Go value; <=28 lets the kill switch toggle Wi-Fi/Bluetooth (BRIEF.md)
         versionCode = 79
         versionName = "0.9.40"
+        // GO1 (research switch, OFF unless -Pexp names "pw"): draw the app drawer's icons once, hidden, after the apps are bound,
+        // so its first open in a new process does not pay for it (tools/gb_section.sh, research/GO1_GO_EMULATOR_AB_2026-12-15.md).
+        buildConfigField("boolean", "GO1_PREWARM", ("pw" in exp).toString())
     }
 
     // The keystore is NOT in git (BRIEF.md). Signing is wired only when the file exists, so
