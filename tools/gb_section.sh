@@ -158,6 +158,20 @@ gbtopen1(){ # gbtopen1 <tag>: one drawer open under atrace (app sections of $PKG
   adb shell input keyevent KEYCODE_BACK; sleep 1.5
   python3 -I tools/gb_trace.py "$f" "${p:-0}" 10
 }
+gbpopen1(){ # gbpopen1 <tag>: one drawer open from home under simpleperf (root): top functions (self time) of the launcher's main thread and the split by library
+  local p f="/data/local/tmp/gb-$1.perf" o="$OUT/gb-perf-$1.txt"
+  adb shell 'command -v simpleperf' >/dev/null 2>&1 || { info "GB CP $1: simpleperf is not on this image"; return; }
+  p=$(gbpid "$PKG"); [ -n "$p" ] || { info "GB CP $1: no launcher process"; return; }
+  home >/dev/null; sleep 1.5
+  local bg
+  adb shell "simpleperf record -p $p -o $f --duration 3 -f 4000" > "$o.rec" 2>&1 & bg=$!
+  sleep 0.7; adb shell input swipe 300 900 300 250 120; wait "$bg"
+  adb shell "simpleperf report -i $f --comms com.tj.launcher --sort dso -n --percent-limit 3" > "$o" 2>&1
+  adb shell "simpleperf report -i $f --comms com.tj.launcher --sort symbol -n --percent-limit 1.5" >> "$o" 2>&1
+  adb shell input keyevent KEYCODE_BACK; sleep 1.5
+  info "GB CP $1: $(tr -d '\r' < "$o.rec" | grep -iE 'samples|error|fail' | head -2 | tr '\n' ' ' | cut -c1-160)"
+  tr -d '\r' < "$o" | grep -E '^ *[0-9.]+%' | head -32 | while IFS= read -r l; do info "GB CP $1 | $(echo "$l" | tr -s ' ' | cut -c1-170)"; done
+}
 gbthome1(){ # gbthome1 <tag>: one Home press through the router from an app in front, under atrace: activityStart (router) / activityResume (Launcher) and the rest of that press
   local f="$OUT/gb-trace-home-$1.txt" p
   gbfront; p=$(gbpid "$PKG")
@@ -222,6 +236,8 @@ GBVARS="base"; [ -n "${EXP:-}" ] && [ -f "$GBEXPAPK" ] && GBVARS="base exp"
 gbfeat ""
 gbanim 1   # the tablet runs with animations ON (the CI emulator starts with them off)
 GBROUNDS=${GBROUNDS:-10}
+# exp containing "cpo" (not a Gradle switch, ignored there): ONLY the cold-start / first-drawer-open part (C, CT, CP) for base and exp; no warm rounds, anim, memory pressure
+GBCPO=0; case ",${EXP:-}," in *,cpo,*) GBCPO=1; GBROUNDS=0;; esac
 for r in $(seq 1 $GBROUNDS); do
   # round-robin, order flipped every round (base exp / exp base): a slow drift of the shared runner cannot favour one variant
   ord="$GBVARS"; [ $((r % 2)) -eq 0 ] && ord="$(echo $GBVARS | tr ' ' '\n' | tac | tr '\n' ' ')"
@@ -233,7 +249,7 @@ for r in $(seq 1 $GBROUNDS); do
   done
 done
 gbhomecheck "before traces"
-for i in 1 2 3; do info "GB AT home press #$i (traced, launcher process): $(gbthome1 "$i")"; done
+[ "$GBCPO" = 1 ] || for i in 1 2 3; do info "GB AT home press #$i (traced, launcher process): $(gbthome1 "$i")"; done
 for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
   [ "$GBVARS" != base ] && gbprep "$v-cold" "$([ "$v" = exp ] && echo "$GBEXPAPK" || echo "$GBAPK")"
   out=""; for i in 1 2 3 4 5 6 7 8 9; do gbhomecheck "$v-cold$i"; out="$out $(gbcold1 "$v" "$i")"; done
@@ -244,8 +260,15 @@ for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
     info "GB CT $v #$i first open: $(gbtopen1 "$v-first-$i")"
     info "GB CT $v #$i second open: $(gbtopen1 "$v-second-$i")"
   done
+  info "GB PW $v: 'GO1 prewarm' log lines so far (0 for base; exp=pw should log one per process start): $(adb logcat -d 2>/dev/null | tr -d '\r' | grep -c 'GO1 prewarm')"
+  for i in 1 2; do   # CPU profile (simpleperf, root) of the launcher's main thread during the first open after a process start, then the second open: which functions take the time
+    gbfront; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; sleep 3
+    gbpopen1 "$v-first-$i"; gbpopen1 "$v-second-$i"
+  done
   for k in 1 2 3; do gbhomecheck "$v-mem$k"; gbmem1 "$v" "$k"; done
 done
+if [ "$GBCPO" = 0 ]; then
 # animation scale 0.5 vs 1.0 (Developer options > Animator duration scale; a SYSTEM setting, not the launcher's): only the drawer animation the launcher renders itself is measured; the base apk is installed now
 [ "$GBVARS" != base ] && gbprep "base-anim" "$GBAPK"
 for r in 1 2 3 4 5 6; do gbhomecheck "anim-r$r"
@@ -296,6 +319,7 @@ else
     for t in 1 2 3 4; do gbhogfill "ka-$blk" "$blk$t"; done
   done
 fi
+fi   # GBCPO = 0
 
 # ---------------------------------------------------------------- summary: median / min / max / n per phase, variant, metric (round tags starting with w = warm-up, not counted)
 python3 -I - "$GBRAW" > "$OUT/gb-summary.txt" <<'PY'
