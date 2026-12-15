@@ -2360,6 +2360,62 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
     public void bindAllApplications(ArrayList<AppInfo> apps) {
         mAppsView.getAppsStore().setApps(apps);
         if (BuildConfig.GO1_PREWARM) go1PrewarmAllApps();
+        if (BuildConfig.GO1_PREWARM_RT) go1PrewarmAllAppsGpu();
+    }
+
+    private boolean mGo1PrewarmedGpu;
+
+    /**
+     * GO1 research switch (BuildConfig.GO1_PREWARM_RT, off unless built with -Pexp=pw2). Traces of run 49531201426 showed the
+     * first drawer open after a process start waits on the render thread (first-time GPU work), not on the main thread's own
+     * code, and that drawing the hidden list with alpha 0 (pw) does nothing: the render thread skips what it cannot see. So,
+     * once per process when the main thread is idle after the apps are bound, the list is recorded into a private RenderNode
+     * and rendered for real, at full alpha, into a throw-away ImageReader surface by a second HardwareRenderer. Every
+     * HardwareRenderer of a process shares the one render thread and its GPU context, so the shader programs and icon textures
+     * this compiles and uploads are the ones the real first open would otherwise make. Nothing reaches the screen; the buffer
+     * is freed a second later.
+     */
+    private void go1PrewarmAllAppsGpu() {
+        if (mGo1PrewarmedGpu) return;
+        mGo1PrewarmedGpu = true;
+        Looper.myQueue().addIdleHandler(() -> {
+            final View content = mAppsView.getContentView();
+            final int w = content == null ? 0 : content.getWidth();
+            final int h = content == null ? 0 : content.getHeight();
+            if (w <= 0 || h <= 0 || !isInState(NORMAL)) {
+                mGo1PrewarmedGpu = false;   // laid out later: the next bind tries again
+                return false;
+            }
+            try {
+                final long t0 = android.os.SystemClock.uptimeMillis();
+                final android.graphics.RenderNode node = new android.graphics.RenderNode("go1-prewarm");
+                node.setPosition(0, 0, w, h);
+                final android.graphics.RecordingCanvas c = node.beginRecording(w, h);
+                try {
+                    content.draw(c);
+                } finally {
+                    node.endRecording();
+                }
+                final android.media.ImageReader reader = android.media.ImageReader.newInstance(w, h,
+                        android.graphics.PixelFormat.RGBA_8888, 2,
+                        android.hardware.HardwareBuffer.USAGE_GPU_COLOR_OUTPUT
+                                | android.hardware.HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE);
+                final android.graphics.HardwareRenderer renderer = new android.graphics.HardwareRenderer();
+                renderer.setContentRoot(node);
+                renderer.setSurface(reader.getSurface());
+                renderer.createRenderRequest().syncAndDraw();
+                Log.d(TAG, "GO1 prewarm-gpu: drawer list rendered off screen " + w + "x" + h + ", main thread "
+                        + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+                content.postDelayed(() -> {
+                    renderer.destroy();
+                    reader.close();
+                    node.discardDisplayList();
+                }, 1000);
+            } catch (Throwable t) {
+                Log.w(TAG, "GO1 prewarm-gpu failed", t);
+            }
+            return false;
+        });
     }
 
     private boolean mGo1Prewarmed;

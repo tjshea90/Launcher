@@ -168,9 +168,12 @@ gbpopen1(){ # gbpopen1 <tag>: one drawer open from home under simpleperf (root):
   sleep 0.7; adb shell input swipe 300 900 300 250 120; wait "$bg"
   adb shell "simpleperf report -i $f --comms com.tj.launcher --sort dso -n --percent-limit 3" > "$o" 2>&1
   adb shell "simpleperf report -i $f --comms com.tj.launcher --sort symbol -n --percent-limit 1.5" >> "$o" 2>&1
+  adb shell "simpleperf report -i $f --comms RenderThread --sort dso -n --percent-limit 3" > "$o.rt" 2>&1
+  adb shell "simpleperf report -i $f --comms RenderThread --sort symbol -n --percent-limit 1.5" >> "$o.rt" 2>&1
   adb shell input keyevent KEYCODE_BACK; sleep 1.5
   info "GB CP $1: $(tr -d '\r' < "$o.rec" | grep -iE 'samples|error|fail' | head -2 | tr '\n' ' ' | cut -c1-160)"
   tr -d '\r' < "$o" | grep -E '^ *[0-9.]+%' | head -32 | while IFS= read -r l; do info "GB CP $1 | $(echo "$l" | tr -s ' ' | cut -c1-170)"; done
+  tr -d '\r' < "$o.rt" | grep -E '^ *[0-9.]+%' | head -28 | while IFS= read -r l; do info "GB CPRT $1 | $(echo "$l" | tr -s ' ' | cut -c1-170)"; done
 }
 gbthome1(){ # gbthome1 <tag>: one Home press through the router from an app in front, under atrace: activityStart (router) / activityResume (Launcher) and the rest of that press
   local f="$OUT/gb-trace-home-$1.txt" p
@@ -260,7 +263,7 @@ for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
     info "GB CT $v #$i first open: $(gbtopen1 "$v-first-$i")"
     info "GB CT $v #$i second open: $(gbtopen1 "$v-second-$i")"
   done
-  info "GB PW $v: 'GO1 prewarm' log lines so far (0 for base; exp=pw should log one per process start): $(adb logcat -d 2>/dev/null | tr -d '\r' | grep -c 'GO1 prewarm')"
+  info "GB PW $v: 'GO1 prewarm' log lines so far (0 for base; exp=pw should log one per process start): $(adb logcat -d 2>/dev/null | tr -d '\r' | grep -c 'GO1 prewarm'); last: $(adb logcat -d 2>/dev/null | tr -d '\r' | grep 'GO1 prewarm' | tail -2 | sed 's/.*GO1/GO1/' | tr '\n' ';' | cut -c1-200)"
   for i in 1 2; do   # CPU profile (simpleperf, root) of the launcher's main thread during the first open after a process start, then the second open: which functions take the time
     gbfront; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
     adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; sleep 3

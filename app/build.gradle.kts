@@ -34,6 +34,9 @@ android {
         // GO1 (research switch, OFF unless -Pexp names "pw"): draw the app drawer's icons once, hidden, after the apps are bound,
         // so its first open in a new process does not pay for it (tools/gb_section.sh, research/GO1_GO_EMULATOR_AB_2026-12-15.md).
         buildConfigField("boolean", "GO1_PREWARM", ("pw" in exp).toString())
+        // GO1 (research switch, OFF unless -Pexp names "pw2"): render the drawer's list ONCE, really drawn, into an off-screen buffer after the apps are
+        // bound, so the GPU work of its first open (shader programs, icon textures, all shared by the app's one render thread) is done ahead of time.
+        buildConfigField("boolean", "GO1_PREWARM_RT", ("pw2" in exp).toString())
     }
 
     // The keystore is NOT in git (BRIEF.md). Signing is wired only when the file exists, so
