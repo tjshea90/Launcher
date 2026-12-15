@@ -9,11 +9,15 @@ on:
   workflow_dispatch:
     inputs:
       sections:
-        description: 'Which scenario sections to run, comma list, in the order they run: base,legacy,x1,e1,y2,b6,b4,n,n6,o,t,u,s,p,x,v,g,rs,ka,ac,bs,bl,pa,pt,ad,se,rs2,rt,im,rs3,gc,rs4,pf,rb,last,ao,rg,uf,cs,cs2,an,nq,hp,cu,hf,fp,ss,sp,gear,wf,bt,mu,fl,gm,hm,vo,cd1,cd2,cd2h,cd3,cd3n,cd4,cd3u,ro,qm,qu,lg,pk,td,nh,pm,sr,sf,ul,ul2,pr,pr2,pr3,pr4,rx,ra. EMPTY = everything incl. research: do NOT, pick sections with tools/gate.sh (about 42 min since 2026-11-05, close to the 2700 s step limit: do not use it as the gate). RELEASE GATE = two side-by-side runs, about 20 min each: A = base,legacy,x1,e1,y2,b6,b4,n,n6,o,t,u,s,p,x and B = v,g,ka,ac,rt,im,gc,pf,rb,last (the one-off research sections rs to rs4 are not part of it). A new feature usually needs only its own, e.g. "n6" (~5 min). "pr2" = DA1: builds a RELEASE apk (debug-signed) and measures the shipped baseline profile: profile written by profileinstaller? cold start verify vs speed-profile vs speed, oat / art sizes, PSS per state (run it alone, with shots=true; pr-summary2.txt). "pr" = DA1 measurement only (CPU profile of the launcher process per activity, idle CPU, PSS split; no checks; run it with shots=true and read pr-*.txt on branch ci-shots). "pr3" = DE2 PAIRED A/B: builds the release apk twice (pr3-base.apk = what ships, pr3-exp.apk = the same source with the switches of the input exp), measures base, exp, base again (cold start median of 7, PSS split, CPU ticks, frame stats, odex sizes) for the verify and speed-profile compile states; run it alone, read the INFO PR3 RESULT lines. "pr4" = DE2g: what the accessibility service costs while an app scrolls: the release apk (speed-profile) scrolls the system All-apps list with the service ON, OFF, ON, OFF (CPU ticks of our process, system_server, the app, surfaceflinger, frame stats) plus 30 s idle on and off; run it alone, read the INFO PR4 lines (about 6 minutes of scenario). "ra" = HS9: RETURN-PATH A/B in one boot (debug build, no helper): the tile return timed base vs the debug-only switches nopre and modeasync, plain and release-like defaults, round-robin, read the INFO RA lines (about 12 minutes). "rx" = DE2 only: does the experimental build (input exp) start at all, and if not the crash trace (about 1 minute of scenario).'
+        description: 'Which scenario sections to run, comma list, in the order they run: base,legacy,x1,e1,y2,b6,b4,n,n6,o,t,u,s,p,x,v,g,rs,ka,ac,bs,bl,pa,pt,ad,se,rs2,rt,im,rs3,gc,rs4,pf,rb,last,ao,rg,uf,cs,cs2,an,nq,hp,cu,hf,fp,ss,sp,gear,wf,bt,mu,fl,gm,hm,vo,cd1,cd2,cd2h,cd3,cd3n,cd4,cd3u,ro,qm,qu,lg,pk,td,nh,pm,sr,sf,ul,ul2,pr,pr2,pr3,pr4,rx,ra,gb. EMPTY = everything incl. research: do NOT, pick sections with tools/gate.sh (about 42 min since 2026-11-05, close to the 2700 s step limit: do not use it as the gate). RELEASE GATE = two side-by-side runs, about 20 min each: A = base,legacy,x1,e1,y2,b6,b4,n,n6,o,t,u,s,p,x and B = v,g,ka,ac,rt,im,gc,pf,rb,last (the one-off research sections rs to rs4 are not part of it). A new feature usually needs only its own, e.g. "n6" (~5 min). "pr2" = DA1: builds a RELEASE apk (debug-signed) and measures the shipped baseline profile: profile written by profileinstaller? cold start verify vs speed-profile vs speed, oat / art sizes, PSS per state (run it alone, with shots=true; pr-summary2.txt). "pr" = DA1 measurement only (CPU profile of the launcher process per activity, idle CPU, PSS split; no checks; run it with shots=true and read pr-*.txt on branch ci-shots). "pr3" = DE2 PAIRED A/B: builds the release apk twice (pr3-base.apk = what ships, pr3-exp.apk = the same source with the switches of the input exp), measures base, exp, base again (cold start median of 7, PSS split, CPU ticks, frame stats, odex sizes) for the verify and speed-profile compile states; run it alone, read the INFO PR3 RESULT lines. "pr4" = DE2g: what the accessibility service costs while an app scrolls: the release apk (speed-profile) scrolls the system All-apps list with the service ON, OFF, ON, OFF (CPU ticks of our process, system_server, the app, surfaceflinger, frame stats) plus 30 s idle on and off; run it alone, read the INFO PR4 lines (about 6 minutes of scenario). "ra" = HS9: RETURN-PATH A/B in one boot (debug build, no helper): the tile return timed base vs the debug-only switches nopre and modeasync, plain and release-like defaults, round-robin, read the INFO RA lines (about 12 minutes). "gb" = GO1: Go-device speed A/B (run it ALONE with device=go; release apk, speed-profile; read the INFO GB lines and gb-summary.txt; about 30 minutes). "rx" = DE2 only: does the experimental build (input exp) start at all, and if not the crash trace (about 1 minute of scenario).'
         required: false
         default: ''
       exp:
         description: 'DE2 experiment switches (TASKS DE2), comma list, default EMPTY = the normal build (every other run). trim = no kotlinx-coroutines + packaging leftovers out, loc = English and Spanish translations only, r8s = R8 shrink only, r8f = R8 full (shrink + optimise + rename), they combine (r8f,loc). Used by section pr3 (pr3-exp.apk) and, with r8s or r8f and any other section, to run the gate sections on the MINIFIED release build made debuggable (never shipped).'
+        required: false
+        default: ''
+      device:
+        description: 'GO1 (Tj, 2026-12-15): EMPTY = the normal CI emulator (every gate run). go = an Android 10 Go device like the tablet: 2 GB RAM, 4 cores, ro.config.low_ram=true (section gb checks it and falls back to setprop + framework restart). Use with section gb.'
         required: false
         default: ''
       shots:
@@ -32,7 +36,7 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: ${{ contains(format(',{0},', inputs.sections), ',gb,') && 170 || 50 }}   # GO1: Tj 2026-12-15 "The testing may take as long as needed": the gb research section gets more time
     permissions:
       contents: write   # only so the optional shots step can push the orphan branch ci-shots; nothing else writes
     steps:
@@ -110,7 +114,7 @@ jobs:
           ls -l pr2-release.apk
           unzip -l pr2-release.apk | grep -E 'dexopt|classes[0-9]*\.dex|resources\.arsc'
       - name: Build the PAIRED release APKs, debug-signed (only for sections pr3 and pr4, TASKS DE2; pr3-base.apk = what ships, pr3-exp.apk = the same source with the switches of the input exp, built only for pr3; do not combine with pr2)
-        if: contains(format(',{0},', inputs.sections), ',pr3,') || contains(format(',{0},', inputs.sections), ',pr4,')
+        if: contains(format(',{0},', inputs.sections), ',pr3,') || contains(format(',{0},', inputs.sections), ',pr4,') || contains(format(',{0},', inputs.sections), ',gb,')
         env:
           EXP: ${{ inputs.exp }}
           SECTIONS: ${{ inputs.sections }}
@@ -126,7 +130,7 @@ jobs:
             rm -f "$IN"
           }
           build_signed "" pr3-base.apk
-          case ",$SECTIONS," in *,pr3,*) build_signed "$EXP" pr3-exp.apk ;; *) cp pr3-base.apk pr3-exp.apk ;; esac   # section pr4 alone needs only the normal build
+          case ",$SECTIONS," in *,pr3,*|*,gb,*) if [ -n "$EXP" ]; then build_signed "$EXP" pr3-exp.apk; else cp pr3-base.apk pr3-exp.apk; fi ;; *) cp pr3-base.apk pr3-exp.apk ;; esac   # GO1: gb with exp = one code variant (pr3-exp.apk) in its rounds   # section pr4 alone needs only the normal build
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/pr3.jks" --ks-pass pass:android --key-pass pass:android --ks-key-alias pr3 --out "$RUNNER_TEMP/debug-resigned.apk" app/build/outputs/apk/debug/app-debug.apk
           cp "$RUNNER_TEMP/debug-resigned.apk" app/build/outputs/apk/debug/app-debug.apk
           ls -l pr3-base.apk pr3-exp.apk
@@ -154,13 +158,16 @@ jobs:
         env:
           SECTIONS: ${{ inputs.sections }}
           EXP: ${{ inputs.exp }}   # DE2: the scenario then ends with a crash report (rx_report)
+          GBDEVICE: ${{ inputs.device }}   # GO1: section gb reports (and for go enforces) the device profile
         with:
           api-level: 29
           target: default
           arch: x86
+          ram-size: ${{ inputs.device == 'go' && '2048M' || '' }}   # GO1: the tablet has 2 GB
+          cores: ${{ inputs.device == 'go' && 4 || 2 }}             # GO1: MT8168B = 4 x Cortex-A53
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: timeout 2700 bash tools/emulator_scenario.sh
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot${{ inputs.device == 'go' && ' -prop ro.config.low_ram=true' || '' }}
+          script: timeout ${{ contains(format(',{0},', inputs.sections), ',gb,') && 9000 || 2700 }} bash tools/emulator_scenario.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -7113,6 +7113,9 @@ hpkey home_patch false
 hpkey solitaire_mode false
 setmode custom; rebind; home
 fi # section sp
+if want gb; then # section gb (GO1: Go-device speed A/B, research, ZERO checks; the work is in tools/gb_section.sh)
+source tools/gb_section.sh
+fi # section gb
 if want last; then # section last
 beat "before LAST STEP"
 # the step needs the UNLOCKED custom home (v0.8.13 gate: after `fp` it started on the lock screen and the stock menu was open over the PIN pad, no card): unlock first, whatever ran before
