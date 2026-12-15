@@ -89,6 +89,19 @@ gbresume(){ # gbresume <marker tag>: ms from the GBM marker to the first Launche
   r=$(adb logcat -d -b events -v epoch 2>/dev/null | tr -d '\r' | grep -E '(am|wm)_on_resume_called' | grep 'launcher3.Launcher' | awk -v m="$m" '$1+0 > m+0 {print $1; exit}')
   if [ -n "$m" ] && [ -n "$r" ]; then awk -v a="$m" -v b="$r" 'BEGIN{printf "%d\n", (b-a)*1000}'; else echo "?"; fi
 }
+gbsplit(){ # gbsplit <marker tag> <phase> <variant> <round>: the events-log timeline of one press, ms after the marker: system creates the router record, the router asks to finish, the router's onCreate returned, Launcher resumed
+  local m ev
+  m=$(adb logcat -d -v epoch -s GBM:I 2>/dev/null | tr -d '\r' | grep " $1\$" | tail -1 | awk '{print $1}')
+  [ -n "$m" ] || return 0
+  ev=$(adb logcat -d -b events -v epoch 2>/dev/null | tr -d '\r' | awk -v m="$m" '$1+0 > m+0')
+  local c f o r
+  c=$(echo "$ev" | grep -E '(am|wm)_create_activity' | grep 'RouterActivity' | head -1 | awk -v m="$m" '{printf "%d", ($1-m)*1000}')
+  f=$(echo "$ev" | grep -E '(am|wm)_finish_activity' | grep 'RouterActivity' | head -1 | awk -v m="$m" '{printf "%d", ($1-m)*1000}')
+  o=$(echo "$ev" | grep -E '(am|wm)_on_create_called' | grep 'RouterActivity' | head -1 | awk -v m="$m" '{printf "%d", ($1-m)*1000}')
+  r=$(echo "$ev" | grep -E '(am|wm)_on_resume_called' | grep 'launcher3.Launcher' | head -1 | awk -v m="$m" '{printf "%d", ($1-m)*1000}')
+  gbrec "$2" "$3" "$4" t_router_record_ms "${c:-?}"; gbrec "$2" "$3" "$4" t_router_finish_ms "${f:-?}"; gbrec "$2" "$3" "$4" t_router_oncreate_done_ms "${o:-?}"; gbrec "$2" "$3" "$4" t_launcher_resume_ms "${r:-?}"
+  echo "rec=${c:-?} fin=${f:-?} done=${o:-?} res=${r:-?}"
+}
 gbhome1(){ # gbhome1 <variant tag> <round> <router|direct>: one Home press from an app in front; records am TotalTime / WaitTime / state and marker -> Launcher onResume
   local f="$OUT/gb-home-$1-$2-$3.txt" tag="h$RANDOM"
   gbfront
@@ -100,13 +113,16 @@ gbhome1(){ # gbhome1 <variant tag> <round> <router|direct>: one Home press from 
   sleep 1.5
   local tt wt st rs; tt=$(gbwait "$f" TotalTime); wt=$(gbwait "$f" WaitTime); st=$(tr -d '\r' < "$f" | grep -m1 LaunchState | sed 's/.*: *//'); rs=$(gbresume "$tag")
   gbrec A "$1-$3" "$2" total_ms "$tt"; gbrec A "$1-$3" "$2" wait_ms "$wt"; gbrec A "$1-$3" "$2" resume_ms "$rs"; gbrec A "$1-$3" "$2" state "${st:-?}"
+  [ "$3" = router ] && echo "GB T $1 $2 router timeline: $(gbsplit "$tag" T "$1" "$2")" >> "$OUT/gb-timeline.txt"
   echo "$tt/$wt/$rs/${st:-?}"
 }
 gbkey1(){ # gbkey1 <variant tag> <round>: the real HOME key from an app in front: marker -> Launcher onResume
   local tag="k$RANDOM" rs
   gbfront
   adb shell "log -t GBM $tag; input keyevent KEYCODE_HOME"; sleep 2
-  rs=$(gbresume "$tag"); gbrec K "$1" "$2" key_resume_ms "$rs"; echo "$rs"
+  rs=$(gbresume "$tag"); gbrec K "$1" "$2" key_resume_ms "$rs"
+  echo "GB T $1 $2 key timeline: $(gbsplit "$tag" TK "$1" "$2")" >> "$OUT/gb-timeline.txt"
+  echo "$rs"
 }
 gbcold1(){ # gbcold1 <variant tag> <round>: process-cold Home (an app in front, force-stop, Home)
   local f="$OUT/gb-cold-$1-$2.txt" tag="c$RANDOM"
@@ -115,8 +131,22 @@ gbcold1(){ # gbcold1 <variant tag> <round>: process-cold Home (an app in front, 
   sleep 3
   local tt rs st; tt=$(gbwait "$f" TotalTime); st=$(tr -d '\r' < "$f" | grep -m1 LaunchState | sed 's/.*: *//'); rs=$(gbresume "$tag")
   gbrec C "$1" "$2" cold_total_ms "$tt"; gbrec C "$1" "$2" cold_resume_ms "$rs"; gbrec C "$1" "$2" state "${st:-?}"
-  sleep 3; rebind; sleep 2
-  echo "$tt/$rs/${st:-?}"
+  sleep 3; rebind >/dev/null 2>&1; sleep 3
+  local d1 d2 o1 o2   # the drawer's FIRST open in this process vs its second (run 49478174802: ~800 ms vs ~430 ms right after a restart)
+  d1=$(gbopen1); d2=$(gbopen1)
+  o1=$(echo "$d1" | grep -o 'burst_ms=[^ ]*' | cut -d= -f2); o2=$(echo "$d2" | grep -o 'burst_ms=[^ ]*' | cut -d= -f2)
+  gbrec C "$1" "$2" drawer_first_open_ms "$o1"; gbrec C "$1" "$2" drawer_second_open_ms "$o2"
+  gbrec C "$1" "$2" drawer_first_frames "$(echo "$d1" | grep -o 'burst_frames=[^ ]*' | cut -d= -f2)"; gbrec C "$1" "$2" drawer_first_p90 "$(echo "$d1" | grep -o ' p90=[^ ]*' | cut -d= -f2)"
+  echo "$tt/$rs/${st:-?}/drawer1=${o1}/drawer2=${o2}"
+}
+gbopen1(){ # one drawer open from home (frames of that one open), then closed; prints the gb_frames line
+  local f="$OUT/gb-open-$RANDOM.txt"
+  home >/dev/null; sleep 1.5
+  adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+  adb shell input swipe 300 900 300 250 120; sleep 2
+  adb shell dumpsys gfxinfo "$PKG" framestats > "$f" 2>&1
+  python3 -I tools/gb_frames.py "$f"
+  adb shell input keyevent KEYCODE_BACK; sleep 1.5
 }
 gbdrawer1(){ # gbdrawer1 <variant tag> <round>: app drawer opened once (frames of that ONE animation), then flings + close (smoothness), the launcher's CPU ticks over it
   local f1="$OUT/gb-dopen-$1-$2.txt" f2="$OUT/gb-dfling-$1-$2.txt" a b p t0 t1
@@ -144,10 +174,10 @@ gbmem1(){ # gbmem1 <variant tag>: PSS split after one scripted use + 20 s quiet,
   gbfront; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind
   gbuse; sleep 20
-  local f="$OUT/gb-meminfo-$1.txt" p; adb shell dumpsys meminfo "$PKG" </dev/null > "$f" 2>&1; p=$(gbpid "$PKG")
+  local f="$OUT/gb-meminfo-$1-${2:-1}.txt" p; adb shell dumpsys meminfo "$PKG" </dev/null > "$f" 2>&1; p=$(gbpid "$PKG")
   local tot jav nat cod; tot=$(sed -nE 's/^ *TOTAL( PSS)?: +([0-9]+).*/\2/p' "$f" | head -1); jav=$(sed -nE 's/^ *Java Heap: +([0-9]+).*/\1/p' "$f" | head -1); nat=$(sed -nE 's/^ *Native Heap: +([0-9]+).*/\1/p' "$f" | head -1); cod=$(sed -nE 's/^ *Code: +([0-9]+).*/\1/p' "$f" | head -1)
-  gbrec M "$1" 1 pss_total_kb "$tot"; gbrec M "$1" 1 java_kb "$jav"; gbrec M "$1" 1 native_kb "$nat"; gbrec M "$1" 1 code_kb "$cod"; gbrec M "$1" 1 cpu_ticks_use "$(gbticks "$p")"
-  info "GB M $1: PSS total=${tot} java=${jav} native=${nat} code=${cod} KB; cpu ticks since start=$(gbticks "$p") ; oom_score_adj=$(adb shell cat /proc/$p/oom_score_adj 2>/dev/null | tr -d '\r')"
+  gbrec M "$1" "${2:-1}" pss_total_kb "$tot"; gbrec M "$1" "${2:-1}" java_kb "$jav"; gbrec M "$1" "${2:-1}" native_kb "$nat"; gbrec M "$1" "${2:-1}" code_kb "$cod"; gbrec M "$1" "${2:-1}" cpu_ticks_use "$(gbticks "$p")"
+  info "GB M $1 #${2:-1}: PSS total=${tot} java=${jav} native=${nat} code=${cod} KB; cpu ticks since start=$(gbticks "$p") ; oom_score_adj=$(adb shell cat /proc/$p/oom_score_adj 2>/dev/null | tr -d '\r')"
 }
 gbmeasure(){ # gbmeasure <variant tag> <round>: one A/K/F round of a variant (warm paths: what Tj feels many times a day)
   local r="$2" i out1="" out2="" out3="" out4=""
@@ -176,12 +206,12 @@ for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
   [ "$GBVARS" != base ] && gbprep "$v-cold" "$([ "$v" = exp ] && echo "$GBEXPAPK" || echo "$GBAPK")"
   out=""; for i in 1 2 3 4 5 6 7 8 9; do out="$out $(gbcold1 "$v" "$i")"; done
   info "GB C $v cold Home x9 (total/resume/state):$out"
-  gbmem1 "$v"
+  for k in 1 2 3; do gbmem1 "$v" "$k"; done
 done
 # animation scale 0.5 vs 1.0 (Developer options > Animator duration scale; a SYSTEM setting, not the launcher's): only the drawer animation the launcher renders itself is measured; the base apk is installed now
 [ "$GBVARS" != base ] && gbprep "base-anim" "$GBAPK"
 for r in 1 2 3 4 5 6; do
-  for s in 1 0.5; do gbanim "$s"; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; info "GB S anim=$s round $r: $(gbdrawer1 "anim$s" "$r")"; done
+  for s in 1 0.5; do gbanim "$s"; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; sleep 3; gbopen1 >/dev/null; info "GB S anim=$s round $r: $(gbdrawer1 "anim$s" "$r")"; done
 done
 gbanim 1
 
@@ -250,6 +280,7 @@ for (ph, v, m), vals in sorted(groups.items()):
         print(f"GB SUM {ph} {v} {m}: " + ", ".join(f"{k} x{c}" for k, c in Counter(vals).items()))
 PY
 while IFS= read -r l; do info "$l"; done < "$OUT/gb-summary.txt"
+[ -f "$OUT/gb-timeline.txt" ] && head -6 "$OUT/gb-timeline.txt" | while IFS= read -r l; do info "$l"; done
 # back to what the other sections expect: the debug apk, animations off, the stored switches gone
 gbanim 0
 adb install --no-incremental -r -d "$APK" > "$OUT/gb-restore.txt" 2>&1
