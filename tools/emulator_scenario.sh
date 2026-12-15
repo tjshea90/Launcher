@@ -7126,11 +7126,14 @@ skhost(){ adb shell dumpsys activity recents 2>/dev/null | grep -c 'A=com.tj.lau
 skinhost(){ adb shell dumpsys activity activities 2>/dev/null | awk '/TaskRecord\{/{h=($0 ~ /A=com\.tj\.launcher\.solhost/)} /Hist #[0-9]+: ActivityRecord\{[^}]* com\.android\.calendar\//{ if (h) n++ } END{print n+0}'; }   # stand-in screens INSIDE a host task
 skstatus(){ adb shell "run-as $PKG cat shared_prefs/tj_features.xml" 2>/dev/null | grep -o 'name="sol_keep_out_status">[^<]*' | cut -d'>' -f2 | tr -d '\r' | cut -c1-160; }
 sklog(){ adb logcat -d -s TjSolHost:I TjReset:I 2>/dev/null | grep -E 'TjSolHost|host' | cut -c19-170 | tail -n ${1:-6} | tr '\n' '|'; }
+skdiag(){ info "SK diag $1: calendar pid='$(adb shell pidof com.android.calendar | tr -d '\r\n')' $(kg_state); features: $(adb shell "run-as $PKG cat shared_prefs/tj_features.xml" 2>/dev/null | grep -oE 'name="(solitaire_mode|sol_keep_out|startup_open|return_app_label|profile_prearm)"[^/<]*(>[^<]*)?' | tr '\n' ' ' | cut -c1-260); log: $(adb logcat -d -s TjA11y:I TjReset:I TjRouter:I TjSolHost:I 2>/dev/null | grep -E 'PROFILE|LOCKPREP|start app|no app matching|openApp|ROUTER|TjSolHost|lock-screen preparation' | cut -c19-150 | tail -n 8 | tr '\n' '|')"; }
 # ---------------- A: switch OFF (the default): unchanged
 spinit
-setmode custom; rebind; home; sleep 2
-adb logcat -c
-lockpad; pad d d 1 2 3 4 e; sleep 7                      # lock (the preparation starts the stand-in) + the default handshake -> Quickstep
+setmode custom; rebindwait; home; sleep 3
+adb shell am force-stop com.android.calendar; sleep 1; adb logcat -c
+lockpad; sleep 3
+skdiag A0
+pad d d 1 2 3 4 e; sleep 7                      # lock (the preparation starts the stand-in) + the default handshake -> Quickstep
 SKA_MODE="$(getmode)"; SKA_CAL="$(skcal)"; SKA_HOST="$(skhost)"
 info "SK A (switch OFF): after the handshake: mode $SKA_MODE; stand-in screens $SKA_CAL; host tasks $SKA_HOST; in front: $(resumed | cut -c1-110); log: $(sklog)"
 check "SK0: switch OFF: the handshake gave a Quickstep session" bash -c "[ '$SKA_MODE' = quickstep ]"
@@ -7140,12 +7143,14 @@ info "SK A2 (switch OFF): plain PIN after the session: mode $(getmode); in front
 check "SK0: switch OFF: a plain PIN puts the stand-in in front (Solitaire mode as before)" bash -c "resumed(){ adb shell dumpsys activity activities | grep -E 'mResumedActivity|ResumedActivity' | head -1; }; resumed | grep -qi calendar"
 # ---------------- B: switch ON
 adb shell am force-stop com.android.calendar >/dev/null 2>&1
-hpkey sol_keep_out true; setmode custom; rebind; home; sleep 2
+hpkey sol_keep_out true; setmode custom; rebindwait; home; sleep 3
 adb logcat -c
 lockpad                                                  # locked: the preparation starts the stand-in through the host (behind the keyguard)
-sleep 2
+sleep 3
+skdiag B1
 SKB_IN="$(skinhost)"; SKB_HOST="$(skhost)"; SKB_CAL="$(skcal)"
 info "SK B1 (switch ON): locked, pad showing: stand-in screens $SKB_CAL (inside the host: $SKB_IN); host tasks $SKB_HOST; log: $(sklog)"
+[ "$(skinhost)" -ge 1 ] || info "SK B1 activities: $(adb shell dumpsys activity activities 2>/dev/null | grep -E 'TaskRecord\{|Hist #' | cut -c1-120 | head -12 | tr '\n' '|')"
 check "SK1: switch ON: the lock preparation started the stand-in INSIDE the host task" bash -c "[ '${SKB_IN:-0}' -ge 1 ] && [ '${SKB_HOST:-0}' = 1 ]"
 adb logcat -b events -c; pad 1 2 3 4 e; sleep 6          # a plain PIN
 SKB_FRONT="$(resumed | cut -c1-120)"
