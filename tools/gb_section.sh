@@ -148,6 +148,16 @@ gbopen1(){ # one drawer open from home (frames of that one open), then closed; p
   python3 -I tools/gb_frames.py "$f"
   adb shell input keyevent KEYCODE_BACK; sleep 1.5
 }
+gbtopen1(){ # gbtopen1 <tag>: one drawer open under atrace (app sections of $PKG + gfx/view): where the time of that open goes (tools/gb_trace.py)
+  local f="$OUT/gb-trace-$1.txt" p
+  p=$(gbpid "$PKG")
+  home >/dev/null; sleep 1.5
+  adb shell atrace --async_start -a "$PKG" -b 16384 gfx view am dalvik res >/dev/null 2>&1
+  adb shell input swipe 300 900 300 250 120; sleep 2
+  adb shell atrace --async_stop > "$f" 2>/dev/null
+  adb shell input keyevent KEYCODE_BACK; sleep 1.5
+  python3 -I tools/gb_trace.py "$f" "${p:-0}" 10
+}
 gbdrawer1(){ # gbdrawer1 <variant tag> <round>: app drawer opened once (frames of that ONE animation), then flings + close (smoothness), the launcher's CPU ticks over it
   local f1="$OUT/gb-dopen-$1-$2.txt" f2="$OUT/gb-dfling-$1-$2.txt" a b p t0 t1
   home >/dev/null; sleep 2
@@ -206,6 +216,12 @@ for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
   [ "$GBVARS" != base ] && gbprep "$v-cold" "$([ "$v" = exp ] && echo "$GBEXPAPK" || echo "$GBAPK")"
   out=""; for i in 1 2 3 4 5 6 7 8 9; do out="$out $(gbcold1 "$v" "$i")"; done
   info "GB C $v cold Home x9 (total/resume/state):$out"
+  for i in 1 2 3; do   # where the FIRST drawer open after a process start spends its time, against the second open (traced: these opens are slower than the untimed ones)
+    gbfront; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; sleep 3
+    info "GB CT $v #$i first open: $(gbtopen1 "$v-first-$i")"
+    info "GB CT $v #$i second open: $(gbtopen1 "$v-second-$i")"
+  done
   for k in 1 2 3; do gbmem1 "$v" "$k"; done
 done
 # animation scale 0.5 vs 1.0 (Developer options > Animator duration scale; a SYSTEM setting, not the launcher's): only the drawer animation the launcher renders itself is measured; the base apk is installed now
