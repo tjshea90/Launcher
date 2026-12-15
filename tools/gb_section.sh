@@ -197,8 +197,20 @@ gbmem1(){ # gbmem1 <variant tag>: PSS split after one scripted use + 20 s quiet,
   gbrec M "$1" "${2:-1}" pss_total_kb "$tot"; gbrec M "$1" "${2:-1}" java_kb "$jav"; gbrec M "$1" "${2:-1}" native_kb "$nat"; gbrec M "$1" "${2:-1}" code_kb "$cod"; gbrec M "$1" "${2:-1}" cpu_ticks_use "$(gbticks "$p")"
   info "GB M $1 #${2:-1}: PSS total=${tot} java=${jav} native=${nat} code=${cod} KB; cpu ticks since start=$(gbticks "$p") ; oom_score_adj=$(adb shell cat /proc/$p/oom_score_adj 2>/dev/null | tr -d '\r')"
 }
+gbhomecheck(){ # gbhomecheck <where>: HOME must resolve to our router (run 49493287519 lost it in round 1 and measured the stock launcher for the rest); logs and repairs it, counts our crashes so far
+  local h c
+  h=$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | tail -1)
+  c=$(adb logcat -d -b crash 2>/dev/null | tr -d '\r' | grep -cE "Process: $PKG|>>> $PKG <<<|\($PKG\)")
+  case "$h" in *RouterActivity*) ;; *)
+    info "GB HOMECHECK $1: HOME resolved to '$h' (not our router); our crash-buffer lines so far: $c; resumed: $(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m1 mResumedActivity | tr -s ' ')"
+    adb logcat -d -b crash 2>/dev/null | tr -d '\r' | grep -A6 -E "Process: $PKG|>>> $PKG <<<" | tail -14 | while IFS= read -r l; do info "GB HOMECHECK crash: $(echo "$l" | cut -c1-200)"; done
+    gbrec X homecheck "$1" lost 1
+    ensurehome; rebind >/dev/null 2>&1; sleep 2;;
+  esac
+}
 gbmeasure(){ # gbmeasure <variant tag> <round>: one A/K/F round of a variant (warm paths: what Tj feels many times a day)
   local r="$2" i out1="" out2="" out3="" out4=""
+  gbhomecheck "$1-r$r"
   for i in 1 2; do out1="$out1 $(gbhome1 "$1" "$r.$i" router)"; out2="$out2 $(gbhome1 "$1" "$r.$i" direct)"; done
   for i in 1 2; do out3="$out3 $(gbkey1 "$1" "$r.$i")"; done
   out4="$(gbdrawer1 "$1" "$r")"
@@ -220,10 +232,11 @@ for r in $(seq 1 $GBROUNDS); do
     gbmeasure "$v" "$r"
   done
 done
+gbhomecheck "before traces"
 for i in 1 2 3; do info "GB AT home press #$i (traced, launcher process): $(gbthome1 "$i")"; done
 for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
   [ "$GBVARS" != base ] && gbprep "$v-cold" "$([ "$v" = exp ] && echo "$GBEXPAPK" || echo "$GBAPK")"
-  out=""; for i in 1 2 3 4 5 6 7 8 9; do out="$out $(gbcold1 "$v" "$i")"; done
+  out=""; for i in 1 2 3 4 5 6 7 8 9; do gbhomecheck "$v-cold$i"; out="$out $(gbcold1 "$v" "$i")"; done
   info "GB C $v cold Home x9 (total/resume/state):$out"
   for i in 1 2 3; do   # where the FIRST drawer open after a process start spends its time, against the second open (traced: these opens are slower than the untimed ones)
     gbfront; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
@@ -231,11 +244,11 @@ for v in $GBVARS; do   # C + M once per variant (cold start x5; the PSS split)
     info "GB CT $v #$i first open: $(gbtopen1 "$v-first-$i")"
     info "GB CT $v #$i second open: $(gbtopen1 "$v-second-$i")"
   done
-  for k in 1 2 3; do gbmem1 "$v" "$k"; done
+  for k in 1 2 3; do gbhomecheck "$v-mem$k"; gbmem1 "$v" "$k"; done
 done
 # animation scale 0.5 vs 1.0 (Developer options > Animator duration scale; a SYSTEM setting, not the launcher's): only the drawer animation the launcher renders itself is measured; the base apk is installed now
 [ "$GBVARS" != base ] && gbprep "base-anim" "$GBAPK"
-for r in 1 2 3 4 5 6; do
+for r in 1 2 3 4 5 6; do gbhomecheck "anim-r$r"
   for s in 1 0.5; do gbanim "$s"; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1; sleep 3; rebind >/dev/null 2>&1; sleep 3; gbopen1 >/dev/null; info "GB S anim=$s round $r: $(gbdrawer1 "anim$s" "$r")"; done
 done
 gbanim 1
@@ -305,6 +318,7 @@ for (ph, v, m), vals in sorted(groups.items()):
         print(f"GB SUM {ph} {v} {m}: " + ", ".join(f"{k} x{c}" for k, c in Counter(vals).items()))
 PY
 while IFS= read -r l; do info "$l"; done < "$OUT/gb-summary.txt"
+info "GB crash buffer (our process): $(adb logcat -d -b crash 2>/dev/null | tr -d '\r' | grep -cE "Process: $PKG|>>> $PKG <<<") lines; native SIGSEGV seen by the scenario: ${CRASHTOTAL:-?}"
 [ -f "$OUT/gb-timeline.txt" ] && head -6 "$OUT/gb-timeline.txt" | while IFS= read -r l; do info "$l"; done
 # back to what the other sections expect: the debug apk, animations off, the stored switches gone
 gbanim 0
