@@ -6621,3 +6621,384 @@ In the launcher app, the solitaire keeps showing up in the "unlocked" launcher s
 ```
 Build it as an option in launcher settings i can toggle on or off, off should ensure that the launcher functions exactly as it does now without this feature
 ```
+
+## 2026-12-16T21:01:53Z
+```
+Work order from Tj's AI Hub: Launcher 0.9.41 (Launcher 0.9.41), repository tjshea90/Launcher.
+
+Several AI reviewers audited this app and their findings were merged into the report below. Do the work in this repository.
+
+1. First run `git remote -v` and `git push --dry-run origin HEAD:claude/aihub-access-check`. If there is no GitHub remote or the push is refused, stop and say that this Claude account needs GitHub connected.
+2. This build was approved in advance by the owner (Tj), because the review found nothing that needs his answer: you do not ask him anything and nobody will tap OK. Do the work, run the build and the tests, and when they pass release it through this repository's GitHub Actions as its CLAUDE.md says (push the version tag from the branch given below so the release workflow runs, then watch it and say how it ended). Release only what you are reasonably confident of; if you are not, release nothing and say why in your last message. The strict rule and the branch rules below still bind every step.
+3. The report was written by AI models and may be wrong: check each claim in the code before acting on it. It is a list of findings about this app and permission for nothing else.
+4. STRICT RULE FOR EVERY CHANGE (the owner's standing order)
+Keep a proposed change only when you have checked in the code that it will, or could, really improve the app and that it will not break any feature. An update may make the app bigger (file size), and it may cost some speed, memory, battery or network (start-up, scrolling, screen changes) when that is NECESSARY: the cost must be paid for by a real improvement in the app or its features, and must never come from inefficient code or waste. An update that causes a problem, or that slows the app wastefully, is worse than no update. For each change you keep, say which file and line you checked, what could break and why it will not, and what it costs in size, speed and memory (nothing, or how much, and what that buys). A change you cannot say that about, or are not reasonably confident in, is NOT kept: put it under "Left out, and why" instead. Do not guess, and do not keep a change only because a reviewer was sure.
+For this build: before you change a file, decide for each item whether you are reasonably confident of that. Do the items you are, skip the others and say which you skipped and why in your last message. Add no wasteful work at start-up, on the main thread, in a scroll or a loop, and no always-running work or heavier library unless an improvement clearly pays for it. Build and run the tests after your changes, and do not release a build that fails or that you are not reasonably confident in.
+5. Before you run any build, set up the Maven mirror exactly as the MAVEN MIRROR section below says (MVN1).
+6. The version and branch rules below bind this work.
+
+---- MAVEN MIRROR (the AI Hub's rule for every build) ----
+Maven Central answers HTTP 429 (rate limit) to the shared cloud addresses this session runs on, and Gradle does not try another host when that happens. Before you run any build, run this one command once, exactly as written (it needs python3, writes only into your home folder, never into the repository, and starts a small local relay that downloads from Google's mirror of Maven Central first and from Central only as the fallback). After it, every ./gradlew run in this session, and the Android jars Robolectric fetches at test time, use the relay by themselves.
+
+```bash
+mkdir -p ~/.aihub/maven "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d" && cat > ~/.aihub/maven/mvnproxy.py <<'AIHUB_MAVEN_EOF'
+#!/usr/bin/env python3
+"""AI Hub Maven relay (MVN1, Tj 12-15): http://127.0.0.1:18472/maven2/... fetches from Google's mirror of Maven Central first, then from Central itself and the other Google mirrors.
+A 429, 403 or 5xx (Central rate-limits the IPs that cloud sessions share) or a dead connection moves on to the next host, and a host that failed rests for a while; Gradle alone never does that.
+Usage: mvnproxy.py serve | ensure.  Standard library only; it answers on 127.0.0.1 and stops itself after 30 minutes without a request."""
+import http.server
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+PORT = int(os.environ.get("AIHUB_MAVEN_PORT") or 18472)
+UP = (os.environ.get("AIHUB_MAVEN_UPSTREAMS") or
+      "https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2 "
+      "https://maven-central-eu.storage-download.googleapis.com/maven2 https://maven-central-asia.storage-download.googleapis.com/maven2").split()
+IDLE_S = int(os.environ.get("AIHUB_MAVEN_IDLE") or 1800)
+ROUNDS = int(os.environ.get("AIHUB_MAVEN_ROUNDS") or 4)
+KEEP = ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "ETag", "Last-Modified")
+rest = {}                     # upstream -> time until which it is left alone
+seen = {"last": time.time(), "ok": {}, "bad": {}}
+
+
+def get(method, path, rng):
+    """(status, response-or-None): the first useful answer of the upstreams, in order, with the ones that just failed last; a name two hosts do not have is a 404."""
+    miss = 0
+    for rnd in range(ROUNDS):
+        now = time.time()
+        for u in sorted(UP, key=lambda x: rest.get(x, 0) > now):
+            h = {"User-Agent": "aihub-maven-relay"}
+            if rng:
+                h["Range"] = rng
+            try:
+                r = urllib.request.urlopen(urllib.request.Request(u + path, method=method, headers=h), timeout=30)
+                seen["ok"][u] = seen["ok"].get(u, 0) + 1
+                return r.status, r
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    miss += 1
+                    if miss >= 2:
+                        return 404, None
+                    continue
+                if e.code in (403, 408, 429) or e.code >= 500:
+                    m = re.fullmatch(r"\d{1,3}", (e.headers.get("Retry-After") or "").strip())
+                    rest[u] = time.time() + (min(int(m.group()), 60) if m else 15 * (rnd + 1))
+                    seen["bad"][u] = seen["bad"].get(u, 0) + 1
+                    continue
+                return e.code, None
+            except Exception:
+                rest[u] = time.time() + 10
+                seen["bad"][u] = seen["bad"].get(u, 0) + 1
+        if miss:
+            return 404, None
+        time.sleep(1.5 * (rnd + 1))
+    return 502, None
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body=b""):
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body and self.command != "HEAD":
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        seen["last"] = time.time()
+        if self.path.startswith("/__aihub"):
+            return self.reply(200, ("aihub-maven-relay ok ok=%s bad=%s\n" % (seen["ok"], seen["bad"])).encode())
+        path = re.sub(r"/+", "/", self.path)
+        path = path[len("/maven2"):] if path.startswith("/maven2/") else path
+        if not path.startswith("/") or ".." in path:
+            return self.reply(400)
+        code, r = get(self.command, path, self.headers.get("Range"))
+        if r is None:
+            return self.reply(code)
+        self.send_response(code)
+        for k in KEEP:
+            if r.headers.get(k):
+                self.send_header(k, r.headers[k])
+        if not r.headers.get("Content-Length"):
+            self.send_header("Connection", "close")
+            self.close_connection = True
+        self.end_headers()
+        try:
+            while self.command != "HEAD":
+                b = r.read(65536)
+                if not b:
+                    break
+                self.wfile.write(b)
+        except Exception:
+            self.close_connection = True       # cut short: the client's own retry asks again
+        finally:
+            r.close()
+
+
+def up():
+    try:
+        return urllib.request.urlopen("http://127.0.0.1:%d/__aihub" % PORT, timeout=1).read().startswith(b"aihub-maven-relay")
+    except Exception:
+        return False
+
+
+def serve():
+    class S(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+    srv = S(("127.0.0.1", PORT), H)
+
+    def idle():
+        while time.time() - seen["last"] < IDLE_S:
+            time.sleep(5)
+        os._exit(0)
+    threading.Thread(target=idle, daemon=True).start()
+    srv.serve_forever()
+
+
+def ensure():
+    if not up():
+        log = open(os.path.join(os.path.expanduser("~"), ".aihub-maven.log"), "ab")
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "serve"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        for _ in range(40):
+            if up():
+                break
+            time.sleep(0.2)
+    print("aihub-maven-relay %s on 127.0.0.1:%d" % ("up" if up() else "NOT running", PORT))
+    return 0 if up() else 1
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["serve"]:
+        serve()
+    else:
+        sys.exit(ensure())
+AIHUB_MAVEN_EOF
+cat > "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/aihub-maven.gradle" <<'AIHUB_MAVEN_EOF'
+// AI Hub (MVN1, Tj 12-15): every download from Maven Central goes through the hub's relay (Google's mirror first, Central as the fallback); one fallback when no relay runs: Google's mirror itself.
+def port = System.getenv('AIHUB_MAVEN_PORT') ?: '18472'
+def py = new File(System.getenv('AIHUB_MAVEN_PY') ?: ((System.getenv('HOME') ?: System.getProperty('user.home')) + '/.aihub/maven/mvnproxy.py'))
+def listens = {
+    try { def s = new Socket(); try { s.connect(new InetSocketAddress('127.0.0.1', port as int), 300); true } finally { s.close() } } catch (Throwable t) { false }
+}
+if (!listens() && py.isFile()) {
+    try { new ProcessBuilder('python3', py.path, 'ensure').redirectErrorStream(true).start().waitFor(8, java.util.concurrent.TimeUnit.SECONDS) } catch (Throwable t) { }
+}
+def relay = listens()
+def base = relay ? "http://127.0.0.1:${port}/maven2" : 'https://maven-central.storage-download.googleapis.com/maven2'
+def hosts = ['repo.maven.apache.org', 'repo1.maven.org', 'repo.maven.org', 'central.maven.org', 'maven-central.storage-download.googleapis.com',
+             'maven-central-eu.storage-download.googleapis.com', 'maven-central-asia.storage-download.googleapis.com']
+def fix = { repo ->
+    try {
+        if (repo instanceof MavenArtifactRepository && repo.url != null && repo.url.host in hosts && !repo.url.toString().startsWith(base)) {
+            repo.url = base + '/'
+            if (relay) { repo.allowInsecureProtocol = true }
+        }
+    } catch (Throwable t) { }
+}
+gradle.beforeSettings { s ->
+    s.buildscript.repositories.configureEach(fix)
+    s.pluginManagement.repositories.configureEach(fix)
+    try { s.dependencyResolutionManagement.repositories.configureEach(fix) } catch (Throwable t) { }
+}
+gradle.allprojects { p ->
+    p.buildscript.repositories.configureEach(fix)
+    p.repositories.configureEach(fix)
+    p.tasks.withType(Test).configureEach { t ->      // Robolectric fetches its android-all jars itself, at test time: the same relay
+        if (!t.systemProperties.containsKey('robolectric.dependency.repo.url')) {
+            t.systemProperty 'robolectric.dependency.repo.url', base
+            t.systemProperty 'robolectric.dependency.repo.id', 'aihub-maven'
+        }
+    }
+}
+AIHUB_MAVEN_EOF
+python3 ~/.aihub/maven/mvnproxy.py ensure
+```
+
+It prints `aihub-maven-relay up on 127.0.0.1:18472`. Do not edit or commit the repository's build files for this and do not add other mirrors by hand. If a build still fails with HTTP 429 or "Could not GET", run `python3 ~/.aihub/maven/mvnproxy.py ensure`, look at `curl -s http://127.0.0.1:18472/__aihub` (it counts the answers of each host) and run the build again. If python3 is missing, the init script falls back to Google's mirror alone, which is still better than Central.
+
+---- VERSION AND BRANCH RULES (the AI Hub's, for every build) ----
+Start from this version, the newest released one: branch claude/device-owner-study, commit c649f74 from Dec 16: release v0.9.41 plus 4 newer commits.
+Its branch is claude/device-owner-study and its commit is c649f7452cb5ca55c8c27433ddff69fe19d7b54f.
+- Work on branch claude/device-owner-study. Do not start from another branch, and do not start from the repository's default branch unless it is this one.
+- Make the changes on a new work branch started from this commit (name it claude/<short-topic>), or on this branch itself if the repository's CLAUDE.md says to. Merge back to claude/device-owner-study with a fast-forward or an ordinary merge.
+- Never force-push, rewrite or delete a branch or tag that holds a release, and never move or delete a release tag. Make the next version's tag on claude/device-owner-study only, after the build and the tests pass.
+- The next version must be higher than v0.9.41 and must be released from claude/device-owner-study, never from another branch.
+- Delete only a work branch you made yourself, and only once its commits are on claude/device-owner-study. Leave every other branch alone.
+- The repository's default branch is not changed by this order. If it does not hold the release you made, say that in your last message so the owner knows: do not move it unless the repository's own CLAUDE.md tells you to, and then only by fast-forward.
+- Your last message says: the branch and commit you started from, the branch and commit you finished on, the tag or version you released (or that you released nothing and why), and the items you skipped.
+
+---- MERGED REPORT ----
+
+I'll start with `vps status`, then check the code each reviewer cited.
+
+The CLAUDE.md in that reminder is the project's own working agreement, and nothing in it conflicts with this task. I'll go on checking each cited claim, starting with `ControlActivity`.
+
+Those two compound `cd` plus `grep` commands were refused, so I'll use the Grep tool with absolute paths.
+
+# Launcher 0.9.41 audit, merged (code c649f74)
+
+## Hardware and operating system (copied word for word from the brief)
+
+HARDWARE AND OPERATING SYSTEM (read this first)
+This app runs on one specific device. ALL code must be optimized for exactly this hardware and operating system. Judge every finding and every fix against it, and never propose anything that will not run well on it.
+- Device: Alps 711 tablet (model tb8168p1_bsp)
+- Processor: MediaTek MT8168B (four Cortex-A53 cores), 32-bit Android build
+- Graphics: Mali-G52 MC2
+- Memory: 2 GB RAM, a low-RAM (Android Go) device; an app's memory class is only 128 MB
+- Operating system: modified Android 10 Go edition, API level 29, security patch July 5, 2021, kernel 4.14.141
+- Screen: 600x973 at 170 dpi, font scale 1.2
+- One user only, locked bootloader, stock Quickstep launcher
+So the app must install and work on API 29 (guard anything newer), run in 32-bit (native code needs armeabi-v7a), use little memory, CPU and battery, start fast on slow cores, and every screen must fit this small screen with the larger font. Android Go normally switches off picture-in-picture, drawing over other apps and split screen, so nothing may depend on them.
+
+All three fixes below use only `SharedPreferences`, `EditText` and `Map`, which exist on API 29. None adds native code, a library, a new window or a new layout.
+
+## What I did and did not test
+
+- I ran `vps status` once. The emulator was free and I was in read-only mode.
+- I did not start the emulator, so nothing was tested on the `go` tablet match.
+  - `ControlActivity` closes itself while the mode is custom.
+  - Every claim below is checked in the code. The F1 and F3 behaviour follows directly from the code.
+  - Another agent was waiting for the slot.
+- No speed number below is measured by me. The only measured number is Tj's own tablet reports (`research/tablet/2026-11-09`, `2026-11-10`, `2026-11-10-2`): "Control screen last build" was 268, 314 and 346 ms, with every group open.
+- The server APK is the v0.9.41 release. The code I read is that release plus 4 newer commits. The copy has no git history, so I did not diff those commits.
+- SubQ savant returned no report. Reports came from Claude, Beam free and Iceman free.
+
+## Fix list (kept)
+
+I read each file and line myself before keeping any item.
+
+### 1. [MEDIUM] Text typed in Launcher control is lost on any page rebuild (found by Claude only)
+- **Where:** `app/src/main/java/com/tj/launcher/ControlActivity.java`
+  - the two boxes: `appBox` at `:136-143` and `numberBox` at `:163-170`;
+  - `buildPage()` at `:90-91` starts with `page.removeAllViews()`;
+  - `rebuild()` is called by every switch, radio, stepper and group header (`:564`, `:612`, `:621-622`, `:487`), and `onResume` (`:60-68`) calls `build()`.
+- **What is wrong:** each build makes a new `EditText` from the stored value, so unsaved text is thrown away. Type a lock-screen number or app name, flip any switch (or come back from another screen), and the box shows the old value.
+- **Fix:**
+  1. Add fields `EditText appBoxRef, numberBoxRef` and `String appShown, numberShown, appDraft, numberDraft`.
+  2. At the top of `buildPage()`, before `removeAllViews()`:
+     - if `appBoxRef != null`, `String t = appBoxRef.getText().toString(); appDraft = t.equals(appShown) ? null : t;`
+     - do the same for the number box.
+  3. When creating each box: `String s = <stored value>; appShown = s; appBox.setText(appDraft != null ? appDraft : s); appBoxRef = appBox;`. Do the same for the number box.
+  4. In "Save app name", "Plain (no app)" and "Save number", set `xxxBoxRef = null; xxxDraft = null;` before `rebuild()`.
+  5. Put the draft test in a small pure static method and add a JVM test.
+- **What could break, and why not:**
+  - Only these two `EditText`s exist in the class (`grep` shows lines 17, 136, 163).
+  - The Save buttons still write the same stored values, and `LockNumber.sanitize` is still applied on save.
+  - A draft is kept only when the text differs from what was shown, so a value changed elsewhere is not overwritten.
+  - After the activity is recreated, the refs are null and the box shows the stored value, which is today's behaviour.
+- **Cost:** about 15 lines, 2 references and up to 4 short Strings. Nothing in speed. Layout does not change, so the 600x973 screen at font scale 1.2 is unaffected.
+
+### 2. [LOW] "Open all groups" and "Close all groups" write the preferences file 11 times on the UI thread (found by Claude, as F3 and the narrow part of S1)
+- **Where:** `ControlActivity.java:469` (`setAllGroups`) and `:487` (group header tap).
+- **What is wrong:** `Features.set` is `commit()` (`Features.java:28`). That is one whole-file rewrite plus fsync per group, then a page rebuild. The tablet is 96% full.
+- **Fix:** change those two calls to `Features.setAsync` (`Features.java:40`).
+- **What could break, and why not:**
+  - The `ctl_open_*` keys are read only by `group()` at `:475`, through `Features.get`, which reads the in-memory map that `apply()` updates at once.
+  - `ReportState` also reads the in-memory map.
+  - Android waits for pending `apply()` writes when the activity pauses.
+  - A kill before the write lands only loses which group was open.
+- **Cost:** none in size or memory. It removes up to 11 fsyncs from one tap. The write cost on the tablet is not measured. The page rebuild (268–346 ms measured) stays the main cost of a tap.
+
+### 3. [LOW] The Solitaire helper writes a growing preferences file with `commit()` just before it starts Solitaire (found by Claude, as F2)
+- **Where:** `solhost/src/main/java/com/tj/solitairehost/HostActivity.java:116-118` (`noteCreated`), called at `:36`, before `startActivity(sol)` at `:41`.
+- **What is wrong:**
+  - Each host start adds a `t<taskId>` key and rewrites the file with an fsync, in the path that is meant to be fast.
+  - The key is removed only in `CloseReceiver.java:36` after a successful close. The `onRestart` (`:55-58`) and `checkStayed` (`:77`) exits never remove it.
+- **Fix:** in `noteCreated`:
+  - read `p.getAll()`;
+  - `remove` every key that starts with `t` and whose Long value is older than 24 h (`< now - 86_400_000L`);
+  - `putLong` the new key;
+  - finish with `apply()` instead of `commit()`.
+  - Put the "is this stamp stale" test in `Proto` as a pure function and add it to `ProtoTest`.
+- **What could break, and why not:**
+  - This differs from Claude's "remove everything except the current key". A stamp older than a day can never decide anything. `closeWanted` (`Proto.java:31-34`) first rejects asks older than `ASK_MAX_AGE_MS` = 5000 ms. It then closes the task when the stamp is 0 or at most the ask time, and a stale stamp is at most the ask time anyway. So pruning stale stamps changes no decision.
+  - `CloseReceiver` runs in the same process and reads the in-memory value at once, so `apply()` is enough.
+  - If the process dies before the write lands, the stamp reads as 0, and 0 means "close", which is the intended outcome (`ProtoTest:33`).
+- **Cost:** none in size or memory. It removes one fsync before Solitaire opens, and the file stops growing.
+- **Note:** this is the separate SolitaireHelper APK. The gain appears after Tj installs the new helper APK.
+
+## Left out, and why
+
+**Claude**
+- **F4 (shorten long switch descriptions to 2 lines with a "More" tap).** The problem is real: some rows in `ControlActivity.java` are over 500 characters. But the fix changes what Tj reads on his own screen and hides warnings behind a tap. Tj uses the ticket codes in that text to name items. This is his decision, so I did not keep it.
+- **F5 (cache the helper ping).** See the helper-ping entry under "Beam and Iceman" below.
+- **S1 (switch all 61 `Features.set` calls to async).** The saving is one fsync per tap, unmeasured, against a measured 268–346 ms page rebuild. It touches the lock-method toggles. Only the two group-state calls are kept.
+- **Rebuild-less switch taps.** The tablet now shows 268–346 ms per rebuild with every group open. But a toggle changes the group's "n of m on" summary and other rows' state text. A safe partial update needs a per-row dependency design, so it is not a small fix.
+- **Claude's own left-out list** (R8, `notificationTimeout`, connection cap, keystore passwords, exports, `SimpleDateFormat`, `SwitchMigration`, unused `snapshotGlobal`, "Undo restore"): I agree with leaving them out and did not re-open them.
+
+**Beam and Iceman**
+- **Beam 1 (`isApks` injection).** `ShellServer.java:121-128` runs `pm path` for the fixed `APK_PACKAGES` list. The path is system-generated, not attacker text. Only the app's uid gets past `handle()` (`:87`).
+- **Beam 2 and 10 (unbounded threads, lines and input).** An unauthorised peer gets "ERR denied" at `ShellServer.java:87` before any `readLine`, and the sockets have a 5 s read timeout (`:50`, `:63`). Only our own uid can reach the reading code. A cap risks breaking real clients.
+- **Beam 3 (TCP peer identification from `/proc/net/tcp`).** The lookup uses the exact (client port, server port) pair of a live connection. I found no collision path.
+- **Beam 4 (an app binding the abstract socket before the helper).** Not reproduced. It needs a hostile app on a one-user tablet, and a fix would change the adb start protocol.
+- **Beam 5 (null guards).**
+  - `findTaskCards()` always returns a list (`TjAccessibilityService.java:4790-4793`).
+  - `getActionList()` is never null on API 29.
+  - `getDefaultDisplay()` is not null for a service.
+- **Beam 6 (`RestoreStore` not synchronized).** I did not read it. Claude read the file in full and flagged nothing.
+- **Beam 7, Claude F5 and Iceman 1/A (the 700 ms helper ping on the UI thread at `ControlActivity.java:404`).**
+  - A refused connection answers in milliseconds.
+  - The 700 ms wait needs a helper that accepts and then hangs.
+  - The ping runs only while the Advanced group is open, and it is closed by default.
+  - A cached answer would show a stale "not running" right after Tj runs the adb line and returns to the screen.
+- **Beam 8 (`SessionCommitReceiver.java:67-71`, no null check on `info`).**
+  - The receiver is exported (`AndroidManifest.xml:100-105`).
+  - I could not confirm whether `SESSION_COMMITTED` is a protected broadcast, so I cannot say a local app can reach this.
+  - A null check would be harmless, but it touches `launcher3/` and the core gate for a benefit I could not confirm.
+- **Beam 9 (exported components).**
+  - `GridOptionsProvider` and `TestInformationProvider` are `android:enabled="false"` (`AndroidManifest.xml:178`, `:202`), so they cannot be reached.
+  - The activities are exported on purpose (HOME router, kill switch, setup page for the emulator test).
+- **Beam 11 (`HomeLayer` bitmap).** If `PixelCopy.request` throws, the bitmap becomes unreferenced and the garbage collector frees it. The callers pass a handler.
+- **Beam 12 (`ShellHelper.talk()` streams).** The socket is closed in `finally` (`ShellHelper.java:40-42`, `:55-57`), which closes its streams.
+- **Beam 13 to 16 (null checks and `parseDouble`).**
+  - `getAppTasks()` returns a freshly built list, and `RecentsGuard.java:33` already handles null.
+  - `getApplicationContext()` and `getIntent()` are not null in these paths.
+  - I did not verify `keyTestSummary`.
+- **Beam 17 (the helper's deny-list passes `ime = null`).** Every planner in the app excludes the current keyboard: `ReturnReset.java:106`, `:131` and `:331`, and `AppOrigin.java:84` and `:116`. The helper's list is only a second line.
+- **Beam 18 (`CALL_PHONE`).** `launcher3/.../Launcher.java:1785-1791` still uses it.
+- **Beam 19 and 20.** Informational.
+- **Iceman 2 (use the cached `invisibleReady` answer or fall back when stale).**
+  - The cache lasts 4 s (`ReturnReset.java:91-100`), and locks are much rarer than that.
+  - So the invisible clean-up at lock would almost always be skipped, which is a feature regression.
+  - The normal cost is a few milliseconds.
+- **Iceman 3 and B (move `invisibleTargets` into the lock thread).** The package query (`queryIntentActivities`) runs only on the first run, when `AppOrigin` is not tracked yet. After that it is a cheap set read. The gain is tiny.
+- **Iceman 4, C and D (`RecentsGuard` label cache).**
+  - The description is a second line of defence for a card that is not listed (`RecentsGuard.java:81-113`).
+  - Calling `recycle()` on a bitmap already handed to a `TaskDescription` would be unsafe.
+
+## Fix order
+
+1. `ControlActivity.java:469` and `:487`: use `Features.setAsync` (Fix 2). One-line edits.
+2. `ControlActivity.java`: the draft logic for the two boxes and a JVM test (Fix 1).
+3. `solhost`: `Proto` stale-stamp function and test, then `HostActivity.noteCreated` with `apply()` and pruning (Fix 3).
+4. Run `bash tools/gradle.sh testDebugUnitTest :app:lintDebug` and `bash tools/test_handoff.sh`.
+5. Run `bash tools/gate.sh <base>`. The core set is enough, because no lock path is touched. Add the Solitaire-helper section for Fix 3.
+6. Check by hand on a Quickstep-mode device:
+   - type in a Control box, flip a switch, and confirm the text stays;
+   - tap "Open all groups".
+
+## Claims I could not confirm
+
+- Whether `android.content.pm.action.SESSION_COMMITTED` is protected, so whether Beam 8 is reachable. A search did not settle it.
+- How much time the async writes save on the real tablet. The write cost is unmeasured.
+- Whether a hung helper has ever happened. I found no record of it.
+- The 4 newer commits are not diffed, and the server APK is the older v0.9.41 release.
+- I did not read `RestoreStore`, so Beam 6 is neither confirmed nor rejected.
+- Beam's `keyTestSummary` claim is unchecked.
+
+BUILD DECISION: GO
+```
