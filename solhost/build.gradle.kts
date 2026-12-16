@@ -14,8 +14,8 @@ android {
         applicationId = "com.tj.solitairehost"
         minSdk = 29
         targetSdk = 28   // the launcher's own value (same tablet, same rules)
-        versionCode = 1   // review 9: bump with every change to this app (an update over an older helper needs a higher code)
-        versionName = "1.0"
+        versionCode = 2   // review 9: bump with every change to this app (an update over an older helper needs a higher code)
+        versionName = "1.1"
     }
     val ks = file("../app/sideload.jks")
     if (ks.exists()) {
