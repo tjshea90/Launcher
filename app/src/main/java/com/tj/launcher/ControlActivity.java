@@ -86,7 +86,13 @@ public class ControlActivity extends Activity {
         lastBuildMs = android.os.SystemClock.uptimeMillis() - t0;
     }
 
+    // Text typed in the two boxes survives a page rebuild (a switch, a stepper, a group header): the draft is kept only while it differs from what the box showed.
+    private EditText appBoxRef, numberBoxRef;
+    private String appShown, numberShown, appDraft, numberDraft;
+
     private void buildPage() {
+        if (appBoxRef != null) appDraft = Features.keepDraft(appShown, appBoxRef.getText().toString());
+        if (numberBoxRef != null) numberDraft = Features.keepDraft(numberShown, numberBoxRef.getText().toString());
         page.removeAllViews();
         box = page;
         groupSummary = null;
@@ -135,12 +141,14 @@ public class ControlActivity extends Activity {
         toggle("Keep Solitaire out of the unlocked launcher", "Only with Solitaire mode ON. ON: Solitaire is opened inside a task this launcher owns, and the moment you go to Quickstep (the secret handshake, or any other way) that task is closed, so Solitaire never runs and never has a card in the unlocked launcher. The cost: after a Quickstep session Solitaire starts fresh (a new game) at the return tile or the double Home press; a plain PIN unlock is still instant. OFF (default): everything exactly as before. Here: " + SolHost.describe(this) + ". Last: " + Features.getString(this, SolHost.STATUS_KEY, "(nothing yet)") + ".", SolHost.on(this), new Chg() { public void on(boolean v) { Features.set(ControlActivity.this, SolHost.KEY, v); SolHost.switched(ControlActivity.this, v); } });
         final EditText appBox = new EditText(this);
         appBox.setSingleLine(true);
-        appBox.setText(ReturnReset.appLabel(this));
+        appShown = ReturnReset.appLabel(this);
+        appBox.setText(appDraft != null ? appDraft : appShown);
+        appBoxRef = appBox;
         appBox.setHint("app to open (blank = none, plain home screen)");
         box.addView(appBox);
         LinearLayout abtn = row();
-        abtn.addView(smallButton("Save app name", new Runnable() { public void run() { Features.setString(ControlActivity.this, ReturnReset.APP_KEY, appBox.getText().toString().trim()); rebuild(); } }));
-        abtn.addView(smallButton("Plain (no app)", new Runnable() { public void run() { Features.setString(ControlActivity.this, ReturnReset.APP_KEY, ""); rebuild(); } }));
+        abtn.addView(smallButton("Save app name", new Runnable() { public void run() { Features.setString(ControlActivity.this, ReturnReset.APP_KEY, appBox.getText().toString().trim()); appBoxRef = null; appDraft = null; rebuild(); } }));
+        abtn.addView(smallButton("Plain (no app)", new Runnable() { public void run() { Features.setString(ControlActivity.this, ReturnReset.APP_KEY, ""); appBoxRef = null; appDraft = null; rebuild(); } }));
         box.addView(abtn);
         action("Accessibility helper settings", "Turn the helper on or off (the power menu patch, the lock screen, the reset and the Recents filter need it).", new Runnable() { public void run() { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); } });
 
@@ -162,11 +170,13 @@ public class ControlActivity extends Activity {
         toggle("Show my number at the bottom", "Disappears when you pull up the PIN pad.", LockNumber.enabled(this), new Chg() { public void on(boolean v) { Features.set(ControlActivity.this, LockNumber.KEY, v); } });
         final EditText numberBox = new EditText(this);
         numberBox.setSingleLine(true);
-        numberBox.setText(LockNumber.text(this));
+        numberShown = LockNumber.text(this);
+        numberBox.setText(numberDraft != null ? numberDraft : numberShown);
+        numberBoxRef = numberBox;
         numberBox.setHint("lock-screen number");
         box.addView(numberBox);
         LinearLayout nbtns = row();
-        nbtns.addView(smallButton("Save number", new Runnable() { public void run() { Features.setString(ControlActivity.this, LockNumber.TEXT_KEY, LockNumber.sanitize(numberBox.getText().toString())); rebuild(); } }));
+        nbtns.addView(smallButton("Save number", new Runnable() { public void run() { Features.setString(ControlActivity.this, LockNumber.TEXT_KEY, LockNumber.sanitize(numberBox.getText().toString())); numberBoxRef = null; numberDraft = null; rebuild(); } }));
         box.addView(nbtns);
         // v0.7.6: nudges on top of the measured look (applied the next time the lock screen shows the number); 0 = as measured
         stepper("Number size", LockNumber.SIZE_KEY, 2, -30, 30, " %");
@@ -466,7 +476,7 @@ public class ControlActivity extends Activity {
     private static final String[] GROUPS = { "everyday", "lock", "handshakes", "power", "recents", "return", "battery", "qs", "safety", "settings", "advanced" };
 
     private void setAllGroups(boolean open) {
-        for (String id : GROUPS) Features.set(this, "ctl_open_" + id, open);
+        for (String id : GROUPS) Features.setAsync(this, "ctl_open_" + id, open);   // one disk write at the end, not 11 fsyncs on the UI thread; group() reads the in-memory value
         rebuild();
     }
 
@@ -484,7 +494,7 @@ public class ControlActivity extends Activity {
         mid.addView(groupSummary);
         head.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(text(open ? "v" : ">", 22, ACCENT, true));
-        head.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Features.set(ControlActivity.this, "ctl_open_" + id, !open); rebuild(); } });
+        head.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Features.setAsync(ControlActivity.this, "ctl_open_" + id, !open); rebuild(); } });
         page.addView(head);
         View line = new View(this);
         line.setBackgroundColor(Color.parseColor("#DADCE0"));

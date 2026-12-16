@@ -32,6 +32,8 @@ public final class Features {
     public static void setStringAsync(Context c, String key, String v) { p(c).edit().putString(key, v).apply(); }
     /** BY1a C6/C7 (pure): would storing {@code v} change the stored value {@code stored} (null = nothing stored)? */
     static boolean differs(String stored, String v) { return stored == null ? v != null : !stored.equals(v); }
+    /** Pure: the text typed in a box that must survive a page rebuild; null when it is what the box showed ({@code shown}) or nothing. */
+    static String keepDraft(String shown, String typed) { return typed == null || typed.equals(shown == null ? "" : shown) ? null : typed; }
     /** BY1a C6/C7: a status / diagnostic string, written only when it changed and like {@link #setStringAsync} (no whole-file write + fsync on the caller's thread for a repeated line). */
     public static void setStringAsyncIfChanged(Context c, String key, String v) { SharedPreferences s = p(c); if (differs(s.getString(key, null), v)) s.edit().putString(key, v).apply(); }
     /** BY1a C6/C7: like {@link #setString} (commit) but only when the value changed: for bookkeeping a later decision reads back. */

@@ -18,4 +18,12 @@ public class FeaturesTest {
         assertTrue(Features.differs("", "custom"));
         assertTrue(Features.differs("custom", null));          // a removal is a change
     }
+
+    @org.junit.Test public void aDraftIsKeptOnlyWhileItDiffersFromWhatTheBoxShowed() {
+        org.junit.Assert.assertNull(Features.keepDraft("a", "a"));
+        org.junit.Assert.assertNull(Features.keepDraft(null, ""));
+        org.junit.Assert.assertNull(Features.keepDraft("a", null));
+        org.junit.Assert.assertEquals("b", Features.keepDraft("a", "b"));
+        org.junit.Assert.assertEquals("", Features.keepDraft("a", ""));
+    }
 }

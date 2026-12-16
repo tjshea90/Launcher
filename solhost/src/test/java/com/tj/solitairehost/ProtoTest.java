@@ -36,6 +36,14 @@ public class ProtoTest {
         assertTrue("an ask without a time (older launcher): closed", Proto.closeWanted(0, at, at));
     }
 
+    @Test public void onlyDayOldTaskStampsArePruned() {
+        long now = 100_000_000_000L;
+        assertTrue(Proto.staleStamp("t12", now - 86_400_001L, now));
+        assertFalse(Proto.staleStamp("t12", now - 1000L, now));
+        assertFalse("not a stamp key", Proto.staleStamp("status", 1L, now));
+        assertFalse("not a Long", Proto.staleStamp("t12", "x", now));
+    }
+
     @Test public void requestsNoPermission() throws Exception {
         // review 1: Android 10 shows a made-up "app details" icon for an app without a launcher icon UNLESS it requests no permission
         assertFalse(read("solhost/src/main/AndroidManifest.xml").contains("<uses-permission"));

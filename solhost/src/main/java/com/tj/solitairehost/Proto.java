@@ -33,6 +33,11 @@ public final class Proto {
         return askAt <= 0 || createdAt <= 0 || createdAt <= askAt;
     }
 
+    /** A task stamp ("t" + task id, a wall-clock Long) older than a day can never decide a close (an ask older than {@link #ASK_MAX_AGE_MS} is ignored anyway): safe to drop. */
+    public static boolean staleStamp(String key, Object value, long now) {
+        return key != null && key.length() > 1 && key.charAt(0) == 't' && value instanceof Long && (Long) value < now - 86_400_000L;
+    }
+
     /** May the host start this screen? Only a real component of another app (never one of ours: that would loop). */
     public static boolean startable(String pkg, String cls, String ourPkg) {
         return pkg != null && !pkg.isEmpty() && cls != null && !cls.isEmpty() && !pkg.equals(ourPkg);

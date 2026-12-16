@@ -114,6 +114,12 @@ public class HostActivity extends Activity {
 
     /** Review 4: when this task was made (wall clock), so a late CLOSE ask leaves a Solitaire that was started after it. Written before Solitaire starts. Never throws. */
     static void noteCreated(Context c, int taskId) {
-        try { prefs(c).edit().putLong("t" + taskId, System.currentTimeMillis()).commit(); } catch (Throwable t) { Log.e(TAG, "note failed", t); }
+        try {
+            SharedPreferences p = prefs(c);
+            long now = System.currentTimeMillis();
+            SharedPreferences.Editor e = p.edit();
+            for (java.util.Map.Entry<String, ?> en : p.getAll().entrySet()) if (Proto.staleStamp(en.getKey(), en.getValue(), now)) e.remove(en.getKey());   // stamps of tasks that were never closed by the ask
+            e.putLong("t" + taskId, now).apply();   // in-memory at once (CloseReceiver runs in this process); no fsync before Solitaire starts
+        } catch (Throwable t) { Log.e(TAG, "note failed", t); }
     }
 }
