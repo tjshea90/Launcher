@@ -1,22 +1,23 @@
-# CHECKPOINT 1972 — read me first, then TASKS.md
+# CHECKPOINT 1973 — read me first, then TASKS.md
 
-**Written:** 2026-12-16T05:39:35Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/solitaire-helper` · **builds on:** `47901944` (this checkpoint is the commit after it)
+**Written:** 2026-12-16T05:47:01Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-helper` · **builds on:** `9e236b64` (this checkpoint is the commit after it)
 
 ## Just done
-HS11 written (Tj: helper app for the Solitaire Recents name)
+HS11b: solhost module written (manifest, HostActivity, CloseReceiver, Proto, tests)
 
 ## Do this next
-build solhost module + SolHost routing (HS11b/c), then tests
+HS11c launcher routing + exemptions
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
-     M TASKS.md
+    ?? solhost/
 
 ## Last ten checkpoints
 ```
+  9e236b64 ckpt 1972: HS11 written (Tj: helper app for the Solitaire Recents name)
   47901944 ckpt 1971: GO1 DONE: run8 49537089298 pw2 no gain (1006 vs 991); report final (no verif
   892b8529 ckpt 1970: GO1: run7 49531201426: pw fired but no gain (rejected); first open is Render
   1d08ff1c ckpt 1969: GO1: run6 49512960226: pw not verified (first open 755 vs 770 ms); added cpo
@@ -26,5 +27,4 @@ build solhost module + SolHost routing (HS11b/c), then tests
   48af3541 ckpt 1965: GO1 run3 49484850956: trampoline ~12.5ms of 35; first drawer open 904 vs 438
   31af1a71 ckpt 1964: GO1 run2 49478174802 read: router +15ms vs direct, cold 320ms, drawer first 
   7d9ed408 ckpt 1963: GO1 run1 49472255391 read: router TotalTime=0 (trampoline), resume marker br
-  7da87baa ckpt 1962: GO1: device=go + section gb pushed (claude/go-perf-ab 6e9b537)
 ```

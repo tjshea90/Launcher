@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HS11: the Solitaire helper. No launcher icon (it is never opened by hand), no internet, no storage. Only the launcher (same signing key) may start its screen or ask it
+     to close its tasks: both are guarded by the signature permission below, which the launcher defines too (same key, so either may be installed first). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission
+        android:name="com.tj.launcher.permission.SOLHOST"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.tj.launcher.permission.SOLHOST" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name">
+        <!-- The invisible first screen of the task that holds Solitaire (the launcher's old SolHostActivity, moved here). Its own task (affinity). -->
+        <activity
+            android:name=".HostActivity"
+            android:exported="true"
+            android:permission="com.tj.launcher.permission.SOLHOST"
+            android:taskAffinity="com.tj.solitairehost"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:label="@string/app_name" />
+        <!-- The launcher asks (at the switch into Quickstep): close every task this app holds. The answer (result code) is how many were closed. -->
+        <receiver
+            android:name=".CloseReceiver"
+            android:exported="true"
+            android:permission="com.tj.launcher.permission.SOLHOST">
+            <intent-filter>
+                <action android:name="com.tj.solitairehost.CLOSE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HS11: the WHOLE point of this app. Android names the hosted task's Recents card after this label. Never translated, never changed. -->
+    <string name="app_name" translatable="false">Solitaire</string>
+</resources>
