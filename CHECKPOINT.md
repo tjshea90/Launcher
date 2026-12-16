@@ -1,13 +1,13 @@
-# CHECKPOINT 1980 — read me first, then TASKS.md
+# CHECKPOINT 1981 — read me first, then TASKS.md
 
-**Written:** 2026-12-16T06:42:38Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/solitaire-helper` · **builds on:** `031392d8` (this checkpoint is the commit after it)
+**Written:** 2026-12-16T06:52:47Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-helper` · **builds on:** `8340d850` (this checkpoint is the commit after it)
 
 ## Just done
-HS11 gate: ci green, runs 49733152379 + 49733155117 green; 49733201519 131 PASS / TD5d FAIL = the known order flake (LESSONS 225/226/235): td solo dispatched
+HS11 gate GREEN on 22090836: ci 49733149379, emulator 49733152379 49733155117 49733157932 (sk 153/0 incl SK G0-SK14), 49733201519 TD5d known flake, td solo 49737027327 green. android.yml full_build dispatched
 
 ## Do this next
-td solo + 49733157932 (sk etc.) results; then release
+when android.yml green: check Release v0.9.41 has 4 APKs incl SolitaireHelper, then record-release.sh v0.9.41
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ td solo + 49733157932 (sk etc.) results; then release
 
 ## Last ten checkpoints
 ```
+  8340d850 ckpt 1980: HS11 gate: ci green, runs 49733152379 + 49733155117 green; 49733201519 131 P
   031392d8 ckpt 1979: HS11: gate dispatched on 22090836: ci 49733149379, emulator 49733152379 4973
   22090836 ckpt 1978: HS11: v0.9.41 (code 80) bumped by hand: ship.sh cannot run here (no Android 
   dcc299b3 ckpt 1977: HS11 review fixes: helper requests no permission (no made-up drawer icon), s
@@ -25,5 +26,4 @@ td solo + 49733157932 (sk etc.) results; then release
   d6adc5ca ckpt 1973: HS11b: solhost module written (manifest, HostActivity, CloseReceiver, Proto,
   9e236b64 ckpt 1972: HS11 written (Tj: helper app for the Solitaire Recents name)
   47901944 ckpt 1971: GO1 DONE: run8 49537089298 pw2 no gain (1006 vs 991); report final (no verif
-  892b8529 ckpt 1970: GO1: run7 49531201426: pw fired but no gain (rejected); first open is Render
 ```
