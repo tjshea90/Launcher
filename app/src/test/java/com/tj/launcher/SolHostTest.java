@@ -172,4 +172,100 @@ public class SolHostTest {
         assertTrue(s.contains("SolHost.on(this), new Chg() { public void on(boolean v) { Features.set(ControlActivity.this, SolHost.KEY, v); SolHost.switched(ControlActivity.this, v); } }"));
         assertTrue("the row sits right under the Solitaire mode row", s.indexOf("toggle(\"Keep Solitaire out") > s.indexOf("toggle(\"Solitaire mode"));
     }
+
+    // ---------------------------------------------------------------- HS11: the Solitaire helper (the card reads "Solitaire")
+
+    @Test public void helperNamesMatchTheHelperApp() throws Exception {
+        String h = read("solhost/src/main/java/com/tj/solitairehost/Proto.java");
+        assertTrue(h.contains("PERM = \"" + SolHost.PERM + "\""));
+        assertTrue(h.contains("ACTION_CLOSE = \"" + SolHost.HELPER_CLOSE + "\""));
+        assertTrue(h.contains("ACTION_STATUS = \"" + SolHost.HELPER_STATUS + "\""));
+        assertTrue(h.contains("EXTRA_PKG = \"" + SolHost.EXTRA_PKG + "\""));
+        assertTrue(h.contains("EXTRA_CLS = \"" + SolHost.EXTRA_CLS + "\""));
+        assertTrue(h.contains("EXTRA_NO_ANIM = \"" + SolHost.EXTRA_NO_ANIM + "\""));
+        assertTrue(h.contains("LAUNCHER_PKG = \"com.tj.launcher\""));
+        assertTrue("the status line goes out under the extra the launcher reads", h.contains("EXTRA_LINE = \"line\""));
+        assertTrue(read("app/src/main/java/com/tj/launcher/SolHostStatusReceiver.java").contains("intent.getStringExtra(\"line\")"));
+        assertEquals("com.tj.solitairehost", SolHost.HELPER_PKG);
+        assertEquals(SolHost.HELPER_PKG + ".HostActivity", SolHost.HELPER_HOST);
+        String gradle = read("solhost/build.gradle.kts");
+        assertTrue(gradle.contains("applicationId = \"" + SolHost.HELPER_PKG + "\""));
+        assertTrue("same signing key as the launcher", gradle.contains("file(\"../app/sideload.jks\")"));
+    }
+
+    @Test public void isHelperIsExact() {
+        assertTrue(SolHost.isHelper("com.tj.solitairehost"));
+        assertFalse(SolHost.isHelper("com.tj.solitairehost2"));
+        assertFalse(SolHost.isHelper("com.tj.launcher"));
+        assertFalse(SolHost.isHelper(null));
+    }
+
+    @Test public void helperOnlyWhenEverythingHolds() {
+        assertTrue(SolHost.helperUsable(true, true, true, true));
+        assertFalse("another key: could be anyone's app with that name", SolHost.helperUsable(true, true, true, false));
+        assertFalse(SolHost.helperUsable(false, true, true, true));
+        assertFalse(SolHost.helperUsable(true, false, true, true));
+        assertFalse(SolHost.helperUsable(true, true, false, true));
+    }
+
+    @Test public void cleanUpsNeverTouchTheHelper() {
+        assertFalse(ResetPolicy.shouldKill("com.tj.solitairehost", "com.tj.launcher", "com.android.launcher3", null));
+        assertFalse(RecentsDirty.shouldMark("com.tj.solitairehost", "com.tj.launcher", "com.android.launcher3", null, null, true));
+        assertTrue("other apps unchanged", ResetPolicy.shouldKill("com.example.app", "com.tj.launcher", "com.android.launcher3", null));
+        assertTrue(RecentsDirty.shouldMark("com.example.app", "com.tj.launcher", "com.android.launcher3", null, null, true));
+    }
+
+    @Test public void helperIntentIsTheSameEveryTimeAndOnlyBehindTheSwitch() throws Exception {
+        String s = src("SolHost.java");
+        int i = s.indexOf("Intent h = new Intent().setComponent(helper)");
+        assertTrue(i > 0);
+        String stmt = s.substring(i, s.indexOf(";", i));
+        for (String bad : new String[] {"REORDER_TO_FRONT", "RESET_TASK_IF_NEEDED", "MULTIPLE_TASK", "CLEAR_TASK", "setAction"}) assertFalse(bad, stmt.contains(bad));
+        int body = s.indexOf("static Intent hostIntent(");
+        assertTrue("the switch first, the helper lookup after it", s.indexOf("if (!on(c)) return null;", body) < s.indexOf("helperHost(c)", body));
+        assertTrue("no helper: the v0.9.40 start, unchanged", s.indexOf("Intent it = new Intent(c, SolHostActivity.class)") > i);
+    }
+
+    @Test public void removalAlsoAsksTheHelperBehindTheSwitch() throws Exception {
+        String s = src("SolHost.java");
+        int i = s.indexOf("public static int removeIfQuickstep(Context c, String why) {");
+        String body = s.substring(i, s.indexOf("\n    }\n", i));
+        assertTrue(body.indexOf("removeWanted(true, Mode.isCustom(c))") < body.indexOf("askHelperToClose(c, why)"));
+        int a = s.indexOf("private static void askHelperToClose(");
+        String ab = s.substring(a, s.indexOf("\n    }\n", a));
+        assertTrue("only the helper, only our key", ab.contains("setPackage(HELPER_PKG)") && ab.contains("sendOrderedBroadcast(ask, PERM,"));
+        assertTrue("not installed: nothing is sent", ab.indexOf("getApplicationInfo(HELPER_PKG, 0)") < ab.indexOf("sendOrderedBroadcast"));
+        int sw = s.indexOf("public static void switched(");
+        assertTrue(s.substring(sw, s.indexOf("\n    }\n", sw)).contains("askHelperToClose(c,"));
+    }
+
+    @Test public void manifestGuardsTheHelperLink() throws Exception {
+        String m = read("app/src/main/AndroidManifest.xml");
+        int p = m.indexOf("android:name=\"com.tj.launcher.permission.SOLHOST\"");
+        assertTrue(m.substring(p, m.indexOf("/>", p)).contains("android:protectionLevel=\"signature\""));
+        assertTrue(m.contains("<uses-permission android:name=\"com.tj.launcher.permission.SOLHOST\" />"));
+        int r = m.indexOf("android:name=\"com.tj.launcher.SolHostStatusReceiver\"");
+        assertTrue(m.substring(r, m.indexOf(">", r)).contains("android:permission=\"com.tj.launcher.permission.SOLHOST\""));
+        assertTrue("the launcher's own name stays Settings (BT1f)", m.contains("android:label=\"@string/tj_app_label\""));
+    }
+
+    @Test public void statusLineIsOneShortLine() {
+        assertEquals(null, SolHostStatusReceiver.clean(null));
+        assertEquals(null, SolHostStatusReceiver.clean("  "));
+        assertEquals("a b", SolHostStatusReceiver.clean("a\nb"));
+        assertEquals(160, SolHostStatusReceiver.clean(new String(new char[300]).replace('\0', 'x')).length());
+    }
+
+    @Test public void helperWindowsCountAsOurs() throws Exception {
+        String svc = src("TjAccessibilityService.java");
+        int own = svc.indexOf("if (event != null && getPackageName().contentEquals(event.getPackageName() == null ? \"\" : event.getPackageName())) return;");
+        int h = svc.indexOf("if (event != null && SolHost.isHelper(event.getPackageName())) return;");
+        assertTrue("skipped right where our own events are", own > 0 && h > own && h - own < 200);
+        int tf = svc.indexOf("private void trackForeground(AccessibilityEvent e) {");
+        String tb = svc.substring(tf, tf + 900);
+        assertTrue("aliased before every use", tb.indexOf("if (SolHost.isHelper(pk)) pk = getPackageName();") < tb.indexOf("noteUnlockSpeed(pk);"));
+        int hf = svc.indexOf("if (getPackageName().contentEquals(pk)) return;");
+        assertTrue(svc.indexOf("if (SolHost.isHelper(pk)) return;", hf) - hf < 200);
+        assertTrue(src("PickerGuard.java").contains("!SolHost.isHelper(pkg)) remove(\"another app in front\")"));
+    }
 }

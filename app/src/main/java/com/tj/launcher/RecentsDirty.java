@@ -35,7 +35,7 @@ public final class RecentsDirty {
     /** Pure rule (JVM-testable): does a window of {@code pkg} appearing mean Recents may now hold another app? */
     public static boolean shouldMark(String pkg, String ourPkg, String stockLauncherPkg, String imePkg, String targetPkg, boolean otherAppsLandInRecents) {
         if (!otherAppsLandInRecents || pkg == null || pkg.isEmpty()) return false;
-        if (pkg.equals(ourPkg) || pkg.equals(stockLauncherPkg) || pkg.equals(imePkg) || pkg.equals(targetPkg)) return false;
+        if (pkg.equals(ourPkg) || SolHost.isHelper(pkg) || pkg.equals(stockLauncherPkg) || pkg.equals(imePkg) || pkg.equals(targetPkg)) return false;
         return !(pkg.equals("android") || pkg.equals("com.android.systemui") || pkg.startsWith("com.android.inputmethod")
                 || pkg.equals("com.android.permissioncontroller") || pkg.equals("com.google.android.permissioncontroller"));
     }

@@ -82,6 +82,7 @@ public class TjAccessibilityService extends AccessibilityService {
         try { recents().onEvent(event); } catch (Throwable t) { Log.e(TAG, "recents guard failed", t); }   // AP1: whenever Recents opens in the custom launcher, the cards of apps that are not in the drawer are closed   // AO1: no "My photos" tile in the system wallpaper picker (one string compare for every other app's event)
         // Never react to our own overlay (adding it fires events: that would be a feedback loop), and coalesce bursts of events into one check.
         if (event != null && getPackageName().contentEquals(event.getPackageName() == null ? "" : event.getPackageName())) return;
+        if (event != null && SolHost.isHelper(event.getPackageName())) return;   // HS11: the Solitaire helper's invisible host screen is treated as ours, exactly as the in-app host was (v0.9.40)
         if (event != null && EventNoise.isNoise(event.getEventType(), event.getPackageName())) {   // AB2: another app's content change: it cannot open the power menu, the shade or the PIN pad
             evNoise++;
             if (probeWanted()) { try { probeEvent(event); } catch (Throwable t) { Log.e(TAG, "probe failed", t); } }   // only the (rare, 10-minute) Solitaire probe wants those
@@ -836,6 +837,7 @@ public class TjAccessibilityService extends AccessibilityService {
         CharSequence pk = e.getPackageName(), cn = e.getClassName();
         if (pk == null) return;
         if (getPackageName().contentEquals(pk)) return;                                  // our own windows (the patch itself, the cards, the Launcher)
+        if (SolHost.isHelper(pk)) return;                                                // HS11: the Solitaire helper's invisible host screen (it was ours until v0.9.40)
         if (cn != null && cn.toString().contains("ActionsDialog")) return;               // the stock power menu
         final String foreignName = pk + " " + cn;
         // BN2 (Tj, 2026-11-09 03:02 UTC, tablet report): the keyguard's own window (SystemUI's status-bar window, a plain FrameLayout) announces itself while the keyguard GOES AWAY, so every plain unlock started the 2.5 s
@@ -3931,6 +3933,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private void trackForeground(AccessibilityEvent e) {
         if (e == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null || e.getClassName() == null) return;
         String pk = e.getPackageName().toString();
+        if (SolHost.isHelper(pk)) pk = getPackageName();   // HS11: the Solitaire helper's host screen counts exactly as the in-app host did (v0.9.40): ours, and not one of our screens (ownActivity), so Solitaire stays the app in front
         if ("com.android.systemui".equals(pk) || pk.startsWith("com.google.android.inputmethod") || pk.contains("inputmethod") || pk.contains("keyboard") || pk.contains("swiftkey")) return;
         noteUnlockSpeed(pk);
         if (resumedPkg != null && pk.equals(resumedPkg)) resumedSeenAt = System.currentTimeMillis();   // CG1a review A: the app the gesture started has appeared (before the same-package return below: it is often the package that was in front before the lock)

@@ -11,6 +11,7 @@ public final class ResetPolicy {
     public static boolean shouldKill(String pkg, String selfPkg, String stockLauncherPkg, String imePkg) {
         if (pkg == null || pkg.isEmpty()) return false;
         if (pkg.equals(selfPkg) || pkg.equals(stockLauncherPkg) || pkg.equals(imePkg)) return false;
+        if (SolHost.isHelper(pkg)) return false;   // HS11: the Solitaire helper holds the hosted Solitaire; only it may close its task (asked by SolHost at the handshake)
         return !(pkg.equals("android") || pkg.equals("com.android.systemui") || pkg.equals("com.android.phone")
                 || pkg.equals("com.android.providers.telephony") || pkg.equals("com.android.server.telecom")
                 || pkg.startsWith("com.android.inputmethod") || pkg.equals("com.mediatek.ims"));

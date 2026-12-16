@@ -96,7 +96,7 @@ final class PickerGuard {
             if (!pickerPkg.contentEquals(pkg)) {
                 // another app's window came to the front: the cover goes with the picker
                 if (cover != null && e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                        && !"com.android.systemui".contentEquals(pkg) && !svc.getPackageName().contentEquals(pkg)) remove("another app in front");
+                        && !"com.android.systemui".contentEquals(pkg) && !svc.getPackageName().contentEquals(pkg) && !SolHost.isHelper(pkg)) remove("another app in front");
                 return;
             }
             pickerSeen(now);
