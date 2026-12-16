@@ -115,17 +115,17 @@ jobs:
 
       - name: Lint
         if: steps.mode.outputs.full == 'true'
-        run: ./gradlew :app:lintDebug :eleven:lintDebug :phoneguide:lintDebug --console=plain
+        run: ./gradlew :app:lintDebug :eleven:lintDebug :phoneguide:lintDebug :solhost:lintDebug --console=plain
 
       # DS1 G4: lint stays advisory (abortOnError = false) EXCEPT NewApi: compileSdk 36 and no desugaring, so a call above the minSdk is a crash on an older device
-      # DT1 F4/H4: all three shipped APKs (app 29, eleven 28, phoneguide 21), and --strict: a missing report fails instead of passing in silence
+      # DT1 F4/H4: every shipped APK (app 29, eleven 28, phoneguide 21, solhost 29: HS11), and --strict: a missing report fails instead of passing in silence
       - name: No call above the minimum API level (lint NewApi)
         if: steps.mode.outputs.full == 'true'
-        run: bash tools/lint-newapi.sh --strict app/build/reports/lint-results-debug.xml eleven/build/reports/lint-results-debug.xml phoneguide/build/reports/lint-results-debug.xml
+        run: bash tools/lint-newapi.sh --strict app/build/reports/lint-results-debug.xml eleven/build/reports/lint-results-debug.xml phoneguide/build/reports/lint-results-debug.xml solhost/build/reports/lint-results-debug.xml
 
       - name: Build the release APK
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
-        run: ./gradlew :app:assembleRelease :phoneguide:assembleRelease :eleven:assembleRelease --console=plain
+        run: ./gradlew :app:assembleRelease :phoneguide:assembleRelease :eleven:assembleRelease :solhost:assembleRelease --console=plain
 
       - name: Verify the APK signature (the artifact, not just the input)
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
@@ -133,6 +133,7 @@ jobs:
           bash tools/verify-apk.sh app/build/outputs/apk/release/app-release.apk
           bash tools/verify-apk.sh phoneguide/build/outputs/apk/release/phoneguide-release.apk
           bash tools/verify-apk.sh eleven/build/outputs/apk/release/eleven-release.apk
+          bash tools/verify-apk.sh solhost/build/outputs/apk/release/solhost-release.apk
 
       - name: Baseline profile inside the release APK (TASKS CG1c; a warning, never a blocker)
         if: steps.mode.outputs.full == 'true' && steps.mode.outputs.release == 'true'
@@ -167,6 +168,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk "Launcher-v${VNAME}.apk"
             cp phoneguide/build/outputs/apk/release/phoneguide-release.apk "PhoneGuide-v${VNAME}.apk"
             cp eleven/build/outputs/apk/release/eleven-release.apk "Eleven-v${VNAME}.apk"
+            cp solhost/build/outputs/apk/release/solhost-release.apk "SolitaireHelper-v${VNAME}.apk"   # HS11: the Solitaire helper (com.tj.solitairehost)
           else
             cp app/build/outputs/apk/debug/app-debug.apk "Launcher-v${VNAME}-preview.apk"
           fi
@@ -184,6 +186,7 @@ jobs:
           APK: Launcher-v${{ steps.v.outputs.vname }}.apk
           GUIDE: PhoneGuide-v${{ steps.v.outputs.vname }}.apk
           MUSIC: Eleven-v${{ steps.v.outputs.vname }}.apk   # the music app (TASKS BV1): a separate APK, package org.lineageos.eleven
+          SOLHELP: SolitaireHelper-v${{ steps.v.outputs.vname }}.apk   # HS11: the Solitaire helper, package com.tj.solitairehost (installed once; its Recents card reads "Solitaire")
         run: |
           NOTES="versionCode ${{ steps.v.outputs.vcode }}, built and signed by GitHub Actions. The certificate was verified on this APK, so it installs over an existing install as an in-place update."
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -193,7 +196,7 @@ jobs:
               echo "::error::Release $TAG already exists for commit ${TAGSHA:-unknown}, this build is $GITHUB_SHA: bump the version (ship.sh) instead of overwriting it"
               exit 1
             fi
-            gh release upload "$TAG" "$APK" "$GUIDE" "$MUSIC" --clobber
+            gh release upload "$TAG" "$APK" "$GUIDE" "$MUSIC" "$SOLHELP" --clobber
           else
             # DT1 H3: GitHub ignores --target for a tag that already exists (a deleted Release, a tag pushed by hand): the APKs of this commit would sit behind another commit's tag.
             # A missing tag = gh exits 1 and prints GitHub's 422 / 404 JSON on stdout (tested): a new tag, as always. Any other failure (5xx, rate limit) refuses: re-run the job.
@@ -206,7 +209,7 @@ jobs:
               echo "::error::could not check whether tag $TAG already exists (${TAGSHA:-no answer}): nothing published, re-run the job"
               exit 1
             fi
-            gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"
+            gh release create "$TAG" "$APK" "$GUIDE" "$MUSIC" "$SOLHELP" --target "$GITHUB_SHA" --title "Launcher $TAG" --notes "$NOTES"
           fi
           echo "Published $TAG -> $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -219,6 +222,7 @@ jobs:
             Launcher-v*.apk
             PhoneGuide-v*.apk
             Eleven-v*.apk
+            SolitaireHelper-v*.apk
           retention-days: 14
 
       - name: Keep the preview APK (14 days, not a Release)
