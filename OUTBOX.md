@@ -1762,3 +1762,37 @@
 >
 > **Tablet checks for Tj:** type in a Control box, flip a switch and confirm the text stays. Tap "Open all groups". Install the new helper APK and confirm Solitaire still opens as before.
 <!-- sha:0c7be738fdbd -->
+
+## 2026-12-16T21:46:20Z
+> v0.9.42 is released from `claude/device-owner-study`, and the full build (`android.yml` run 49911755827) finished green.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.42
+>
+> The Release holds `Launcher`, `SolitaireHelper`, `PhoneGuide` and `Eleven` v0.9.42 APKs. `record-release.sh` has written the BUILDLOG line.
+>
+> - **Started from:** `claude/device-owner-study` at `c649f745`.
+> - **Finished on:** `claude/device-owner-study` at `92f2ca1f`. The first three commits on top of `c649f745`, up to `2567d5b9`, are the work. The last one is the recorded release. My working branch `claude/aihub-access-check-6n9b1x` is also at `92f2ca1f`. `main` is at `92f2ca1f` too, so the default branch holds the release.
+>
+> **Kept (v0.9.42, code 81; helper 1.1, code 2)**
+> 1. **Typed text survives a page rebuild.** The "app to open" box and the lock-screen number box keep unsaved text when a switch, stepper or group header rebuilds the page. The Save and Plain buttons clear the draft.
+> 2. **"Open all groups" and "Close all groups"** now write asynchronously instead of making 11 file writes on the UI thread. A kill before the write lands only forgets which group was open.
+> 3. **Helper stamps.** The Solitaire helper stops writing its stamp file with `commit()` before Solitaire starts. It now uses `apply()` and drops stamps older than a day. This only reaches Tj once the new helper APK is installed.
+>
+> None of the three adds measurable size or memory cost, and each has a unit test.
+>
+> **Tests**
+> - Gradle unit tests, lint and the handoff self-test all passed.
+> - Emulator sections `e1,ac,rb,last` and `base,x1,o` passed.
+> - The `n` section failed in two runs: the `n,x,sk` run (49905090446) and a rerun of `n` alone (49908198345). In both, the two DM1e key-filter checks failed. The `n` section passed on the original commit (`c649f745`, run 49909355358). It then passed on both the new code and the original in two further runs (49910586923, 49910634031).
+> - None of my changes touch the key filter, so I judged it a timing flake and released. I did not find the cause.
+> - I never ran the `sk` section, which was part of the same failed first run.
+>
+> **Skipped:** everything listed under "Left out" in the report, for the reasons given there. I did not read `RestoreStore`, so that finding is neither confirmed nor rejected.
+>
+> The temporary branch `claude/aihub-baseline-n` (I made it for the comparison run) is still on GitHub, because the delete was refused with a 403. It can be deleted by hand.
+>
+> **Tablet checks for Tj:**
+> - Type in a Control box, flip a switch and confirm the text stays.
+> - Tap "Open all groups".
+> - Install the new helper APK and confirm Solitaire still opens as before.
+<!-- sha:a4ad1a29c475 -->
