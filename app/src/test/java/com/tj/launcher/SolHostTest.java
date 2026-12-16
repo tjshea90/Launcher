@@ -179,13 +179,12 @@ public class SolHostTest {
         String h = read("solhost/src/main/java/com/tj/solitairehost/Proto.java");
         assertTrue(h.contains("PERM = \"" + SolHost.PERM + "\""));
         assertTrue(h.contains("ACTION_CLOSE = \"" + SolHost.HELPER_CLOSE + "\""));
-        assertTrue(h.contains("ACTION_STATUS = \"" + SolHost.HELPER_STATUS + "\""));
+        assertTrue(h.contains("EXTRA_AT = \"" + SolHost.HELPER_AT + "\""));
         assertTrue(h.contains("EXTRA_PKG = \"" + SolHost.EXTRA_PKG + "\""));
         assertTrue(h.contains("EXTRA_CLS = \"" + SolHost.EXTRA_CLS + "\""));
         assertTrue(h.contains("EXTRA_NO_ANIM = \"" + SolHost.EXTRA_NO_ANIM + "\""));
-        assertTrue(h.contains("LAUNCHER_PKG = \"com.tj.launcher\""));
-        assertTrue("the status line goes out under the extra the launcher reads", h.contains("EXTRA_LINE = \"line\""));
-        assertTrue(read("app/src/main/java/com/tj/launcher/SolHostStatusReceiver.java").contains("intent.getStringExtra(\"line\")"));
+        assertTrue("the helper's last line comes back as the CLOSE answer's data", read("solhost/src/main/java/com/tj/solitairehost/CloseReceiver.java").contains("setResultData(last);")
+                && src("SolHost.java").contains("cleanLine(getResultData())"));
         assertEquals("com.tj.solitairehost", SolHost.HELPER_PKG);
         assertEquals(SolHost.HELPER_PKG + ".HostActivity", SolHost.HELPER_HOST);
         String gradle = read("solhost/build.gradle.kts");
@@ -233,7 +232,9 @@ public class SolHostTest {
         assertTrue(body.indexOf("removeWanted(true, Mode.isCustom(c))") < body.indexOf("askHelperToClose(c, why)"));
         int a = s.indexOf("private static void askHelperToClose(");
         String ab = s.substring(a, s.indexOf("\n    }\n", a));
-        assertTrue("only the helper, only our key", ab.contains("setPackage(HELPER_PKG)") && ab.contains("sendOrderedBroadcast(ask, PERM,"));
+        assertTrue("only the helper, only our key", ab.contains("setPackage(HELPER_PKG)") && ab.contains("checkSignatures(c.getPackageName(), HELPER_PKG) != PackageManager.SIGNATURE_MATCH) return;"));
+        assertTrue("no receiver permission: the helper requests none (review 1)", ab.contains("sendOrderedBroadcast(ask, null,"));
+        assertTrue("the ask carries its time (review 4)", ab.contains("putExtra(HELPER_AT, System.currentTimeMillis())"));
         assertTrue("not installed: nothing is sent", ab.indexOf("getApplicationInfo(HELPER_PKG, 0)") < ab.indexOf("sendOrderedBroadcast"));
         int sw = s.indexOf("public static void switched(");
         assertTrue(s.substring(sw, s.indexOf("\n    }\n", sw)).contains("askHelperToClose(c,"));
@@ -244,16 +245,25 @@ public class SolHostTest {
         int p = m.indexOf("android:name=\"com.tj.launcher.permission.SOLHOST\"");
         assertTrue(m.substring(p, m.indexOf("/>", p)).contains("android:protectionLevel=\"signature\""));
         assertTrue(m.contains("<uses-permission android:name=\"com.tj.launcher.permission.SOLHOST\" />"));
-        int r = m.indexOf("android:name=\"com.tj.launcher.SolHostStatusReceiver\"");
-        assertTrue(m.substring(r, m.indexOf(">", r)).contains("android:permission=\"com.tj.launcher.permission.SOLHOST\""));
+        assertFalse("no receiver for the helper (review 1)", m.contains("SolHostStatusReceiver"));
         assertTrue("the launcher's own name stays Settings (BT1f)", m.contains("android:label=\"@string/tj_app_label\""));
     }
 
     @Test public void statusLineIsOneShortLine() {
-        assertEquals(null, SolHostStatusReceiver.clean(null));
-        assertEquals(null, SolHostStatusReceiver.clean("  "));
-        assertEquals("a b", SolHostStatusReceiver.clean("a\nb"));
-        assertEquals(160, SolHostStatusReceiver.clean(new String(new char[300]).replace('\0', 'x')).length());
+        assertEquals(null, SolHost.cleanLine(null));
+        assertEquals(null, SolHost.cleanLine("  "));
+        assertEquals("a b", SolHost.cleanLine("a\nb"));
+        assertEquals(160, SolHost.cleanLine(new String(new char[300]).replace('\0', 'x')).length());
+    }
+
+    @Test public void aFailedHelperStartFallsBack() throws Exception {
+        String r = src("ReturnReset.java");
+        assertTrue(r.contains("if (hosted != null && SolHost.startHosted(c, hosted)) {"));
+        String s = src("SolHost.java");
+        int i = s.indexOf("static boolean startHosted(Context c, Intent hosted) {");
+        String b = s.substring(i, s.indexOf("\n    }\n", i));
+        assertTrue("helper failed: the in-app host, as v0.9.40", b.contains("c.startActivity(new Intent(hosted).setClass(c, SolHostActivity.class));"));
+        assertTrue("never throws", b.contains("catch (Throwable t2)"));
     }
 
     @Test public void helperWindowsCountAsOurs() throws Exception {

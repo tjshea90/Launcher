@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- HS11: the Solitaire helper. No launcher icon (it is never opened by hand), no internet, no storage. Only the launcher (same signing key) may start its screen or ask it
-     to close its tasks: both are guarded by the signature permission below, which the launcher defines too (same key, so either may be installed first). -->
+     to close its tasks: both are guarded by the signature permission below, which the launcher defines too (same key, so either may be installed first).
+     It REQUESTS NO PERMISSION AT ALL (review 1): Android 10 gives an app without a launcher icon a made-up "app details" icon in launchers unless it requests no permission,
+     so a uses-permission here would put a second "Solitaire" icon in the stock drawer. Only the CALLER of a guarded component needs the permission (the launcher). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <permission
         android:name="com.tj.launcher.permission.SOLHOST"
         android:protectionLevel="signature" />
-    <uses-permission android:name="com.tj.launcher.permission.SOLHOST" />
 
     <application
         android:allowBackup="false"

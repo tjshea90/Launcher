@@ -785,7 +785,7 @@ public final class ReturnReset {
 
     private static void launchOnce(Context c, ResolveInfo ri, int attempt, boolean solitaire) {
         Intent hosted = SolHost.hostIntent(c, ri.activityInfo, solitaire, SolitaireMode.noAnimation(solitaire));   // HS10: switch OFF (the default) = null after one preference read, the start below is unchanged
-        if (hosted != null) { c.startActivity(hosted); Log.i(TAG, "start app attempt " + (attempt + 1) + " (through the Solitaire host)"); return; }
+        if (hosted != null && SolHost.startHosted(c, hosted)) { Log.i(TAG, "start app attempt " + (attempt + 1) + " (through the Solitaire host)"); return; }   // HS11 review 3: a start that fails falls through to the normal start
         Intent it = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | (attempt > 0 ? Intent.FLAG_ACTIVITY_REORDER_TO_FRONT : 0)

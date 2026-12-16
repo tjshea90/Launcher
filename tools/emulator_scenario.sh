@@ -7199,6 +7199,9 @@ SKP=com.android.contacts
 adb shell am force-stop com.android.calendar >/dev/null 2>&1; adb shell am force-stop $SKP >/dev/null 2>&1
 adb install -r solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/sk-helper-install.txt" 2>&1
 info "SK G0: helper install: $(tr '\n' ' ' < "$OUT/sk-helper-install.txt" | cut -c1-160); signatures: ours $(adb shell dumpsys package $PKG 2>/dev/null | grep -m1 -oE 'signatures=[^ ]*' | cut -c1-60) helper $(adb shell dumpsys package com.tj.solitairehost 2>/dev/null | grep -m1 -oE 'signatures=[^ ]*' | cut -c1-60)"
+check "SK G0: the Solitaire helper installed (same key as the launcher)" grep -q Success "$OUT/sk-helper-install.txt"
+SKG_REQ="$(adb shell dumpsys package com.tj.solitairehost 2>/dev/null | grep -c 'requested permissions:' | tr -d ' \r\n')"
+check "SK G0: the helper requests no permission (else Android 10 gives it a made-up icon in the drawers: review 1)" bash -c "[ '${SKG_REQ:-9}' = 0 ]"
 skhelp(){ adb shell dumpsys activity recents 2>/dev/null | grep -c 'A=com.tj.solitairehost' | tr -d ' \r\n'; }                                   # helper tasks in Recents
 skinhelp(){ adb shell dumpsys activity activities 2>/dev/null | awk -v p="$SKP" '/TaskRecord\{/{h=($0 ~ /A=com\.tj\.solitairehost/)} $0 ~ ("Hist #[0-9]+: ActivityRecord[{][^}]* " p "/") { if (h) n++ } END{print n+0}'; }   # stand-in screens INSIDE a helper task
 skinit true Contacts; setmode custom; rebindwait; home; sleep 3
@@ -7214,13 +7217,13 @@ info "SK G2 (helper): plain PIN: mode $(getmode); in front: $SKG_FRONT"
 check "SK10: helper: a plain PIN shows the stand-in at once (it is in front)" bash -c "echo '$SKG_FRONT' | grep -q '$SKP'"
 SKG_TD="$(adb shell dumpsys activity activities 2>/dev/null | grep -oE 'taskDescription: *label="[^"]*"' | sort | uniq -c | tr -s ' ' | tr '\n' '|' | cut -c1-200)"
 info "SK G3 (helper): task descriptions on the device: $SKG_TD"
-check "SK11: helper: the hosted task's Recents name is the helper's own label, Solitaire" bash -c "echo '$SKG_TD' | grep -q 'label=\"Solitaire\"'"
+check "SK11: helper: the hosted task's Recents name is the helper's own label, Solitaire" env SKG_TD="$SKG_TD" bash -c 'printf "%s" "$SKG_TD" | grep -q "label=\"Solitaire\""'
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell input keyevent KEYCODE_APP_SWITCH; sleep 4; shot sk-helper-recents   # the custom launcher's Recents: the card Tj reads
 adb shell uiautomator dump /sdcard/skrec.xml >/dev/null 2>&1; SKG_UI="$(adb shell cat /sdcard/skrec.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | tr '\n' '|' | cut -c1-400)"
 SKG_HOME_IN="$(skinhelp)"
 info "SK G4 (helper): Recents open: stand-in screens inside the helper task $SKG_HOME_IN; screen text: $SKG_UI"
-check "SK12: helper: the Recents card reads Solitaire, not Settings Solitaire" bash -c "echo '$SKG_UI' | grep -qE '(^|\|)Solitaire' && ! echo '$SKG_UI' | grep -q 'Settings Solitaire'"
+check "SK12: helper: the Recents card reads Solitaire, not Settings Solitaire" env SKG_UI="$SKG_UI" bash -c 'printf "%s" "$SKG_UI" | grep -qE "(^|\|)Solitaire" && ! printf "%s" "$SKG_UI" | grep -q "Settings Solitaire"'
 check "SK12: ... and the stand-in is still alive inside the helper task (Home and Recents keep it)" bash -c "[ '${SKG_HOME_IN:-0}' -ge 1 ]"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb logcat -c

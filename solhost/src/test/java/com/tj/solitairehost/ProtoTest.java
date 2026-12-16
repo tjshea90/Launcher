@@ -27,6 +27,27 @@ public class ProtoTest {
         assertFalse(Proto.startable("p", "", "com.tj.solitairehost"));
     }
 
+    @Test public void closeLeavesALaterSolitaireAndIgnoresStaleAsks() {
+        long at = 1_000_000;
+        assertTrue("made before the ask: closed", Proto.closeWanted(at, at + 300, at - 5000));
+        assertTrue("unknown age: closed", Proto.closeWanted(at, at + 300, 0));
+        assertFalse("made after the ask (owner went back to the custom launcher): kept", Proto.closeWanted(at, at + 300, at + 100));
+        assertFalse("a stale ask: kept", Proto.closeWanted(at, at + Proto.ASK_MAX_AGE_MS + 1, at - 5000));
+        assertTrue("an ask without a time (older launcher): closed", Proto.closeWanted(0, at, at));
+    }
+
+    @Test public void requestsNoPermission() throws Exception {
+        // review 1: Android 10 shows a made-up "app details" icon for an app without a launcher icon UNLESS it requests no permission
+        assertFalse(read("solhost/src/main/AndroidManifest.xml").contains("<uses-permission"));
+    }
+
+    @Test public void anEmptyHostTaskIsClosed() throws Exception {
+        String s = read("solhost/src/main/java/com/tj/solitairehost/HostActivity.java");
+        int i = s.indexOf("private void checkStayed() {");
+        String b = s.substring(i, s.indexOf("\n    }\n", i));
+        assertTrue("review 2: nothing of Solitaire's above the host = the task goes", b.indexOf("if (stayed) {") < b.indexOf("finishAndRemoveTask();"));
+    }
+
     @Test public void isHostTaskRejectsNull() { assertFalse(Proto.isHostTask(null, "com.tj.solitairehost")); }
 
     @Test public void theAppIsCalledSolitaire() throws Exception {

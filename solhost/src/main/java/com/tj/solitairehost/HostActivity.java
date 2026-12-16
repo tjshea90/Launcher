@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -32,6 +33,7 @@ public class HostActivity extends Activity {
         String cls = in == null ? null : in.getStringExtra(Proto.EXTRA_CLS);
         if (!Proto.startable(pkg, cls, getPackageName())) { finishAndRemoveTask(); return; }
         ComponentName cn = new ComponentName(pkg, cls);
+        noteCreated(this, getTaskId());
         nameTask(cn);
         Intent sol = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(cn);   // no FLAG_ACTIVITY_NEW_TASK: Solitaire's screen goes into THIS task
         if (in.getBooleanExtra(Proto.EXTRA_NO_ANIM, false)) sol.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -67,8 +69,13 @@ public class HostActivity extends Activity {
                 if (info == null || info.id != getTaskId()) continue;
                 ComponentName top = info.topActivity;
                 boolean stayed = top != null && !getPackageName().equals(top.getPackageName());
-                status(this, stayed ? "Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake)"
-                        : "Solitaire opened in its own task, so it cannot be kept out; the earlier Recents clean-up still applies");
+                if (stayed) { status(this, "Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake)"); return; }
+                // review 2: nothing of Solitaire's is above this screen. Either Android refused the start without an error (this invisible full-screen window would sit on top,
+                // taking touches) or Solitaire went to its own task (this task is an empty card). Either way the task goes now.
+                status(this, hasWindowFocus() ? "Solitaire could not be started inside the Solitaire helper's task, so the empty helper screen was closed"
+                        : "Solitaire opened in its own task, so it cannot be kept out; the empty helper task was closed (the earlier Recents clean-up still applies)");
+                finishAndRemoveTask();
+                overridePendingTransition(0, 0);
                 return;
             }
         } catch (Throwable t) { Log.e(TAG, "check failed", t); }
@@ -97,12 +104,16 @@ public class HostActivity extends Activity {
         return b;
     }
 
-    /** One status line to the launcher (Launcher control shows it). Only the launcher (same key) can receive it. Never throws. */
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("helper", Context.MODE_PRIVATE); }
+
+    /** The last status line, kept for the launcher: the next CLOSE answer carries it back (review 1: no broadcast of our own, so this app requests no permission). Never throws. */
     static void status(Context c, String line) {
         Log.i(TAG, line);
-        try {
-            c.sendBroadcast(new Intent(Proto.ACTION_STATUS).setPackage(Proto.LAUNCHER_PKG).putExtra(Proto.EXTRA_LINE, line)
-                    .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES), Proto.PERM);
-        } catch (Throwable t) { Log.e(TAG, "status failed", t); }
+        try { prefs(c).edit().putString("status", line).apply(); } catch (Throwable t) { Log.e(TAG, "status failed", t); }
+    }
+
+    /** Review 4: when this task was made (wall clock), so a late CLOSE ask leaves a Solitaire that was started after it. Written before Solitaire starts. Never throws. */
+    static void noteCreated(Context c, int taskId) {
+        try { prefs(c).edit().putLong("t" + taskId, System.currentTimeMillis()).commit(); } catch (Throwable t) { Log.e(TAG, "note failed", t); }
     }
 }

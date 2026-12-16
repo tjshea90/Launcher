@@ -49,7 +49,7 @@ public final class SolHost {
     static final String HELPER_PKG = "com.tj.solitairehost";
     static final String HELPER_HOST = "com.tj.solitairehost.HostActivity";
     static final String HELPER_CLOSE = "com.tj.solitairehost.CLOSE";
-    static final String HELPER_STATUS = "com.tj.launcher.SOLHOST_STATUS";
+    static final String HELPER_AT = "at";
     static final String PERM = "com.tj.launcher.permission.SOLHOST";
 
     /** Pure: is this package the Solitaire helper? (its windows count as ours: never the app in front, never closed or killed by a clean-up) */
@@ -113,12 +113,32 @@ public final class SolHost {
             Intent h = new Intent().setComponent(helper)
                     .putExtra(EXTRA_PKG, ai.packageName).putExtra(EXTRA_CLS, ai.name).putExtra(EXTRA_NO_ANIM, noAnimation)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (noAnimation ? Intent.FLAG_ACTIVITY_NO_ANIMATION : 0));
+            status(c, "Solitaire is opened inside the Solitaire helper's task (its Recents card reads Solitaire)");
             return h;
         }
         Intent it = new Intent(c, SolHostActivity.class)
                 .putExtra(EXTRA_PKG, ai.packageName).putExtra(EXTRA_CLS, ai.name).putExtra(EXTRA_NO_ANIM, noAnimation)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (noAnimation ? Intent.FLAG_ACTIVITY_NO_ANIMATION : 0));
         return it;
+    }
+
+    /**
+     * HS11 review 3: starts a host intent from {@link #hostIntent}. The helper may be updated, turned off or uninstalled between the check and the start (the in-app host could not):
+     * then the in-app host is used, as v0.9.40. False = neither could be started; the caller then starts Solitaire the normal way. Never throws.
+     */
+    static boolean startHosted(Context c, Intent hosted) {
+        if (hosted == null) return false;
+        try { c.startActivity(hosted); return true; }
+        catch (Throwable t) {
+            Log.e(TAG, "host start failed", t);
+            ComponentName cn = hosted.getComponent();
+            if (cn == null || !HELPER_PKG.equals(cn.getPackageName())) return false;
+            try {
+                c.startActivity(new Intent(hosted).setClass(c, SolHostActivity.class));
+                status(c, "the Solitaire helper could not be started (" + t.getClass().getSimpleName() + "), so the launcher's own host was used");
+                return true;
+            } catch (Throwable t2) { Log.e(TAG, "own host start failed", t2); return false; }
+        }
     }
 
     /** HS11: the helper's host screen when the helper can be used, else null (the launcher's own host is used, as v0.9.40). Two package-manager lookups; never throws. */
@@ -232,19 +252,23 @@ public final class SolHost {
     }
 
     /**
-     * HS11: the helper's tasks can only be removed by the helper itself (Android lets an app remove its own tasks only), so it is asked to. An ordered broadcast that only the
-     * helper (our key) can receive; its answer is how many it closed, written to the status line. Nothing is sent when the helper is not installed. Never throws.
+     * HS11: the helper's tasks can only be removed by the helper itself (Android lets an app remove its own tasks only), so it is asked to. An ordered broadcast to the helper's package,
+     * sent only when it carries our key; its receiver only takes it from an app holding our signature permission. The answer is how many it closed plus its last status line.
+     * Nothing is sent when the helper is not installed. The ask carries its time: the helper ignores a stale ask and leaves a Solitaire started after it (review 4). Never throws.
      * (closeUnhostable needs no answer: it does something only for a Solitaire that cannot be hosted at all, and such a Solitaire never goes to the helper either.)
      */
     private static void askHelperToClose(Context c, final String why) {
         try {
             try { c.getPackageManager().getApplicationInfo(HELPER_PKG, 0); } catch (PackageManager.NameNotFoundException e) { return; }
+            if (c.getPackageManager().checkSignatures(c.getPackageName(), HELPER_PKG) != PackageManager.SIGNATURE_MATCH) return;   // only OUR helper (the ask carries no data worth hiding, but nothing goes to a stranger)
             final Context app = c.getApplicationContext();
-            Intent ask = new Intent(HELPER_CLOSE).setPackage(HELPER_PKG).putExtra("why", why)
+            Intent ask = new Intent(HELPER_CLOSE).setPackage(HELPER_PKG).putExtra("why", why).putExtra(HELPER_AT, System.currentTimeMillis())
                     .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES | Intent.FLAG_RECEIVER_FOREGROUND);
-            app.sendOrderedBroadcast(ask, PERM, new BroadcastReceiver() {
+            app.sendOrderedBroadcast(ask, null, new BroadcastReceiver() {   // review 1: no receiver permission (the helper requests none); its receiver is guarded by OUR permission instead
                 @Override public void onReceive(Context cx, Intent i) {
                     int n = getResultCode();
+                    String line = cleanLine(getResultData());
+                    if (line != null && n <= 0) status(app, "the Solitaire helper says: " + line);
                     if (n > 0) {
                         status(app, "Solitaire was closed and taken out of Recents by the Solitaire helper (" + why + ")");
                         LockLog.add(app, "SOLHOST", "the Solitaire helper closed " + n + " hosted task(s): " + why);
@@ -275,6 +299,14 @@ public final class SolHost {
         }
         Log.i(TAG, "remove (" + why + "): " + n);
         return n;
+    }
+
+    /** Pure: a status line from the helper as shown (one line, at most 160 characters), or null. */
+    static String cleanLine(String line) {
+        if (line == null) return null;
+        String s = line.replace('\n', ' ').replace('\r', ' ').trim();
+        if (s.isEmpty()) return null;
+        return s.length() > 160 ? s.substring(0, 160) : s;
     }
 
     static void status(Context c, String line) {

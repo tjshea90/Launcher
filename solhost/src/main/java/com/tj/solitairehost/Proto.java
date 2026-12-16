@@ -13,10 +13,10 @@ public final class Proto {
     public static final String PERM = "com.tj.launcher.permission.SOLHOST";
     /** Launcher to helper: close every task this app holds (ordered broadcast; the result code is how many). */
     public static final String ACTION_CLOSE = "com.tj.solitairehost.CLOSE";
-    /** Helper to launcher: one status line for Launcher control. */
-    public static final String ACTION_STATUS = "com.tj.launcher.SOLHOST_STATUS";
-    public static final String EXTRA_LINE = "line";
-    public static final String LAUNCHER_PKG = "com.tj.launcher";
+    /** On the CLOSE ask: when the launcher asked (wall clock). The answer's result DATA is the helper's last status line (review 1: no broadcast back, so no permission requested). */
+    public static final String EXTRA_AT = "at";
+    /** An ask older than this when it arrives is ignored (review 4: the owner may already be back in the custom launcher, with Solitaire wanted). */
+    public static final long ASK_MAX_AGE_MS = 5000;
     /** The extras the launcher puts on the start (the same names the launcher's own host used). */
     public static final String EXTRA_PKG = "com.tj.launcher.solhost.pkg";
     public static final String EXTRA_CLS = "com.tj.launcher.solhost.cls";
@@ -25,6 +25,12 @@ public final class Proto {
     /** Is this task one this app made to hold Solitaire? (its first screen is {@link HostActivity}) */
     public static boolean isHostTask(ComponentName base, String ourPkg) {
         return base != null && ourPkg != null && ourPkg.equals(base.getPackageName()) && HostActivity.class.getName().equals(base.getClassName());
+    }
+
+    /** Pure (review 4): should the CLOSE ask close a task made at {@code createdAt} (0 = unknown)? Not when the ask is stale, nor for a task made AFTER the ask (a Solitaire wanted again). */
+    public static boolean closeWanted(long askAt, long receivedAt, long createdAt) {
+        if (askAt > 0 && receivedAt - askAt > ASK_MAX_AGE_MS) return false;
+        return askAt <= 0 || createdAt <= 0 || createdAt <= askAt;
     }
 
     /** May the host start this screen? Only a real component of another app (never one of ours: that would loop). */

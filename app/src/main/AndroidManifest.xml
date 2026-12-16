@@ -13,7 +13,8 @@
     at compile time. Note that the components defined in AndroidManifest.xml are also required,
     with some minor changed based on the derivative app.
     -->
-    <!-- HS11: the Solitaire helper (com.tj.solitairehost, signed with this app's key) and this app talk only through this signature permission. The helper defines it too (same key). -->
+    <!-- HS11: the Solitaire helper (com.tj.solitairehost, signed with this app's key) guards its host screen and its close receiver with this signature permission; this app holds it to call
+         them. The helper defines it too (same key, either may be installed first) but requests nothing (no made-up drawer icon for it). -->
     <permission
         android:name="com.tj.launcher.permission.SOLHOST"
         android:protectionLevel="signature" />
@@ -281,15 +282,6 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
             android:label="Solitaire host" />
-        <!-- HS11: status lines from the Solitaire helper for Launcher control (only an app signed with our key can send them). -->
-        <receiver
-            android:name="com.tj.launcher.SolHostStatusReceiver"
-            android:exported="true"
-            android:permission="com.tj.launcher.permission.SOLHOST">
-            <intent-filter>
-                <action android:name="com.tj.launcher.SOLHOST_STATUS" />
-            </intent-filter>
-        </receiver>
         <!-- N4: "Back to custom": an app icon (the kill switch) for Quickstep's drawer; never shown in the custom drawer (our own icons are hidden there). -->
         <activity
             android:name="com.tj.launcher.BackToCustomActivity"
