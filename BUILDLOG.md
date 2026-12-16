@@ -89,3 +89,4 @@ No releases yet.
 | v0.9.39 | code 78 | 2026-12-14T21:41Z | v0.9.39: Solitaire card closes in Quickstep Recents (no helper), late launch no longer covers Quickstep, Solitaire never the resume app, Settings rows show press ripple, small speedups
 | v0.9.40 | code 79 | 2026-12-15T07:45Z | HS10: new switch in Launcher control 'Keep Solitaire out of the unlocked launcher' (off by default = v0.9.39)
 | v0.9.41 | code 80 | 2026-12-16T07:03Z | HS11: Solitaire helper app (SolitaireHelper-v0.9.41.apk), Recents card reads Solitaire instead of Settings Solitaire
+| v0.9.42 | code 81 | 2026-12-16T21:44Z | AI Hub: Control boxes keep typed text across rebuilds, group open/close async, helper stamps pruned + apply
