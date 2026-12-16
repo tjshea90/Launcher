@@ -1,25 +1,24 @@
-# CHECKPOINT 1975 — read me first, then TASKS.md
+# CHECKPOINT 1976 — read me first, then TASKS.md
 
-**Written:** 2026-12-16T05:52:13Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/solitaire-helper` · **builds on:** `64a5111d` (this checkpoint is the commit after it)
+**Written:** 2026-12-16T05:56:20Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/solitaire-helper` · **builds on:** `7c7c9716` (this checkpoint is the commit after it)
 
 ## Just done
-HS11: CI wiring (android.yml lint/assemble/verify/publish SolitaireHelper APK, emulator.yml assemble, gate.sh, handoff check)
+HS11d: emulator sk part G (helper installed: task in helper, label Solitaire, Recents card text, handshake closes, PIN reopens) + gate-map
 
 ## Do this next
-emulator sk part G
+dispatch android.yml check build (unit tests+lint) on main; then review
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
-     M .github/workflows/android.yml
-     M .github/workflows/emulator.yml
      M CHECKPOINT.md
-     M tools/gate.sh
-     M tools/test_handoff.sh
+     M tools/emulator_scenario.sh
+     M tools/gate-map.txt
 
 ## Last ten checkpoints
 ```
+  7c7c9716 ckpt 1975: HS11: CI wiring (android.yml lint/assemble/verify/publish SolitaireHelper AP
   64a5111d ckpt 1974: HS11c: launcher routes to the helper when installed (same key), asks it to c
   d6adc5ca ckpt 1973: HS11b: solhost module written (manifest, HostActivity, CloseReceiver, Proto,
   9e236b64 ckpt 1972: HS11 written (Tj: helper app for the Solitaire Recents name)
@@ -29,5 +28,4 @@ emulator sk part G
   0ee879f5 ckpt 1968: GO1: run5 49503350257 valid (first drawer open 754 vs 423 ms, trace: UI-thre
   7a263eb2 ckpt 1967: GO1: research switch pw (pre-draw hidden app drawer after bind, off by defau
   d90db542 ckpt 1966: GO1 run4 49493287519 invalid: default home lost in round 1; added HOME check
-  48af3541 ckpt 1965: GO1 run3 49484850956: trampoline ~12.5ms of 35; first drawer open 904 vs 438
 ```

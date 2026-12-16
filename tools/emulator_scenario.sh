@@ -7192,6 +7192,50 @@ lockpad; pad 1 2 3 4 e; sleep 7
 SKF_FRONT="$(resumed | cut -c1-120)"
 info "SK F (switch ON, Calendar): plain PIN after the session: mode $(getmode); in front: $SKF_FRONT"
 check "SK8: switch ON, own-task stand-in: back in the custom launcher it is in front again" bash -c "echo '$SKF_FRONT' | grep -q '$SKP'"
+# ---------------- G: HS11 (Tj, 2026-12-16: the card read "Settings Solitaire"; "Make it just called solitaire", then "Helper app"): switch ON WITH the Solitaire helper installed (com.tj.solitairehost, label
+#      "Solitaire", same key). Contacts stands in. The hosted task is now the HELPER's (none of ours), its Recents card reads "Solitaire" (one word: task label = the helper's app label), and everything HS10
+#      promised still holds: a plain PIN shows the stand-in at once, the handshake closes the task (no screen, no card), a plain PIN opens it again.
+SKP=com.android.contacts
+adb shell am force-stop com.android.calendar >/dev/null 2>&1; adb shell am force-stop $SKP >/dev/null 2>&1
+adb install -r solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/sk-helper-install.txt" 2>&1
+info "SK G0: helper install: $(tr '\n' ' ' < "$OUT/sk-helper-install.txt" | cut -c1-160); signatures: ours $(adb shell dumpsys package $PKG 2>/dev/null | grep -m1 -oE 'signatures=[^ ]*' | cut -c1-60) helper $(adb shell dumpsys package com.tj.solitairehost 2>/dev/null | grep -m1 -oE 'signatures=[^ ]*' | cut -c1-60)"
+skhelp(){ adb shell dumpsys activity recents 2>/dev/null | grep -c 'A=com.tj.solitairehost' | tr -d ' \r\n'; }                                   # helper tasks in Recents
+skinhelp(){ adb shell dumpsys activity activities 2>/dev/null | awk -v p="$SKP" '/TaskRecord\{/{h=($0 ~ /A=com\.tj\.solitairehost/)} $0 ~ ("Hist #[0-9]+: ActivityRecord[{][^}]* " p "/") { if (h) n++ } END{print n+0}'; }   # stand-in screens INSIDE a helper task
+skinit true Contacts; setmode custom; rebindwait; home; sleep 3
+adb logcat -c
+lockpad; sleep 3                                         # locked: the preparation starts the stand-in through the helper (behind the keyguard)
+SKG_IN="$(skinhelp)"; SKG_HELP="$(skhelp)"; SKG_OURS="$(skhost)"
+info "SK G1 (helper): locked: stand-in screens inside the helper task $SKG_IN; helper tasks $SKG_HELP; our own host tasks $SKG_OURS; log: $(sklog); helper log: $(adb logcat -d -s TjSolHelper:I 2>/dev/null | cut -c19-150 | tail -3 | tr '\n' '|')"
+[ "${SKG_IN:-0}" -ge 1 ] || info "SK G1 activities: $(adb shell dumpsys activity activities 2>/dev/null | grep -E 'TaskRecord\{|Hist #' | cut -c1-120 | head -12 | tr '\n' '|')"
+check "SK9: helper installed: the lock preparation started the stand-in INSIDE the helper's task (and made no task of ours)" bash -c "[ '${SKG_IN:-0}' -ge 1 ] && [ '${SKG_HELP:-0}' = 1 ] && [ '${SKG_OURS:-9}' = 0 ]"
+adb logcat -b events -c; pad 1 2 3 4 e; sleep 6          # a plain PIN
+SKG_FRONT="$(resumed | cut -c1-120)"
+info "SK G2 (helper): plain PIN: mode $(getmode); in front: $SKG_FRONT"
+check "SK10: helper: a plain PIN shows the stand-in at once (it is in front)" bash -c "echo '$SKG_FRONT' | grep -q '$SKP'"
+SKG_TD="$(adb shell dumpsys activity activities 2>/dev/null | grep -oE 'taskDescription: *label="[^"]*"' | sort | uniq -c | tr -s ' ' | tr '\n' '|' | cut -c1-200)"
+info "SK G3 (helper): task descriptions on the device: $SKG_TD"
+check "SK11: helper: the hosted task's Recents name is the helper's own label, Solitaire" bash -c "echo '$SKG_TD' | grep -q 'label=\"Solitaire\"'"
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell input keyevent KEYCODE_APP_SWITCH; sleep 4; shot sk-helper-recents   # the custom launcher's Recents: the card Tj reads
+adb shell uiautomator dump /sdcard/skrec.xml >/dev/null 2>&1; SKG_UI="$(adb shell cat /sdcard/skrec.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | tr '\n' '|' | cut -c1-400)"
+SKG_HOME_IN="$(skinhelp)"
+info "SK G4 (helper): Recents open: stand-in screens inside the helper task $SKG_HOME_IN; screen text: $SKG_UI"
+check "SK12: helper: the Recents card reads Solitaire, not Settings Solitaire" bash -c "echo '$SKG_UI' | grep -qE '(^|\|)Solitaire' && ! echo '$SKG_UI' | grep -q 'Settings Solitaire'"
+check "SK12: ... and the stand-in is still alive inside the helper task (Home and Recents keep it)" bash -c "[ '${SKG_HOME_IN:-0}' -ge 1 ]"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb logcat -c
+lockpad; pad d d 1 2 3 4 e; sleep 7                      # the handshake -> Quickstep: the helper closes its task when the launcher asks
+SKH_MODE="$(getmode)"; SKH_CAL="$(skcal)"; SKH_HELP="$(skhelp)"; SKH_FRONT="$(resumed | cut -c1-120)"
+info "SK H (helper): after the handshake: mode $SKH_MODE; stand-in screens $SKH_CAL; helper tasks $SKH_HELP; in front: $SKH_FRONT; status: $(skstatus); log: $(sklog 8); helper log: $(adb logcat -d -s TjSolHelper:I 2>/dev/null | cut -c19-150 | tail -3 | tr '\n' '|')"
+check "SK13: helper: the handshake still gives a Quickstep session" bash -c "[ '$SKH_MODE' = quickstep ]"
+check "SK13: ... in the unlocked launcher NO stand-in screen is alive" bash -c "[ '${SKH_CAL:-9}' = 0 ]"
+check "SK13: ... and no helper task (no card) is in Recents" bash -c "[ '${SKH_HELP:-9}' = 0 ]"
+check "SK13: ... and it was the helper that closed its task (it got the launcher's ask)" bash -c "adb logcat -d -s TjSolHelper:I 2>/dev/null | grep -q 'close ('"
+lockpad; pad 1 2 3 4 e; sleep 7                          # a plain PIN: back to custom; the stand-in opens again (fresh) through the helper
+SKI_FRONT="$(resumed | cut -c1-120)"
+info "SK I (helper): plain PIN after the session: mode $(getmode); in front: $SKI_FRONT; inside the helper: $(skinhelp)"
+check "SK14: helper: back in the custom launcher the stand-in is in front again" bash -c "echo '$SKI_FRONT' | grep -q '$SKP'"
+adb uninstall com.tj.solitairehost >/dev/null 2>&1      # later sections run without the helper, as before
 adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1; sleep 1; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell "run-as $PKG sh -c 'rm -f shared_prefs/tj_features.xml'" >/dev/null 2>&1
 adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
