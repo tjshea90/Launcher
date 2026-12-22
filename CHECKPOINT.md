@@ -1,13 +1,13 @@
-# CHECKPOINT 1983 — read me first, then TASKS.md
+# CHECKPOINT 1984 — read me first, then TASKS.md
 
-**Written:** 2026-12-16T21:46:03Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/aihub-access-check-6n9b1x` · **builds on:** `a7a18c11` (this checkpoint is the commit after it)
+**Written:** 2026-12-22T17:51:19Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/speed-profile-sp2` · **builds on:** `1cccc4c3` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.42 released (android.yml 49911755827 green)
+SP2: v0.9.43 (code 82) reviewed, tested, core gate green (numbers in TASKS SP2b)
 
 ## Do this next
-waiting on Tj tablet check
+Release: android.yml dispatched on main with full_build=true. When it is green check the Release v0.9.43, then: bash tools/record-release.sh v0.9.43 "note", tick SP2c. Never dispatch it twice (look at the Actions runs and the Releases first).
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -28,5 +28,3 @@ waiting on Tj tablet check
   d6adc5ca ckpt 1973: HS11b: solhost module written (manifest, HostActivity, CloseReceiver, Proto,
 ```
 
-(4 automatic checkpoint(s) since the last deliberate one — the
-session was still mid-step. `git diff` against it shows what changed.)
