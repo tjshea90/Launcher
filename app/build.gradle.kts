@@ -29,8 +29,8 @@ android {
         // the app is ever to run on a newer phone.
         minSdk = 29
         targetSdk = 28   // AOSP Launcher3 Go value; <=28 lets the kill switch toggle Wi-Fi/Bluetooth (BRIEF.md)
-        versionCode = 81
-        versionName = "0.9.42"
+        versionCode = 82
+        versionName = "0.9.43"
         // GO1 (research switch, OFF unless -Pexp names "pw"): draw the app drawer's icons once, hidden, after the apps are bound,
         // so its first open in a new process does not pay for it (tools/gb_section.sh, research/GO1_GO_EMULATOR_AB_2026-12-15.md).
         buildConfigField("boolean", "GO1_PREWARM", ("pw" in exp).toString())
