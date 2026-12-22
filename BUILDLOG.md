@@ -90,3 +90,4 @@ No releases yet.
 | v0.9.40 | code 79 | 2026-12-15T07:45Z | HS10: new switch in Launcher control 'Keep Solitaire out of the unlocked launcher' (off by default = v0.9.39)
 | v0.9.41 | code 80 | 2026-12-16T07:03Z | HS11: Solitaire helper app (SolitaireHelper-v0.9.41.apk), Recents card reads Solitaire instead of Settings Solitaire
 | v0.9.42 | code 81 | 2026-12-16T21:44Z | AI Hub: Control boxes keep typed text across rebuilds, group open/close async, helper stamps pruned + apply
+| v0.9.43 | code 82 | 2026-12-22T17:56Z | SP2: Android turns the launcher into machine code by itself 90 seconds after an update (it used to wait for a night on the charger); nothing is restarted, used from the next start of the launcher, so restart the tablet once a few minutes after installing; Launcher control says how much machine code there is
