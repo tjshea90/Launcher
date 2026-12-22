@@ -74,7 +74,8 @@ final class DexoptWatch {
     static String describe(Context c) {
         DexoptState s = stored(c);
         if (!s.found) return "not known yet (an app can only read it with the adb grants DUMP and PACKAGE_USAGE_STATS; it is tried again 20 s after a start and whenever this screen opens, at most every 2 hours while it fails)";
-        return s.line() + ": " + s.advice();
+        String own = SpeedUp.describe(c);   // SP2: the size tells whether there really is machine code; Android prints "speed-profile" either way
+        return s.line() + ": " + s.advice() + (own.isEmpty() ? "" : " (" + own + ")");
     }
 
     private static int versionCode(Context c) {

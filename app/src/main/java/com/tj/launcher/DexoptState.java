@@ -8,8 +8,8 @@ import java.util.regex.Pattern;
  *
  * Android 10 has no manifest switch for "compile at install". A sideloaded APK is only VERIFIED when it is installed; the idle maintenance job
  * compiles it later ("speed-profile": only the methods named in a profile), and every update throws that code away. The baseline profile in the
- * APK ({@code app/src/main/baseline-prof.txt}) gives the job its profile from the first start; {@code cmd package compile -m speed -f} (shell
- * only: the Setup item COMPILE_SELF) compiles everything at once. This class turns the text of {@code dumpsys package <pkg>} (the "Dexopt state:"
+ * APK ({@code app/src/main/baseline-prof.txt}) gives the job its profile from the first start; {@code cmd package compile -m speed -f} (by
+ * cable: the Setup item COMPILE_SELF) compiles everything at once; {@link SpeedUp} asks for the idle job's work right after an install. This class turns the text of {@code dumpsys package <pkg>} (the "Dexopt state:"
  * block; the app holds the DUMP grant) into the two words Android prints there, so Launcher control and the tablet report can SAY which one it is
  * instead of guessing. Pure: text in, facts out (JVM test: DexoptStateTest).
  *

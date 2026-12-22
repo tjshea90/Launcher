@@ -12,7 +12,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -23,19 +22,26 @@ import java.util.zip.ZipFile;
 
 /**
  * SP2 (Tj, 2026-12-22): full speed without waiting for a night on the charger. Android 10 (the tablet) installs an app without turning it into machine code: it is
- * interpreted until the tablet has been idle on its charger, after EVERY update. This class does once per install what that nightly job does: it
- * hands Android the launcher's own profile (assets/dexopt/baseline.prof, made from app/src/main/baseline-prof.txt) and has Android compile the app from
- * it: the same machine code, and so the same memory, as after that night. That runs in Android's own low-priority process.
+ * interpreted until the tablet has been idle on its charger, after EVERY update. This class asks once per install for what that nightly job does (the same command,
+ * without -f, so a complete compile by the Setup item COMPILE_SELF is left alone): Android compiles the app from its profile, in its own low-priority process: the same machine
+ * code, and so the same memory, as after that night.
+ *
+ * THE PROFILE is not written here. androidx.profileinstaller (in the APK through other libraries) puts the launcher's own one, made from app/src/main/baseline-prof.txt, where
+ * Android looks for it, about 5 s after the first start of an install and only once per install. Never copy assets/dexopt/baseline.prof there: inside it the code is called
+ * "classes.dex", Android 10 looks for "base.apk", compiles nothing, says "Success", and the library's good file is gone.
  *
  * IT NEVER ENDS OR RESTARTS THIS PROCESS: it is the home app and holds the lock-screen service. A process that runs keeps the code it started with; the
  * machine code is used from the next start of the process on, at the latest after a restart of the tablet.
  *
- * No permission, no library; when anything here fails, the launcher simply runs as it did before. The adb setup item COMPILE_SELF (everything, by cable) stays.
+ * No permission. When the compile fails, the launcher runs interpreted as after any update, and the profile is asked for again at the next start. The adb setup item
+ * COMPILE_SELF (everything, by cable) stays.
  */
 final class SpeedUp {
     private static final String TAG = "TjSpeedUp";
     /** The home screen, the lock screen and everything the start does come first. */
     static final long WAIT_MS = 90_000L;
+    /** Written by androidx.profileinstaller when it has put its profile in place; it does that once per install. */
+    private static final String PROFILE_DONE = "profileinstaller_profileWrittenFor_lastUpdateTime.dat";
 
     private SpeedUp() {}
 
@@ -64,16 +70,20 @@ final class SpeedUp {
         }
         final Context c = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Thread t = new Thread(() -> {
-                try {
-                    Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-                    run(c);
-                } catch (Throwable e) {
-                    Log.w(TAG, "not compiled: " + e);
-                }
-            }, "TjSpeedUp");
-            t.setDaemon(true);
-            t.start();
+            try {
+                Thread t = new Thread(() -> {
+                    try {
+                        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+                        run(c);
+                    } catch (Throwable e) {
+                        Log.w(TAG, "not compiled: " + e);
+                    }
+                }, "TjSpeedUp");
+                t.setDaemon(true);
+                t.start();
+            } catch (Throwable e) { // no thread to be had: never a reason for the home app to fall over
+                Log.w(TAG, "not started: " + e);
+            }
         }, WAIT_MS);
     }
 
@@ -85,39 +95,40 @@ final class SpeedUp {
         long at = installed(c);
         long size = compiledSize(c);
         if (size > 0) { // Android's nightly job was faster
-            p.edit().putLong("done", at).commit();
+            p.edit().putLong("done", at).putLong("saidFor", at).putString("said", size / 1024 + " KB of machine code").commit();
             Log.i(TAG, "already compiled: " + size / 1024 + " KB");
             return;
         }
         int tries = p.getLong("tried", -1L) == at ? p.getInt("tries", 0) : 0;
         p.edit().putLong("tried", at).putInt("tries", tries + 1).commit(); // written first: a crash here can never repeat for ever
         long t = SystemClock.elapsedRealtime();
-        String said = handOver(c) ? compile(c.getPackageName()) : "no profile";
+        String said = compile(c.getPackageName());
         size = compiledSize(c);
         if (size > 0) {
-            p.edit().putLong("done", at).commit();
-            DexoptWatch.refreshAsync(c, true); // Launcher control and the tablet report say it at once
+            p.edit().putLong("done", at).putLong("saidFor", at).putString("said", size / 1024 + " KB of machine code, in use from the launcher's next start").commit();
+        } else {
+            p.edit().putLong("saidFor", at).putString("said", "try " + (tries + 1) + " gave no machine code: " + said).commit();
+            new File(c.getFilesDir(), PROFILE_DONE).delete(); // a failed compile takes the profile with it: the library writes it again at the next start
         }
+        DexoptWatch.refreshAsync(c, true); // Launcher control and the tablet report say it at once
         Log.i(TAG, (size > 0 ? "compiled in " : "not compiled after ") + (SystemClock.elapsedRealtime() - t) + " ms, " + size / 1024 + " KB, try "
                 + (tries + 1) + ", used from the next start on: " + said);
     }
 
-    /** Puts the profile where Android 9 and newer keep what they learn about an app; this app may write its own. */
-    private static boolean handOver(Context c) {
-        File f = new File("/data/misc/profiles/cur/" + Process.myUid() / 100000 + "/" + c.getPackageName() + "/primary.prof");
-        try (InputStream in = c.getAssets().open("dexopt/baseline.prof"); OutputStream out = new FileOutputStream(f)) {
-            copy(in, out);
-            return true;
-        } catch (IOException | RuntimeException e) {
-            Log.w(TAG, "profile not handed over: " + e);
-            return false;
+    /** What came of it for THIS install, for Launcher control and the tablet report (Android's own word "speed-profile" is printed even when nothing was compiled); "" when nothing was tried yet. */
+    static String describe(Context c) {
+        try {
+            SharedPreferences p = prefs(c);
+            return p.getLong("saidFor", -1L) == installed(c) ? p.getString("said", "") : "";
+        } catch (RuntimeException e) {
+            return "";
         }
     }
 
     private static String compile(String pkg) {
         java.lang.Process p = null;
         try {
-            p = new ProcessBuilder("/system/bin/cmd", "package", "compile", "-m", "speed-profile", "-f", pkg).redirectErrorStream(true).start();
+            p = new ProcessBuilder("/system/bin/cmd", "package", "compile", "-m", "speed-profile", pkg).redirectErrorStream(true).start();
             p.getOutputStream().close();
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             copy(p.getInputStream(), b);

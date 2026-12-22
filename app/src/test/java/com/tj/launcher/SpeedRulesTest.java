@@ -46,6 +46,18 @@ public class SpeedRulesTest {
         Path p = Paths.get("src/main/java/com/tj/launcher/SpeedUp.java");
         if (!Files.exists(p)) p = Paths.get("app").resolve(p);
         String src = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-        for (String bad : new String[] {"killProcess", "System.exit", "Runtime.getRuntime().exit", "AlarmManager", "startActivity", "recreate("}) assertFalse(bad, src.contains(bad));
+        for (String bad : new String[] {"killProcess", "System.exit", "Runtime.getRuntime().exit", "AlarmManager", "startActivity", "recreate(", "force-stop", "halt(", "setComponentEnabledSetting"}) assertFalse(bad, src.contains(bad));
+    }
+
+    /** Only the idle job's own command, and never a profile of our own: the raw asset names the code "classes.dex", Android 10 then compiles nothing and the library's good file is lost (review of SP2). */
+    @Test public void onlyAsksForTheIdleJobsWork() throws Exception {
+        Path p = Paths.get("src/main/java/com/tj/launcher/SpeedUp.java");
+        if (!Files.exists(p)) p = Paths.get("app").resolve(p);
+        String code = new String(Files.readAllBytes(p), StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
+        assertTrue(code.contains("new ProcessBuilder(\"/system/bin/cmd\", \"package\", \"compile\", \"-m\", \"speed-profile\", pkg)"));
+        assertTrue("one command only", code.indexOf("ProcessBuilder(") == code.lastIndexOf("ProcessBuilder("));
+        assertFalse(code.contains("primary.prof"));
+        assertFalse(code.contains("getAssets"));
+        assertFalse(code.contains("FileOutputStream("));
     }
 }

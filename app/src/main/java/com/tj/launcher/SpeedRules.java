@@ -2,7 +2,7 @@ package com.tj.launcher;
 
 /** When {@link SpeedUp} asks Android to compile this app. Pure rules, no Android here (test: SpeedRulesTest). */
 final class SpeedRules {
-    /** Android 9 to 11: an app may have itself compiled, and the profile in the APK has the format they read. (Android 16 and 17 compile from the APK while they install.) */
+    /** Android 9 to 11: an app may have itself compiled. (Newer Android refuses that; the tablet has 10.) */
     static final int MIN_SDK = 28;
     static final int MAX_SDK = 30;
     static final int TRIES = 3;
