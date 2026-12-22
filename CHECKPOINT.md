@@ -1,13 +1,13 @@
-# CHECKPOINT 1984 — read me first, then TASKS.md
+# CHECKPOINT 1985 — read me first, then TASKS.md
 
-**Written:** 2026-12-22T17:51:19Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/speed-profile-sp2` · **builds on:** `1cccc4c3` (this checkpoint is the commit after it)
+**Written:** 2026-12-22T17:56:21Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/speed-profile-sp2` · **builds on:** `c0732658` (this checkpoint is the commit after it)
 
 ## Just done
-SP2: v0.9.43 (code 82) reviewed, tested, core gate green (numbers in TASKS SP2b)
+v0.9.43 (code 82) released (android.yml 51128513115 green) and recorded: SP2, the launcher has itself compiled after an update
 
 ## Do this next
-Release: android.yml dispatched on main with full_build=true. When it is green check the Release v0.9.43, then: bash tools/record-release.sh v0.9.43 "note", tick SP2c. Never dispatch it twice (look at the Actions runs and the Releases first).
+Nothing in progress. Waiting on Tj: install v0.9.43, restart the tablet once about five minutes later; Launcher control (Quickstep mode) > Compiled ahead of time should end with about 7000 KB of machine code
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
