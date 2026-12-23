@@ -7135,8 +7135,7 @@ sbstr(){ sbxml | grep -o "name=\"$1\">[^<]*" | cut -d'>' -f2 | head -1; }
 sbint(){ sbxml | grep -o "name=\"$1\" value=\"[-0-9]*\"" | grep -o 'value="[-0-9]*' | cut -d'"' -f2 | head -1; }
 sbsum(){ adb shell "run-as $PKG md5sum files/solshot_r$1.png" 2>/dev/null | cut -c1-32; }
 sbboard(){ adb shell am start -n "$SBA/com.tj.testnotifier.BoardActivity" ${1:+--es felt "$1"} >/dev/null 2>&1; }
-sbup(){ setmode custom; rebind; home; }
-sbhome(){ sbup; sleep 3; home; }   # Solitaire mode opens the stand-in when the launcher starts: back to the home screen   # sbup: the helper starts again with the preferences as they are on disk
+sbup(){ setmode custom; rebind; home; }   # the helper starts again with the preferences as they are on disk (Solitaire mode is ON only from phase B on: it opens the stand-in by itself whenever the launcher starts)
 sbpanel(){ hplog | grep "CARD area" | tail -1 > "$OUT/sb-card.txt"; set -- $(hpnums "$(cat "$OUT/sb-card.txt")" full); [ $# -ge 4 ] && echo "$1,$2,$3,$4"; }
 sbm(){ grep PBMETRIC "$OUT/sb-$1.txt" | grep -o " $2=[-+0-9./]*" | head -1 | cut -d= -f2; }
 sbprobe(){ # sbprobe <label> [probe options]: the screen as it is, the stock menu over it, what the menu did to the screen, how far the patch is from it
@@ -7148,20 +7147,20 @@ spwin2(){ adb shell dumpsys window windows 2>/dev/null | grep -cE '^ +Window #.*
 sbnear(){ awk -v c="$(sbm "$1" core_mean)" -v m="$2" 'BEGIN{exit !(c!="" && (c<0?-c:c) < m)}'; }                                                   # sbnear <label> <levels>: the patch is that close to the screen beside it
 sbtint(){ sbm "$1" offset | awk -F/ -v lo="$2" -v hi="$3" '{exit !(NF==3 && $1>=lo && $1<=hi && $2>=lo && $2<=hi && $3>=lo && $3<=hi)}'; }              # sbtint <label> <lo> <hi>: the STOCK menu's own offset, measured beside the patch
 sbwall(){ setmode quickstep; rebind; home; adb shell am start -n "$PKG/.SetupActivity" --ez test_home_wallpaper true --es test_wallpaper_shade "$1" >/dev/null 2>&1; sleep 7; }
-sbrest(){ hpwait 'HOMEPATCH calibration end' "${1:-70}" >/dev/null; hpwait 'PATCH rest on' 40 >/dev/null; sleep 4; }
+sbrest(){ local t; t="$(hpwait 'PATCH rest on' "${1:-120}")"; sleep 4; info "SB: the home patch rests after $t s; patch windows $(spwin2); status: $(hpstatus | cut -c1-160)"; }
 # ---------------- phase A: a dark wallpaper; the home screen
-sbprefs b startup_open false b profile_battery_saver_on_quickstep false b allow_setup_autorun true b patch_auto_cal false b scrim_measure false b home_patch true b solitaire_mode true b patch_stock_tint true s return_app_label "Test board" s power_mode hide_screenshot
-sbwall dark; adb logcat -c; sbhome
+sbprefs b startup_open false b profile_battery_saver_on_quickstep false b allow_setup_autorun true b patch_auto_cal false b scrim_measure false b home_patch true b solitaire_mode false b patch_stock_tint true s return_app_label "Test board" s power_mode hide_screenshot
+sbwall dark; adb logcat -c; sbup
 hpopen; hpclose; home; sbrest
 info "SB A: the wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
 check "SB1: the menu's tint was worked out from the dark wallpaper (+6 / +7 / +7), without any measurement" bash -c "echo '$(sbstr patch_look)' | grep -q 'tint +6 / +7 / +7 (worked out from the wallpaper)'"
 sbprobe home-tint
 check "SB2: the STOCK menu really adds that tint on this Android 10 (offset beside the patch 4.5 to 8.5 levels in every colour)" sbtint home-tint 4.5 8.5
 check "SB3: the home patch matches the screen beside it (within 1.5 levels)" sbnear home-tint 1.5
-hpkey patch_stock_tint false; adb logcat -c; sbhome; hpwait 'PATCH rest on' 60 >/dev/null; sleep 4
+hpkey patch_stock_tint false; adb logcat -c; sbup; sbrest
 sbprobe home-old
 check "SB3 control: without the tint (every version before) the same patch is visibly too dark (more than 4 levels)" awk -v c="$(sbm home-old core_mean)" 'BEGIN{exit !(c!="" && c+0 < -4)}'
-hpkey patch_stock_tint true
+hpkey patch_stock_tint true; hpkey solitaire_mode true
 # ---------------- phase B: the stand-in: its own picture, not of the start message
 adb logcat -c; sbup; sbboard
 SB_T="$(hpwait 'SOLPATCH calibration end' 60)"; sleep 3
@@ -7174,7 +7173,7 @@ check "SB5: the patch over the stand-in matches the board beside it (within 1.5 
 hpint patch_tone_sol 12; adb logcat -c; sbup; sbboard; sleep 12
 sbprobe board-tone
 check "SB6: Solitaire +12 %: its patch is brighter than the board beside it (more than 4 levels)" awk -v c="$(sbm board-tone core_mean)" 'BEGIN{exit !(c+0 > 4)}'
-home; hpwait 'PATCH rest on' 60 >/dev/null; sleep 4
+home; sbrest 60
 sbprobe home-tone
 check "SB6: ... and the home patch did not move (within 1.5 levels)" sbnear home-tone 1.5
 hpint patch_tone_sol 0
@@ -7221,15 +7220,15 @@ check "SB11: ... the tablet's own volume did not change meanwhile" bash -c "[ -n
 check "SB11: ... and with the menu closed the volume keys are the tablet's again (the patch keeps its value)" bash -c "[ '$SB_V2' != '$SB_V1' ] && [ '$SB_K3' = '$SB_K2' ]"
 hpint patch_tone_sol 0
 # ---------------- phase F: a light wallpaper: Android turns the tint light grey
-sbwall light; adb logcat -c; sbhome; sbrest
+hpkey solitaire_mode false; sbwall light; adb logcat -c; sbup; sbrest
 info "SB F: the light wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
 sbprobe home-light
 check "SB12: a light wallpaper: the stock menu's tint is light (offset 40 to 48) and the home patch follows it (within 1.5 levels)" bash -c "$(declare -f sbm sbnear sbtint); OUT='$OUT'; sbtint home-light 40 48 && sbnear home-light 1.5"
 # ---------------- phase G: the lock screen (calibrated by itself, nothing measured)
 adb shell settings put secure lock_screen_show_notifications 0   # like the tablet (LockQuiet): this image shows its own notifications right where the menu opens
 hpkey patch_auto_cal true; adb shell locksettings set-pin 1234 >/dev/null 2>&1; adb logcat -c; sbup; palock
-hpopen; hpclose; for i in $(seq 1 30); do pastatus | grep -q CALIBRATED && break; sleep 2; done; sleep 3
-info "SB G: locked: $(adb shell dumpsys window 2>/dev/null | grep -oE 'isStatusBarKeyguard=[a-z]*|mShowingLockscreen=[a-z]*' | tr '\n' ' '); lock patch: $(pastatus | cut -c1-160); the look: $(sbstr patch_look)"
+for i in $(seq 1 45); do pastatus | grep -q CALIBRATED && break; sleep 2; done; sleep 3   # the menu's place is known from the home screen: nothing may open it while the lock screen is photographed
+info "SB G: locked: $(adb shell dumpsys window 2>/dev/null | grep -oE 'isStatusBarKeyguard=[a-z]*|mShowingLockscreen=[a-z]*' | tr '\n' ' '); lock patch: $(pastatus | cut -c1-160); note: $(sbstr patch_auto_note | cut -c1-160); log: $(hplog | grep -E "PATCHSHOT|SCREEN" | sed "s/^.*TjA11y *: //" | tail -n 6 | tr "\n" "|" | cut -c1-420); the look: $(sbstr patch_look)"
 sbprobe lock
 check "SB13: the lock patch matches the lock screen beside it (within 1.5 levels)" sbnear lock 1.5
 adb shell settings put secure lock_screen_show_notifications 1; adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell input keyevent KEYCODE_POWER; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 3
