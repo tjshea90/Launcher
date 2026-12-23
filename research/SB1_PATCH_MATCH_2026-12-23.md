@@ -74,7 +74,15 @@ now wait the same 8 s instead of 1.5 s.
 ## Checked
 
 - `StockScrimTest`: the worked-out look equals the tablet's own measurement of 2026-11-07 within 0.05 levels.
-- Emulator section `sb` (own stand-in board, dark and light wallpaper): see TASKS SB1e for the run and the numbers.
+- Emulator section `sb` (own stand-in board, dark and light wallpaper; run 51276595350, 24 PASS). Levels of 255 between
+  the patch and the darkened screen beside it: without the tint (= every version before) -6.77; home dark +0.02, home
+  light +0.05, Solitaire stand-in -0.02 / 0.00, lock +0.01 / +0.24. The stock menu's own tint, measured beside the
+  patch: 6 / 7 / 7 on a dark wallpaper, 44 / 44 / 45 on a light one = exactly the worked-out values.
+- Triage worth remembering: section `hf` after `n` (and DM1e in `n`) missed in 4 of 8 runs on this branch and in 0 of 6
+  on v0.9.43. The sections replace `tj_features.xml` while the app runs; the first version of SB1 stored "nothing is
+  known about the tint" at every start of the helper, and that late write put the app's older copy back over the test's
+  file. The line is no longer stored when there is nothing to say. A new stored line written at a helper start brings
+  this back: write only what changed AND matters.
 - LinkMeter: nothing the two apps share was touched (VpnOff, VpnOffRules, PocketRules, PocketReturn, ReturnReset,
   ProfileSession, the manifest and its permissions, the Solitaire helper: identical to v0.9.43).
 
