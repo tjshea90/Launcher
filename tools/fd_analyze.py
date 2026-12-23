@@ -51,12 +51,13 @@ def parse_trace(text, sui):
     return spans, frames, vs
 
 
-def analyse(sign, trace, spans, frames, vs, depth=0.20):
+def analyse(sign, trace, spans, frames, vs, depth=0.20, gone=None):
     """sign = uptime ms of the sign; trace = [(ms after the sign, share of the open look the patch drew)]"""
     cand = [s for s in spans if sign - 60 <= s[0] <= sign + 200 and 200 <= s[1] - s[0] <= 900]
     if not cand:
         return {"error": "no fade-out animator of SystemUI near the sign (%d spans)" % len(spans)}
-    st, en = min(cand, key=lambda s: abs(s[0] - sign))
+    # SystemUI may run other animators at the same moment (Home also closes its panels): the dialog's is the one that ends when its window goes away
+    st, en = min(cand, key=lambda s: abs(s[0] - sign)) if gone is None else min(cand, key=lambda s: abs(s[1] - sign - gone))
     after = [f for f in frames if f >= st]
     first = after[0] if after else st
     grid = [v for v in vs if v <= first + 0.5]
@@ -116,7 +117,7 @@ def main(argv):
     for m in re.finditer(r"FDCLOSE arm=(\d) sign=(\d+) began=(-?\d+) end=(\w+) endafter=(\d+) frames=(\d+) gap=(\d+) (?:delay=(\d+) scans=(\S+) )?trace=([ 0-9:-]*)", lg):
         n += 1
         pts = [(float(a), int(b) / 1000.0) for a, b in re.findall(r"(-?\d+):(\d+)", m.group(10))]
-        r = analyse(float(m.group(2)), pts, spans, frames, vs, depth)
+        r = analyse(float(m.group(2)), pts, spans, frames, vs, depth, float(m.group(5)) if m.group(4) == "removed" else None)
         if "error" in r:
             print("FDM label=%s arm=%s began=%s gone=%s:%s frames=%s error=%s" % (label, m.group(1), m.group(3), m.group(4), m.group(5), m.group(6), r["error"]))
             continue
