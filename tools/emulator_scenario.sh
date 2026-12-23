@@ -7145,7 +7145,7 @@ sbprobe(){ # sbprobe <label> [probe options]: the screen as it is, the stock men
   info "SB $l: $(grep PBMETRIC "$OUT/sb-$l.txt" | cut -c1-230) | patch windows $(spwin2) | menu: $(grep 'CARD area' "$OUT/sb-$l-log.txt" | tail -1 | sed 's/^.*TjA11y *: //' | cut -c1-150)"; }
 spwin2(){ adb shell dumpsys window windows 2>/dev/null | grep -cE '^ +Window #.*TjWallpaperPatch' | tr -d ' \r\n'; }
 sbnear(){ awk -v c="$(sbm "$1" core_mean)" -v m="$2" 'BEGIN{exit !(c!="" && (c<0?-c:c) < m)}'; }                                                   # sbnear <label> <levels>: the patch is that close to the screen beside it
-sbtint(){ sbm "$1" offset | awk -F/ -v lo="$2" -v hi="$3" '{exit !(NF==3 && $1>=lo && $1<=hi && $2>=lo && $2<=hi && $3>=lo && $3<=hi)}'; }              # sbtint <label> <lo> <hi>: the STOCK menu's own offset, measured beside the patch
+sbtint(){ sbm "$1" lift | awk -F/ -v lo="$2" -v hi="$3" '{exit !(NF==3 && $1>=lo && $1<=hi && $2>=lo && $2<=hi && $3>=lo && $3<=hi)}'; }              # sbtint <label> <lo> <hi>: the STOCK menu's own tint (levels added to 0.80 of the picture), measured beside the patch
 sbwall(){ setmode quickstep; rebind; home; adb shell am start -n "$PKG/.SetupActivity" --ez test_home_wallpaper true --es test_wallpaper_shade "$1" >/dev/null 2>&1; sleep 7; }
 sbrest(){ local t; t="$(hpwait 'PATCH rest on' "${1:-120}")"; sleep 4; info "SB: the home patch rests after $t s; patch windows $(spwin2); status: $(hpstatus | cut -c1-160); photo: $(hplog | grep "HOMEPATCH" | sed "s/^.*TjA11y *: //" | grep -iE "calib|refus" | tail -n 1 | cut -c1-160)"; }
 # ---------------- phase A: a dark wallpaper; the home screen

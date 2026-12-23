@@ -13,7 +13,7 @@ INPUT: two 600 x 1024 screenshots of the SAME lock screen: <bare.png> = the menu
 alone: its shadow is what is measured); without it the patch was ON (what Tj sees: the line is what is measured). --panel is the learned stock panel (the helper's `CARD ... full=[L,T][R,B]` log line).
 METHOD: the stock dialog's scrim is a flat layer, shown = s * before + o per channel: it is FITTED from a clean region far from the menu (left of it), so whatever scrim the emulator has (0.75 or 0.80) does not matter.
 expected = s * bare + o everywhere; deviation = shot - expected, averaged over the columns inside the panel (15 px margin), per row, in levels of 255 (luminance and per channel). d = rows below the panel's bottom edge.
-OUTPUT: one line  PBMETRIC label=.. kind=stock|patch scale=.. offset=.. shadow_max=L shadow_ext=D line_max=L line_at=D core_mean=L  and a profile line (d:deviation).
+OUTPUT: one line  PBMETRIC label=.. kind=stock|patch scale=.. offset=.. lift=.. (the offset at a scale of exactly 0.80) shadow_max=L shadow_ext=D line_max=L line_at=D core_mean=L  and a profile line (d:deviation).
   stock: shadow_max = the deepest darkening below the panel, shadow_ext = the farthest d where it is still >= 1.0 level.
   patch: line_max = the largest |deviation| for d in 0..60 (the zone where the line lives), line_at = where, core_mean = the mean deviation inside the slot (d -70..-5; ~0 = the patch matches).
 Reads pixels with ImageMagick `convert` (the CI runner has it; Pillow is not guaranteed). Run with python3 -I.
@@ -63,7 +63,7 @@ def fit_scrim(bare, shot, x, y, w, h):
             rms = math.sqrt(sum(r * r for r, k in zip(res, keep) if k) / n)
             lim = max(6.0, 3.0 * rms)
             keep = [abs(r) <= lim for r in res]
-        out.append((s, o))
+        out.append((s, o, o + (s - 0.8) * mx))   # the third: the offset if the scale is taken as 0.80 (SB1: a light picture has almost no brightness range in a colour, slope and offset are then badly told apart)
     return out
 
 
@@ -137,7 +137,7 @@ def analyse(label, bare, shot, panel, stock, disp=(600, 1024), want_grid=False, 
     y0, y1 = max(0, B - 75), min(disp[1], B + 185)   # the emulator's menu has a second white card under the panel: reach far enough to see its bottom edge and the shadow below it
     prof = profile(bare, shot, model, xa, xb, y0, y1)
     d_of = lambda y: y - B
-    out = {"scale": tuple(m[0] for m in model), "offset": tuple(m[1] for m in model), "profile": {d_of(y): v for y, v in prof.items()}}
+    out = {"scale": tuple(m[0] for m in model), "offset": tuple(m[1] for m in model), "lift": tuple(m[2] for m in model), "profile": {d_of(y): v for y, v in prof.items()}}
     if stock:
         pr = out["profile"]
         # the stock panel's shadow, measured where it is clean: the emulator's menu has ANOTHER white card (a 4th entry) 4 px below the panel, so the shadow tail under the panel is hidden by it. The shadow below the LAST
@@ -207,7 +207,7 @@ SIM_GEOMETRIES = ((0, 9), (10, 9), (21, 9), (21, 4), (26, 4), (30, 0))
 def report(o):
     keys = ("shadow_max", "shadow_ext", "edge_max") if o["kind"] == "stock" else ("line_max", "line_at", "core_mean", "reach", "edge_max")
     vals = " ".join(("%s=%d" % (k, o[k])) if k.endswith(("_ext", "_at", "reach")) else ("%s=%+.2f" % (k, o[k]) if k in ("core_mean", "edge_max") else "%s=%.2f" % (k, o[k])) for k in keys)
-    print("PBMETRIC label=%s kind=%s scale=%.3f/%.3f/%.3f offset=%.1f/%.1f/%.1f %s" % (o["label"], o["kind"], *o["scale"], *o["offset"], vals))
+    print("PBMETRIC label=%s kind=%s scale=%.3f/%.3f/%.3f offset=%.1f/%.1f/%.1f lift=%.1f/%.1f/%.1f %s" % (o["label"], o["kind"], *o["scale"], *o["offset"], *o["lift"], vals))
     print("PBPROFILE label=%s (d = px below the panel's bottom edge : deviation in levels, luminance; negative = darker than the dimmed wallpaper) %s" % (
         o["label"], " ".join("%d:%+.1f" % (d, o["profile"][d][0]) for d in PROBE_D if d in o["profile"])))
     if o["kind"] == "stock":
