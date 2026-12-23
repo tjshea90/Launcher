@@ -7367,6 +7367,16 @@ adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-ke
 fi
 # ================ B: the home screen (set up like section hf)
 if fdhas fdhome; then
+fdnobounce(){ # AOSP's first-run swipe-up hint floats views over home until it was seen 3 times (run 51311757033: the patch never rested, "a folder or popup is open"); Tj's tablet is long past it: mark it seen, as hm_nobounce does
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  local f="$OUT/fd-l3prefs.xml"
+  adb shell "run-as $PKG cat shared_prefs/com.android.launcher3.prefs.xml" 2>/dev/null | tr -d '\r' > "$f"
+  grep -q '<map' "$f" || printf '<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n<map>\n</map>\n' > "$f"
+  sed -i 's#<map />#<map>\n</map>#' "$f"
+  grep -q 'launcher.apps_view_shown' "$f" || sed -i 's#</map>#    <boolean name="launcher.apps_view_shown" value="true" />\n</map>#' "$f"
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat > shared_prefs/com.android.launcher3.prefs.xml'" < "$f"
+}
+fdnobounce
 PX=""; hpinit false; hpwall; adb logcat -c; hpopen; hpclose; sleep 2; hplog | grep "CARD area" | tail -1 > "$OUT/fd-card.txt"
 hpkey home_patch true; setmode custom; rebind; adb logcat -c; home
 FD_T="$(hpwait 'PATCH rest on' 90)"; sleep 3

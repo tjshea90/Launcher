@@ -1,6 +1,6 @@
 # FD1: the screenshot-button patches follow the screen both ways (2026-12-23)
 
-Tj's words and the boxes: TASKS.md "FD1". Code: `PatchFade`, `TjAccessibilityService` (startClose, closeLookNow, closeNote, learnClose, dialogGone, evaluateScan). Emulator section: `fd` (tools/emulator_scenario.sh), reader: `tools/fd_analyze.py`.
+Tj's words and the boxes: TASKS.md "FD1". Code: `PatchFade`, `TjAccessibilityService` (startClose, closeLookNow, closeNote, dialogGone, evaluateScan). Emulator section: `fd` (tools/emulator_scenario.sh), reader: `tools/fd_analyze.py`.
 
 ## 1. Every time the screen gets darker or brighter around the patches
 Measured on the Android 10 emulator (low-memory setting, 600x1024, animations on). "Curve" is Android 10's own code (GlobalActionsDialog, android-10.0.0), checked against the trace of SystemUI's animator.
@@ -12,7 +12,7 @@ Measured on the Android 10 emulator (low-memory setting, 600x1024, animations on
 | menu closes: a pull-up over the open menu (the first pull-up for the PIN) | the same: the dialog takes the touch and treats it as a tap when the finger lifts | the same fault: this is the "flash on the PIN pull-up" | the same cure |
 | menu closes: a tap on the hidden Screenshot spot (our own BACK) | the same | late, no stall (12 frames) | exact |
 | menu closes: Home key (close-system-dialogs broadcast) | the same | late, no stall | exact |
-| menu closes: Back | the same | NO sign: dark for the whole 300 ms, then a jump | see section 4 |
+| menu closes: Back on the navigation bar | the same | NO sign: dark for the whole 300 ms, then a jump | follows (the click on the button is the sign) |
 | PIN pad pulled up, menu closed (fast, slow, from the bottom edge) | the lock screen gets much darker with the finger | gone at the finger's DOWN, before the first darker frame: 0 flash frames in 6 of 6 films | unchanged |
 | PIN pad put away | brighter again | returns about 0.7 s after the pad is gone | unchanged |
 | notification panel, folders, apps, Recents | scrims and windows of their own | the patch is away (BY1c, CX1, HS7; sections fl, gm, hm) | unchanged |
