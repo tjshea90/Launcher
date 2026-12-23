@@ -444,6 +444,13 @@ public final class ReturnReset {
     }
 
     /**
+     * SO1: set by the PIN unlock when it did NOT start the custom home again because Solitaire already stands in front of it. Only then may a return trust "Solitaire is in front": every other way has just started the home, so
+     * Solitaire lies BEHIND it although the window list still names it for a moment, and the push would close it (run 51403450350, plan idle, round 4).
+     */
+    static volatile boolean solitaireStands = false;
+    private static boolean takeStands() { boolean v = solitaireStands; solitaireStands = false; return v; }
+
+    /**
      * SO1 (Tj, 2026-12-23, research switch "push", debug builds only): the return WITHOUT the Recents screen. Solitaire is started at once, right after the custom home; the cards are pushed out behind it on a worker (no screen
      * needed), and only when the shade really has to be read the black cover stays up for that. {@code there} = Solitaire already stands in front (a plain PIN: it was started behind the lock screen), so nothing is started.
      * A push that did not work leaves the "Recents is dirty" flags alone (a real build would then take the old path).
@@ -452,7 +459,7 @@ public final class ReturnReset {
                                 final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final boolean clean, final boolean sol) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final String pkg = targetPackage(app);
-        final boolean there = pkg != null && svc.isForeground(pkg);
+        final boolean there = takeStands() && pkg != null && svc.isForeground(pkg);
         if (!there) startTargetBehindLock(app);   // one start, no look yet
         final long t1 = android.os.SystemClock.uptimeMillis();
         fastActive = AnimationSpeedup.begin(app);
@@ -512,7 +519,7 @@ public final class ReturnReset {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final boolean tidy = via != null, all = pocket || tidy, cover = Features.get(app, COVER_KEY, true);
         final String pkg = targetPackage(app);
-        final boolean there = sol && pkg != null && svc.isForeground(pkg);
+        final boolean there = takeStands() && sol && pkg != null && svc.isForeground(pkg);
         if (!there) startFast(app);
         final long t1 = android.os.SystemClock.uptimeMillis();
         fastActive = false;

@@ -2654,6 +2654,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Mode.set(app, Mode.CUSTOM);
                 boolean routerFirst = Exp.push(app) == null || !isForeground(String.valueOf(ReturnReset.targetPackage(app)));   // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)
                 if (Exp.has("pinfix") && wasPreArmed) routerFirst = false;   // SO1 research switch "pinfix": the custom home and Solitaire already stand behind the lock screen; started again they land ON TOP of the Recents screen this return opens a moment later, "Clear all" is never seen and the clean-up waits 6 s for nothing
+                ReturnReset.solitaireStands = !routerFirst && Exp.pushOn();   // SO1
                 if (routerFirst) startRouter("custom");           // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app);            // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock ended the Quickstep session)");
