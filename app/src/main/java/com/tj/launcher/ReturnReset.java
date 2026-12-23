@@ -449,13 +449,14 @@ public final class ReturnReset {
         final boolean fast = AnimationSpeedup.begin(app);
         fastActive = fast;
         final boolean tidy = via != null;
-        final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, svc.hasNotificationIcons(), NotifSightings.dirty(app)) || (tidy && !NotifSightings.sincePackages(app).isEmpty());
+        final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);
+        final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
         if (Features.get(app, COVER_KEY, true) && (shade || !Exp.has("nocover"))) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
-        Exp.log("runPush shade=" + shade + " via=" + via);
+        Exp.log("runPush shade=" + shade + " via=" + via + " icons=" + icons + " seen=" + seen + " since=" + since);
         final Runnable push = new Runnable() { @Override public void run() {
             boolean ok = ep.push(app);
             if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
-            try { killApps(app, all, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not)
+            try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not, system apps included)
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         } };
         final Runnable restore = new Runnable() { @Override public void run() { AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };

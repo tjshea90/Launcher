@@ -23,15 +23,16 @@ sothrottle(){ local q="$1" pid t n=0
   if [ ! -d "$SOCG" ]; then
     sudo mkdir -p "$SOCG" && echo "$pid" | sudo tee "$SOCG/cgroup.procs" >/dev/null || return 1
     info "SO throttle: threads of the emulator: $(for t in /proc/$pid/task/*; do cat $t/comm; done 2>/dev/null | sort | uniq -c | sort -rn | head -12 | tr -s ' ' | tr '\n' ';')"
-    for t in /proc/$pid/task/*; do
-      if grep -qiE 'CPU [0-9]+/|vcpu|kvm' "$t/comm" 2>/dev/null; then sudo mkdir -p "$SOCG/v$n"; echo threaded | sudo tee "$SOCG/v$n/cgroup.type" >/dev/null; echo "${t##*/}" > "$OUT/so-vcpu-$n.txt"; n=$((n+1)); fi
+    for t in /proc/$pid/task/*; do   # a vCPU thread is one that has spent time INSIDE the guest: guest_time, field 43 of its stat line (the name may hold blanks, so count after the last bracket)
+      [ "$(sed 's/^.*) //' "$t/stat" 2>/dev/null | awk '{print $41+0}')" -gt 100 ] || continue
+      sudo mkdir -p "$SOCG/v$n"; echo threaded | sudo tee "$SOCG/v$n/cgroup.type" >/dev/null; echo "${t##*/}" > "$OUT/so-vcpu-$n.txt"; n=$((n+1))
     done
     echo +cpu | sudo tee "$SOCG/cgroup.subtree_control" >/dev/null 2>&1
     for i in $(seq 0 $((n-1))); do sudo tee "$SOCG/v$i/cgroup.threads" < "$OUT/so-vcpu-$i.txt" >/dev/null 2>&1; done
     SO_VCPUS=$n
   fi
   for t in "$SOCG"/v*; do [ -d "$t" ] || continue; if [ "$q" = off ]; then echo "max 10000" | sudo tee "$t/cpu.max" >/dev/null; else echo "$((q*100)) 10000" | sudo tee "$t/cpu.max" >/dev/null; fi; done
-  info "SO throttle: $q (vcpu threads ${SO_VCPUS:-0}); $(cat "$SOCG"/v0/cpu.max 2>/dev/null)"
+  info "SO throttle: $q (vcpu threads ${SO_VCPUS:-0}); $(cat "$SOCG"/v0/cpu.max 2>/dev/null); threads in v0: $(cat "$SOCG"/v0/cgroup.threads 2>/dev/null | wc -l); type $(cat "$SOCG"/v0/cgroup.type 2>/dev/null)"
   [ "${SO_VCPUS:-0}" -gt 0 ]
 }
 sobench(){ # a fixed piece of single-thread work inside Android (ms): how much slower is the emulator now?
@@ -64,9 +65,10 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   esac
   sleep "${SO_WAIT:-6}"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
-  { echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | grep -c 'Recent #' | tr -d '\r\n ') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'sofiller' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
+  { echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'sofiller' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
 }
 SOCAL="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.calendar 2>/dev/null | tr -d '\r' | tail -1)"; case "$SOCAL" in */*) ;; *) SOCAL="com.android.deskclock/.DeskClock";; esac
+soraw(){ echo "RAW $1"; sed -E 's/^ *[0-9]{6}([0-9.]+) +([0-9]+) +[0-9]+ [A-Z] /\1 \2 /' "$OUT/$1" | cut -c1-230 | head -${2:-120} | sed 's/^/RAW /'; }   # into the job log only (the artifact cannot be fetched by the session)
 soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rounds> <tag>
   local way="$1" sc="$2" ko="$3" vs="$4" n="$5" tag="$6" r v
   for r in $(seq 1 "$n"); do for v in $vs; do so1 "$way" "$sc" "$ko" "$v" "$r"; done; done
@@ -79,10 +81,11 @@ info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
 case "$SO_PLAN" in
   spike)   # does the invisible clear work at all on this Android, and what does a first look say?
     sofeat false
-    soblock tile apps off "base look push push,nocover" 3 fast
-    info "SO spike, last push return, launcher lines: $(cat "$OUT"/so-fast/so-raw-tile-apps-off-push-3.txt | grep -E ' (RA|SOLI) *: ' | sed -E 's/^ *([0-9.]+) +[0-9]+ +[0-9]+ [A-Z] /\1 /' | cut -c7-110 | tr '\n' '|' | cut -c1-1500)"
-    soblock tile note off "base push" 3 fast
-    if sothrottle 20; then info "SO bench: slowed: $(sobench) ms"; soblock tile apps off "base push" 2 slow; sothrottle off; fi
+    soblock tile apps off "base push push,direct" 3 fast
+    for v in base push push+direct; do soraw "so-fast/so-raw-tile-apps-off-$v-2.txt"; soraw "so-fast/so-raw-tile-apps-off-$v-3.txt"; done
+    soblock home2 apps off "base push" 3 fast
+    soraw so-fast/so-raw-home2-apps-off-push-3.txt
+    if sothrottle 20; then info "SO bench: slowed: $(sobench) ms"; soblock tile apps off "base push,direct" 2 slow; sothrottle off; fi
     ;;
 esac
 adb shell locksettings clear --old 1234 >/dev/null 2>&1

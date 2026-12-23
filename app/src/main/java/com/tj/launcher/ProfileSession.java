@@ -137,7 +137,9 @@ public final class ProfileSession {
         Return r = beginReturn(app, why, pocketVia);
         if (r == null) return;
         long t1 = android.os.SystemClock.uptimeMillis();
-        app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
+        if (Exp.has("direct")) app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_SECONDARY_HOME).setPackage(app.getPackageName())   // SO1 research switch: the custom home itself, not through the router (which would start the home and Solitaire a second time after this method)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        else app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
                 .putExtra(RouterActivity.EXTRA_PREARM, "custom").putExtra("ra_nopre", Exp.has("nopre")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
         long t2 = android.os.SystemClock.uptimeMillis();
         finishReturn(app, r, pocketVia);
