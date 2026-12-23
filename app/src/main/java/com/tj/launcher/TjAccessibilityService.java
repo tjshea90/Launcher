@@ -439,7 +439,6 @@ public class TjAccessibilityService extends AccessibilityService {
     private int closeLateN = 0, closeDelayMs = 0;      // FD1: ... and the start delay learned from them: 0 on a device whose SystemUI draws the first frame of its fade-out in time
     private String closeSummary = "";                  // FD1: the last fade-out in words, for the tablet report
     private StringBuilder closeTrace;                  // FD1: debug builds only (emulator section fd): every frame of the fade-out
-    private boolean closeOldArm = false;               // FD1 EXPERIMENT (debug builds only, removed before a release): true = the v0.9.44 behaviour
     static final long CLOSE_AFTER_MS = 20;
     static final long CLOSE_SLACK_MS = 140, CLOSE_SAFETY_MS = 190;   // a scan may end the fade-out this long after its predicted end; the clock ends it (and verifies with a scan) this long after, whatever else happens
     private final Runnable closeFinishRun = new Runnable() { @Override public void run() { finishClose("the fade-out time is over"); } };
@@ -4503,7 +4502,7 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     private void evaluateScan() {
-        if (closing && !closeOldArm && overlayShown && android.os.SystemClock.uptimeMillis() < closeStartMs + PatchFade.CLOSE_MS + CLOSE_SLACK_MS) return;   // FD1: the stock dialog is fading out: a scan could not end the fade-out before this time anyway (below); quietWork (startClose) and closeFinishRun look when it is over
+        if (closing && overlayShown && android.os.SystemClock.uptimeMillis() < closeStartMs + PatchFade.CLOSE_MS + CLOSE_SLACK_MS) return;   // FD1: the stock dialog is fading out: a scan could not end the fade-out before this time anyway (below); quietWork (startClose) and closeFinishRun look when it is over
         String mode = Features.powerMode(this);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         boolean locked = km != null && km.isKeyguardLocked();
@@ -5334,7 +5333,7 @@ public class TjAccessibilityService extends AccessibilityService {
      * progress (no bitmap to draw) can never leave a redraw loop running: the frame after the last one is drawn with the final brightness and asks for nothing more.
      */
     private void fadeFrameDone(View v) {
-        if (closing) { if (closeOldArm || closeBeganMs < 0 || closeShown > 0f) v.postInvalidateOnAnimation(); return; }   // FD1: at rest brightness there is nothing left to draw   // BC2: the fade-OUT is ended by the dialog window's removal or by its own timer (finishClose), never by the painter
+        if (closing) { if (closeBeganMs < 0 || closeShown > 0f) v.postInvalidateOnAnimation(); return; }   // FD1: at rest brightness there is nothing left to draw   // BC2: the fade-OUT is ended by the dialog window's removal or by its own timer (finishClose), never by the painter
         if (!fading) return;
         v.postInvalidateOnAnimation();
         if (!PatchFade.fading(android.os.SystemClock.uptimeMillis(), fadeStartMs, fadeLeadMs)) fading = false;
@@ -5348,15 +5347,14 @@ public class TjAccessibilityService extends AccessibilityService {
         try {
             if (closing || !overlayShown || patchView == null || !patchLockMode || !patchFadeOn() || cardWanted()) return;
             long now = android.os.SystemClock.uptimeMillis();
-            closeOldArm = oldArm();
             closeSignMs = startMs; closeBeganMs = -1; closeShown = 1f; closeFrames = 0; closeFrameLastMs = 0; closeWorstGapMs = 0; closeTrace = debuggable() ? new StringBuilder() : null;
             closeScansBefore = scanCount; closeScanMsBefore = scanTotalMs;
-            closing = true; closeStartMs = startMs + (closeOldArm ? PatchFade.CLOSE_START_DELAY_MS : closeDelayMs); fading = false;
+            closing = true; closeStartMs = startMs + closeDelayMs; fading = false;
             Log.i(TAG, "PATCH close start (" + why + ") t=" + now + " began=" + (startMs - now) + " ms from now lead=" + fadeLeadMs);
             handler.removeCallbacks(closeFinishRun);
             handler.postDelayed(closeFinishRun, Math.max(0, closeStartMs + PatchFade.CLOSE_MS + CLOSE_SAFETY_MS - now));
             patchView.invalidate();   // the first frame now; fadeFrameDone asks for every following one
-            if (!closeOldArm) deferWork(now, Math.max(20, closeStartMs + PatchFade.CLOSE_MS + CLOSE_SLACK_MS - now));   // FD1: like the fade-IN (deferScan): no node scan while the stock dialog fades out. A scan blocks this thread, which redraws the patch, and runs on SystemUI's own UI thread, which draws the stock fade. dialogGone ends the wait early
+            deferWork(now, Math.max(20, closeStartMs + PatchFade.CLOSE_MS + CLOSE_SLACK_MS - now));   // FD1: like the fade-IN (deferScan): no node scan while the stock dialog fades out. A scan blocks this thread, which redraws the patch, and runs on SystemUI's own UI thread, which draws the stock fade. dialogGone ends the wait early
         } catch (Throwable t) { closing = false; Log.e(TAG, "close start failed", t); }
     }
 
@@ -5370,12 +5368,11 @@ public class TjAccessibilityService extends AccessibilityService {
         if (closing) { closing = false; if (patchView != null) patchView.invalidate(); }   // the scan says the menu is still open (the sign was wrong): the open look returns
     }
 
-    private boolean oldArm() { return debuggable() && android.provider.Settings.Global.getInt(getContentResolver(), "tj_fd_arm", 1) == 0; }   // FD1 EXPERIMENT (removed before a release)
     private long closeScansBefore = 0, closeScanMsBefore = 0;   // FD1: node scans during the fade-out (debug line, tablet report)
     /** FD1: what the fade-out that just ended looked like, for the tablet report (and, in debug builds, every frame of it for the emulator's section fd). Cheap: a string, no disk, no binder call; posted, so the frame that ends the fade-out comes first. */
     private void closeNote(final String how, final long endMs) {
         final long sign = closeSignMs, began = closeBeganMs, gap = closeWorstGapMs, scans = scanCount - closeScansBefore, scanMs = scanTotalMs - closeScanMsBefore;
-        final int frames = closeFrames, delay = closeDelayMs, arm = closeOldArm ? 0 : 1;
+        final int frames = closeFrames, delay = closeDelayMs, arm = 1;
         final String surface = patchAppMode ? "Solitaire" : patchHomeMode ? "home" : "lock";
         final StringBuilder trace = closeTrace; closeTrace = null;
         handler.post(new Runnable() { @Override public void run() {
@@ -5386,7 +5383,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     /** FD1: the stock dialog's window went away at {@code goneMs} (the event's own time): how late was that, compared with a fade-out that starts at the first display frame? {@link PatchFade#startDelay} learns this device's delay from it. */
     private void learnClose(long goneMs) {
-        if (closeOldArm || closeBeganMs < 0) return;   // no frame of the patch was drawn: nothing to compare with
+        if (closeBeganMs < 0) return;   // no frame of the patch was drawn: nothing to compare with
         long late = goneMs - closeBeganMs - PatchFade.CLOSE_MS;
         if (late < -PatchFade.CLOSE_MS / 2 || late > PatchFade.CLOSE_MS) return;   // not the end of the fade-out this sign started
         closeLate[closeLateN++ % closeLate.length] = (int) late;
@@ -5579,7 +5576,7 @@ public class TjAccessibilityService extends AccessibilityService {
             int wid = dialogWindowId;
             if (wid != -1 && pk != null && "com.android.systemui".contentEquals(pk)) {
                 if (event.getWindowId() == wid) startClose(event.getEventTime(), "a click in the stock dialog");
-                else if (!oldArm()) startClose(event.getEventTime() + PatchFade.KEY_MS, "a navigation bar button");   // FD1: the full-screen dialog takes every touch except those on the navigation bar above it, and Back there gives no other sign
+                else startClose(event.getEventTime() + PatchFade.KEY_MS, "a navigation bar button");   // FD1: the full-screen dialog takes every touch except those on the navigation bar above it, and Back there gives no other sign
             }
         } else if (type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             int wid = dialogWindowId;
@@ -5609,14 +5606,11 @@ public class TjAccessibilityService extends AccessibilityService {
     /** FD1: the look of the frame drawn now while the stock dialog fades out: the stock animator's own value for this very display frame. Main thread (onDraw) only. */
     private float closeLookNow() {
         long frame = android.view.animation.AnimationUtils.currentAnimationTimeMillis();   // the display frame being drawn, the same number in SystemUI
-        if (closeOldArm) closeShown = PatchFade.closeLook(android.os.SystemClock.uptimeMillis(), closeStartMs, fadeLeadMs);
-        else {
-            if (closeBeganMs < 0) {
-                if (displayFrameMs == 0f) { try { displayFrameMs = 1000f / ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRefreshRate(); } catch (Throwable t) { displayFrameMs = 1000f / 60; } }
-                closeBeganMs = PatchFade.firstFrameAfter(closeSignMs, frame, displayFrameMs);
-            }
-            closeShown = PatchFade.closeProgress(frame + (fadeLeadMs - PatchFade.LEAD_MS) - closeBeganMs - closeDelayMs);   // Tj's timing nudge still counts; the lead of the fade-in does not (the frame's own time is exact)
+        if (closeBeganMs < 0) {
+            if (displayFrameMs == 0f) { try { displayFrameMs = 1000f / ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRefreshRate(); } catch (Throwable t) { displayFrameMs = 1000f / 60; } }
+            closeBeganMs = PatchFade.firstFrameAfter(closeSignMs, frame, displayFrameMs);
         }
+        closeShown = PatchFade.closeProgressAt(frame, closeBeganMs + closeDelayMs, fadeLeadMs - PatchFade.LEAD_MS);   // Tj's timing nudge still counts; the lead of the fade-in does not (the frame's own time is exact)
         if (closeFrameLastMs > 0 && frame - closeFrameLastMs > closeWorstGapMs) closeWorstGapMs = frame - closeFrameLastMs;
         closeFrameLastMs = frame; closeFrames++;
         if (closeTrace != null && closeTrace.length() < 900) closeTrace.append(' ').append(frame - closeSignMs).append(':').append(Math.round(closeShown * 1000));

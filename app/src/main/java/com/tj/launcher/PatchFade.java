@@ -98,19 +98,8 @@ public final class PatchFade {
         return 1f - logAccelerate(elapsedMs / (float) CLOSE_MS);
     }
 
-    /** The progress to draw at {@code nowMs} for a fade-out that began at {@code startMs} (uptime ms; may lie in the past or a few ms ahead): the lead is added so the frame is right when it is SEEN. */
+    /** The progress to draw in the frame of {@code nowMs} for a fade-out that began at {@code startMs} (uptime ms; may lie in the past or a few ms ahead), {@code leadMs} ahead of it. */
     public static float closeProgressAt(long nowMs, long startMs, long leadMs) { return closeProgress(nowMs + leadMs - startMs); }
-
-    /**
-     * The stock animator starts a little AFTER the sign that told us (SystemUI's main thread runs the click / the broadcast, the animator's first frame comes later) and the dialog's window is removed only at its end:
-     * run #296 saw the window removed 341 ms after the click, run #299 397 ms (the emulator's SystemUI answered 40 and 97 ms late). The model therefore starts this long after the sign ...
-     */
-    public static final long CLOSE_START_DELAY_MS = 40;
-    /** ... and never goes below this share of the open look until the dialog's removal (or the timer) ends the fade-out: a late animator must not leave the patch brighter than its scrim (run #299: +10 % over the last 50 ms). */
-    public static final float CLOSE_FLOOR = 0.10f;
-
-    /** What the patch draws while it follows the fade-out: {@link #closeProgressAt}, but never below {@link #CLOSE_FLOOR}. */
-    public static float closeLook(long nowMs, long startMs, long leadMs) { return Math.max(CLOSE_FLOOR, closeProgressAt(nowMs, startMs, leadMs)); }
 
     /**
      * FD1 (Tj, 2026-12-23: "it doesn't lighten back up with the rest of the screen"): when the stock fade-out really begins. The click handler starts the animator; Android 10's ValueAnimator takes the time of the FIRST

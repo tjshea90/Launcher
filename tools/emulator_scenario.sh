@@ -7240,8 +7240,9 @@ ensurehome
 # ---- FD1 (Tj, 2026-12-23: "when I pull up to type the pin from the lock screen, the patch flashes, or if I press the middle of the home screen to close the power menu, it doesn't lighten back up with the rest of
 #      the screen ... Figure out all the times the screen fades in and out on different screens such as the lock screen, home screen, solitaire open, etc."). Every way the stock menu opens and closes over the lock
 #      screen, the home screen and a Solitaire stand-in, animations ON: the film (tools/pt_analyze.py) and, because the emulator's renderer shows the stock scrim in ~100 ms steps, a trace of SystemUI's own animator next to
-#      the helper's own frames (tools/fd_analyze.py: how far the patch is from the stock curve in every display frame). The debug-only global setting tj_fd_arm (0 = the fade-out model of v0.9.44) films old and new in ONE build.
-#      FD_N (default 3) = films per case. Run it ALONE, with device=go.
+#      the helper's own frames (tools/fd_analyze.py: how far the patch is from the stock curve in every display frame). The first runs filmed the fade-out of v0.9.44 and the new one in ONE build (research/FD1_PATCH_FADE_2026-12-23.md
+#      has the table: v0.9.44 drew 2-5 frames while three node scans ran). Tokens: fdlock / fdhome / fdsol = only those surfaces; fdnav = with a real navigation bar (Back, Home, Recents); fdsmall = at a quarter of the pixels, which
+#      the emulator's software renderer draws nearly in time; fdquick = two films per case instead of three. About 10 s per film. Run it ALONE, with device=go; the gate's run is fd,fdquick,fdlock,fdhome.
 beat "before FD"
 FD_N="${FD_N:-3}"; case ",$SECTIONS," in *,fdquick,*) FD_N=2;; esac
 FD_SC=1; fdtok(){ case ",$SECTIONS," in *",$1,"*) return 0;; esac; return 1; }   # extra tokens: fdnav = with a real navigation bar; fdsmall = at a quarter of the pixels
@@ -7293,18 +7294,26 @@ fdrun(){ # fdrun <label> <way to close>: one film: the menu opens, stays 1.6 s, 
   awk '/PATCH input (tap|slot|up|upnav|backkey|navback|navhome|navrecent|homekey|dlg)/{p=1} /HOMEPRESS|fast skip|fast open|CARD area/{print; next} p' "$OUT/fd-log-$L.txt" | cut -c1-330 | head -60 | sed "s/^/FDLOG $L /"
   info "FD $L: open_shape=$(fdget $L open_shape) open_final=$(fdget $L open_final) close_max=$(fdget $L close_max) close_final=$(fdget $L close_final) | $(grep "FDM label=$L " "$OUT/fd-metrics.txt" | tail -1 | cut -c5-250)"; }
 fdevents(){ local E; E="$(grep -vE 'FDCLOSE' "$OUT/fd-log-$1.txt" | python3 -I -c 'import sys; sys.path.insert(0,"tools"); import pt_analyze; print(pt_analyze.events(sys.stdin.read()))' 2>/dev/null)"; E="$(echo "$E" | grep -o '<input [a-z]* *> .*' | head -1)"; info "FD $1 events after the input: ${E:0:320}"; [ "${#E}" -gt 320 ] && info "FD $1 events (2): ${E:320:320}"; return 0; }
-fdcase(){ # fdcase <surface> <way> [preparation command]: FD_N films with the new model, FD_N with the old one, alternating
-  local k A; for k in $(seq 1 "$FD_N"); do for A in 1 0; do
-    adb shell settings put global tj_fd_arm $A
+fdcase(){ # fdcase <surface> <way> [preparation command]: FD_N films
+  local k; for k in $(seq 1 "$FD_N"); do
     [ -n "${3:-}" ] && eval "$3"
-    fdrun "$1-$2-a$A-$k" "$2"; done; done; fdevents "$1-$2-a1-1"; }
+    fdrun "$1-$2-$k" "$2"; done; fdevents "$1-$2-1"; }
+fdmed(){ grep -E '^-?[0-9.]+$' | sort -n | awk '{a[NR]=$1} END{if (NR) print a[int((NR+1)/2)]}'; }
+fdall(){ # fdall <surface> <key> <ways, as a pattern>: that value of every film of those ways, one per line
+  grep -oE "FDM label=$1-($3)-[0-9]+ .*" "$OUT/fd-metrics.txt" | grep -o " $2=[^ ]*" | cut -d= -f2 | cut -d/ -f1 | tr -d '+'; }
+fdverdict(){ # fdverdict <surface> <ways, as a pattern> <how many films>: the checks of one surface
+  local W="$2" N="$3" F S R M
+  F="$(fdall "$1" frames "$W" | awk '$1 >= 4' | grep -c .)"; S="$(fdall "$1" scans "$W" | awk '{s += $1} END{print s + 0}')"; R="$(fdall "$1" frames "$W" | fdmed)"; M="$(fdall "$1" darkest "$W" | fdmed)"
+  info "FD $1: $F of $N closings followed; median of the films: $R frames, $M % at the darkest, +$(fdall "$1" brightest "$W" | fdmed) % at the brightest, $(fdall "$1" off "$W" | fdmed) ms at 3 % or more"
+  check "FD1 $1: the patch follows the stock menu's fade-out, whichever way it closes ($F of $N films, one miss allowed: the emulator)" test "$F" -ge $((N - 1))
+  check "FD2 $1: no node scan runs while the stock menu fades out (it would block the thread that redraws the patch; v0.9.44 ran three)" test "$S" -eq 0
+  check "FD3 $1: the patch is redrawn during the whole fade-out: a median of $R frames, 6 or more (v0.9.44: 2 to 5)" test "${R:-0}" -ge 6; }
 fdboxes(){ # the probe boxes from the CARD line in $1
   set -- $(hpnums "$1" full) "|" $(hpnums "$1" area); FL=${1:-}; FT=${2:-}; FR=${3:-}; FB=${4:-}; CB=${9:-}
   [ -n "$FL" ] && [ -n "$CB" ] || return 1
   PX=$(( (FL + FR) / 2 )); PY=$(( (CB + FB) / 2 )); SX=$(( FL - 70 / FD_SC )); SY=$PY; SX2=$(( FL - 160 / FD_SC )); }
-fdsummary(){ # fdsummary <surface> <way>: the median of both arms
-  local A M="" L V K; for A in 0 1; do for K in err late tail frames scans close_max; do V="$(for L in $(seq 1 "$FD_N"); do if [ $K = close_max ]; then fdget "$1-$2-a$A-$L" $K; else fdm "$1-$2-a$A-$L" $K | cut -d@ -f1 | cut -d/ -f2 | tr -d '+-'; fi; done | grep -E '^[0-9.]+$' | sort -n | awk '{a[NR]=$1} END{print NR ? a[int((NR+1)/2)] "(" NR ")" : "?"}')"; M="$M $K=$V"; done; [ $A = 0 ] && M="v0.9.44:$M | new:" || true; done
-  info "FD SUM $1 $2 (medians, films read): $M"; }
+fdsummary(){ # fdsummary <surface> <way>: the medians
+  local M="" K; for K in darkest brightest off frames scans; do M="$M $K=$(fdall "$1" $K "$2" | fdmed)"; done; info "FD SUM $1 $2 ($(fdall "$1" frames "$2" | grep -c .) films):$M"; }
 : > "$OUT/fd-metrics.txt"
 info "FD device: low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r') cores=$(adb shell nproc | tr -d '\r') power key device: ${FD_PWR:-none} (su [$FD_SU]); navigation bar: $(adb shell dumpsys window windows 2>/dev/null | grep -A6 'NavigationBar' | grep -oE 'mFrame=\[[0-9,]*\]\[[0-9,]*\]|frame=\[[0-9,]*\]\[[0-9,]*\]' | head -1)"
 FD_NBACK="150 1000"; FD_NHOME="300 1000"; FD_NREC="450 1000"
@@ -7350,7 +7359,7 @@ if [ -n "$PX" ]; then
   fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
 fi
-fdanim 0; adb shell settings put global tj_fd_arm 1
+fdanim 0
 b6unlock || info "FD: the lock screen did not open"
 adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 2
 fi
@@ -7365,9 +7374,9 @@ check "FD0 home: the menu's place is known and the patch rests" bash -c "[ -n '$
 if [ -n "$PX" ]; then
   fdrun home-warm tap; shot fd-home; sleep 3
   if fdtok fdnav; then for W in navback upnav; do fdcase home $W "sleep 4"; done; for W in navhome navrecent; do fdcase home $W "adb shell input keyevent KEYCODE_HOME; sleep 6"; done
-  else for W in tap up slot dlg backkey; do fdcase home $W "sleep 4"; done; FD_N=2 fdcase homek tap "adb shell input keyevent KEYCODE_HOME; sleep 6"; fi
+  else for W in tap up slot dlg backkey; do fdcase home $W "sleep 4"; done; fi
 fi
-fdanim 0; adb shell settings put global tj_fd_arm 1
+fdanim 0
 fi
 # ================ C: a Solitaire stand-in (set up like section sb)
 if fdhas fdsol; then
@@ -7385,11 +7394,11 @@ if [ -n "$PX" ]; then
   if fdtok fdnav; then for W in navback navhome navrecent; do fdcase sol $W "fdboard; sleep 3"; done
   else for W in tap up slot dlg backkey; do fdcase sol $W "fdboard; sleep 3"; done; fi
 fi
-fdanim 0; adb shell settings put global tj_fd_arm 1
+fdanim 0
 fi
-adb shell settings delete global tj_fd_arm >/dev/null 2>&1
 if [ "$FD_SC" != 1 ]; then adb shell wm size 600x1024; adb shell wm density 170; adb shell wm overscan 0,0,0,48; sleep 3; fi
-for S in lock home homek sol; do for W in tap up upnav slot navback navhome navrecent backkey dlg; do grep -q "label=$S-$W-a" "$OUT/fd-metrics.txt" && fdsummary $S $W; done; done
+for S in lock home sol; do for W in tap up upnav slot navback navhome navrecent backkey dlg; do grep -q "FDM label=$S-$W-" "$OUT/fd-metrics.txt" && fdsummary $S $W; done; done
+for S in lock home sol; do FD_NF="$(grep -cE "FDM label=$S-(tap|up|slot|dlg|navback|navhome)-[0-9]+ " "$OUT/fd-metrics.txt")"; [ "$FD_NF" -gt 0 ] && fdverdict $S "tap|up|slot|dlg|navback|navhome" "$FD_NF"; done
 adb uninstall "$SBA" >/dev/null 2>&1; adb shell settings put secure lock_screen_show_notifications 1
 setfeat; setmode custom; adb shell am force-stop "$PKG"; ensurehome; rebind; home
 fi # section fd

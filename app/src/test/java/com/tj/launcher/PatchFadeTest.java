@@ -110,13 +110,13 @@ public class PatchFadeTest {
             assertEquals("t=" + t, surround, patch, 1e-5f);
         }
     }
-    @Test public void aLateAnimatorNeverLeavesThePatchBrighterThanItsScrim() {
-        // the model ends at 300 ms after its start; the stock window may be removed 100 ms later (run #299): until then the patch keeps the floor, the removal / the timer ends it
-        assertEquals(PatchFade.CLOSE_FLOOR, PatchFade.closeLook(1400, 1000, 0), 1e-6f);
-        assertEquals(PatchFade.CLOSE_FLOOR, PatchFade.closeLook(5000, 1000, 10), 1e-6f);
-        assertEquals(1f, PatchFade.closeLook(1000, 1040, 10), 1e-6f);   // before the (delayed) start: the open look
-        assertEquals(PatchFade.closeProgress(150), PatchFade.closeLook(1150, 1000, 0), 1e-6f);   // in the middle the floor does not matter
-        assertTrue(PatchFade.CLOSE_START_DELAY_MS >= 20 && PatchFade.CLOSE_START_DELAY_MS <= 100);
+    @Test public void theFadeOutEndsAtTheRestingLookAndStaysThere() {
+        // FD1: no floor any more: once the curve is over the patch has its resting brightness, whether the stock window goes away at once or 100 ms later
+        assertEquals(0f, PatchFade.closeProgressAt(1300, 1000, 0), 0f);
+        assertEquals(0f, PatchFade.closeProgressAt(5000, 1000, 0), 0f);
+        assertEquals(1f, PatchFade.closeProgressAt(1000, 1040, 0), 0f);   // before a (delayed) start: the open look
+        float last = 1f;
+        for (long t = 1000; t <= 1310; t += 5) { float p = PatchFade.closeProgressAt(t, 1000, 0); assertTrue("t=" + t, p <= last); last = p; }   // it only ever gets brighter
     }
     @Test public void theMixWorksForTheWallpaperModelToo() {
         // the MODEL patch rests at 0.77 (the keyguard's own dim) and ends at 0.77 * 0.79: the fade runs between those two
