@@ -7312,6 +7312,7 @@ if fdtok fdnav; then
   # a REAL three-button navigation bar like the tablet's (the emulator's display has only a 48 px margin there): the property is read when the system starts, so the Android framework is restarted once
   adb shell wm overscan 0,0,0,0; ${FD_SU:+adb shell ${FD_SU}setprop qemu.hw.mainkeys 0}; adb shell ${FD_SU}stop; sleep 3; adb shell ${FD_SU}setprop sys.boot_completed 0; adb shell ${FD_SU}start
   for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 12
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton 2>/dev/null; adb shell wm size 600x1024; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 4   # a restart of the framework drops the display's test size
   adb shell wm dismiss-keyguard >/dev/null 2>&1; ensurehome; home; rebind; home
   adb shell uiautomator dump /sdcard/fdnav.xml >/dev/null 2>&1; adb shell dumpsys window windows > "$OUT/fd-nav-windows.txt" 2>&1
   info "FD navigation bar: $(grep -oE 'Window #[0-9]+ Window\{[^}]*NavigationBar[^}]*\}' "$OUT/fd-nav-windows.txt" | head -1) $(grep -A20 'NavigationBar' "$OUT/fd-nav-windows.txt" | grep -oE 'mFrame=\[[0-9,-]*\]\[[0-9,-]*\]|frame=\[[0-9,-]*\]\[[0-9,-]*\]' | head -1)"
@@ -7323,7 +7324,7 @@ fi
 fdhas(){ case ",$SECTIONS," in *,fdlock,*|*,fdhome,*|*,fdsol,*) case ",$SECTIONS," in *",$1,"*) return 0;; esac; return 1;; esac; return 0; }   # tokens fdlock / fdhome / fdsol limit the run to those surfaces
 # ================ A: the lock screen (set up like section pt)
 if fdhas fdlock; then
-pafeat true 0; adb shell am force-stop "$PKG"; sleep 1
+PX=""; pafeat true 0; adb shell am force-stop "$PKG"; sleep 1
 setmode quickstep; rebind; home
 adb shell am start -n "$PKG/.SetupActivity" --ez test_lock_wallpaper true >/dev/null 2>&1; sleep 6
 setmode custom; rebind; home
