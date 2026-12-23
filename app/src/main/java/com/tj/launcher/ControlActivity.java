@@ -644,7 +644,7 @@ public class ControlActivity extends Activity {
         if (!sol) return;
         action("Take a new photo of Solitaire", "For the patch over Solitaire. Tap this, go to the custom launcher and leave Solitaire open on the board, the way you hold the tablet when you play (close any message it shows). After " + SolitaireMode.FRONT_SETTLE_MS / 1000 + " seconds one screenshot is taken (one flash) and a short message says it is saved. The old photo stays in use until then.",
                 new Runnable() { public void run() { SolitaireMode.askNewPicture(ControlActivity.this); rebuild(); } });
-        note("Solitaire patch: " + Features.getString(this, SolitaireMode.STATUS_KEY, "(nothing yet)"));
+        note((Features.getInt(this, SolitaireMode.ASK_KEY, 0) > 0 ? "A new photo is asked for: it is taken the next time Solitaire has been open for " + SolitaireMode.FRONT_SETTLE_MS / 1000 + " seconds in the custom launcher.\n" : "") + "Solitaire patch: " + Features.getString(this, SolitaireMode.STATUS_KEY, "(nothing yet)"));
     }
 
     private void toneStepper(String label, final int patch) {

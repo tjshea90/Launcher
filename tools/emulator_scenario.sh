@@ -7119,8 +7119,8 @@ ensurehome
 #      separately. Currently the solitaire patch is darker than it is supposed to be ... find a way for the solitaire patch and lock screen and home screen patches to match better because the colors are slightly off").
 #      A card table of our own (testnotifier's flavour "board") stands in for Solitaire: its gradient lets tools/pb_probe.py fit what the STOCK menu really does to the screen beside the patch and compare the patch with it.
 #      A: a DARK wallpaper: the tint is worked out from its hints; the home patch with it and, as the control, without it (= every version before). B: the table's own picture waits for its start message to go; the patch
-#      over it matches. C: a brightness of its own moves only that patch. D: the button in Launcher control: the old picture stays until the new one is stored. E: real volume keys while the menu is open. F: sideways.
-#      G: the lock screen. H: a LIGHT wallpaper turns the tint round.
+#      over it matches. C: a brightness of its own moves only that patch. D: the button in Launcher control: the old picture stays until the new one is stored. E: real volume keys while the menu is open. F: the
+#      lock screen. G: a LIGHT wallpaper turns the tint round. (Sideways the stock menu of this image lays its buttons out in a ROW, which no version of the patch covers: not tested here.)
 beat "before SB"
 SBA=com.tj.testnotifier.board
 adb install -r -g testnotifier/build/outputs/apk/board/debug/testnotifier-board-debug.apk > "$OUT/sb-install.txt" 2>&1
@@ -7135,7 +7135,8 @@ sbstr(){ sbxml | grep -o "name=\"$1\">[^<]*" | cut -d'>' -f2 | head -1; }
 sbint(){ sbxml | grep -o "name=\"$1\" value=\"[-0-9]*\"" | grep -o 'value="[-0-9]*' | cut -d'"' -f2 | head -1; }
 sbsum(){ adb shell "run-as $PKG md5sum files/solshot_r$1.png" 2>/dev/null | cut -c1-32; }
 sbboard(){ adb shell am start -n "$SBA/com.tj.testnotifier.BoardActivity" ${1:+--es felt "$1"} >/dev/null 2>&1; }
-sbup(){ setmode custom; rebind; home; }   # the helper starts again with the preferences as they are on disk
+sbup(){ setmode custom; rebind; home; }
+sbhome(){ sbup; sleep 3; home; }   # Solitaire mode opens the stand-in when the launcher starts: back to the home screen   # sbup: the helper starts again with the preferences as they are on disk
 sbpanel(){ hplog | grep "CARD area" | tail -1 > "$OUT/sb-card.txt"; set -- $(hpnums "$(cat "$OUT/sb-card.txt")" full); [ $# -ge 4 ] && echo "$1,$2,$3,$4"; }
 sbm(){ grep PBMETRIC "$OUT/sb-$1.txt" | grep -o " $2=[-+0-9./]*" | head -1 | cut -d= -f2; }
 sbprobe(){ # sbprobe <label> [probe options]: the screen as it is, the stock menu over it, what the menu did to the screen, how far the patch is from it
@@ -7148,17 +7149,16 @@ sbnear(){ awk -v c="$(sbm "$1" core_mean)" -v m="$2" 'BEGIN{exit !(c!="" && (c<0
 sbtint(){ sbm "$1" offset | awk -F/ -v lo="$2" -v hi="$3" '{exit !(NF==3 && $1>=lo && $1<=hi && $2>=lo && $2<=hi && $3>=lo && $3<=hi)}'; }              # sbtint <label> <lo> <hi>: the STOCK menu's own offset, measured beside the patch
 sbwall(){ setmode quickstep; rebind; home; adb shell am start -n "$PKG/.SetupActivity" --ez test_home_wallpaper true --es test_wallpaper_shade "$1" >/dev/null 2>&1; sleep 7; }
 sbrest(){ hpwait 'HOMEPATCH calibration end' "${1:-70}" >/dev/null; hpwait 'PATCH rest on' 40 >/dev/null; sleep 4; }
-adb shell wm user-rotation 2>/dev/null | head -1 > "$OUT/sb-rot0.txt"; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0
 # ---------------- phase A: a dark wallpaper; the home screen
 sbprefs b startup_open false b profile_battery_saver_on_quickstep false b allow_setup_autorun true b patch_auto_cal false b scrim_measure false b home_patch true b solitaire_mode true b patch_stock_tint true s return_app_label "Test board" s power_mode hide_screenshot
-sbwall dark; adb logcat -c; sbup
+sbwall dark; adb logcat -c; sbhome
 hpopen; hpclose; home; sbrest
 info "SB A: the wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
 check "SB1: the menu's tint was worked out from the dark wallpaper (+6 / +7 / +7), without any measurement" bash -c "echo '$(sbstr patch_look)' | grep -q 'tint +6 / +7 / +7 (worked out from the wallpaper)'"
 sbprobe home-tint
 check "SB2: the STOCK menu really adds that tint on this Android 10 (offset beside the patch 4.5 to 8.5 levels in every colour)" sbtint home-tint 4.5 8.5
 check "SB3: the home patch matches the screen beside it (within 1.5 levels)" sbnear home-tint 1.5
-hpkey patch_stock_tint false; adb logcat -c; sbup; hpwait 'PATCH rest on' 60 >/dev/null; sleep 4
+hpkey patch_stock_tint false; adb logcat -c; sbhome; hpwait 'PATCH rest on' 60 >/dev/null; sleep 4
 sbprobe home-old
 check "SB3 control: without the tint (every version before) the same patch is visibly too dark (more than 4 levels)" awk -v c="$(sbm home-old core_mean)" 'BEGIN{exit !(c!="" && c+0 < -4)}'
 hpkey patch_stock_tint true
@@ -7208,37 +7208,30 @@ SB_B64="$(printf 's#</map>#<string name="patch_tune_until">%s</string></map>#\n'
 adb shell "run-as $PKG sh -c 'echo $SB_B64 | base64 -d > files/sb.sed; sed -i -f files/sb.sed shared_prefs/tj_features.xml'"
 adb logcat -c; sbup; sbboard blue; sleep 5
 SB_DEV="$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_VOLUMEUP/{print d; exit}')"
-sbkey(){ adb shell "sendevent $SB_DEV 1 $1 1; sendevent $SB_DEV 0 0 0; sleep ${2:-0.1}; sendevent $SB_DEV 1 $1 0; sendevent $SB_DEV 0 0 0" >/dev/null 2>&1; }   # 115 = volume up, 114 = volume down
+SB_SU=""; adb shell su 0 id 2>/dev/null | grep -q 'uid=0' && SB_SU="su 0 "
+sbkey(){ adb shell "${SB_SU}sendevent $SB_DEV 1 $1 1; ${SB_SU}sendevent $SB_DEV 0 0 0; sleep ${2:-0.1}; ${SB_SU}sendevent $SB_DEV 1 $1 0; ${SB_SU}sendevent $SB_DEV 0 0 0" >> "$OUT/sb-sendevent.txt" 2>&1; }   # 115 = volume up, 114 = volume down
 sbvol(){ adb shell dumpsys audio 2>/dev/null | tr -d '\r' | grep -E "^ +(Current|streamVolume)" | md5sum | cut -c1-12; }
 SB_V0="$(sbvol)"; hpopen; sleep 1; sbkey 115; sleep 0.5; sbkey 115; sleep 0.5; sbkey 115; sleep 1; SB_K1="$(sbint patch_tone_sol)"; shot sb-keys
-sbkey 114 1.2; sleep 1; SB_K2="$(sbint patch_tone_sol)"; SB_V1="$(sbvol)"; hpclose; sbkey 115; sleep 2; SB_V2="$(sbvol)"; SB_K3="$(sbint patch_tone_sol)"
+sbkey 114 1.2; sleep 1; SB_K2="$(sbint patch_tone_sol)"; SB_V1="$(sbvol)"; hpclose; sbkey 115; sleep 0.5; sbkey 115; sleep 0.5; sbkey 115; sleep 2; SB_V2="$(sbvol)"; SB_K3="$(sbint patch_tone_sol)"
 hplog | grep -E "key filter|PATCH brightness" | sed 's/^.*TjA11y *: //' > "$OUT/sb-e-log.txt"
-info "SB E: input device $SB_DEV; three presses up: $SB_K1 %; volume down held 1.2 s: $SB_K2 %; after the menu closed one press up: $SB_K3 %; volumes $SB_V0 / $SB_V1 / $SB_V2; log: $(tr '\n' '|' < "$OUT/sb-e-log.txt" | cut -c1-500)"
+info "SB E: input device $SB_DEV ($(adb shell getevent -p 2>/dev/null | tr -d '\r' | grep -A1 "$SB_DEV\$" | grep name: | tr -s ' ')), su [$SB_SU], sendevent said [$(tr '\n' ' ' < $OUT/sb-sendevent.txt | cut -c1-120)]; three presses up: $SB_K1 %; volume down held 1.2 s: $SB_K2 %; after the menu closed three presses up: $SB_K3 %; volumes $SB_V0 / $SB_V1 / $SB_V2; log: $(tr '\n' '|' < "$OUT/sb-e-log.txt" | cut -c1-500)"
 check "SB11: with the menu open over Solitaire, Volume up made ITS patch 3 % brighter" bash -c "[ '$SB_K1' = 3 ]"
 check "SB11: ... holding Volume down goes on by itself" bash -c "[ -n '$SB_K2' ] && [ '$SB_K2' -le -1 ]"
 check "SB11: ... the tablet's own volume did not change meanwhile" bash -c "[ -n '$SB_V0' ] && [ '$SB_V0' = '$SB_V1' ]"
 check "SB11: ... and with the menu closed the volume keys are the tablet's again (the patch keeps its value)" bash -c "[ '$SB_V2' != '$SB_V1' ] && [ '$SB_K3' = '$SB_K2' ]"
 hpint patch_tone_sol 0
-# ---------------- phase F: the tablet held sideways: nothing was ever measured there
-adb logcat -c; sbup; sbboard; sleep 2; adb shell settings put system user_rotation 1; sleep 4
-hpopen; shot sb-side-learn; hpclose
-SB_T="$(hpwait 'SOLPATCH calibration end' 60)"; sleep 3
-info "SB F: sideways: picture after $SB_T s; status: $(sbstr sol_patch_status); the look: $(sbstr patch_look)"
-sbprobe side --disp 1024,600 --clean 60,150,500,450
-check "SB12: sideways: the patch over the stand-in matches the board beside it (within 1.5 levels)" sbnear side 1.5
-adb shell settings put system user_rotation 0; sleep 3
-# ---------------- phase G: the lock screen (calibrated by itself, nothing measured)
-hpkey patch_auto_cal true; adb logcat -c; sbup; palock
+# ---------------- phase F: the lock screen (calibrated by itself, nothing measured)
+hpkey patch_auto_cal true; adb shell locksettings set-pin 1234 >/dev/null 2>&1; adb logcat -c; sbup; palock
 hpopen; hpclose; for i in $(seq 1 30); do pastatus | grep -q CALIBRATED && break; sleep 2; done; sleep 3
-info "SB G: lock patch: $(pastatus | cut -c1-160); the look: $(sbstr patch_look)"
+info "SB F: locked: $(adb shell dumpsys window 2>/dev/null | grep -oE 'isStatusBarKeyguard=[a-z]*|mShowingLockscreen=[a-z]*' | tr '\n' ' '); lock patch: $(pastatus | cut -c1-160); the look: $(sbstr patch_look)"
 sbprobe lock
-check "SB13: the lock patch matches the lock screen beside it (within 1.5 levels)" sbnear lock 1.5
-adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 2
-# ---------------- phase H: a light wallpaper: Android turns the tint light grey
-sbwall light; adb logcat -c; sbup; home; sbrest
-info "SB H: the light wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
+check "SB12: the lock patch matches the lock screen beside it (within 1.5 levels)" sbnear lock 1.5
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 3
+# ---------------- phase G: a light wallpaper: Android turns the tint light grey
+sbwall light; adb logcat -c; sbhome; sbrest
+info "SB G: the light wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
 sbprobe home-light
-check "SB14: a light wallpaper: the stock menu's tint is light (offset 40 to 48) and the home patch follows it (within 1.5 levels)" bash -c "$(declare -f sbm sbnear sbtint); OUT='$OUT'; sbtint home-light 40 48 && sbnear home-light 1.5"
+check "SB13: a light wallpaper: the stock menu's tint is light (offset 40 to 48) and the home patch follows it (within 1.5 levels)" bash -c "$(declare -f sbm sbnear sbtint); OUT='$OUT'; sbtint home-light 40 48 && sbnear home-light 1.5"
 adb uninstall "$SBA" >/dev/null 2>&1
 hpinit false; hpwall; setmode custom; rebind; home
 fi # section sb

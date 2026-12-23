@@ -371,8 +371,8 @@ public class TjAccessibilityService extends AccessibilityService {
     static final float DIM_OPEN = 0.80f;   // AZ1c (Tj: "the darkened patch may be slightly too dark"): was 0.79. The AOSP source says the stock scrim is alpha 0.2 of a black-ish colour = exactly 0.80 (ScrimController.GRADIENT_SCRIM_ALPHA); emulator run 242 section v measured R 0.795 / G 0.800 / B 0.798
     /** The brightness factor of the lock-screen patch: the photo already has the keyguard's dim (only the dialog's scrim is missing), the wallpaper MODEL has neither. Tj's nudge (Launcher control) scales it. */
     private float lockPatchDim(boolean photo) {
-        int own = PatchTone.own(this, PatchTone.LOCK);
-        if (own != PatchTone.UNSET) return Math.max(0.3f, Math.min(1f, (photo ? DIM_OPEN : DIM_KEYGUARD * DIM_OPEN) * (1f + (PatchTone.clamp(own) + (photo ? 0 : PatchProfile.lockDimPct(android.os.Build.DEVICE))) / 100f)));   // SB1: the lock patch's own brightness instead of the two shared settings
+        int own = photo ? PatchTone.UNSET : PatchTone.own(this, PatchTone.LOCK);   // (a photo with a brightness of its own never comes here, see setOpenLook; the home and Solitaire photos do, and the lock patch's value is not theirs)
+        if (own != PatchTone.UNSET) return Math.max(0.3f, Math.min(1f, DIM_KEYGUARD * DIM_OPEN * (1f + (PatchTone.clamp(own) + PatchProfile.lockDimPct(android.os.Build.DEVICE)) / 100f)));   // SB1: the lock patch's own brightness instead of the two shared settings
         float open = openScrim();
         float k = (photo ? open : DIM_KEYGUARD * open) * (1f + (Features.getInt(this, PATCH_DIM_KEY, 0) + (photo ? 0 : PatchProfile.lockDimPct(android.os.Build.DEVICE))) / 100f);   // v0.7.6 AH3: + the per-device lift of the MODEL (not of a photo)
         return Math.max(0.3f, Math.min(1f, k));
@@ -1230,6 +1230,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private long healAskedAt = 0;
     private String healTop = null;   // the top app window the last read found (kept 400 ms)
     private long fgChangedAt = 0;    // uptime of the last real change of fgPkg by a window event
+    private long fgHealedAt = 0;     // SB1: ... and of the last time the window list put it right (how long the app had been there is then not known)
     /** HS7 second line of defence: the window events said another app is in front, but is {@code tgt} the top APP window on the screen (the window list: our overlays and the system's are skipped)?
      *  Then the event bookkeeping was wrong (an overlay or a dialog took Solitaire's place in fgPkg): it is put right, with a log line. At most one window-list read per 400 ms (the answer is reused meanwhile). */
     private boolean healFront(String tgt) {
@@ -1254,7 +1255,7 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { return false; }
     }
     private boolean healAdopt(String tgt) {
-        if (!tgt.equals(fgPkg)) { Log.i(TAG, "FG healed: the window list shows " + tgt + " on top, the events said " + fgPkg); fgPkg = tgt; }
+        if (!tgt.equals(fgPkg)) { Log.i(TAG, "FG healed: the window list shows " + tgt + " on top, the events said " + fgPkg); fgPkg = tgt; fgHealedAt = android.os.SystemClock.uptimeMillis(); }
         return true;
     }
 
@@ -1358,7 +1359,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (tgt == null || !tgt.equals(activeWindowPackage()) || !isScreenOn()) { solStatus("not calibrating yet: Solitaire is not the active window"); return; }
         boolean perm = checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         long sinceOn = screenOnEpoch > 0 ? Math.max(0, System.currentTimeMillis() - screenOnEpoch) : Long.MAX_VALUE;
-        long wait = perm ? SolitaireMode.frontWaitMs(Math.min(since(fgChangedAt), sinceOn)) : 0;   // SB1: its start screen is gone, the board is drawn and a start message can be closed
+        long wait = perm ? SolitaireMode.frontWaitMs(Math.min(since(Math.max(Math.max(fgChangedAt, fgHealedAt), lastUserPresentMs)), sinceOn)) : 0;   // SB1: its start screen is gone, the board is drawn and a start message can be closed. Counted from the unlock: behind the lock screen (where Solitaire mode starts it) nobody has seen it yet
         if (wait > 0) { solStatus("a picture of Solitaire is taken in " + (wait + 999) / 1000 + " s"); handler.removeCallbacks(solCalTrigger); handler.postDelayed(solCalTrigger, wait + 50); return; }
         boolean other = calibrating() || homeCalRunning || scrimStage != 0 || primeRunning() || resetCover != null || overlayShown;
         int today = solCalStartsToday(false);
@@ -1422,16 +1423,21 @@ public class TjAccessibilityService extends AccessibilityService {
                 double[] mean = new double[3], sd = new double[3];
                 for (int k = 0; k < 3; k++) { mean[k] = sum[k] / n; sd[k] = Math.sqrt(Math.max(0, sq[k] / n - mean[k] * mean[k])); }
                 final String sds = Math.round(sd[0]) + "/" + Math.round(sd[1]) + "/" + Math.round(sd[2]);   // HS6: information only (cards under the slot give a high spread); the crop is kept whatever it shows
-                android.graphics.Bitmap crop = android.graphics.Bitmap.createBitmap(full, cr[0], cr[1], cr[2] - cr[0], cr[3] - cr[1]);
+                final android.graphics.Bitmap crop = android.graphics.Bitmap.createBitmap(full, cr[0], cr[1], cr[2] - cr[0], cr[3] - cr[1]);
                 full.recycle();
                 if (gen != solCalGen) { crop.recycle(); PatchShot.deleteQuietly(app, row.uri); return; }
-                final boolean saved = SolitaireShot.save(app, rot, crop, sig, cr[0], cr[1]);
-                final String dims = crop.getWidth() + "x" + crop.getHeight();
-                crop.recycle();
                 final boolean deleted = PatchShot.deleteQuietly(app, row.uri);
-                handler.post(new Runnable() { @Override public void run() {
-                    if (saved && gen == solCalGen && solCalRunning && SolitaireMode.menuSinceAsked(menuUpAtMs, askedUp)) { SolitaireShot.invalidate(app, rot); solCalFinish(false, "the power menu was opened during the screenshot"); return; }   // HS6: read on the main thread (no torn long on the 32-bit tablet)
-                    solCalFinishIf(gen, saved, saved ? "SOLITAIRE PATCH CALIBRATED (" + dims + ", spread " + sds + ")" + (deleted ? "; the screenshot was removed from the gallery again" : "; the screenshot itself stays in the gallery") : "the crop could not be stored");
+                handler.post(new Runnable() { @Override public void run() {   // SB1: the menu is looked for BEFORE the picture is saved: a refused one must never cost the older picture, which is still in use
+                    if (gen != solCalGen || !solCalRunning) { crop.recycle(); return; }
+                    if (SolitaireMode.menuSinceAsked(menuUpAtMs, askedUp)) { crop.recycle(); solCalFinish(false, "the power menu was opened during the screenshot"); return; }   // HS6: read on the main thread (no torn long on the 32-bit tablet)
+                    try { new Thread(new Runnable() { @Override public void run() {
+                        final boolean saved = SolitaireShot.save(app, rot, crop, sig, cr[0], cr[1]);
+                        final String dims = crop.getWidth() + "x" + crop.getHeight();
+                        crop.recycle();
+                        handler.post(new Runnable() { @Override public void run() {
+                            solCalFinishIf(gen, saved, saved ? "SOLITAIRE PATCH CALIBRATED (" + dims + ", spread " + sds + ")" + (deleted ? "; the screenshot was removed from the gallery again" : "; the screenshot itself stays in the gallery") : "the crop could not be stored");
+                        } });
+                    } }, "tj-solsave").start(); } catch (Throwable t) { crop.recycle(); solCalFinish(false, "failed: " + t); }
                 } });
             } catch (final Throwable t) { Log.e(TAG, "solitaire shot ingest failed", t); handler.post(new Runnable() { @Override public void run() { solCalFinishIf(gen, false, "failed: " + t); } }); }
         } }, "tj-solshot").start();
@@ -2186,6 +2192,7 @@ public class TjAccessibilityService extends AccessibilityService {
         }
         if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
         if (ev.getRepeatCount() > 0) return (tuneHeld & bit) != 0;   // the helper repeats a held key itself (Android gives a key filter no repeats)
+        if (android.os.SystemClock.uptimeMillis() - ev.getEventTime() > 400) return false;   // Android waits 500 ms for our answer, then the press is the tablet's: consuming its release would leave the key "held" for the system
         if (!tuneReady()) return false;
         tuneHeld |= bit; tuneRepeats = 0;
         handler.removeCallbacks(tuneRepeat);
@@ -3655,7 +3662,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 // CH1: with "Pocket return" ON the preparation also starts at the side-key press itself (0 ms) and 250 ms later; the two old times stay. Switch OFF = exactly the old 700 / 6500.
                 for (long d : PocketRules.lockPrepDelaysMs(PocketReturn.on(getApplicationContext()))) { if (d <= 0) handler.post(lockPrepareLater); else handler.postDelayed(lockPrepareLater, d); }
             }
-            if (android.content.Intent.ACTION_SCREEN_ON.equals(act)) { screenDarkNow = false; handler.removeCallbacks(qsMemRun); handler.postDelayed(qsMemRun, 30_000L); AnimationSpeedup.forgetGrant(); try { if (penView != null && penShown) { penFastUntil = android.os.SystemClock.uptimeMillis() + PencilRules.FAST_FOR_MS; startPenWatch(); } } catch (Throwable ignored) { } /* CA1 S3: the cover is watched again from the wake; CX1c: FAST for the first 600 ms (the panel may have closed during the sleep: a white box for up to 150 ms before the first look) */ screenOnEpoch = t; unlock.onScreen(true, t); handler.removeCallbacks(lockPrepareLater); handleLockedWake(); if (calibrating()) { autoShotTries = 0; handler.removeCallbacks(autoShot); handler.postDelayed(autoShot, 2500); } flurryChange(true, t); updateMotion(); handler.postDelayed(layerRefresh, 400); }
+            if (android.content.Intent.ACTION_SCREEN_ON.equals(act)) { screenDarkNow = false; handler.removeCallbacks(qsMemRun); handler.postDelayed(qsMemRun, 30_000L); AnimationSpeedup.forgetGrant(); try { if (penView != null && penShown) { penFastUntil = android.os.SystemClock.uptimeMillis() + PencilRules.FAST_FOR_MS; startPenWatch(); } } catch (Throwable ignored) { } /* CA1 S3: the cover is watched again from the wake; CX1c: FAST for the first 600 ms (the panel may have closed during the sleep: a white box for up to 150 ms before the first look) */ screenOnEpoch = t; if (tuneUntil != 0) handler.post(tuneEnd); /* SB1: the timer of the 15 minutes stands still while the tablet sleeps: look at the clock */ unlock.onScreen(true, t); handler.removeCallbacks(lockPrepareLater); handleLockedWake(); if (calibrating()) { autoShotTries = 0; handler.removeCallbacks(autoShot); handler.postDelayed(autoShot, 2500); } flurryChange(true, t); updateMotion(); handler.postDelayed(layerRefresh, 400); }
             if (android.content.Intent.ACTION_USER_PRESENT.equals(act)) VpnOff.onUnlocked();   // CB2: a new lock counts its VPN stops from zero (nothing turns the VPN back on)
             if (android.content.Intent.ACTION_USER_PRESENT.equals(act)) { lastKeyguardUpMs = android.os.SystemClock.uptimeMillis(); lastUserPresentMs = lastKeyguardUpMs; lockShadeOpen = false; lockShadeClosedMs = 0; handler.removeCallbacks(lockPrepareLater); startUnlockSpeed(); sumNotePresent(); handler.post(unlockApply); updateMotion(); handler.postDelayed(layerRefresh, 400); }
             if (android.content.Intent.ACTION_POWER_CONNECTED.equals(act) || android.content.Intent.ACTION_POWER_DISCONNECTED.equals(act)) {

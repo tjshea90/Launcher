@@ -29,6 +29,56 @@ must not be affected.
 What a screenshot cannot show: a difference made by the panel itself. That is what the three brightness controls are
 for.
 
-## What is built
+## What is built (v0.9.44)
 
-See the sections below (filled in as each part lands).
+**1. The tint is never left out any more** (`StockScrim`, `TjAccessibilityService.reloadScrim`). The look of the open
+patch is, in this order: the measurement of this very lock screen (as before) / a measurement of the same wallpaper in
+another rotation / the tint worked out from the wallpaper's colour hints and the theme, exactly as SystemUI does it /
+the old plain 0.80. No screenshot, no permission, no helper. The hints are read once at the helper's connect and when the
+wallpaper changes (worker thread; `getColorHints` is hidden in Android 10, the Parcel of the public object is read
+instead) and kept with the wallpaper's id (`patch_wall_hints`). When the lock screen is measured, and how often, did
+not change (`scrimExact` / `scrimStored` decide that, never the worked-out look). With "Measure the menu's real
+dimming" OFF the worked-out look is used; it used to be the plain 0.80. Hidden switch `patch_stock_tint`: ON in the
+app, OFF in debug builds.
+
+**2. Three brightness values** (`PatchTone`: `patch_tone_lock` / `_home` / `_sol`, -40..40 %, steps of 1 %). They count
+while the menu is OPEN; at rest the lock and home patches are the real pixels and stay exact. A patch without a value
+of its own keeps the exact product of the two older shared settings (`patch_dim_pct`, `patch_scrim_pct`, no rows any
+more), except where the tint is new (then the old correction had made up for the missing tint: 0 %).
+Rows: Launcher control > Power menu (side key).
+
+**3. The volume keys set it by eye** (row "Set the patch brightness with the volume keys (15 minutes)"): while the
+power menu is open over a visible patch, Volume up / down change THAT patch by 1 % at once, a held key repeats. The
+keys are consumed only then; the key filter is installed only for these 15 minutes (`patch_tune_until`).
+
+**4. "Take a new photo of Solitaire"** (same group; `sol_photo_ask` = tries left, 3). Taken once Solitaire has been in
+front, unlocked, for 8 s; the old photo stays in use until the new file is complete; no daily limit for a photo that
+was asked for; a short message says it is saved. The automatic photos (first one, after an update of the Solitaire app)
+now wait the same 8 s instead of 1.5 s.
+
+## Decided against
+
+- Measuring the dimming over Solitaire by itself (the menu opening by itself over the game, two flashes): the scrim is
+  the same over every screen (source), the lock measurement and the worked-out tint cover it, and the volume keys cover
+  whatever is left.
+- A tap on the patch to change it: a tap outside the stock dialog closes the menu.
+
+## Limits, on purpose
+
+- While music with cover art is on the lock screen SystemUI uses a black tint; the patch does not know that.
+- SystemUI learns a new tint when the LOCK wallpaper (or "both") is set, or at a restart. A new HOME wallpaper on a
+  tablet that never had a wallpaper file (a fresh emulator) shows the old tint until the next restart.
+- Sideways, the emulator's stock menu lays its buttons out in a row at the top; the patch covers the BOTTOM slot of the
+  upright column (every version so far). Whether the tablet does the same is unknown; Tj has never mentioned it.
+
+## Checked
+
+- `StockScrimTest`: the worked-out look equals the tablet's own measurement of 2026-11-07 within 0.05 levels.
+- Emulator section `sb` (own stand-in board, dark and light wallpaper): see TASKS SB1e for the run and the numbers.
+- LinkMeter: nothing the two apps share was touched (VpnOff, VpnOffRules, PocketRules, PocketReturn, ReturnReset,
+  ProfileSession, the manifest and its permissions, the Solitaire helper: identical to v0.9.43).
+
+## Only the tablet can prove
+
+1. That the three patches are invisible to the eye there. If one is not: the volume keys, on that screen.
+2. The new photo of the real Solitaire (press the button, open Solitaire, wait 8 s, one flash).

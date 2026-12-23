@@ -61,7 +61,7 @@ public class SetupActivity extends Activity {
             String shade = getIntent().getStringExtra(EXTRA_TEST_WALLPAPER_SHADE);
             if (shade != null) { int lo = "light".equals(shade) ? 200 : 0, span = "light".equals(shade) ? 55 : 90; for (int i = 0; i < px.length; i++) { int q = px[i]; px[i] = 0xFF000000 | ((lo + ((q >> 16) & 255) * span / 255) << 16) | ((lo + ((q >> 8) & 255) * span / 255) << 8) | (lo + (q & 255) * span / 255); } }
             b.setPixels(px, 0, w, 0, 0, w, h);
-            android.app.WallpaperManager.getInstance(this).setBitmap(b, null, true, android.app.WallpaperManager.FLAG_SYSTEM);
+            android.app.WallpaperManager.getInstance(this).setBitmap(b, null, true, shade != null ? android.app.WallpaperManager.FLAG_SYSTEM | android.app.WallpaperManager.FLAG_LOCK : android.app.WallpaperManager.FLAG_SYSTEM);   // the stock menu's tint follows the LOCK wallpaper
             Features.setString(this, "test_home_wallpaper_done", "yes " + w + "x" + h);
         } catch (Throwable t) { Features.setString(this, "test_home_wallpaper_done", "FAILED " + t); }
     }
