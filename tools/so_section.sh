@@ -122,6 +122,11 @@ case "$SO_PLAN" in
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
     ;;
+  e1)      # the last word: every case with what v0.9.45 does beside it, and what each round left behind; keep-out off
+    sofeat false
+    soblock tile user off "base direct,icons fast" 5 fast; soblock tile note off "base direct,icons fast" 4 fast; soblock tile hold off "base direct,icons fast" 4 fast; soblock tile link off "base direct,icons fast" 4 fast; soraw so-fast/so-raw-tile-hold-off-fast-3.txt 130
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile hold off "base direct,icons fast" 4 slow; soblock tile link off "base direct,icons fast" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
   d1)      # third round (after the review): tile, keep-out off. direct = the home started directly (today's fault), icons = what stayed in the shade is asked from the icons, fast = Solitaire first and the invisible clear, corrected
     sofeat false
     soblock tile idle off "base direct fast" 10 fast

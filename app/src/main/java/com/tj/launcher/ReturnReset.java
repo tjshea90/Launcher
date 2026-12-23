@@ -637,7 +637,7 @@ public final class ReturnReset {
             new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
                 boolean rows = rows0; java.util.List<String> texts = texts0;
                 if ((Exp.has("icons") || Exp.has("fast")) && note != null && note.contains("Clear all pressed") && note.contains("list NOT found")) {   // SO1: the shade closed itself after "Clear all": ask the icons what stayed
-                    java.util.List<String> stay = svc.iconsLeft(since, 700);
+                    java.util.List<String> stay = svc.iconsLeft(since, 500);
                     if (stay != null) { since.clear(); since.addAll(stay); texts = new java.util.ArrayList<>(); rows = !stay.isEmpty(); }
                 }
                 java.util.Map<String, java.util.List<String>> labels = null;

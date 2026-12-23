@@ -4765,15 +4765,18 @@ public class TjAccessibilityService extends AccessibilityService {
         java.util.Map<String, String> labels = new java.util.LinkedHashMap<>();
         for (String p : pkgs) try { labels.put(p, String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p, 0)))); } catch (Throwable ignored) { }
         final long t0 = android.os.SystemClock.uptimeMillis();
+        long readable = -1;
         java.util.List<String> left = null;
         for (;;) {
             java.util.List<String> texts = iconTexts();
             if (texts != null) {
+                if (readable < 0) readable = android.os.SystemClock.uptimeMillis();
                 left = new java.util.ArrayList<>();
                 for (java.util.Map.Entry<String, String> e : labels.entrySet()) for (String t : texts) if (t.contains(e.getValue())) { left.add(e.getKey()); break; }
                 if (left.isEmpty()) break;
             }
-            if (android.os.SystemClock.uptimeMillis() - t0 >= maxMs) break;
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - t0 >= maxMs || (readable >= 0 && now - readable >= 120)) break;   // a cleared icon is gone at the first look (run 51417473860: 0 ms in every round); one that is still there 120 ms later belongs to something that cannot be dismissed
             android.os.SystemClock.sleep(40);
         }
         Exp.log("icons left of " + pkgs + ": " + left + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
