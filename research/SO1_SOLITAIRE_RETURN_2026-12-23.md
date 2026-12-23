@@ -142,9 +142,9 @@ The fault of v0.9.45 in that run: 5 of 7 PIN returns fast, 5 of 6 slow (warm-up 
 
 | Way back | v0.9.45 fast | fix fast | `fast` fast | v0.9.45 slow | fix slow | `fast` slow |
 | --- | --- | --- | --- | --- | --- | --- |
-| Plain PIN, 3 apps + an ordinary app | 6093 (10) | 662 (10) | 5 to 91 (10, in 6 of them the game was there before the Enter key was heard) | 1722 (7) | 1637 (7) | 250 (7) |
+| Plain PIN, 3 apps + an ordinary app | 6093 (10) | 662 (10) | 3 to 91 (4 of 10 could be timed; in the other 6 the game was there before the Enter key was heard) | 1722 (7) | 1637 (7) | 250 (6) |
 | Plain PIN, a notification waits | 856 (3) | 864 (3) | 295 (3) | 2029 (3) | 1890 (3) | 646 (3) |
-| Plain PIN, nothing was opened | 38 (5) | **ended on the home: a mistake in `fix`**, corrected in 87ac3b70 | 58 (5) | - | - | - |
+| Plain PIN, nothing was opened | 38 (5) | **ended on the home: a mistake in `fix`**, corrected in 87ac3b70 | 58 (3) | - | - | - |
 | Double Home, 3 apps + an ordinary app | 601 (5) | as v0.9.45 (it never used the router) | 105 (5) | - | - | - |
 
 The fault of v0.9.45 here: 8 of 11 fast, 3 of 8 slow. `fix` and `fast`: 0 of 38.
@@ -152,6 +152,24 @@ The mistake: with nothing to clear, "Solitaire is already on screen" was believe
 (`ProfileSession.homeJustStarted`); measured again in run 51428228722 (plan `p1`).
 
 The real quick-settings tile was not in the panel in that run (the launcher keeps Quickstep's tile list); plan `q1` (run 51427294169) uses the tablet's own list.
+
+**The REAL quick-settings tile, keep-out ON with its helper** (run 51427294169, 3e5a7002; panel open over the app, the tablet's own tile list; slow = Recents clear 767 ms)
+
+| What is open | v0.9.45 fast | fix fast | `fast` fast | v0.9.45 slow | fix slow | `fast` slow |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 apps + an ordinary app | 793 (5) | 789 (5) | 241 (5) | 1036 (4) | 989 (4) | 361 (4) |
+| the same + a notification waits | 2599 (3) | 982 (3) | 573 (3) | 5102 (2) | 1301 (2) | 945 (2) |
+
+**Closing comparison on the tile, keep-out off, with what every round left behind** (run 51425343486, f2c91e6a, a slow runner: already "fast" is near the tablet, Recents clear 714 ms)
+
+| What is open | v0.9.45 | fix | `fast` | left behind |
+| --- | --- | --- | --- | --- |
+| 3 apps + an ordinary app | 1280 (4) | 1329 (4) | 267 (4) | nothing / nothing / Settings alive |
+| the same + a notification | 4381 (3) | 1730 (3) | 822 (3) | Settings alive (visited) / nothing / Settings alive |
+| the same + an app that holds a service | 4327 (3) | 4499 (3) | 2186 (3) | Settings alive / Settings alive / Settings alive + its hidden record |
+| the same + LinkMeter's permanent notification (stand-in) | 1677 (3) | 1709 (3) | 306 (3) | nothing / nothing / Settings alive |
+
+In no round of these runs did an app's card, process or notification stay except Settings itself, and Solitaire was in front at the end of every one.
 
 ## 5. The review and what became of each finding
 
@@ -173,7 +191,14 @@ A fresh reviewer read the study, the code, Android's source and the logs without
 | 12 | LinkMeter's icon is remembered by its exact text | right; if its text changes, the shade is read as today | kept |
 | 13 | Small ones (no mode check before the push; blank cards of a killed process) | right | mode check added; the blank cards would need the start-up clean-up in a real build |
 
-## 6. If Tj says "build it": the plan (nothing of this is in a release)
+**Second review (short, on the corrected version, 2418a439): no HIGH, 4 MEDIUM, 5 LOW.** M1: after `homeJustStarted` a PIN with nothing to clear looked again only after 450 ms: now every 40 ms. M2: `iconsLeft` could not tell "gone" from "never had
+an icon": now the icons are read before the press too. M3: `direct` brings the tile no speed (2 of 209 tile rounds had the fault, 41 of 82 PIN rounds). M4: "the cover is not what is waited for" is only true with keep-out off: with it on
+the game stands ready 81 to 451 ms before the cover goes: `look` measured again (t1, t2). L1: `reconcileAfterGap` had the same race: direct start there too. L2: when the status bar cannot be read nothing is waited for. L3: an app that only
+posted an ordinary notification is no longer force-stopped (its card, process and notification go all the same): Tj must be told. L4 / L5: wrong counts in section 4 and a wrong control run, corrected here: "Plain PIN, 3 apps, `fast`" = 3, 4, 6
+and 91 ms in the 4 rounds that could be timed (in the other 6 the game was there before the Enter key was heard); its slow value is from 6 of 7 rounds; "nothing was opened, `fast`" from 3 of 5; when the Enter click is missed the clock starts
+at the unlock, 47 to 361 ms later. Conditions it added for part B: the hidden home must be ON (else Android does not treat the apps as behind it); a test with little free memory; a failed push must not leave one return uncleaned.
+
+## 6. The plan (Tj said "Yes, build it too" on 2026-12-23; the State section above has the current form)
 
 **Step A, small, one version: `direct` + `icons`.** No new mechanism, the clean-up stays as it is.
 - `ProfileSession.startCustomHome` for the tile / icon and for the plain PIN that ends a Quickstep session (`applyUnlockChoiceBody`), instead of the router start; the router stays the way for Home presses and for the lock preparation.
