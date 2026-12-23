@@ -91,7 +91,7 @@ public class DT1WiringTest {
     }
 
     @Test public void aTidyReturnWithoutTheServiceReadsNoNamesAndDropsTheSightings() throws Exception {
-        String m = method(read("ReturnReset.java"), "public static void run(final Context c, final boolean pocket, final String tidyVia) {");
+        String m = method(read("ReturnReset.java"), "private static void runOnScreen(final Context app, final boolean pocket, final String tidyVia) {");   // SO1: the body of run(...) moved there, line for line
         assertTrue("F6b", m.contains("labelsTask = !tidy || TjAccessibilityService.get() == null ? null : startLabels(app);"));
         assertTrue("F6b", m.contains("if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false);"));
         assertTrue("review: a service that came up in between still gets the names", m.contains("runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app), sol)"));
