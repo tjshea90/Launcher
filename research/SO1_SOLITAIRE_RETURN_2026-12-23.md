@@ -4,15 +4,46 @@ Tj (2026-12-23 16:35Z, verbatim): "Do a deep study on ways to improve the speed 
 
 ## State (rewritten at every step; read this first when you take over)
 
-- Done: sections 1 to 4; a fresh reviewer (opus, max effort, 2026-12-23 evening) went over study and code: 13 findings, section 5; the four HIGH ones were checked in the code and logs and are right.
-- Research switches in DEBUG builds only (`Exp.java`), third round (commit 984fdc6f): `direct` (the home started directly: the fix for the v0.9.45 fault), `icons` (after "Clear all" the status bar's icons say what stayed: no Settings detour
-  for a plain notification), `fast` (Solitaire first, the invisible clear; corrected after the review; includes both). Older: `look`, `push` (+ `late`, `nocover`). Dropped: `pinfix` (replaced by `direct`), `rows` (never read a row).
-  Tokens for the ordinary checks: `sofast` = fast, `sopin` = direct,icons, `sopush` = push,late, `solow` = control.
-- Running (984fdc6f): timing 51417473860 (plan `d1`: tile, keep-out off), 51417511136 (`d2`: PIN, double Home), 51417541947 (`d3`: keep-out ON with its helper, the REAL tile); checks 51418464250 (`sofast,td,cs,pk`),
-  51418494694 (`sofast,sk,sp,pm,uf,ac`), 51418529765 (`sopin,td,cs,pk`), 51418561284 (`sopin,sk,sp,pm,uf,ac,e1`), 51418592854 (control `solow,sk,sp,pm,pk`). TD5d fails in the control too (known).
-- Next: read them into section 4, the verdict (section 6), HANDOFF, TASKS, the answer to Tj. No answer yet to "should it also be built and released?".
-- Run it: `gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=claude/solitaire-return-speed -f 'inputs[sections]=so' -f 'inputs[device]=go' -f 'inputs[plan]=tile'`; the result lines
-  are in the job log after `===== RESULTS`, raw event orders in lines that start with `RAW`.
+**What Tj asked.** 2026-12-23 16:35Z: the sentence at the top (a study). The question put to them at 16:37Z: "Should it also build and release whatever proves faster and safe?" Their answer, 20:36Z, verbatim: "Yes, build it too".
+20:39Z, verbatim: "Urgent message for the worker or workers. Save all findings and progress frequently. Assume claude usage may run out at any time and interrupt claude. A different claude may need to resume without context, so prepare
+now so there is no progress or data loss". So: build v0.9.46 (code 85), release it only if it is faster AND as clean as v0.9.45; commit and push after every finding, not only after finished steps.
+
+**Done.** Sections 1 to 5: ways back, Android's rules, all measurements, two independent reviews (opus, max effort; 13 + 9 findings, each checked in the code). Prototypes behind `Exp` (debug builds only), last one = step 18, commit 00611043.
+Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of 77 each (only TD5d, a check of log wording that also fails without any switch, control run 51399532132), `sopin,sk,sp,uf,ac,e1` 83 of 83 (51429038948),
+`sofast,sk,sp,pm,uf,ac` 94 of 95 (SP1 once; alone it passes, 51424545015).
+
+**The decision so far.**
+- **Part A (small, ships unless the runs below say otherwise):** (1) the home is started directly, not through the router, on a plain PIN that ends a Quickstep session and when the helper comes back (`reconcileAfterGap`): ends the 6 s
+  fault of v0.9.45. For the tile / icon the same change is only a rare-fault fix (2 of 209 rounds) and brings no speed. (2) `icons`: a notification that "Clear all" removed no longer sends the return through Settings. (3) `look`: the
+  black cover goes when the game is in front (looked at every 40 ms) instead of at a fixed 300 / 450 / 800 ms: only useful with keep-out ON, being measured now.
+- **Part B "Solitaire first" (big gain, ships only if it leaves nothing behind that v0.9.45 closes):** the game at once, Recents emptied behind it without its screen, apps closed after it. Own switch `solitaire_first` in Launcher control
+  (release ON, debug OFF), only in Solitaire mode + clean start / tidy / pocket, only on Android 10 low-RAM with the hidden home; when the push fails the SAME return runs the old way; two failures in a row on one Android build = old way.
+- **Known leftovers of part B and their cause:** the Settings app stayed alive (run 51425343486, "alive settings") because my single close pass used `PocketRules.keepPackage`, whose INFRASTRUCTURE list holds com.android.settings,
+  while "Clear all" closes any app that had a card. Changed in step 18 (`PocketRules.keepOwn`: only LinkMeter and the keyboards are spared), NOT yet measured: read "left behind" in t2. The "Settings card" after a Settings visit is an
+  excluded, empty record (the visit is started with FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS, 0x00800000): `dumpsys activity recents` lists it, the Recents screen does not; v0.9.45 has no such record at the end because it starts the home
+  and the game after the visit. To be proven or removed in part B (idea: one more push after the visit).
+- **Ruled out:** `addAppTask` cards (leave empty records), blank cards flagged exclude-from-recents (nothing is pushed), `rows` (never reads a row), `pinfix` (trusts a wrong flag), covering a game that is already visible, a Back press
+  after the shade or a Settings visit while the game is under it (it closes the game / takes a move back).
+
+**Emulator runs under way (started 2026-12-23, read them with `bash tools/so1/results.sh <id>` when `completed`).**
+| Run | Commit | What it tests | What decides what |
+| --- | --- | --- | --- |
+| 51432608209 (plan `t1`) | 00611043 | slowed down, keep-out ON: `base` / `direct,icons` / `direct,icons,look`, real tile 13 rounds each, PIN 8 each | is `look` faster and is `direct` not slower on the tile? yes = both ship in part A; `direct` slower on the tile = only for the PIN |
+| 51432638937 (plan `t2`) | 00611043 | the same at full speed, plus hold, idle and keep-out off with `fast` | "left behind" of `fast` must equal `base` (no Settings alive, no card); "cover gone BEFORE the first picture" must not appear for `look` |
+| 51428228722 (plan `p1`) | 87ac3b70 | PIN with nothing to clear, after the fix `homeJustStarted`, keep-out off and on | no "Solitaire was NOT in front" line = the fix holds |
+
+**In progress: moving it into the real code** (the prototype stays in git history, 00611043). Order: 1. `QuickReturnRules` + `QuickReturnRulesTest` (written, not wired in). 2. `RecentsPush` + `BlankCardActivity` in src/main (from
+src/debug `SoPush` / `SoFillerActivity`, which go). 3. `ReturnReset`: `run()` -> `runQuick` (from `runFast`) with the fallback to the old body, `openApp` / `scheduleVerify` / `tidyTail` for part A; every `Exp` branch of the prototype out.
+4. `ProfileSession.startCustomHome`, the PIN door, `reconcileAfterGap`, `coverAtEnter`, `StockForceStop` observation, `lastApp`, icons in `TjAccessibilityService`. 5. switch in `ControlActivity` next to Solitaire mode, keys in
+`ReportState`. 6. `Exp`: only `old` (behave like v0.9.45), `fix` (part A only), `rel` (debug build with the release defaults) stay, for measuring in one boot. 7. `so_section.sh` variants `old` / `fix` / `base`. 8. measure (SO1h), fresh
+review, `tools/gate.sh 07a4e416`, version lines, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps.
+
+**How to build, run and read.** No Android build works in this container (Maven is blocked): every compile and test runs on GitHub (`emulator.yml`, `ci.yml`, `android.yml`), about 5 minutes to the first answer. Start: `bash tools/so1/run.sh
+<plan>` (plans: the `case` in `tools/so_section.sh`) or `bash tools/so1/run.sh tile "<sections>"` for the ordinary checks, e.g. `sofast,td,cs,pk`. Read: `bash tools/so1/results.sh <id>` (keeps the block in `research/so1-results/`; all
+earlier blocks are there). Save: `bash tools/so1/ck.sh "did" "next"`. A result line: `SEEN` = median ms from the tap / Enter until the game is on the screen with nothing over it (first round dropped), then the steps; "left behind" = cards,
+processes and notifications after the return. RAW lines in the job log = the event order of single rounds.
+Prototype switches (`Exp`, comma list in the intent extra `exp`): `base` = v0.9.45, `direct`, `icons`, `look` (see part A), `fast` = part B + A, `push`, `late`, `nocover` = older forms. Tokens for the ordinary checks: `sofast`, `sopin` (=
+direct,icons), `sopush`, `solow` (= control).
 
 ## 1. The ways back (from the code)
 

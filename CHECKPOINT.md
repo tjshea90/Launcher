@@ -1,31 +1,27 @@
-# CHECKPOINT 6220 — read me first, then TASKS.md
+# CHECKPOINT (SO1, written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-23T11:43:02Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/patch-fade-both-ways` · **builds on:** `5f06fb83` (this checkpoint is the commit after it)
+**Written:** 2026-12-23T20:41:37Z · **Branch:** `claude/solitaire-return-speed` (mirrored to `main`) · **builds on:** `2b08323e` (this checkpoint is the commit after it)
 
 ## Just done
-v0.9.45 (code 84) released and recorded: FD1, the patches follow the screen when the power menu closes
+SO1 SAVE: the study's State section, CHECKPOINT and TASKS brought up to step 18 and to Tj's 'Yes, build it too'
 
 ## Do this next
-nothing open in FD1 except Tj's look on the tablet (checks: TASKS FD1f); next version is v0.9.46 / code 85
+Part A and B of v0.9.46 are being moved into the real code: write `RecentsPush` + `BlankCardActivity` (src/main, from src/debug SoPush / SoFillerActivity), then wire `QuickReturnRules` into `ReturnReset.run` (list in the study's State, 'In progress'). Read the runs 51428228722, 51432608209, 51432638937 as soon as they are completed (`bash tools/so1/results.sh <id>`); the table there says what each decides.
 
-*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
+Everything else a new session needs (Tj's words, runs under way, switches, how to build / run / read the tests): `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`, section "State". Boxes: TASKS.md, SO1f to SO1i.
 
-## Uncommitted right now
-     M CHECKPOINT.md
-     M HANDOFF.md
-     M TASKS.md
+*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session". The SO1 session runs without the autosave hooks: it saves with `bash tools/so1/ck.sh "did" "next"`.)*
 
-## Last ten checkpoints
+## Last ten commits
 ```
-  a99deadc ckpt 6218: v0.9.45 (code 84) gated and its build started: android.yml 51322590181 on ma
-  bf88abd3 ckpt 6203: FD1 step 1 (measuring only, nothing decided): PatchFade.firstFrameAfter + a 
-  a5c6a43e ckpt 6201: v0.9.44 (code 83) released and recorded: SB1 patches match (menu tint), thre
-  f9ea2620 ckpt 6199: SB1 gate on 118dd83d: n+hf x8 (0 misses, before 4 of 8), sb 24/0, pt 31/0, h
-  9c0ebe01 ckpt 6195: sb: lock patch +0.01 levels; the light test wallpaper was refused as a menu 
-  54389a69 ckpt 6193: section sb made sturdy (home phases without Solitaire mode, lock photo witho
-  4b8ef26c ckpt 6192: SB1 emulator run 2: the bug is reproduced on Android 10's own menu (-6.77 le
-  e90c96be ckpt 6191: v0.9.44 (code 83) version lines, design note and HANDOFF entry for SB1
-  ed63541d ckpt 6190: SB1 review fixes (settle counted from the unlock, menu check before the phot
-  a896f4d9 ckpt 6189: SB1 emulator section sb (dark / light wallpaper, stand-in board, new photo b
+  2b08323e SO1 SAVE (unfinished): QuickReturnRules + tests (not wired in yet), helper scripts in tools/so1, all result blocks in research/so1-results
+  d0b60f66 SO1: Tj said yes, build it too: tasks and handoff for v0.9.46
+  00611043 SO1 step 18: after the second review: an icon must have been there before to count as gone, quick look after a direct home start, reconcile uses the 
+  2418a439 SO1: PIN and double Home numbers, comments in their place
+  87ac3b70 SO1 step 17: direct: a home started a moment ago is not Solitaire in front (PIN with nothing to clear ended on the home); plan p1
+  a5b0cfcb SO1: PIN and keep-out numbers
+  3e5a7002 SO1: plan q1: the real quick-settings tile
+  c277284b SO1: third round, tile numbers
+  f2c91e6a SO1 step 16: a staying icon is recognised after 120 ms instead of 700; plan e1
+  811b5b57 SO1 step 15: with the return clean-up switched off the router stays the way home (only it starts Solitaire then)
 ```
