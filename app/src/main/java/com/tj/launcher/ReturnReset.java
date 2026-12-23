@@ -242,6 +242,10 @@ public final class ReturnReset {
         final boolean tidy = tidyVia != null;
         final boolean clean = cleanStart(app) || pocket || tidy;
         final boolean sol = SolitaireMode.on(app);   // HS5: the return ends in Solitaire whatever the clean-up was; OFF = every line below as in v0.9.35
+        if (Exp.has("fast") && clean && clearRecents(app) && TjAccessibilityService.get() != null) {   // SO1 research switch "fast" (debug builds only)
+            Exp.Push fp = Exp.push(app);
+            if (fp != null) { runFast(app, TjAccessibilityService.get(), fp, pocket, tidyVia, clearNotifications(app), clean, sol); return; }
+        }
         if (invisibleReady(app)) { NotifSightings.takeSince(app); runInvisible(app, clean, pocket, tidyVia, sol); return; }   // DB2b review: the "heard since the last tidy" list never outlives a return that did not read it
         if (!tidy) NotifSightings.takeSince(app);
         // DB2b: a tidy return WITHOUT the helper reads the names of the installed apps while the Recents clear runs (the shade rows are matched against them at the end)
@@ -485,6 +489,70 @@ public final class ReturnReset {
         } }, "tj-push-look").start();
     }
 
+    private static volatile android.content.pm.ActivityInfo fastTarget; private static volatile String fastTargetKey;
+    /** SO1 "fast": Solitaire's start screen from memory when it was resolved before in this process (the lookup loads the app's label again every time). A start that fails forgets it. */
+    private static boolean startFast(Context app) {
+        if (!autoOpenWanted(app)) return false;
+        String pkg = targetForAction(app);
+        if (pkg == null) return false;
+        String key = pkg + "|" + appLabel(app);
+        android.content.pm.ActivityInfo ai = key.equals(fastTargetKey) ? fastTarget : null;
+        if (ai == null) { ai = targetLaunchInfo(app); if (ai == null) return false; fastTarget = ai; fastTargetKey = key; }
+        ResolveInfo ri = new ResolveInfo(); ri.activityInfo = ai;
+        try { launchOnce(app, ri, 0, SolitaireMode.on(app)); return true; }
+        catch (Throwable t) { fastTargetKey = null; Log.e(TAG, "fast start failed", t); startTargetBehindLock(app); return true; }
+    }
+
+    /**
+     * SO1 (research switch "fast", debug builds only): {@link #runPush} with everything that can wait taken off the main thread and out of Solitaire's way. Order: Solitaire is started, the plain cover goes up, the method returns
+     * (Android needs this thread to hand the screen over). A worker asks for the shell helper (then the old invisible path runs), looks whether the shade must be read, waits for Solitaire, and only then empties Recents and closes
+     * the apps. With something to clear in the shade the cards go first, as in {@link #runPush}.
+     */
+    private static void runFast(final Context app, final TjAccessibilityService svc, final Exp.Push ep, final boolean pocket, final String via, final boolean notif, final boolean clean, final boolean sol) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final boolean tidy = via != null, all = pocket || tidy, cover = Features.get(app, COVER_KEY, true);
+        final String pkg = targetPackage(app);
+        final boolean there = sol && pkg != null && svc.isForeground(pkg);
+        if (!there) startFast(app);
+        final long t1 = android.os.SystemClock.uptimeMillis();
+        fastActive = false;
+        if (cover && !there && !Exp.has("nocover")) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
+        final long t2 = android.os.SystemClock.uptimeMillis();
+        final java.util.concurrent.CountDownLatch front = new java.util.concurrent.CountDownLatch(1);
+        final Thread th = new Thread(new Runnable() { @Override public void run() {
+            if (invisibleReady(app)) { NotifSightings.takeSince(app); MAIN.post(new Runnable() { @Override public void run() { runInvisible(app, clean, pocket, via, sol); } }); return; }
+            if (!tidy) NotifSightings.takeSince(app);
+            final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);
+            final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
+            Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms (start " + (t1 - t0) + ", cover " + (t2 - t1) + ")");
+            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + " (icons=" + icons + ", seen=" + seen + ", since=" + since.size() + ")");
+            final Runnable confirm = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front); } };
+            if (!shade) {
+                MAIN.post(confirm);
+                try { front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
+            }
+            boolean ok = ep.push(app);
+            if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
+            if (shade) MAIN.post(new Runnable() { @Override public void run() {
+                fastActive = AnimationSpeedup.begin(app);
+                if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
+                final Runnable finish = new Runnable() { @Override public void run() { confirm.run(); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
+                if (tidy) { try { tidyTail(app, svc, via, startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
+                else svc.runReset(true, false, null, true, clean, finish);
+            } });
+            closeApps(app, all, sol);
+            try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
+            Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+            android.os.SystemClock.sleep(400); ep.tidy(app);
+            android.os.SystemClock.sleep(1000); if (Mode.isCustom(app)) closeApps(app, all, sol);   // see runPush: an app that was not in the background yet
+        } }, "tj-fast");
+        th.start();
+    }
+
+    private static void closeApps(Context app, boolean all, boolean sol) {
+        try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
+    }
+
     /** SO1 (research switch "push"): Solitaire was started already; look until it is in front, start it again only when it does not come (or when a Settings visit went over it). */
     private static void confirmTarget(Context app, boolean sol, boolean clean, java.util.concurrent.CountDownLatch front) {
         String pkg = sol ? targetForAction(app) : null;
@@ -492,6 +560,8 @@ public final class ReturnReset {
         List<ResolveInfo> ris = pkg == null ? new ArrayList<ResolveInfo>() : launchablesOf(app, pkg, labels);
         if (ris.isEmpty()) { front.countDown(); finalStep(app, clean, sol); return; }
         int i = Math.max(0, ResetPolicy.pickLabel(labels, appLabel(app)));
+        TjAccessibilityService svc = TjAccessibilityService.get();
+        if (front.getCount() == 0 || (svc != null && fastActive && !svc.isForeground(pkg))) launchOnce(app, ris.get(i), 0, true);   // after the shade or a Settings visit something else may be in front: started again it only comes forward
         verifyFast(app, ris.get(i), labels.get(i), front);
     }
 
@@ -852,7 +922,7 @@ public final class ReturnReset {
     }
 
     private static void scheduleVerify(final Context c, final ResolveInfo ri, final String label, final int attempt) {
-        if (attempt == 1 && (Exp.has("look") || Exp.has("push"))) { verifyFast(c, ri, label, null); return; }   // SO1 research switches (debug builds only)
+        if (attempt == 1 && (Exp.has("look") || Exp.pushOn())) { verifyFast(c, ri, label, null); return; }   // SO1 research switches (debug builds only)
         MAIN.postDelayed(new Runnable() { @Override public void run() {
             try {
                 TjAccessibilityService svc = TjAccessibilityService.get();

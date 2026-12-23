@@ -2961,7 +2961,8 @@ public class TjAccessibilityService extends AccessibilityService {
             // BL1 (Tj, 2026-11-08 21:11 UTC: "Make the home looking curtain instead of the black screen. An identical screenshot of the current home screen"): the picture of the home screen when there is a valid one IN MEMORY
             // (never a disk read here: this runs at the Enter tap on the main thread), the plain black view as before on ANY doubt, so the curtain is never worse than the cover it replaces.
             View v = null; boolean curtain = false; String why = "";
-            try {
+            if (Exp.has("fast") && SolitaireMode.on(this)) why = "Solitaire mode: the cover gives way to Solitaire, not to the home";   // SO1 research switch: the same answer as below without collecting the facts first
+            else try {
                 HomeCurtainRules.UseFacts uf = curtainUseFacts(dm);
                 why = HomeCurtainRules.whyNotUse(uf);
                 if (why.isEmpty() && !SolitaireMode.curtainAllowed(SolitaireMode.on(this))) why = "Solitaire mode: the cover gives way to Solitaire, not to the home";   // HS5: a picture of the home would flip to Solitaire
@@ -4668,7 +4669,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 resetReport.append("notifications: ").append(result == PRESSED ? "cleared" : result == EMPTY ? "none to clear" : "no Clear all button found")
                         .append(" (+").append(android.os.SystemClock.uptimeMillis() - t0).append(" ms)\n");
                 Log.i(TAG, "RESET notifications result=" + result + " +" + (android.os.SystemClock.uptimeMillis() - t0) + "ms");
-                if (Exp.has("push")) sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); else   // SO1: as in shadeDone
+                if (Exp.pushOn()) sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); else   // SO1: as in shadeDone
                 performGlobalAction(GLOBAL_ACTION_BACK);
                 handler.postDelayed(afterShade, ReturnReset.fastActive ? 40 : 90);   // 30 ms was too short on the emulator (Recents opened while the shade was still collapsing); with animations off 40 ms is enough
             }
@@ -4697,6 +4698,20 @@ public class TjAccessibilityService extends AccessibilityService {
                 final boolean late = dt >= 1500L;   // the deadline is decided FIRST: past it nothing is pressed, the shade is read once and the callback comes
                 roots = recentsRoots();
                 if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
+                if (Exp.has("fast") || Exp.has("rows")) {   // SO1 research switch: every row says whether it can be dismissed, so the rows that will STAY are known before "Clear all" is pressed (afterwards the shade closes itself and there is nothing left to read)
+                    AccessibilityNodeInfo rl = shadeList(roots);
+                    int[] n = new int[2];
+                    java.util.List<String> stay = rl == null ? null : stayingRows(rl, n);
+                    if (stay != null && n[0] > 0 && !late) {
+                        boolean pr = pressClearAll && n[1] > 0 && pressInRoots(roots, "clear all", "com.android.systemui");
+                        if (pr || !pressClearAll || n[1] == 0 || dt >= 700L) {
+                            finished = true;
+                            Exp.log("rows=" + n[0] + " dismissible=" + n[1] + " staying=" + stay + " pressed=" + pr + " +" + dt + " ms");
+                            shadeDone(cb, !stay.isEmpty(), stay, (pr ? "Clear all pressed, " : "no Clear all needed, ") + "rows read first (+" + dt + " ms, " + n[0] + " rows, " + stay.size() + " stay)");
+                            return;
+                        }
+                    }
+                }
                 if (!late && pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
                 AccessibilityNodeInfo list = shadeList(roots);
                 long settle = ReturnReset.fastActive ? 120L : 350L;
@@ -4719,7 +4734,7 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     private void shadeDone(ShadeRead cb, boolean rows, java.util.List<String> texts, String note) {
-        if (Exp.has("push")) { try { sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { } }   // SO1 research switch: Solitaire is already under the shade, and a Back press that comes too early or too late would close the game
+        if (Exp.pushOn()) { try { sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { } }   // SO1 research switch: Solitaire is already under the shade, and a Back press that comes too early or too late would close the game
         else try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
         try { cb.done(rows, texts, note); } catch (Throwable t) { Log.e(TAG, "shade read follow-up failed", t); }
     }
@@ -4732,6 +4747,27 @@ public class TjAccessibilityService extends AccessibilityService {
             if (hit != null) for (AccessibilityNodeInfo n : hit) if (n.isVisibleToUser()) return n;
         }
         return null;
+    }
+
+    /** SO1 (research switch "rows" / "fast"): the app names of the rows that Android will not let anybody dismiss (= ongoing, a foreground service), without the apps that are kept anyway. count[0] = rows, count[1] = rows that can be dismissed. */
+    private java.util.List<String> stayingRows(AccessibilityNodeInfo list, int[] count) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String kept = null;
+        try { kept = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo("com.tj.linkmeter", 0))); } catch (Throwable ignored) { }
+        String own = String.valueOf(getApplicationInfo().loadLabel(getPackageManager()));
+        for (int i = 0; i < list.getChildCount(); i++) {
+            AccessibilityNodeInfo row = list.getChild(i);
+            if (row == null) continue;
+            List<AccessibilityNodeInfo> names = row.findAccessibilityNodeInfosByViewId("android:id/app_name_text");
+            if (names == null || names.isEmpty()) continue;   // the footer, a section header
+            count[0]++;
+            boolean can = false;
+            for (AccessibilityNodeInfo.AccessibilityAction a : row.getActionList()) if (a.getId() == AccessibilityNodeInfo.ACTION_DISMISS) can = true;
+            if (can) { count[1]++; continue; }
+            String name = String.valueOf(names.get(0).getText());
+            if (!name.equals(kept) && !name.equals(own) && !"Android System".equals(name) && !"System UI".equals(name)) out.add(name);
+        }
+        return out;
     }
 
     private void shadeTexts(AccessibilityNodeInfo n, int depth, java.util.List<String> out, int[] count) {

@@ -19,14 +19,16 @@ final class Exp {
         base = cur = g == null ? "" : g;
     }
     static boolean has(String k) { String c = cur; return !c.isEmpty() && ("," + c + ",").contains("," + k + ","); }
+    /** One of the switches that empty Recents without its screen is on. */
+    static boolean pushOn() { return has("push") || has("fast"); }
     static void log(String s) { if (!cur.isEmpty()) android.util.Log.i("RA", s); }
 
-    /** SO1: the tool behind the switch "push". Its class ({@code SoPush}) is in src/debug, so a release build does not even hold it. */
+    /** SO1: the tool behind the switches "push" and "fast" (= push after Solitaire is in front, no work on the main thread that can wait, the shade's rows read before "Clear all"). Its class ({@code SoPush}) is in src/debug, so a release build does not even hold it. */
     interface Push { boolean supported(Context c); boolean push(Context c); void tidy(Context c); }
     private static Push push;
     /** The tool, or null: switch off, a release build, or an Android on which it cannot work. */
     static synchronized Push push(Context c) {
-        if (!has("push")) return null;
+        if (!has("push") && !has("fast")) return null;
         try {
             if (push == null) push = (Push) Class.forName("com.tj.launcher.SoPush").getDeclaredConstructor().newInstance();
             return push.supported(c) ? push : null;
