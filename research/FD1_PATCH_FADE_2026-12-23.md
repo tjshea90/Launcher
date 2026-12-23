@@ -41,14 +41,15 @@ beside it was already bright. On top of that the fade-out was modelled for the s
 | | v0.9.44 | v0.9.45 |
 |---|---|---|
 | tap or pull-up, full size (the emulator drops frames there) | -15.2 % (worst -20 %), off by 3 % or more for 134 ms, 4 frames, 180 ms of node searches | -4.4 to -6.3 % in six runs (lock, home, Solitaire, two rounds), off for 17 to 33 ms, 9 to 13 frames, none |
-| tap or pull-up, quarter size (drawn in time, like a tablet with a GPU) | -4.4 % (worst -7.3 %), 33 ms, 22 ms of node searches | -0.1 %, 0 ms, 18 frames, none (24 of 24 closings on home and Solitaire) |
+| tap or pull-up, quarter size (drawn in time, like a tablet with a GPU) | -4.4 % (worst -7.3 %), 33 ms, 22 ms of node searches | -0.1 %, 0 ms, 18 frames, none (24 of 24 closings on home and Solitaire); lock screen -1.6 %, 0 ms, 17 frames (12 of 12) |
 | Back on the navigation bar | not followed at all: -20 % until the window is gone | followed like a tap |
+| two quick pull-ups (the first closes the menu, the second brings the PIN pad) | not filmed | no flash frame in 2 of 2 films |
 | PIN pull-up with the menu closed | 0 flash frames in 6 films | the same |
 
 Not followed on purpose: a hardware / injected Back key (no sign exists; the tablet has none), a pull-up from the navigation bar on the lock screen (the menu stays open), Home or Recents over Solitaire (the game leaves the screen, its patch goes with it).
 
 What is left at full size is the emulator's own stall (software drawing plus the film recorder on 4 shared cores): the weakest film (lock, pull-up, -16.8 %) had 217 ms without any frame of ours and no work of ours in the log. Where the emulator
-draws in time nothing is left. So the small-size run (`fd,fdsmall,fdhome,fdsol`, device=go) is the precise one; the full-size runs only guard against big regressions.
+draws in time nothing is left. So the small-size run (`fd,fdsmall,fdhome,fdsol` and `fd,fdsmall,fdlock`, device=go) is the precise one; the full-size runs only guard against big regressions.
 
 Cost: nothing runs while no menu is open (no new timer, listener or setting; the change sits in handlers that already ran). During a fade-out: 18 small redraws of the patch instead of 3 node searches.
 
