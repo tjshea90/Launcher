@@ -53,7 +53,7 @@ adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-ke
 ensurehome
 sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solitaire mode, tidy and clean start ON; no shell helper
   adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1; sleep 1; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"sol_keep_out\\\" value=\\\"$1\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"true\\\" /><boolean name=\\\"clean_start\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Solitaire</string></map>\" > shared_prefs/tj_features.xml'"
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"sol_keep_out\\\" value=\\\"$1\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"true\\\" /><boolean name=\\\"clean_start\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Solitaire</string><string name=\\\"qs_tiles_quickstep\\\">wifi,battery,custom(com.tj.launcher/.ReturnTile)</string></map>\" > shared_prefs/tj_features.xml'"
   setmode custom; rebindwait; home; sleep 3
 }
 soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
@@ -75,7 +75,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     tile)  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$v" >/dev/null 2>&1;;
     home2) adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME" >/dev/null 2>&1;;
     pin)   pad 1 2 3 4 e;;
-    qs)    adb shell "cmd statusbar expand-settings; sleep 1.2; cmd statusbar click-tile $PKG/com.tj.launcher.ReturnTile" >/dev/null 2>&1;;   # the REAL quick-settings tile, with the panel open over the app
+    qs)    adb shell "cmd statusbar expand-settings; sleep 1.2; cmd statusbar click-tile com.tj.launcher/.ReturnTile" >/dev/null 2>&1;;   # the REAL quick-settings tile, with the panel open over the app
   esac
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
@@ -121,6 +121,14 @@ case "$SO_PLAN" in
     sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  q1)      # the REAL quick-settings tile (Quickstep's tile list as on the tablet), keep-out ON with its helper
+    sofeat true
+    adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home
+    adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4; info "SO tiles in Quickstep: $(adb shell settings get secure sysui_qs_tiles | tr -d '\r' | cut -c1-200)"
+    soblock qs user helper "base direct,icons fast" 6 fast; soraw so-fast/so-raw-qs-user-helper-base-3.txt 90; soraw so-fast/so-raw-qs-user-helper-fast-4.txt 130
+    soblock qs note helper "base direct,icons fast" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock qs user helper "base direct,icons fast" 5 slow; soraw so-slow/so-raw-qs-user-helper-fast-4.txt 130; soblock qs note helper "base direct,icons fast" 3 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   e1)      # the last word: every case with what v0.9.45 does beside it, and what each round left behind; keep-out off
     sofeat false

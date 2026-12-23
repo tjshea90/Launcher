@@ -12,6 +12,8 @@ final class Exp {
     static volatile String cur = "";
     /** SO1: what {@link #cur} is when no intent said otherwise: "" or, in a debug build on the CI emulator, the global setting tj_exp (written only by the scenario's token {@code sopush}), so the ordinary emulator checks can run with a switch ON. */
     static volatile String base = "";
+    /** SO1: the switches given with the last test start ("exp_keep"), for a return that carries no extra of its own (the real quick-settings tile). Debug builds only, like {@link #cur}. */
+    static volatile String kept;
     /** Called once at the start of the main process; a release build returns at the first look and reads nothing. */
     static void init(Context c) {
         if (!ReturnReset.isDebuggable(c)) return;
