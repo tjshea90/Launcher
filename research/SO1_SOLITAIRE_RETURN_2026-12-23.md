@@ -102,3 +102,20 @@ A fresh reviewer read the study, the code, Android's source and the logs without
 | 11 | The list of "late" apps learned the app that was left, not the one that posted, for ever | right | only when that app posted; forgotten when the app is updated |
 | 12 | LinkMeter's icon is remembered by its exact text | right; if its text changes, the shade is read as today | kept |
 | 13 | Small ones (no mode check before the push; blank cards of a killed process) | right | mode check added; the blank cards would need the start-up clean-up in a real build |
+
+## 6. If Tj says "build it": the plan (nothing of this is in a release)
+
+**Step A, small, one version: `direct` + `icons`.** No new mechanism, the clean-up stays as it is.
+- `ProfileSession.startCustomHome` for the tile / icon and for the plain PIN that ends a Quickstep session (`applyUnlockChoiceBody`), instead of the router start; the router stays the way for Home presses and for the lock preparation.
+  The `Exp.has("direct")` tests go, `startRouter("custom")` stays as the fallback when the direct start throws.
+- `iconsLeft` after "Clear all" in the tidy return. Only when "Clear all" was pressed AND the list was not found AND the status bar can be read; everything else as today.
+- Proof before a release: plans `d1`, `d2`, `d3` with the release switches (0 rounds "nothing was cleared"), sections `ac, uf, cs, td, pk, sk, sp, pm, e1`, plus a check of its own for both doors in `cs` (count the line "nothing was cleared").
+- What Tj would see in Launcher control and the report: `reset_last` no longer says "nothing was cleared".
+
+**Step B, larger, a version of its own: Solitaire first, Recents emptied without its screen (`fast`).** Conditions:
+- `SoPush` / `SoFillerActivity` into `src/main` (not exported, no permission), a switch in Launcher control (release ON, debug OFF as usual), `supported()` = Android 10 + low-RAM + a limit of 1 to 16.
+- Learned once per Android build: after an ordinary clean return, one push runs behind the game; only when its canary went is the new path used from then on. A push that fails later: the Recents path at the NEXT return, and the marks
+  "Recents is dirty" stay.
+- Left-over blank cards are taken away when the service connects.
+- The later looks, the "late" list and the icon rules as in `fast`; the `RESET plan` and `reset_last` lines name the new path.
+- Not to be built if section 4 shows any round in which something stays open that v0.9.45 closes, or in which Solitaire is not in front.
