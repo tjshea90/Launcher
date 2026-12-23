@@ -106,6 +106,20 @@ Processor work of one return, fast: 1.20 s as shipped, 0.53 s `fast` (ordinary a
 | Plain PIN after a Quickstep session, same apps | 6117 (6) | 791 (6) | 84 (6) | 6384 (5) | 1693 (5) | 328 (5) |
 
 The fault of v0.9.45 in that run: 5 of 7 PIN returns fast, 5 of 6 slow (warm-up rounds counted): nothing cleared, 6 s black. With `fix` and with `fast`: 0 of 26. A PIN return of v0.9.45 that goes well takes 805 to 833 fast and about 1630 slow.
+
+**Keep-out off: plain PIN and double Home** (run 51417511136, 984fdc6f; slow = Recents clear 787 ms)
+
+| Way back | v0.9.45 fast | fix fast | `fast` fast | v0.9.45 slow | fix slow | `fast` slow |
+| --- | --- | --- | --- | --- | --- | --- |
+| Plain PIN, 3 apps + an ordinary app | 6093 (10) | 662 (10) | 5 to 91 (10, in 6 of them the game was there before the Enter key was heard) | 1722 (7) | 1637 (7) | 250 (7) |
+| Plain PIN, a notification waits | 856 (3) | 864 (3) | 295 (3) | 2029 (3) | 1890 (3) | 646 (3) |
+| Plain PIN, nothing was opened | 38 (5) | **ended on the home: a mistake in `fix`**, corrected in 87ac3b70 | 58 (5) | - | - | - |
+| Double Home, 3 apps + an ordinary app | 601 (5) | as v0.9.45 (it never used the router) | 105 (5) | - | - | - |
+
+The fault of v0.9.45 here: 8 of 11 fast, 3 of 8 slow. `fix` and `fast`: 0 of 38.
+The mistake: with nothing to clear, "Solitaire is already on screen" was believed a moment after the home had been started over it. The router used to start Solitaire itself. Now a home started within the last 1.5 s is not believed
+(`ProfileSession.homeJustStarted`); measured again in run 51428228722 (plan `p1`).
+
 The real quick-settings tile was not in the panel in that run (the launcher keeps Quickstep's tile list); plan `q1` (run 51427294169) uses the tablet's own list.
 
 ## 5. The review and what became of each finding

@@ -145,11 +145,6 @@ public final class ProfileSession {
         Exp.log("phases begin=" + (t1 - t0) + " homeStart=" + (t2 - t1) + " finish=" + (android.os.SystemClock.uptimeMillis() - t2) + " ms (main thread)");
     }
 
-    /**
-     * SO1 (research switch "direct"; debug builds only until Tj says otherwise): the custom home started by itself, as the double Home does it, not through {@link RouterActivity}. The router is a screen of this process: it runs only after
-     * the current message of the main thread, and that same message goes on to press Recents ({@link ReturnReset#run}). So the router's own starts (the home, then Solitaire) sometimes came AFTER the Recents screen and covered it:
-     * "Clear all" was never seen, nothing was cleared and the return waited its full time (v0.9.45: PIN 10 of 14, tile 1 of 4 with no app open; run 51403450350). The router's side duties are done here.
-     */
     private static volatile long homeStartedAt = 0;
     /**
      * SO1: true for a moment after {@link #startCustomHome}: the home is on its way to the front while the window list still names Solitaire, so "Solitaire is already on screen" must not be trusted and Solitaire is started (it only comes
@@ -157,6 +152,11 @@ public final class ProfileSession {
      */
     static boolean homeJustStarted() { long t = homeStartedAt; return t != 0 && android.os.SystemClock.uptimeMillis() - t < 1500L; }
 
+    /**
+     * SO1 (research switch "direct"; debug builds only until Tj says otherwise): the custom home started by itself, as the double Home does it, not through {@link RouterActivity}. The router is a screen of this process: it runs only after
+     * the current message of the main thread, and that same message goes on to press Recents ({@link ReturnReset#run}). So the router's own starts (the home, then Solitaire) sometimes came AFTER the Recents screen and covered it:
+     * "Clear all" was never seen, nothing was cleared and the return waited its full time (v0.9.45: PIN 10 of 14, tile 1 of 4 with no app open; run 51403450350). The router's side duties are done here.
+     */
     static void startCustomHome(Context app, String why) {
         int flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION;
         try {
