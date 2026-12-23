@@ -49,6 +49,8 @@ public class SetupActivity extends Activity {
             Features.setString(this, "test_lock_wallpaper_done", "yes " + w + "x" + h);
         } catch (Throwable t) { Features.setString(this, "test_lock_wallpaper_done", "FAILED " + t); }
     }
+    /** SB1 (section sb): "dark" / "light" makes Android give the test home wallpaper the colour hint that changes the stock power menu's tint. */
+    public static final String EXTRA_TEST_WALLPAPER_SHADE = "test_wallpaper_shade";
     private void setTestHomeWallpaper() {
         try {
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -56,6 +58,8 @@ public class SetupActivity extends Activity {
             android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
             int[] px = new int[w * h];
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = 0xFF000000 | ((x * 255 / w) << 16) | ((y * 255 / h) << 8) | ((((x / 2 + y / 2) & 1) * 150) + 50);
+            String shade = getIntent().getStringExtra(EXTRA_TEST_WALLPAPER_SHADE);
+            if (shade != null) { int lo = "light".equals(shade) ? 200 : 0, span = "light".equals(shade) ? 55 : 90; for (int i = 0; i < px.length; i++) { int q = px[i]; px[i] = 0xFF000000 | ((lo + ((q >> 16) & 255) * span / 255) << 16) | ((lo + ((q >> 8) & 255) * span / 255) << 8) | (lo + (q & 255) * span / 255); } }
             b.setPixels(px, 0, w, 0, 0, w, h);
             android.app.WallpaperManager.getInstance(this).setBitmap(b, null, true, android.app.WallpaperManager.FLAG_SYSTEM);
             Features.setString(this, "test_home_wallpaper_done", "yes " + w + "x" + h);

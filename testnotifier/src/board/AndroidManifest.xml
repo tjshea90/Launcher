@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SB1 (emulator section sb): the stand-in for Solitaire. Its only launcher screen is BoardActivity (the main screen of the other two flavours, which posts a notification, is taken out). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="com.tj.testnotifier.MainActivity" tools:node="remove" />
+        <activity android:name="com.tj.testnotifier.BoardActivity" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -26,6 +26,11 @@ android {
             applicationIdSuffix = ".ctl"
             manifestPlaceholders["appLabel"] = "Notifier ctl"
         }
+        create("board") {   // SB1 (section sb): the stand-in for Solitaire (src/board)
+            dimension = "role"
+            applicationIdSuffix = ".board"
+            manifestPlaceholders["appLabel"] = "Test board"
+        }
     }
     lint { abortOnError = false }
 }

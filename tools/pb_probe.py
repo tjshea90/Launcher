@@ -2,6 +2,7 @@
 """pb_probe.py - the faint line under the hidden card: the stock panel's SHADOW against the patch's bottom edge (BB1, emulator section pt phase D).
 
     python3 -I tools/pb_probe.py <label> <bare.png> <shot.png> --panel L,T,R,B [--stock] [--grid]
+        [--disp W,H] [--clean L,T,R,B]     another screen size, another clean region for the scrim fit (SB1)
     python3 -I tools/pb_probe.py --selftest
 
 WHY (Tj, 2026-11-07, v0.8.2, after the square itself became invisible: "a very slight tinted line about where the bottom of the card would be. Like a faded tint"; TASKS BB1a). The lock-screen patch hides the stock
@@ -124,11 +125,13 @@ def edge_profile(bare, shot, model, panel, disp=(600, 1024)):
     return out
 
 
-def analyse(label, bare, shot, panel, stock, disp=(600, 1024), want_grid=False):
+def analyse(label, bare, shot, panel, stock, disp=(600, 1024), want_grid=False, clean=None):
     L, T, R, B = panel
     # the clean region: left of the menu, well away from its shadow, below the clock / date text, above the lock number
     cx0, cx1 = 60, max(120, min(L - 90, 400))
     cy0, cy1 = max(T + 60, 470), min(B + 120, 800)
+    if clean:   # --clean L,T,R,B: another screen (SB1: a tablet turned sideways) has its clean region elsewhere
+        cx0, cy0, cx1, cy1 = clean
     model = fit_scrim(bare, shot, cx0, cy0, cx1 - cx0, cy1 - cy0)
     xa, xb = L + 15, R - 15
     y0, y1 = max(0, B - 75), min(disp[1], B + 185)   # the emulator's menu has a second white card under the panel: reach far enough to see its bottom edge and the shadow below it
@@ -292,12 +295,14 @@ def main(argv):
     for i, a in enumerate(argv):
         if a == "--panel" and i + 1 < len(argv):
             opt["panel"] = [int(v) for v in argv[i + 1].split(",")]
+        if a in ("--disp", "--clean") and i + 1 < len(argv):
+            opt[a[2:]] = tuple(int(v) for v in argv[i + 1].split(","))
     if len(args) < 3 or "panel" not in opt or len(opt["panel"]) != 4:
         print(__doc__)
         return 2
     label, bare, shot = args[0], args[1], args[2]
     try:
-        report(analyse(label, bare, shot, tuple(opt["panel"]), "--stock" in argv, want_grid="--grid" in argv))
+        report(analyse(label, bare, shot, tuple(opt["panel"]), "--stock" in argv, disp=opt.get("disp", (600, 1024)), want_grid="--grid" in argv, clean=opt.get("clean")))
     except Exception as e:   # never take the scenario down: say what went wrong
         print("PBMETRIC label=%s error=%s" % (label, str(e).replace(" ", "_")[:120]))
         return 1
