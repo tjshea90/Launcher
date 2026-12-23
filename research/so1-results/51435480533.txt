@@ -1,0 +1,82 @@
+===== RESULTS: 4 PASS, 0 FAIL, 62 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 271 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO fast qs/user/keepout=helper old            SEEN 811 ms (n=5 of 5; 917 766 790 856 811) | cover up 67, cards cleared 450, Solitaire created 565 resumed 572 frame 619 focus 620, cover gone 811 | starts 1 cold 0/5 pauses - | processor 1560 ms, free 1230 MB
+INFO  SO fast    old            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: the list was empty +382ms | shade - 
+INFO  SO fast qs/user/keepout=helper fix            SEEN 611 ms (n=5 of 5; 561 620 592 611 680) | cover up 61, cards cleared 430, Solitaire created 544 resumed 549 frame 580 focus 581, cover gone 611 | starts 1 cold 0/5 pauses - | processor 1680 ms, free 1229 MB
+INFO  SO fast    fix            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: the list was empty +411ms | shade - 
+INFO  SO fast qs/user/keepout=helper new            SEEN 254 ms (n=5 of 5; 289 282 253 220 252) | cover up 47, cards cleared -, Solitaire created 127 resumed 146 frame 201 focus 202, cover gone 254 | starts 1 cold 0/5 pauses - | processor 1270 ms, free 1230 MB
+INFO  SO fast    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok at 350 took 89 ms, processes closed 382, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +52 ms 
+INFO  SO fast qs/note/keepout=helper old            SEEN 2610 ms (n=3 of 3; 2609 2693 2581) | cover up 59, cards cleared 439, Solitaire created 2341 resumed 2346 frame 2388 focus 2388, cover gone 2610 | starts 1 cold 0/3 pauses - | processor 4400 ms, free 1187 MB
+INFO  SO fast    old            left behind: 4x cards 0, alive settings, notes 0
+INFO  SO fast    old            clear: the list was empty +373ms | shade - 
+INFO  SO fast qs/note/keepout=helper fix            SEEN 794 ms (n=3 of 3; 786 793 858) | cover up 61, cards cleared 437, Solitaire created 721 resumed 729 frame 768 focus 768, cover gone 794 | starts 1 cold 0/3 pauses - | processor 2010 ms, free 1215 MB
+INFO  SO fast    fix            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: the list was empty +429ms | shade - 
+INFO  SO fast qs/note/keepout=helper new            SEEN 626 ms (n=3 of 3; 654 597 625) | cover up 48, cards cleared -, Solitaire created 200 resumed 228 frame 275 focus 506, cover gone 626 | starts 1 cold 0/3 pauses - | processor 1830 ms, free 1215 MB
+INFO  SO fast    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok at 1896 took 53 ms, processes closed 394, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [] +79 ms 
+INFO  SO fast home2/user/keepout=helper old            SEEN 739 ms (n=4 of 4; 776 718 759 689) | cover up 37, cards cleared 372, Solitaire created 493 resumed 500 frame 539 focus 539, cover gone 739 | starts 1 cold 0/4 pauses - | processor 2020 ms, free 1203 MB
+INFO  SO fast    old            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: the list was empty +315ms | shade - 
+INFO  SO fast home2/user/keepout=helper fix            SEEN 572 ms (n=4 of 4; 617 611 516 532) | cover up 51, cards cleared 373, Solitaire created 504 resumed 510 frame 555 focus 555, cover gone 572 | starts 1 cold 0/4 pauses - | processor 1890 ms, free 1201 MB
+INFO  SO fast    fix            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: the list was empty +313ms | shade - 
+INFO  SO fast home2/user/keepout=helper new            SEEN 221 ms (n=4 of 4; 240 201 269 199) | cover up 37, cards cleared -, Solitaire created 109 resumed 114 frame 169 focus 170, cover gone 221 | starts 1 cold 0/4 pauses - | processor 1490 ms, free 1202 MB
+INFO  SO fast    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok at 330 took 106 ms, processes closed 360, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +87 ms 
+INFO  SO fast pin/user/keepout=helper old            SEEN 6196 ms (n=6 of 6; 6193 6177 1040 6259 6199 6282) | cover up 39, cards cleared 6177, Solitaire created 843 resumed 363 frame 27 focus 367, cover gone 6196 | starts 1 cold 0/6 pauses 1 | processor 2840 ms, free 1182 MB
+INFO  SO fast    old            left behind: 6x cards a.settings+android.task.calendar+android.task.contacts+t.testnotifier.ctl, alive 0, notes 0 | 1x cards t.testnotifier.ctl, alive 0, notes 0
+INFO  SO fast    old            Recents was NOT cleared in round(s) 1,2,3,5,6,7
+INFO  SO fast    old            clear: no Clear all button and no card with a Close action found: n | shade - 
+INFO  SO fast pin/user/keepout=helper fix            SEEN 935 ms (n=6 of 6; 660 930 939 979 1029 773) | cover up 36, cards cleared 554, Solitaire created 738 resumed 742 frame 860 focus 860, cover gone 935 | starts 1 cold 0/6 pauses 1 | processor 3200 ms, free 1178 MB
+INFO  SO fast    fix            left behind: 4x cards t.testnotifier.ctl, alive 0, notes 0 | 3x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: the list was empty +379ms | shade - 
+INFO  SO fast pin/user/keepout=helper new            SEEN 194 ms (n=6 of 6; 206 185 213 151 202 141) | cover up 33, cards cleared -, Solitaire created - resumed 4 frame 33 focus 64, cover gone 194 | starts - cold 0/6 pauses - | processor 1920 ms, free 1177 MB
+INFO  SO fast    new            left behind: 7x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok at 285 took 98 ms, processes closed 316, blank cards launched 0 | shade shade=false cards=true left=null [quick] +11 ms 
+INFO  SO fast pin/idle/keepout=helper old            SEEN 201 ms (n=4 of 4; 266 180 216 184) | cover up 35, cards cleared -, Solitaire created - resumed 215 frame 23 focus 201, cover gone 177 | starts - cold 0/4 pauses 1 | processor 1830 ms, free 1158 MB
+INFO  SO fast    old            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: - | shade - 
+INFO  SO fast pin/idle/keepout=helper fix            SEEN 223 ms (n=4 of 4; 269 57 231 213) | cover up 52, cards cleared -, Solitaire created - resumed 193 frame 22 focus 203, cover gone 231 | starts - cold 0/4 pauses 1 | processor 1870 ms, free 1158 MB
+INFO  SO fast    fix            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: - | shade - 
+INFO  SO fast pin/idle/keepout=helper new            SEEN 137 ms (n=4 of 4; 146 133 140 132) | cover up 52, cards cleared -, Solitaire created - resumed 1 frame 23 focus 46, cover gone 137 | starts - cold 0/4 pauses - | processor 1520 ms, free 1157 MB
+INFO  SO fast    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    new            clear: - | shade shade=false cards=false left=null [quick] +14 ms 
+INFO  SO fast pin/note/keepout=helper old            SEEN 1053 ms (n=3 of 3; 1052 1042 1118) | cover up 48, cards cleared 676, Solitaire created 868 resumed 876 frame 952 focus 952, cover gone 1053 | starts 1 cold 0/3 pauses 2 | processor 3360 ms, free 1144 MB
+INFO  SO fast    old            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: the list was empty +574ms | shade - 
+INFO  SO fast pin/note/keepout=helper fix            SEEN 1099 ms (n=3 of 3; 921 1125 1098) | cover up 16, cards cleared 763, Solitaire created 923 resumed 931 frame 1086 focus 1087, cover gone 1099 | starts 1 cold 0/3 pauses 1 | processor 3450 ms, free 1138 MB
+INFO  SO fast    fix            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    fix            clear: the list was empty +557ms | shade - 
+INFO  SO fast pin/note/keepout=helper new            SEEN 500 ms (n=3 of 3; 503 500 440) | cover up 19, cards cleared -, Solitaire created - resumed - frame 28 focus 345, cover gone 500 | starts - cold 0/3 pauses - | processor 2330 ms, free 1142 MB
+INFO  SO fast    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok at 228 took 82 ms, processes closed 277, blank cards launched 0 | shade shade=true cards=true left=null [quick] +10 ms 
+INFO  TIME so 2000 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/d7e921a8-a5da-4798-8265-b8265336fea2' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2788) (java)
+Terminate orphan process: pid (3479) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
