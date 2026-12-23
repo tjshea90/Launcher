@@ -1263,6 +1263,14 @@ public class TjAccessibilityService extends AccessibilityService {
             return tgt.equals(top) && healAdopt(tgt);
         } catch (Throwable t) { return false; }
     }
+    /** SO1: the home and the game are started almost together, and the home's window event can come last (third review F8): then everything that follows the app in front (the picture over the power menu, the hotspot) would miss the
+     *  game until the next press of the side key. One look at the window list, only when the events do not name the game. */
+    void checkFrontSoon(final String tgt) {
+        if (tgt == null || tgt.equals(fgPkg)) return;
+        handler.postDelayed(new Runnable() { @Override public void run() {
+            try { if (!tgt.equals(fgPkg) && Mode.isCustom(TjAccessibilityService.this) && healFront(tgt)) { updateHotspot(); refreshLayers(); } } catch (Throwable t) { Log.e(TAG, "front check failed", t); }
+        } }, 1500);   // healFront trusts a window event for 1.5 s
+    }
     private boolean healAdopt(String tgt) {
         if (!tgt.equals(fgPkg)) { Log.i(TAG, "FG healed: the window list shows " + tgt + " on top, the events said " + fgPkg); fgPkg = tgt; fgHealedAt = android.os.SystemClock.uptimeMillis(); }
         return true;
@@ -2465,11 +2473,9 @@ public class TjAccessibilityService extends AccessibilityService {
      *  - O3: the custom home + Solitaire are put in front, behind the keyguard.
      * Never when the tablet is NOT locked (a plain wake must keep Quickstep's apps) and never while a handshake is armed.
      */
-    private Boolean iconsAtLock;   // SO1: did the status bar show something to clear when a Quickstep session was locked? null = unknown
     private void lockPrepare(String why) {
         try {
             android.content.Context app = getApplicationContext();
-            if (!preArmedThisLock && !Mode.isCustom(app)) iconsAtLock = ReturnReset.solitaireFirst(app) ? iconsToRead() : null;   // SO1: the Enter tap must know whether the unlock has something to clear in the shade
             boolean locked = keyguardLocked();
             boolean armed = unlock.armedMethod() != null;
             boolean paused = CrashGuard.automationOff(app);
@@ -2579,9 +2585,6 @@ public class TjAccessibilityService extends AccessibilityService {
             final boolean customAtEnter = Mode.isCustom(app), pausedAtEnter = CrashGuard.automationOff(app);
             if (!ProfileSession.plainUnlockEndsQuickstep(customAtEnter, pausedAtEnter)) return;   // CY1 B3: coverAtEnter is false in custom mode / when paused (ProfileSessionTest): skip the helper ping inside mayHaveWork
             if (!ProfileSession.coverAtEnter(customAtEnter, pausedAtEnter, false, ReturnReset.mayHaveWork(app), Features.get(app, ReturnReset.COVER_KEY, true))) return;
-            // SO1: Solitaire already stands behind the lock screen and nothing is to be cleared in the shade: the clean-up runs behind the game, so there is nothing to hide
-            if (preArmedThisLock && Boolean.FALSE.equals(iconsAtLock) && ReturnReset.cleanStart(app) && ReturnReset.solitaireFirst(app) && isForeground(String.valueOf(ReturnReset.targetPackage(app)))
-                    && !NotifSightings.dirty(app) && NotifSightings.sincePackages(app).isEmpty()) { Exp.log("enter: no cover"); return; }
             showResetCover();
             handler.removeCallbacks(coverCheck);
             handler.postDelayed(coverCheck, 1800);
@@ -3030,7 +3033,9 @@ public class TjAccessibilityService extends AccessibilityService {
     private static final long SETTLE_PROFILE_CAP_MS = 4500;
 
     /** CV1: after a handshake unlock the unlocked profile must be ready; if the reload is still running a cover bridges it (cap 3.5 s, only a cover this call raised is removed). */
-    private void waitForProfile(final String why) {
+    private void waitForProfile(final String why) { waitForProfile(why, false); }
+    /** {@code onlyOverHome} (SO1): the cover is for the home alone; it goes when something else is in front by then (a game that was started meanwhile). */
+    private void waitForProfile(final String why, final boolean onlyOverHome) {
         try {
             final android.content.Context app = getApplicationContext();
             if (!Unified.active(app) || HomeProfile.ready(app)) return;
@@ -3044,7 +3049,7 @@ public class TjAccessibilityService extends AccessibilityService {
             handler.post(new Runnable() { @Override public void run() {
                 try {
                     long dt = android.os.SystemClock.uptimeMillis() - t0;
-                    if (HomeProfile.ready(app) || dt > 3500 || keyguardLocked()) {
+                    if (HomeProfile.ready(app) || dt > 3500 || keyguardLocked() || (onlyOverHome && dt > 700 && !TjHooks.launcherInFront())) {
                         // another flow (the power-menu prime, the stock force stop) may have started to work under this very cover meanwhile: then it stays for that flow / the cover's own 4.5 s failsafe
                         if (mine && resetCover == raised && !primeRunning() && sfPhase == StockForceStop.IDLE) hideResetCover();
                         LockLog.add(app, "PROFILE", "profile " + (HomeProfile.ready(app) ? "ready" : "NOT ready (cap)") + " +" + dt + " ms after the " + why);
@@ -3064,6 +3069,14 @@ public class TjAccessibilityService extends AccessibilityService {
         handler.post(new Runnable() { @Override public void run() {
             try { if (!keyguardLocked() && TjHooks.launcherInFront()) waitForProfile(why); } catch (Throwable t) { Log.e(TAG, "profile cover failed", t); }
         } });
+    }
+
+    /**
+     * SO1 (third review F1): "Solitaire first" shows the game while the home behind it is still loading the custom layout again (one launcher for both worlds). Home or Back pressed in that moment would show the old, unlocked layout
+     * for a part of a second: the same cover as at a flip on a visible home bridges it. Called at a Home press (before the home starts) and when the Launcher resumes; does nothing when no flip is loading.
+     */
+    void coverOldLayout(String why) {
+        if (Mode.isCustom(this) && HomeProfile.flipLoading(this) && !keyguardLocked()) waitForProfile(why, true);
     }
 
     public void settleHome() {
@@ -3948,6 +3961,9 @@ public class TjAccessibilityService extends AccessibilityService {
     private String fgPkg = "";
     /** SO1: the last app that was in front (no home, not Settings): the one that is being LEFT when a return begins. {@code target} = Solitaire's package, never counted as an app that is left. */
     private volatile String lastApp;
+    private volatile long lastAppLeftAt = 0;   // uptime; 0 = it is still in front
+    /** For how long has that app been left at {@code now}? A notification it shows as an answer to being left has had that time already. */
+    long lastAppLeftFor(long now) { long at = lastAppLeftAt; return at == 0 ? 0 : Math.max(0, now - at); }
     String peekLastApp(String target) { String p = lastApp; return p == null || p.equals(target) ? null : p; }
     String takeLastApp(String target) { String p = peekLastApp(target); lastApp = null; return p; }
     /** SO1: the status-bar icon of an app that is always kept (LinkMeter's permanent one), word for word as it was after the last clean-up: the same icon again is no reason to open the shade. In memory only, never logged. */
@@ -4063,7 +4079,9 @@ public class TjAccessibilityService extends AccessibilityService {
         if (pk.equals(fgPkg)) return;
         Log.i(TAG, "FG " + pk + " (" + e.getClassName() + ") t=" + android.os.SystemClock.uptimeMillis());   // HS7: one line per change of the app in front (the Solitaire patch follows it)
         fgPkg = pk; fgChangedAt = android.os.SystemClock.uptimeMillis();
-        if (!pk.equals(getPackageName()) && !StockForceStop.SETTINGS_PKG.equals(pk)) { ComponentName st = stockCached(); if (st == null || !pk.equals(st.getPackageName())) lastApp = pk; }   // SO1 (two names compared, nothing is looked up)
+        boolean app = false;   // SO1: an app, or a home / Settings? (names compared, nothing is looked up)
+        if (!pk.equals(getPackageName()) && !StockForceStop.SETTINGS_PKG.equals(pk)) { ComponentName st = stockCached(); app = st == null || !pk.equals(st.getPackageName()); }
+        if (app) { lastApp = pk; lastAppLeftAt = 0; } else if (lastAppLeftAt == 0) lastAppLeftAt = fgChangedAt;
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();
@@ -4664,7 +4682,7 @@ public class TjAccessibilityService extends AccessibilityService {
         final long t0 = android.os.SystemClock.uptimeMillis();
         Log.i(TAG, "RESET start notifications=" + clearNotifications + " recents=" + clearRecents);
         final Runnable afterShade = new Runnable() { @Override public void run() {
-            if (clearRecents) resetRecents(t0, done, closeLabels, complete); else { resetReport.append("recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
+            if (clearRecents) resetRecents(t0, done, closeLabels, complete); else { resetReport.append(ReturnReset.gameUnderneath ? "recents: not opened (Solitaire first)\n" : "recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
         } };
         if (!clearNotifications) {
             resetReport.append("notifications: switch is OFF\n");
@@ -6513,7 +6531,7 @@ public class TjAccessibilityService extends AccessibilityService {
         switch (st.action) {
             case StockForceStop.ACT_CLICK_FORCE: ok = false; try { ok = sfBtn != null && sfBtn.performAction(AccessibilityNodeInfo.ACTION_CLICK); } catch (Throwable ignored) { } sfClicks++; LockLog.add(getApplicationContext(), "SF", "+" + (now - sfRunAtMs) + " ms: Force stop pressed, accepted=" + ok); break;
             case StockForceStop.ACT_CLICK_OK: ok = false; try { ok = sfOk != null && sfOk.performAction(AccessibilityNodeInfo.ACTION_CLICK); } catch (Throwable ignored) { } LockLog.add(getApplicationContext(), "SF", "+" + (now - sfRunAtMs) + " ms: OK pressed, accepted=" + ok); break;
-            case StockForceStop.ACT_BACK: sfLeave++; try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { } sfPhaseAtMs = now; break;
+            case StockForceStop.ACT_BACK: sfLeave++; try { if (!ReturnReset.gameUnderneath || o.settingsFront) performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { } sfPhaseAtMs = now; break;
             case StockForceStop.ACT_HOME: sfLeave++; try { performGlobalAction(GLOBAL_ACTION_HOME); } catch (Throwable ignored) { } sfPhaseAtMs = now; break;
             default: break;
         }

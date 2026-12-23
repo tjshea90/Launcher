@@ -464,97 +464,131 @@ public final class ReturnReset {
     /** SO1: true while the shade is read or Settings visited OVER the game. A Back press at the end of that would reach the game (it would close, or take a move back), so the shade is closed and the visit ended without one. */
     static volatile boolean gameUnderneath = false;
 
+    /** SO1: this return went through Settings (an app had to be force-stopped there). */
+    private static volatile boolean settingsVisited = false;
+
     /**
-     * SO1 "Solitaire first" (Tj: "so it returns as fast as possible without breaking anything"). The caller has just started the custom home. Here, on the main thread: Solitaire is started, the black cover goes up, and that is all
-     * (Android needs this thread to hand the screen over). A worker then
-     * 1. asks whether the shade has something to clear (the status bar, what was heard, an app that is known to show its notification only when it is left);
-     * 2. if not: takes the cover away the moment the game is in front; if so: the cover stays for the shade step, as before;
-     * 3. empties Recents without its screen ({@link RecentsPush}), closes the apps and switches the radios, behind the game;
-     * 4. looks twice more, only to learn which app shows its notification late.
-     * Nothing v0.9.45 closes may stay: when the push does not work, this same return runs {@link #runOnScreen}.
+     * SO1 "Solitaire first" (Tj: "so it returns as fast as possible without breaking anything"). The caller has just started the custom home. Here, on the main thread: the black cover goes up, and that is all (Android needs this thread
+     * to hand the screen over). A worker then
+     * 1. makes the blank cards that push every app out of Recents ({@link RecentsPush#cards}), and starts Solitaire right after them (never before: the reason stands there);
+     * 2. checks that the push worked (if not, this same return runs {@link #runOnScreen}: nothing v0.9.45 closes may stay);
+     * 3. asks whether the shade has something to clear (the status bar, what was heard, an app that is known to show its notification only when it is left): if not, the cover goes the moment the game is in front; if so, it stays for the
+     *    shade step, as before;
+     * 4. closes the apps and switches the radios behind the game, and looks twice more, only to learn which app shows its notification late.
      */
     private static void runQuick(final Context app, final TjAccessibilityService svc, final boolean pocket, final String via, final boolean gameStands) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final int me = quickRun.incrementAndGet();
         final boolean tidy = via != null, notif = clearNotifications(app), cover = Features.get(app, COVER_KEY, true);
         final String pkg = targetPackage(app), left = svc.takeLastApp(pkg);
+        final long leftFor = left == null ? 0 : svc.lastAppLeftFor(t0);
         final boolean there = gameStands && svc.isForeground(pkg);
-        if (!there) startTarget(app);
         fastActive = false;
+        settingsVisited = false;
         svc.startReport();
         if (cover && !there) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
         final java.util.concurrent.CountDownLatch front = new java.util.concurrent.CountDownLatch(1);
         new Thread(new Runnable() { @Override public void run() {
-            try { quickWorker(app, svc, pocket, via, notif, cover, there, left, me, t0, front); }
+            try { quickWorker(app, svc, pocket, via, notif, cover, there, pkg, left, leftFor, me, t0, front); }
             catch (Throwable t) {
                 Log.e(TAG, "quick return failed", t);
                 LockLog.add(app, "RESET", "the quick return failed (" + t.getClass().getSimpleName() + "): the clean-up runs on screen");
                 gameUnderneath = false;
-                if (me == quickRun.get() && Mode.isCustom(app)) MAIN.post(new Runnable() { @Override public void run() { runOnScreen(app, pocket, via); } });
+                fallBack(app, pocket, via, me);
             }
         } }, "tj-quick").start();
     }
 
+    /** The worker's steps on the main thread: whatever goes wrong there, the cover never stays and the launcher never crashes for it (third review F5). */
+    private static void onMain(final String what, final Runnable r) {
+        MAIN.post(new Runnable() { @Override public void run() {
+            try { r.run(); } catch (Throwable t) { Log.e(TAG, "quick return: " + what + " failed", t); gameUnderneath = false; TjAccessibilityService svc = TjAccessibilityService.get(); if (svc != null) svc.hideResetCover(); }
+        } });
+    }
+
+    /** This same return cleans up on screen. The apps whose card the push had already taken are closed first: "Clear all" finds no card of theirs any more (F7). */
+    private static void fallBack(final Context app, final boolean pocket, final String via, final int me) {
+        if (me != quickRun.get() || !Mode.isCustom(app)) return;
+        closeApps(app, true, pocket);
+        onMain("clean-up on screen", new Runnable() { @Override public void run() { if (me == quickRun.get() && Mode.isCustom(app)) runOnScreen(app, pocket, via); } });
+    }
+
     /** Runs on its own thread; every wait has an end. */
-    private static void quickWorker(final Context app, final TjAccessibilityService svc, final boolean pocket, final String via, final boolean notif, final boolean cover, final boolean there, final String left, final int me,
-                                    final long t0, final java.util.concurrent.CountDownLatch front) throws InterruptedException {
+    private static void quickWorker(final Context app, final TjAccessibilityService svc, final boolean pocket, final String via, final boolean notif, final boolean cover, final boolean there, final String pkg, final String left,
+                                    final long leftFor, final int me, final long t0, final java.util.concurrent.CountDownLatch front) throws InterruptedException {
         final boolean tidy = via != null;
         if (invisibleReady(app)) {   // the shell helper runs: its own invisible path does everything, as before
             NotifSightings.takeSince(app);
-            MAIN.post(new Runnable() { @Override public void run() { runInvisible(app, true, pocket, via, true); } });
+            onMain("invisible clean-up", new Runnable() { @Override public void run() { runInvisible(app, true, pocket, via, true); } });
             return;
         }
         if (!tidy) NotifSightings.takeSince(app);   // DB2b: the "heard since the last tidy" list never outlives a return that did not read it
-        final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
-        final long until = QuickReturnRules.waitMs(how);
-        while (svc.iconsToRead() == null && android.os.SystemClock.uptimeMillis() - t0 < 500) android.os.SystemClock.sleep(30);   // the quick-settings panel is still closing over the status bar
-        boolean shade = shadeWanted(app, svc, notif, tidy);
-        while (!shade && android.os.SystemClock.uptimeMillis() - t0 < until) { android.os.SystemClock.sleep(40); shade = shadeWanted(app, svc, notif, tidy); }
+        final boolean heardBefore = left != null && NotifSightings.sincePackages(app).contains(left);
         final boolean cards = tidy || recentsNeeded(app);   // the same question the clean-up on screen asks
+        if (cards && !RecentsPush.cards(app)) { fallBack(app, pocket, via, me); return; }
+        if (!there) startTarget(app); else if (cards) RecentsPush.tick(app);   // after the last card, always
+        if (cards) {
+            if (!RecentsPush.worked(app)) {
+                LockLog.add(app, "RESET", "Recents could not be emptied without its screen: this return cleans up on screen");
+                fallBack(app, pocket, via, me);
+                return;
+            }
+            if (svc.peekLastApp(pkg) == null) markRecentsClean(app);   // an app that came in front since the home start may lie before the home: the canary does not speak for it, so the marks stay
+        }
+        final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
+        final long until = QuickReturnRules.waitMs(how) - leftFor;
+        Boolean icons = svc.iconsToRead();
+        while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
+        boolean shade = shadeWanted(app, icons, notif, tidy);
+        while (!shade && android.os.SystemClock.uptimeMillis() - t0 < until) {
+            android.os.SystemClock.sleep(40);
+            Boolean now = svc.iconsToRead();
+            if (now != null) icons = now;   // a game that hides the status bar is in front by now: the last answer counts
+            shade = shadeWanted(app, icons, notif, tidy);
+        }
+        final boolean cameLate = left != null && !heardBefore && NotifSightings.sincePackages(app).contains(left);   // it answered to being left: the next return from this app waits for it
+        if (cameLate) setLateState(app, left, QuickReturnRules.LATE);
         Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
-        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents step=" + (cards ? "without its screen" : "not needed") + ", shade step=" + shade + (until > 0 ? " (waited for " + left + ")" : ""));
+        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (until > 0 ? " (waited for " + left + ")" : ""));
         if (!shade) {
-            MAIN.post(new Runnable() { @Override public void run() { if (there) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, front, false); } });
+            onMain("look for the game", new Runnable() { @Override public void run() { if (there && !cards) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, front); } });
             front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         final long shownAt = android.os.SystemClock.uptimeMillis() - t0;
         if (me != quickRun.get()) return;
-        if (!Mode.isCustom(app)) { MAIN.post(new Runnable() { @Override public void run() { if (!Mode.isCustom(app)) svc.hideResetCover(); } }); return; }   // gone to Quickstep meanwhile: nothing of it is closed
-        if (cards) {
-            if (!RecentsPush.push(app)) {
-                LockLog.add(app, "RESET", "Recents could not be emptied without its screen: this return cleans up on screen");
-                MAIN.post(new Runnable() { @Override public void run() { if (me == quickRun.get() && Mode.isCustom(app)) runOnScreen(app, pocket, via); } });
-                return;
-            }
-            if (svc.peekLastApp(targetPackage(app)) == null) markRecentsClean(app);   // an app that came in front since the home start may lie before the home: the canary does not speak for it, so the marks stay
-        }
+        if (!Mode.isCustom(app)) { onMain("cover", new Runnable() { @Override public void run() { if (!Mode.isCustom(app)) svc.hideResetCover(); } }); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
-        if (shade) quickShade(app, svc, via, cover, t0, front, shadeDone);
+        if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
         closeApps(app, cards, pocket);
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+        if (shade) {
+            boolean ended = shadeDone.await(45_000, java.util.concurrent.TimeUnit.MILLISECONDS);   // a visit to Settings takes 1.5 to 4 s for each app; all of it has its own caps
+            if (me != quickRun.get() || !Mode.isCustom(app)) return;
+            boolean again = ended && cards && settingsVisited;   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
+            if (again) { RecentsPush.tidy(app); again = RecentsPush.cards(app); }
+            if (settingsVisited && !svc.isForeground(pkg)) startTarget(app); else if (again) RecentsPush.tick(app);
+            if (again) RecentsPush.worked(app);
+            onMain("look for the game", new Runnable() { @Override public void run() { confirmTarget(app, front); } });
+            front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
         if (cards) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }
-        boolean came = false;
+        boolean came = cameLate;
         for (int look = 0; look < 2; look++) {   // the later looks: only to LEARN. The game is on screen and is never covered again; what came late is closed by the next return (its sighting stays noted)
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
             if (look == 1) closeApps(app, cards, pocket);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
-            if (left != null && !came && NotifSightings.sincePackages(app).contains(left)) {
+            if (left != null && !came && !heardBefore && NotifSightings.sincePackages(app).contains(left)) {
                 came = true; setLateState(app, left, QuickReturnRules.LATE);
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
             }
         }
         if (left != null && !came && !shade && QuickReturnRules.UNKNOWN.equals(how)) setLateState(app, left, QuickReturnRules.QUICK);
-        if (!shade) {
-            report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms") + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + "; no notification to clear");
-            return;
-        }
-        if (!shadeDone.await(14_000, java.util.concurrent.TimeUnit.MILLISECONDS)) return;
-        if (me != quickRun.get() || !Mode.isCustom(app)) return;
-        report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": it started before the notifications were cleared; Recents " + (cards ? "emptied without its screen" : "had nothing to clear"));
-        if (tidy && cards && RecentsPush.push(app)) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
-        closeApps(app, cards, pocket);
+        report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
+                + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
+        onMain("front check", new Runnable() { @Override public void run() { svc.checkFrontSoon(pkg); } });
+        if (!shade) return;
         android.os.SystemClock.sleep(1000);
         if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
     }
@@ -579,33 +613,28 @@ public final class ReturnReset {
         catch (Throwable t) { targetInfoKey = null; Log.e(TAG, "start failed, looked up again", t); startTargetBehindLock(app); }
     }
 
-    /** Solitaire was started already: look until it is in front, start it again only when it does not come. {@code afterShade}: the shade or a visit to Settings went over it. Main thread. */
-    private static void confirmTarget(Context app, java.util.concurrent.CountDownLatch front, boolean afterShade) {
+    /** Solitaire was started already: look until it is in front, start it again only when it does not come. Main thread. */
+    private static void confirmTarget(Context app, java.util.concurrent.CountDownLatch front) {
         String pkg = targetForAction(app);
         List<String> labels = new ArrayList<>();
         List<ResolveInfo> ris = pkg == null ? new ArrayList<ResolveInfo>() : launchablesOf(app, pkg, labels);
-        if (ris.isEmpty()) { if (front != null) front.countDown(); finalStep(app, true, true); return; }
+        if (ris.isEmpty()) { front.countDown(); finalStep(app, true, true); return; }
         int i = Math.max(0, ResetPolicy.pickLabel(labels, appLabel(app)));
-        TjAccessibilityService svc = TjAccessibilityService.get();
-        if (afterShade && svc != null && !svc.isForeground(pkg)) launchOnce(app, ris.get(i), 0, true);   // something else is in front: started again the game only comes forward
-        verifyFront(app, ris.get(i), labels.get(i), front);
+        verifyFront(app, ris.get(i), labels.get(i), front, 0);
     }
 
     /** Is there anything the shade must be read for? The rule of the clean-up on screen ({@link NotifSightings#shadeStepWanted}); only the icon of an app that is always kept and that stayed after the last clean-up is no news. */
-    private static boolean shadeWanted(Context app, TjAccessibilityService svc, boolean notif, boolean tidy) {
-        return NotifSightings.shadeStepWanted(notif || tidy, svc.iconsToRead(), NotifSightings.dirty(app)) || (tidy && !NotifSightings.sincePackages(app).isEmpty());
+    private static boolean shadeWanted(Context app, Boolean icons, boolean notif, boolean tidy) {
+        return NotifSightings.shadeStepWanted(notif || tidy, icons, NotifSightings.dirty(app)) || (tidy && !NotifSightings.sincePackages(app).isEmpty());
     }
 
     /** The shade step (and the visits to Settings it may lead to) over the game, behind the cover; the same steps as in the clean-up on screen. */
-    private static void quickShade(final Context app, final TjAccessibilityService svc, final String via, final boolean cover, final long t0, final java.util.concurrent.CountDownLatch front, final java.util.concurrent.CountDownLatch done) {
-        MAIN.post(new Runnable() { @Override public void run() {
+    private static void quickShade(final Context app, final TjAccessibilityService svc, final String via, final boolean cover, final long t0, final java.util.concurrent.CountDownLatch done) {
+        onMain("shade step", new Runnable() { @Override public void run() {
             gameUnderneath = true;
             fastActive = AnimationSpeedup.begin(app);
             if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
-            final Runnable finish = new Runnable() { @Override public void run() {
-                gameUnderneath = false;
-                try { confirmTarget(app, front, true); } finally { AnimationSpeedup.restoreLater(app, 700); done.countDown(); }
-            } };
+            final Runnable finish = new Runnable() { @Override public void run() { gameUnderneath = false; AnimationSpeedup.restoreLater(app, 700); done.countDown(); } };
             try {
                 if (via != null) tidyTail(app, svc, via, startLabels(app), t0, finish);
                 else { NotifSightings.clearDirty(app); svc.runReset(true, false, null, true, true, finish); }
@@ -665,6 +694,7 @@ public final class ReturnReset {
                     return;
                 }
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
+                    settingsVisited = true;
                     svc.forceStopApps(plan.stop, "tidy " + via, new Runnable() { @Override public void run() {
                         String l = ShadeStopRules.line(via, plan.basis, plan.shadeApps, plan.skipped, svc.lastForceStopResults(), android.os.SystemClock.uptimeMillis() - t0, why);
                         LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l); report(app, "TIDY " + l);
@@ -990,7 +1020,7 @@ public final class ReturnReset {
     }
 
     private static void scheduleVerify(final Context c, final ResolveInfo ri, final String label, final int attempt) {
-        if (attempt == 1 && !Exp.has("old")) { verifyFront(c, ri, label, null); return; }   // SO1: the cover goes when the app is in front, not at the first of a few fixed looks
+        if (attempt == 1 && !Exp.has("old")) { verifyFront(c, ri, label, null, 40); return; }   // SO1: the cover goes when the app is in front, not at the first of a few fixed looks
         MAIN.postDelayed(new Runnable() { @Override public void run() {
             try {
                 TjAccessibilityService svc = TjAccessibilityService.get();
@@ -1005,7 +1035,7 @@ public final class ReturnReset {
     }
 
     /** SO1: the rule of {@link #scheduleVerify} (a start that did not take is repeated after 450, then every 500 ms, five starts at most), but looked at every 40 ms, so the cover goes when the app is in front. {@code front} is told. */
-    private static void verifyFront(final Context c, final ResolveInfo ri, final String label, final java.util.concurrent.CountDownLatch front) {
+    private static void verifyFront(final Context c, final ResolveInfo ri, final String label, final java.util.concurrent.CountDownLatch front, long firstLookMs) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final int[] starts = {1};
         MAIN.postDelayed(new Runnable() { @Override public void run() {
@@ -1013,14 +1043,20 @@ public final class ReturnReset {
                 TjAccessibilityService svc = TjAccessibilityService.get();
                 if (!Mode.isCustom(c)) { if (svc != null) svc.hideResetCover(); return; }
                 long dt = android.os.SystemClock.uptimeMillis() - t0;
-                if (svc != null && svc.isForeground(ri.activityInfo.packageName)) { Exp.log("in front +" + dt + " ms, starts=" + starts[0]); if (front != null) front.countDown(); report(c, "app: " + label + " is on screen" + (starts[0] > 1 ? " (needed " + starts[0] + " starts)" : "")); svc.hideResetCover(); return; }
+                if (svc != null && svc.isForeground(ri.activityInfo.packageName)) {
+                    svc.hideResetCover();
+                    if (front != null) front.countDown();
+                    Exp.log("in front +" + dt + " ms, starts=" + starts[0]);
+                    report(c, "app: " + label + " is on screen" + (starts[0] > 1 ? " (needed " + starts[0] + " starts)" : ""));
+                    return;
+                }
                 if (dt >= 450 + 500L * (starts[0] - 1)) {
                     if (starts[0] >= 5) { if (svc != null) svc.hideResetCover(); report(c, "app: " + label + " was started " + starts[0] + " times but could not be confirmed on screen" + (svc == null ? " (accessibility helper off, cannot check)" : "")); return; }
                     launchOnce(c, ri, starts[0]); starts[0]++;
                 }
                 MAIN.postDelayed(this, 40);
-            } catch (Throwable t) { Log.e(TAG, "verify failed", t); }
-        } }, 40);
+            } catch (Throwable t) { Log.e(TAG, "verify failed", t); TjAccessibilityService svc = TjAccessibilityService.get(); if (svc != null) svc.hideResetCover(); }
+        } }, firstLookMs);
     }
 
     private static void report(Context c, String line) {

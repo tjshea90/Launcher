@@ -162,9 +162,10 @@ public final class ProfileSession {
         try {
             if (!ReturnReset.enabled(app)) throw new IllegalStateException("the return clean-up is switched off: nothing races the router, and only the router starts Solitaire then");
             try {
+                boolean onHome = TjHooks.launcherWasForeground();   // as the router does: a return from the unlocked home comes back on the first page
                 app.startActivity((Features.get(app, RouterActivity.HOME_TYPE_KEY, true)
                         ? new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_SECONDARY_HOME).setPackage(app.getPackageName())
-                        : new android.content.Intent(android.content.Intent.ACTION_MAIN).setComponent(new android.content.ComponentName(app, "com.android.launcher3.Launcher"))).addFlags(flags));
+                        : new android.content.Intent(android.content.Intent.ACTION_MAIN).setComponent(new android.content.ComponentName(app, "com.android.launcher3.Launcher"))).putExtra(TjHooks.EXTRA_HOME_WHILE_ON_HOME, onHome).addFlags(flags));
             } catch (android.content.ActivityNotFoundException nf) {
                 app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).setComponent(new android.content.ComponentName(app, "com.android.launcher3.Launcher")).addFlags(flags));
             }

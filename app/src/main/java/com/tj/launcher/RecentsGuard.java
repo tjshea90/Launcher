@@ -35,6 +35,7 @@ public final class RecentsGuard {
             for (ActivityManager.AppTask t : tasks) {
                 ActivityManager.RecentTaskInfo info = taskInfo(t);
                 if (isSettingsLookAlike(info)) continue;   // BN1: like the real Settings, the look-alike is a normal card in Recents
+                if (isBlankCard(info)) continue;   // SO1: flagged in the middle of a push, Android would take the canary away without any overflow and the push would prove nothing
                 if (isSolHost(c, info)) continue;   // HS10: the task that holds Solitaire (switch "Keep Solitaire out of the unlocked launcher") must stay a normal card: an excluded task is trimmed (its screens finished) behind the home screen
                 int id = info == null ? -1 : info.taskId;
                 if (!FLAGGED.needsFlag(id, onlyNew)) continue;
@@ -50,6 +51,9 @@ public final class RecentsGuard {
     }
 
     /** HS10: true for a task whose root is SolHostActivity (exists only while that switch is or was ON). Never throws. */
+    private static boolean isBlankCard(ActivityManager.RecentTaskInfo info) {
+        try { return info != null && info.baseIntent != null && info.baseIntent.getComponent() != null && BlankCardActivity.class.getName().equals(info.baseIntent.getComponent().getClassName()); } catch (Throwable ignored) { return false; }
+    }
     private static boolean isSolHost(Context c, ActivityManager.RecentTaskInfo info) {
         try { return info != null && info.baseIntent != null && SolHost.isHostTask(info.baseIntent.getComponent(), c.getPackageName()); } catch (Throwable ignored) { return false; }
     }

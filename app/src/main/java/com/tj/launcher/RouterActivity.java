@@ -99,6 +99,7 @@ public class RouterActivity extends Activity {
                 ? new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_SECONDARY_HOME).setPackage(getPackageName()).addFlags(flags)
                 : new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(this, "com.android.launcher3.Launcher")).addFlags(flags);
         if (TjHooks.launcherWasForeground()) i.putExtra(TjHooks.EXTRA_HOME_WHILE_ON_HOME, true);
+        if (!prearm && !returnedByDoubleHome) try { TjAccessibilityService cv = TjAccessibilityService.get(); if (cv != null) cv.coverOldLayout("Home press"); } catch (Throwable ignored) { }   // SO1: before the home shows
         try {
             try {
                 startActivity(i);

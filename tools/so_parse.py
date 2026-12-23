@@ -35,6 +35,7 @@ def parse(path):
             if k == 'create': d['creates'] = d.get('creates', 0) + 1; d['cold'] = 'COLD' in msg
             if k == 'pause' : d['pauses'] = d.get('pauses', 0) + 1
         if tag == 'TjPush' and (msg.startswith('push ok') or msg.startswith('push FAILED')): tag, msg = 'RA', msg.replace('canary=', 'canaries=')
+        if tag == 'TjPush' and msg.startswith('tick'): d['tick'] = 'seen' if 'done' in msg else 'NOT SEEN'
         if tag == 'TjPush' and 'was launched' in msg: d['launched'] = d.get('launched', 0) + 1
         if tag == 'RA':
             if msg.startswith('push ok'): d['push'] = 'ok'; d['pushed'] = ms; d['pushms'] = int(re.search(r'total (\d+)', msg).group(1))
@@ -73,6 +74,7 @@ def main():
         bare = [i for i, d in enumerate(ds, 1) if d.get('cold') and 'frame' in d and 'uncover' in d and d['uncover'] < d['frame'] - 1]   # the cover went before a freshly started game had drawn: its empty start window could show
         if bare: print('   %-14s cover gone BEFORE the first picture of a new start in round(s) %s (by %s ms)' % (v, ','.join(map(str, bare)), ' '.join('%d' % (ds[i-1]['frame'] - ds[i-1]['uncover']) for i in bare)))
         early = [i for i, d in enumerate(ds, 1) if 'pin' in d and 'seen' not in d and 'front=' in d['after'] and 'soli' in d['after'].split('front=')[1]]
+        if any(d.get('tick') == 'NOT SEEN' for d in ds): print('   %-14s the tick after the push was NOT SEEN in %d round(s)' % (v, sum(d.get('tick') == 'NOT SEEN' for d in ds)))
         if early: print('   %-14s Solitaire was in front before the launcher heard of the Enter key in round(s) %s: no time to take' % (v, ','.join(map(str, early))))
         print('   %-14s left behind: %s' % (v, ' | '.join('%dx %s' % (ends.count(e), e) for e in sorted(set(ends), key=ends.count, reverse=True))))
         nogame = [i for i, d in enumerate(ds, 1) if 'front=' in d['after'] and 'soli' not in d['after'].split('front=')[1]]

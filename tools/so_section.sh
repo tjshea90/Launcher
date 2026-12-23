@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | mem | cost, see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | mem | cost | boost | u1 (with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -83,6 +83,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     pin)   pad 1 2 3 4 e;;
     qs)    adb shell "cmd statusbar expand-settings; sleep 1.2; cmd statusbar click-tile com.tj.launcher/.ReturnTile" >/dev/null 2>&1;;   # the REAL quick-settings tile, with the panel open over the app
   esac
+  [ -n "${SO_HOME:-}" ] && { sleep "$SO_HOME"; adb shell input keyevent KEYCODE_HOME; }
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
   { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'BlankCard' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
@@ -133,10 +134,28 @@ case "$SO_PLAN" in
     SO_WAIT=9; soblock tile user own "failpush" 4 fast; soraw so-fast/so-raw-tile-user-own-failpush-1.txt 130; soraw so-fast/so-raw-tile-user-own-failpush-3.txt 90; SO_WAIT=6
     info "SO failures noted: $(adb shell "run-as $PKG cat shared_prefs/tj_quick_return.xml" 2>/dev/null | tr -d '\r\n' | grep -oE '\|[0-9]+<' )"
     ;;
+  boost)   # third review F6: Android's "an app is being launched" power hint: every start switches it on, the game's own resume must switch it off after the last blank card (the trace names every call to the power HAL)
+    sofeat true; sohelper; info "SO boost: power HAL: $(adb shell lshal 2>/dev/null | grep -i 'power@' | awk '{print $2}' | sort -u | tr '\n' ' '); trace category: $(adb shell atrace --list_categories 2>/dev/null | grep -w hal | tr -s ' ')"
+    soboost(){ # soboost <way> <scenario> <round>
+      local f="$OUT/so-boost-$1-$2-$3.txt" c n; adb shell 'atrace --async_start -b 8192 hal' >/dev/null 2>&1; so1 "$1" "$2" helper new "$3"; adb shell 'atrace --async_stop' 2>/dev/null | tr -d '\r' | grep 'powerHint' > "$f"
+      c="$(grep -oE 'the last at [0-9]+' "$OUT/so-raw-$1-$2-helper-new-$3.txt" | tail -1 | tr -dc '0-9')"
+      n="$(grep -oE ' [0-9]+\.[0-9]+: ' "$f" | tr -d ' :' | awk -v c="${c:-0}" '{t=int($1*1000); if(t>c-1500&&t<=c+1) b++; if(t>c+1){a++; l=l" +"(t-c)}} END{print b+0" up to the last card, "a+0" after it:"l}')"
+      info "SO boost $1/$2 round $3: power hints $n ms | $(grep -oE 'push (ok|FAILED)|tick (done|NOT seen) \+[0-9]+' "$OUT/so-raw-$1-$2-helper-new-$3.txt" | tr '\n' ',')"; }
+    for r in 1 2 3; do soboost tile user $r; soboost home2 user $r; done; soboost tile hold 1; soboost tile hold 2; soraw so-raw-tile-hold-helper-new-2.txt 170
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1; for r in 1 2 3; do soboost pin user $r; done; soraw so-raw-pin-user-helper-new-3.txt 130
+    ;;
+  u1)      # third review F1, with the token `unified` (one launcher for both worlds): Home (and Back) pressed soon after a return; the old layout must be covered until the custom one is loaded
+    sofeat true; sohelper
+    soblock qs user helper "old new" 5 fast; soblock qs note helper "new" 3 fast; soblock home2 user helper "old new" 4 fast
+    for h in 0.2 0.5 1.0; do for w in tile; do SO_HOME=$h so1 $w user helper new "$h"; soraw "so-raw-$w-user-helper-new-$h.txt" 130 | grep -vE 'Blank|wm_task|am_kill|finish_activity'; done; done
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin user helper "old new" 6 fast; soblock pin idle helper "old new" 4 fast
+    for h in 0.3 0.7; do SO_HOME=$h so1 pin user helper new "$h"; soraw "so-raw-pin-user-helper-new-$h.txt" 130 | grep -vE 'Blank|wm_task|am_kill|finish_activity'; done
+    info "SO unified: the launcher's own log: $(adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | grep PROFILE | tail -14 | cut -c1-150 | tr '\n' '|')"
+    ;;
   mem)     # little free memory: a RAM disk is filled until about 250 MB are free
     sofeat true; sohelper
     adb shell 'mkdir -p /data/local/tmp/so_fill && mount -t tmpfs -o size=1500m tmpfs /data/local/tmp/so_fill' 2>&1 | head -2
-    n="$(sobusy | awk '{print $2-250}')"; [ "$n" -gt 0 ] && adb shell "dd if=/dev/zero of=/data/local/tmp/so_fill/x bs=1048576 count=$n" >/dev/null 2>&1; sleep 5; info "SO memory: filled $n MB, free now $(sobusy | awk '{print $2}') MB"
+    for k in 1 2 3 4; do n="$(sobusy | awk '{print $2-250}')"; [ "$n" -gt 20 ] && adb shell "dd if=/dev/zero of=/data/local/tmp/so_fill/x$k bs=1048576 count=$n" >/dev/null 2>&1; sleep 4; done; info "SO memory: filled $n MB, free now $(sobusy | awk '{print $2}') MB"
     soblock tile user helper "old new" 7 fast; soraw so-fast/so-raw-tile-user-helper-new-4.txt 120; soblock tile note helper "old new" 4 fast; info "SO memory: free at the end $(sobusy | awk '{print $2}') MB"
     adb shell 'umount /data/local/tmp/so_fill' >/dev/null 2>&1
     ;;

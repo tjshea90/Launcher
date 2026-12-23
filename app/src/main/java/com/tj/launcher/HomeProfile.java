@@ -110,6 +110,12 @@ public final class HomeProfile {
         }
     }
 
+    /** SO1: a switch to the other layout was started a moment ago and is not finished (an ordinary reload does not count). Two memory reads when nothing is to do. */
+    static boolean flipLoading(Context c) {
+        long at = lastReloadAt, now = System.currentTimeMillis();
+        return at != 0 && now >= at && now - at < 5000 && Unified.active(c) && !ready(c);
+    }
+
     /** True when the model holds the wanted profile and its load has finished: the cover may go, the unlock may proceed. */
     public static boolean ready(Context c) {
         try {

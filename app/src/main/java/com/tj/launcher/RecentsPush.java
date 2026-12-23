@@ -28,6 +28,9 @@ final class RecentsPush {
     private static final String KEY_AVOID = "android.activity.avoidMoveToFront";   // ActivityOptions.setAvoidMoveToFront (hidden), read from the options bundle by Android itself
     private static final String PREFS = "tj_quick_return", FAILS = "push_fails";
     private static int serial = 0;
+    private static final String TICK = "tick";
+    private static long startedAt, lastCardAt;   // uptime
+    private static volatile java.util.concurrent.CountDownLatch ticked;
     private static volatile int max = -2;   // -2 = not looked up yet; it cannot change while the process lives
 
     private RecentsPush() {}
@@ -51,11 +54,12 @@ final class RecentsPush {
         return id == 0 ? -1 : r.getInteger(id);
     }
 
-    private static void card(Context c, String kind) {
+    private static void card(Context c, String kind, boolean launch) {
         Bundle o = new Bundle();
-        o.putBoolean(KEY_AVOID, true);
+        o.putBoolean(KEY_AVOID, !launch);
         c.startActivity(new Intent(c, BlankCardActivity.class).setData(Uri.parse("tj:" + kind + "/" + (++serial)))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION), o);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION
+                        | (launch ? Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS : 0)), o);
     }
 
     /** {@code kind} null = any blank card. */
@@ -67,25 +71,65 @@ final class RecentsPush {
         } catch (Throwable x) { return false; }
     }
 
-    /** Blocking (a few binder calls per card, about 50 to 150 ms): never on the main thread. True = everything that lay behind the home is out of Recents. The blank cards stay until {@link #tidy}. */
-    static synchronized boolean push(Context c) {
+    /**
+     * The first half: makes the cards. Blocking (one binder call per card, 50 to 100 ms in all): never on the main thread. False = it cannot be tried here. THE NEXT THING THAT IS STARTED MUST BE THE GAME ({@link #tick} when the game
+     * already stands in front): Android asks the power manager for its "an app is being launched" boost at every start, a blank card's too, and takes it back only when a freshly resumed screen reports idle
+     * (ActivityStarter.startActivityUnchecked, RootActivityContainer.allResumedActivitiesIdle; third review F6). With the cards last, some makers' boost would stay on for as long as the game is played.
+     */
+    static synchronized boolean cards(Context c) {
         Context app = c.getApplicationContext();
-        ActivityManager am = (ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
-        long t0 = SystemClock.uptimeMillis();
+        startedAt = SystemClock.uptimeMillis();
+        if (!usable(app)) return false;
+        try {
+            card(app, "canary", false);
+            for (int i = 0; i < max; i++) card(app, "card", false);
+            lastCardAt = SystemClock.uptimeMillis();
+            return true;
+        } catch (Throwable t) { Log.e(TAG, "cards failed", t); result(app, false); tidy(app); return false; }
+    }
+
+    /** The second half (three binder calls and one per card of ours): did it work? True = everything that lay behind the home is out of Recents. The blank cards stay until {@link #tidy}; after a failure they are taken away here. */
+    static synchronized boolean worked(Context c) {
+        Context app = c.getApplicationContext();
         int canaries = 0, cards = 0;
         boolean ok = false;
         try {
-            if (!usable(app)) return false;
-            card(app, "canary");
-            for (int i = 0; i < max; i++) card(app, "card");
-            for (ActivityManager.AppTask t : am.getAppTasks()) { if (isBlank(t, "canary")) canaries++; else if (isBlank(t, "card")) cards++; }
+            for (ActivityManager.AppTask t : ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getAppTasks()) { if (isBlank(t, "canary")) canaries++; else if (isBlank(t, "card")) cards++; }
             ok = QuickReturnRules.worked(canaries, cards, max) && !Exp.has("failpush");   // "failpush": the CI scenario plays an Android on which it does not work (debug builds only)
         } catch (Throwable t) { Log.e(TAG, "push failed", t); }
-        String stored = p(app).getString(FAILS, null);
-        if (!ok || QuickReturnRules.fails(stored, android.os.Build.FINGERPRINT) > 0) p(app).edit().putString(FAILS, QuickReturnRules.afterResult(stored, android.os.Build.FINGERPRINT, ok)).apply();
-        Log.i(TAG, "push " + (ok ? "ok" : "FAILED") + " max=" + max + " there=" + cards + " canary=" + canaries + ", total " + (SystemClock.uptimeMillis() - t0) + " ms");
+        result(app, ok);
+        Log.i(TAG, "push " + (ok ? "ok" : "FAILED") + " max=" + max + " there=" + cards + " canary=" + canaries + ", total " + (SystemClock.uptimeMillis() - startedAt) + " ms (cards made in " + (lastCardAt - startedAt) + " ms, the last at " + lastCardAt + ")");
         if (!ok) tidy(app);
         return ok;
+    }
+
+    private static void result(Context app, boolean ok) {
+        String stored = p(app).getString(FAILS, null);
+        if (!ok || QuickReturnRules.fails(stored, android.os.Build.FINGERPRINT) > 0) p(app).edit().putString(FAILS, QuickReturnRules.afterResult(stored, android.os.Build.FINGERPRINT, ok)).apply();
+    }
+
+    /** Given up on this Android (two failures in a row)? For the switch's text. */
+    static boolean gaveUp(Context c) { try { return QuickReturnRules.gaveUp(p(c).getString(FAILS, null), android.os.Build.FINGERPRINT); } catch (Throwable t) { return false; } }
+
+    /**
+     * The game already stands in front and is not started again: one blank card is launched for real. It has no window and finishes in onCreate, so nothing is seen; the game is paused and resumed once (as every plain PIN return up to
+     * v0.9.45 did, behind the cover too), reports idle, and Android takes the launch boost back ({@link #cards} says why). Waits until that card has gone, 700 ms at most.
+     */
+    static void tick(Context c) {
+        try {
+            java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            ticked = l;
+            card(c.getApplicationContext(), TICK, true);
+            boolean came = l.await(700, java.util.concurrent.TimeUnit.MILLISECONDS);
+            Log.i(TAG, "tick " + (came ? "done" : "NOT seen") + " +" + (SystemClock.uptimeMillis() - lastCardAt) + " ms after the last card");
+        } catch (Throwable t) { Log.e(TAG, "tick failed", t); }
+    }
+    /** {@link BlankCardActivity} was launched. True = that was asked for. */
+    static boolean launched(Uri data) {
+        java.util.concurrent.CountDownLatch l = ticked;
+        boolean asked = l != null && String.valueOf(data).startsWith("tj:" + TICK + "/");
+        if (asked) { ticked = null; l.countDown(); }
+        return asked;
     }
 
     /** Takes every blank card away again. Any thread but the main one; also when the helper connects, for cards that a killed process left. */

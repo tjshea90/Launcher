@@ -37,11 +37,36 @@ public class QuickReturnWiringTest {
 
     @Test public void aFailedPushCleansUpOnScreenInTheSameReturn() throws Exception {
         String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker(");
-        int push = at(w, "if (!RecentsPush.push(app)) {"), back = at(w, "runOnScreen(app, pocket, via)"), marks = at(w, "markRecentsClean(app)");
-        assertTrue("the fallback runs before anything is marked as clean", push < back && back < marks);
-        assertTrue("an app that came in front meanwhile keeps the marks", w.contains("if (svc.peekLastApp(targetPackage(app)) == null) markRecentsClean(app);"));
-        assertTrue("an exception ends in the clean-up on screen too", method(r, "private static void runQuick(").contains("runOnScreen(app, pocket, via)"));
-        assertTrue("nothing is closed once the session is Quickstep's again", w.indexOf("if (!Mode.isCustom(app))") >= 0 && w.indexOf("if (!Mode.isCustom(app))") < push);
+        int none = at(w, "if (cards && !RecentsPush.cards(app)) { fallBack("), push = at(w, "if (!RecentsPush.worked(app)) {"), back = w.indexOf("fallBack(app, pocket, via, me);", push), marks = at(w, "markRecentsClean(app)");
+        assertTrue("the fallback runs before anything is marked as clean", none < push && push < back && back < marks);
+        assertTrue("an app that came in front meanwhile keeps the marks", w.contains("if (svc.peekLastApp(pkg) == null) markRecentsClean(app);"));
+        assertTrue("an exception ends in the clean-up on screen too", method(r, "private static void runQuick(").contains("fallBack(app, pocket, via, me);"));
+        String f = method(r, "private static void fallBack(");
+        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "!Mode.isCustom(app)) return;") < at(f, "closeApps(app, true, pocket);") && at(f, "closeApps(app, true, pocket);") < at(f, "runOnScreen(app, pocket, via)"));
+        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { onMain(") < at(w, "closeApps(app, cards, pocket);"));
+    }
+
+    /** Third review F6: Android's launch boost is switched on by every blank card and off only by a screen that is resumed afterwards. */
+    @Test public void theGameIsStartedAfterTheLastCard() throws Exception {
+        String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker(");
+        int first = at(w, "RecentsPush.cards(app)"), second = w.indexOf("RecentsPush.cards(app)", first + 1);
+        assertTrue("two pushes at most: before the game, and after a visit to Settings", second > 0 && w.indexOf("RecentsPush.cards(app)", second + 1) < 0);
+        assertTrue(w.substring(first, second).contains("if (!there) startTarget(app); else if (cards) RecentsPush.tick(app);"));
+        assertTrue(w.substring(second).contains("if (settingsVisited && !svc.isForeground(pkg)) startTarget(app); else if (again) RecentsPush.tick(app);"));
+        assertFalse("the caller's main thread must not start the game before the cards", method(r, "private static void runQuick(").contains("startTarget("));
+        assertFalse("no card may be made anywhere else", (java("ProfileSession.java") + java("TjAccessibilityService.java") + java("RouterActivity.java")).contains("RecentsPush.cards("));
+    }
+
+    @Test public void theStepsOnTheMainThreadNeverLeaveTheCover() throws Exception {
+        String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker(") + method(r, "private static void quickShade(") + method(r, "private static void fallBack(");
+        assertFalse("every step goes through onMain, which catches everything and takes the cover away (third review F5)", w.contains("MAIN.post"));
+        assertTrue(method(r, "private static void onMain(").contains("svc.hideResetCover();"));
+    }
+
+    @Test public void theOldLayoutIsNeverSeen() throws Exception {
+        assertTrue(method(java("RouterActivity.java"), "private boolean startOurs(").contains("cv.coverOldLayout(\"Home press\")"));
+        assertTrue(method(java("TjHooks.java"), "public static void onLauncherResumed(").contains("cv.coverOldLayout("));
+        assertTrue("a blank card is never flagged", java("RecentsGuard.java").contains("if (isBlankCard(info)) continue;"));
     }
 
     @Test public void noBackPressReachesTheGameUnderTheShade() throws Exception {
