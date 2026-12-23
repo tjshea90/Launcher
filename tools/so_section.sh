@@ -122,6 +122,20 @@ case "$SO_PLAN" in
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
     ;;
+  t1|t2)   # the small fix with and without the quicker look (the cover goes when the game is in front, not 300 to 800 ms later), many rounds; keep-out ON with its helper, the real tile, then the PIN. t1 = slowed down, t2 = full speed
+    sofeat true
+    adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home
+    adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4
+    SOT=fast; [ "$SO_PLAN" = t1 ] && { SO_WAIT=8 socal 811 && SOT=slow; SO_WAIT=8; }
+    soblock qs user helper "base direct,icons direct,icons,look" 13 $SOT
+    [ $SOT = fast ] && { soblock qs hold helper "base direct,icons,look fast" 4 fast; soblock tile idle helper "base direct,icons,look fast" 6 fast; }
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin user helper "base direct,icons direct,icons,look" 8 $SOT
+    [ $SOT = fast ] && soblock pin idle helper "base direct,icons,look fast" 6 fast
+    adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    [ $SOT = fast ] && { sofeat false; soblock tile user off "base direct,icons,look fast" 6 fast; }
+    [ $SOT = slow ] && { SO_WAIT=6; sothrottle off; }
+    ;;
   p1)      # the plain PIN once more after the fix of "nothing to clear" (Solitaire must end in front), keep-out off and on
     sofeat false
     adb shell locksettings set-pin 1234 >/dev/null 2>&1

@@ -345,7 +345,7 @@ public final class ReturnReset {
         for (ResolveInfo ri : pm.queryIntentActivities(launcher, 0)) {
             String pkg = ri.activityInfo.packageName;
             if (!pocket && keep.contains(pkg)) continue;   // D5: apps opened from the custom launcher stay open (CH1: not in a pocket return: every open app closes)
-            if (pocket && (PocketRules.keepPackage(pkg) || (!sys && isSystemApp(c, pkg)))) continue;
+            if (pocket && (sys ? PocketRules.keepOwn(pkg) : PocketRules.keepPackage(pkg) || isSystemApp(c, pkg))) continue;   // sys: Settings, the Play Store ... too: "Clear all" closed them when they had a card (e1, 51425343486: Settings stayed alive)
             if (!SolitaireMode.mayClose(sol, solPkg, pkg, true)) continue;
             if (ResetPolicy.shouldKill(pkg, c.getPackageName(), stock == null ? null : stock.getPackageName(), ime)) {
                 am.killBackgroundProcesses(pkg);
@@ -633,11 +633,12 @@ public final class ReturnReset {
         }
         final boolean clearAll = clearNotifications(app);   // Tj's "Clear notifications" switch still decides whether "Clear all" is pressed; the rows that stay are read either way
         if (clearAll) NotifSightings.clearDirty(app);
+        final java.util.List<String> iconsBefore = Exp.has("icons") || Exp.has("fast") ? svc.iconTexts() : null;   // SO1: an app counts as cleared only when its icon was there before "Clear all" and is gone after it
         svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows0, final java.util.List<String> texts0, final String note) {
             new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
                 boolean rows = rows0; java.util.List<String> texts = texts0;
-                if ((Exp.has("icons") || Exp.has("fast")) && note != null && note.contains("Clear all pressed") && note.contains("list NOT found")) {   // SO1: the shade closed itself after "Clear all": ask the icons what stayed
-                    java.util.List<String> stay = svc.iconsLeft(since, 500);
+                if (iconsBefore != null && note != null && note.contains("Clear all pressed") && note.contains("list NOT found")) {   // SO1: the shade closed itself after "Clear all": ask the icons what stayed
+                    java.util.List<String> stay = svc.iconsLeft(since, iconsBefore, 500);
                     if (stay != null) { since.clear(); since.addAll(stay); texts = new java.util.ArrayList<>(); rows = !stay.isEmpty(); }
                 }
                 java.util.Map<String, java.util.List<String>> labels = null;
@@ -982,7 +983,7 @@ public final class ReturnReset {
     }
 
     private static void scheduleVerify(final Context c, final ResolveInfo ri, final String label, final int attempt) {
-        if (attempt == 1 && (Exp.has("look") || Exp.pushOn())) { verifyFast(c, ri, label, null); return; }   // SO1 research switches (debug builds only)
+        if (attempt == 1 && (Exp.has("look") || Exp.pushOn() || ProfileSession.homeJustStarted())) { verifyFast(c, ri, label, null); return; }   // SO1 research switches (debug builds only)
         MAIN.postDelayed(new Runnable() { @Override public void run() {
             try {
                 TjAccessibilityService svc = TjAccessibilityService.get();

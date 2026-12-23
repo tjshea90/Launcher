@@ -70,6 +70,8 @@ def main():
             cards = [x.split('/')[0] for x in (r.group(1).split(',') if r else []) if x]
             cards = [x for x in cards if x not in ('t.launcher', 'a.launcher3', 'a.settings.FallbackHome') and 'soli' not in x]
             ends.append('cards %s, alive %s, notes %s' % ('+'.join(sorted(set(cards))) or '0', (al.group(1).strip(', ') if al else '?') or '0', no.group(1) if no else '?'))
+        bare = [i for i, d in enumerate(ds, 1) if d.get('cold') and 'frame' in d and 'uncover' in d and d['uncover'] < d['frame'] - 1]   # the cover went before a freshly started game had drawn: its empty start window could show
+        if bare: print('   %-14s cover gone BEFORE the first picture of a new start in round(s) %s (by %s ms)' % (v, ','.join(map(str, bare)), ' '.join('%d' % (ds[i-1]['frame'] - ds[i-1]['uncover']) for i in bare)))
         early = [i for i, d in enumerate(ds, 1) if 'pin' in d and 'seen' not in d and 'front=' in d['after'] and 'soli' in d['after'].split('front=')[1]]
         if early: print('   %-14s Solitaire was in front before the launcher heard of the Enter key in round(s) %s: no time to take' % (v, ','.join(map(str, early))))
         print('   %-14s left behind: %s' % (v, ' | '.join('%dx %s' % (ends.count(e), e) for e in sorted(set(ends), key=ends.count, reverse=True))))

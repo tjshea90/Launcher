@@ -62,6 +62,9 @@ public final class PocketRules {
      * the Bluetooth link; a force-stopped app also stays "stopped" until opened), and the keyboards Tj uses (Gboard, SwiftKey, Swoop: the stock keyboard is the
      * system's own and the old rules keep the current one).
      */
+    /** SO1: the apps of Tj's own that are never closed: LinkMeter and the keyboards ({@link #keepPackage} without the system's pieces). */
+    static boolean keepOwn(String pkg) { return LINKMETER_PKG.equals(pkg) || KeyboardPolicy.isGboard(pkg) || KeyboardPolicy.isSwoop(pkg) || KeyboardPolicy.isSwiftKey(pkg, null); }
+
     public static boolean keepPackage(String pkg) {
         if (pkg == null) return false;
         if (LINKMETER_PKG.equals(pkg) || KeyboardPolicy.isGboard(pkg) || KeyboardPolicy.isSwoop(pkg) || KeyboardPolicy.isSwiftKey(pkg, null)) return true;

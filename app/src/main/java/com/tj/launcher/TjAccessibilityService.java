@@ -2697,7 +2697,7 @@ public class TjAccessibilityService extends AccessibilityService {
             LockLog.add(app, "RECONCILE", why + ": the keyguard was shown after the Quickstep session began and no handshake was confirmed: ending the session like a plain unlock");
             qsApp = null; resumedPkg = null;
             Mode.set(app, Mode.CUSTOM);
-            startRouter("custom");
+            if (Exp.has("direct") || Exp.push(app) != null) ProfileSession.startCustomHome(app, "reconcile"); else startRouter("custom");   // SO1: the same race as the plain PIN
             ReturnReset.run(app);
             Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (the helper was away at the unlock; corrected when it came back)");
         } catch (Throwable t) { Log.e(TAG, "reconcile failed", t); }
@@ -4761,9 +4761,15 @@ public class TjAccessibilityService extends AccessibilityService {
      * what stayed cannot be read, and the shipped code takes that for "something stayed" and force-stops every app heard since the last return through Settings. An icon that is gone says its notification is gone. Looks every
      * 40 ms, answers as soon as none is left; null = the icons could not be read (then everything goes on as today).
      */
-    public java.util.List<String> iconsLeft(java.util.Collection<String> pkgs, long maxMs) {
+    public java.util.List<String> iconsLeft(java.util.Collection<String> pkgs, java.util.List<String> before, long maxMs) {
         java.util.Map<String, String> labels = new java.util.LinkedHashMap<>();
-        for (String p : pkgs) try { labels.put(p, String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p, 0)))); } catch (Throwable ignored) { }
+        java.util.List<String> never = new java.util.ArrayList<>();   // no icon before (silent icons hidden by a setting, a notification heard a moment ago and not drawn yet): nothing can be said, so it counts as "still there", as today
+        for (String p : pkgs) {
+            String l = null; boolean had = false;
+            try { l = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p, 0))); } catch (Throwable ignored) { }
+            if (l != null) for (String t : before) if (t.contains(l)) { had = true; break; }
+            if (had) labels.put(p, l); else never.add(p);
+        }
         final long t0 = android.os.SystemClock.uptimeMillis();
         long readable = -1;
         java.util.List<String> left = null;
@@ -4779,12 +4785,13 @@ public class TjAccessibilityService extends AccessibilityService {
             if (now - t0 >= maxMs || (readable >= 0 && now - readable >= 120)) break;   // a cleared icon is gone at the first look (run 51417473860: 0 ms in every round); one that is still there 120 ms later belongs to something that cannot be dismissed
             android.os.SystemClock.sleep(40);
         }
-        Exp.log("icons left of " + pkgs + ": " + left + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+        if (left != null) left.addAll(never);
+        Exp.log("icons left of " + pkgs + ": " + left + " (no icon before: " + never.size() + ") +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         return left;
     }
 
     /** The descriptions of the status bar's notification icons ("<app name> notification: ..."), or null when the status bar cannot be read (it is hidden, or the shade is still open over it). Never logged in a release build. */
-    private java.util.List<String> iconTexts() {
+    public java.util.List<String> iconTexts() {
         try {
             for (AccessibilityWindowInfo w : getWindows()) {
                 AccessibilityNodeInfo root = w.getRoot();
