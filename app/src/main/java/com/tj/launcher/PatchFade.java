@@ -113,8 +113,18 @@ public final class PatchFade {
         return Math.round(frameMs + (Math.floor((signMs - frameMs) / i) + 1) * i);
     }
 
-    /** FD1: our own BACK reaches the stock dialog this much after the tap that asked for it (2-5 ms on the emulator, section fd). */
+    /** FD1: a Back key (our own, or the navigation bar's) reaches the stock dialog this much after the tap that sent it (1-5 ms on the emulator, section fd). */
     public static final long KEY_MS = 3;
+
+    /** FD1: the signs of the dismissal. EXACT = the dismissal itself (a click in the dialog, our own BACK); NAV = a navigation bar button: Back is exact, Home and Recents only announce the BROADCAST the dialog obeys. */
+    public static final int SIGN_EXACT = 0, SIGN_NAV = 1, SIGN_BROADCAST = 2;
+    /** The broadcast that belongs to a navigation bar button follows it within this time (20-30 ms on the emulator). */
+    public static final long NAV_BROADCAST_MS = 200;
+
+    /** Does this sign start (or restart) the fade-out? The first sign does; later only the broadcast that belongs to a navigation bar button, {@code ageMs} after it: the stock fade-out begins with the broadcast. */
+    public static boolean takesSign(boolean closing, boolean byNav, long ageMs, int sign) {
+        return !closing || (byNav && sign == SIGN_BROADCAST && ageMs <= NAV_BROADCAST_MS);
+    }
 
     /** True while a frame drawn at {@code nowMs} still has something to follow (the fade-out is not over). */
     public static boolean closing(long nowMs, long startMs, long leadMs) { return nowMs + leadMs - startMs < CLOSE_MS; }

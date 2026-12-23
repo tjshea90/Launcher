@@ -667,11 +667,11 @@ public class TjAccessibilityService extends AccessibilityService {
             try {
                 String reason = i == null ? null : i.getStringExtra("reason");
                 if (QuietRules.keyWakes(reason)) quietHold("key " + reason, QuietRules.KEY_LINGER_MS);   // DL1: the stray stock home, the hidden-app sweep and the Recents filter need events exactly around these keys (also for the two reasons that return below)
-                if ("recentapps".equals(reason) && patchAppMode && overlayShown) { menuClosedAtMs = android.os.SystemClock.uptimeMillis(); startClose(menuClosedAtMs, "close system dialogs (recentapps, Solitaire patch)"); return; }   // HS7: Recents over an open menu on Solitaire: the patch follows the stock fade-out at once
-                if ("recentapps".equals(reason) && closing && closeNavSign) { startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (recentapps)"); return; }   // FD1: the stock dialog closes on this one too; its fade-out begins now, not at the button's click
+                if ("recentapps".equals(reason) && patchAppMode && overlayShown) { menuClosedAtMs = android.os.SystemClock.uptimeMillis(); startClose(menuClosedAtMs, "close system dialogs (recentapps, Solitaire patch)", PatchFade.SIGN_BROADCAST); return; }   // HS7: Recents over an open menu on Solitaire: the patch follows the stock fade-out at once
+                if ("recentapps".equals(reason) && closing && closeNavSign) { startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (recentapps)", PatchFade.SIGN_BROADCAST); return; }   // FD1: the stock dialog closes on this one too; its fade-out begins now, not at the button's click
                 if ("recentapps".equals(reason) || "globalactions".equals(reason)) return;
                 if (overlayShown) menuClosedAtMs = android.os.SystemClock.uptimeMillis();   // BN2: the menu we covered is being dismissed: its window lingers while it fades out (see evaluateScan)
-                startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (" + reason + ")");
+                startClose(android.os.SystemClock.uptimeMillis(), "close system dialogs (" + reason + ")", PatchFade.SIGN_BROADCAST);
             } catch (Throwable t) { Log.e(TAG, "close dialogs receiver failed", t); }
         }
     };
@@ -5338,12 +5338,13 @@ public class TjAccessibilityService extends AccessibilityService {
      * BC2: the stock dialog began to fade OUT at {@code startMs} (uptime ms): follow its curve ({@link PatchFade#closeProgress}) until its window is removed. Lock-screen patch, open menu, fade switch on, no card of ours
      * (the cardless patch of v0.8.x) - anything else keeps the old behaviour (the node scan ends the open look).
      */
-    private void startClose(long startMs, String why) { startClose(startMs, why, false); }
-    private void startClose(long startMs, String why, boolean navSign) {
+    private void startClose(long startMs, String why) { startClose(startMs, why, PatchFade.SIGN_EXACT); }
+    private void startClose(long startMs, String why, int sign) {
         try {
-            if ((closing && (navSign || !closeNavSign)) || pinHide || !overlayShown || patchView == null || !patchLockMode || !patchFadeOn() || cardWanted()) return;
+            if (pinHide && overlayShown) menuClosedAtMs = android.os.SystemClock.uptimeMillis();   // FD1 (review 2): the patch is hidden for the PIN pad and follows nothing, but the dialog IS going: while its window lingers no scan may take it for a new opening (evaluateScan "dying") and draw the dark patch over the pad
+            if (!PatchFade.takesSign(closing, closeNavSign, startMs - closeStartMs, sign) || pinHide || !overlayShown || patchView == null || !patchLockMode || !patchFadeOn() || cardWanted()) return;
             long now = android.os.SystemClock.uptimeMillis();
-            closeNavSign = navSign; closeBeganMs = -1; closeShown = 1f; closeFrames = 0; closeFrameLastMs = 0; closeWorstGapMs = 0; closeTrace = debuggable() ? new StringBuilder() : null;
+            closeNavSign = sign == PatchFade.SIGN_NAV; closeNoted = false; closeBeganMs = -1; closeShown = 1f; closeFrames = 0; closeFrameLastMs = 0; closeWorstGapMs = 0; closeTrace = debuggable() ? new StringBuilder() : null;
             closeScansBefore = scanCount + padChecks + penFull; closeScanMsBefore = scanTotalMs + padChecksMs + penFullMs;
             closing = true; closeStartMs = startMs; fading = false;
             Log.i(TAG, "PATCH close start (" + why + ") t=" + now + " began=" + (startMs - now) + " ms from now lead=" + fadeLeadMs);
@@ -5364,15 +5365,18 @@ public class TjAccessibilityService extends AccessibilityService {
         if (closing) { closing = false; if (patchView != null) patchView.invalidate(); }   // the scan says the menu is still open (the sign was wrong): the open look returns
     }
 
+    private boolean closeNoted = true;                          // one note per fade-out, whoever ends it
     private long closeScansBefore = 0, closeScanMsBefore = 0;   // FD1: node searches during the fade-out: the menu's, the PIN pad's, the pencil's (tablet report)
     /** FD1: what the fade-out that just ended looked like, for the tablet report (and, in debug builds, every frame of it for the emulator's section fd). Cheap: a string, no disk, no binder call; posted, so the frame that ends the fade-out comes first. */
     private void closeNote(final String how, final long endMs) {
+        if (closeNoted) return;
+        closeNoted = true;
         final long sign = closeStartMs, began = closeBeganMs, gap = closeWorstGapMs, scans = scanCount + padChecks + penFull - closeScansBefore, scanMs = scanTotalMs + padChecksMs + penFullMs - closeScanMsBefore;
         final int frames = closeFrames;
         final String surface = patchAppMode ? "Solitaire" : patchHomeMode ? "home" : "lock";
         final StringBuilder trace = closeTrace; closeTrace = null;
         handler.post(new Runnable() { @Override public void run() {
-            closeSummary = surface + ": " + ("removed".equals(how) ? "the stock menu was gone " + (endMs - sign) + " ms after the sign of its closing" : "nothing said the stock menu was gone; looked again " + (endMs - sign) + " ms after the sign of its closing") + ", the patch drew " + frames + " frames, worst gap " + gap + " ms, " + scans + " node scans meanwhile";
+            closeSummary = surface + ": " + ("removed".equals(how) ? "the stock menu was gone " + (endMs - sign) + " ms after the sign of its closing" : "nothing announced that the stock menu was gone; a look " + (endMs - sign) + " ms after the sign of its closing ended the fade") + ", the patch drew " + frames + " frames, worst gap " + gap + " ms, " + scans + " node scans meanwhile";
             if (trace != null) Log.i(TAG, "FDCLOSE sign=" + sign + " began=" + (began < 0 ? -1 : began - sign) + " end=" + how + " endafter=" + (endMs - sign) + " frames=" + frames + " gap=" + gap + " scans=" + scans + "/" + scanMs + " trace=" + trace);
         } });
     }
@@ -5500,7 +5504,11 @@ public class TjAccessibilityService extends AccessibilityService {
      */
     private void onOutsideTouch(long touchEventMs) {
         try {
-            if (patchView == null || !patchLockMode || overlayShown || pinHide) return;
+            if (patchView == null || !patchLockMode || pinHide) return;
+            if (overlayShown) {   // the open menu: the patch stays. FD1 (review 2): a finger that comes down again while the menu fades out (the second pull-up for the PIN) is remembered, so the patch does not rest in front of that pull-up once the menu is gone
+                if (closing && !patchHomeMode && !patchAppMode) { lastTouchDownMs = android.os.SystemClock.uptimeMillis(); touchAwayUntilMs = lastTouchDownMs + LOCK_TOUCH_AWAY_MS; }
+                return;
+            }
             if (!patchResting && patchHomeMode) return;      // (the home flavour has its own finger rule: homeTouchDown)
             long now = android.os.SystemClock.uptimeMillis();
             final long touchAge = Math.max(0, now - touchEventMs);   // CG1d L2: how long the finger's DOWN waited for this thread (node scans share it)
@@ -5563,7 +5571,7 @@ public class TjAccessibilityService extends AccessibilityService {
             int wid = dialogWindowId;
             if (wid != -1 && pk != null && "com.android.systemui".contentEquals(pk)) {
                 if (event.getWindowId() == wid) startClose(event.getEventTime(), "a click in the stock dialog");
-                else startClose(event.getEventTime(), "a navigation bar button", true);   // FD1: the full-screen dialog takes every touch except those on the navigation bar above it; Back gives no other sign (Home and Recents: the broadcast follows)
+                else startClose(event.getEventTime() + PatchFade.KEY_MS, "a navigation bar button", PatchFade.SIGN_NAV);   // FD1: the full-screen dialog takes every touch except those on the navigation bar above it; Back gives no other sign (Home and Recents: the broadcast follows)
             }
         } else if (type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             int wid = dialogWindowId;
@@ -5626,7 +5634,7 @@ public class TjAccessibilityService extends AccessibilityService {
         boolean opening = on && !patchOpenFlag;   // AZ1: only the closed -> open transition starts a fade (repeated "still open" calls must not restart it); decided even while the patch window does not exist yet
         patchOpenFlag = on;
         if (opening || !on) pinHide = false;   // BC5: a new menu, or no menu: the PIN-pad hide is over
-        if (opening) startFade(); else if (!on) { fading = false; if (closing) { closing = false; handler.removeCallbacks(closeFinishRun); } }   // BC2: the patch goes back to rest: the fade-out (if any) is over
+        if (opening) startFade(); else if (!on) { fading = false; if (closing) { closeNote("scan", android.os.SystemClock.uptimeMillis()); closing = false; handler.removeCallbacks(closeFinishRun); } }   // BC2: the patch goes back to rest: the fade-out (if any) is over
         if (patchView == null) return;
         if (!patchLockMode) { boolean ch = patchOpenHome != on; patchOpenHome = on; if (ch || opening) patchView.invalidate(); return; }   // AH1: the home patch dims like the stock dialog's scrim while the menu is open
         // AE3: "on" = our cover is up for an open menu (the full, dimmed patch); otherwise the patch RESTS visible over the Screenshot slot if the switch is on and the PIN pad is not up, else it stays invisible

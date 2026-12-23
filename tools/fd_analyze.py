@@ -62,7 +62,7 @@ def analyse(sign, trace, spans, frames, vs, depth=0.20, gone=None):
         return {"error": "no fade-out animator of SystemUI near the sign (%d spans)" % len(spans)}
     # SystemUI may run other animators at the same moment (Home also closes its panels): the dialog's is the one that ends when its window goes away
     st, en = min(cand, key=lambda s: abs(s[0] - sign)) if gone is None else min(cand, key=lambda s: abs(s[1] - sign - gone))
-    after = [f for f in frames if f >= st - 1]
+    after = [f for f in frames if f >= st]   # a frame that began before the animator was started belongs to the touch, not to the fade-out
     first = after[0] if after else st
     grid = [v for v in vs if v <= first + 0.5]
     begin = grid[-1] if grid and first - grid[-1] < 40 else first   # the animator takes the display frame's own time as its start
@@ -125,7 +125,7 @@ def main(argv):
         n += 1
         sign, began, how, gone, nf, gap, scans, tr_ = m.groups()
         pts = [(float(a), int(b) / 1000.0) for a, b in re.findall(r"(-?\d+):(\d+)", tr_)]
-        r = analyse(float(sign), pts, spans, frames, vs, depth, float(gone) if how == "removed" else None)
+        r = analyse(float(sign), pts, spans, frames, vs, depth, float(gone) if how in ("removed", "scan") else None)
         if "error" in r:
             print("FDM label=%s began=%s gone=%s:%s frames=%s scans=%s error=%s" % (label, began, how, gone, nf, scans, r["error"]))
             continue

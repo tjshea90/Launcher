@@ -139,4 +139,14 @@ public class PatchFadeTest {
         assertEquals(1008, PatchFade.firstFrameAfter(1005, 1017, 1000f / 120), 1);   // another display rate
         assertEquals(1017, PatchFade.firstFrameAfter(1005, 1017, 0f));               // a rate nobody told us: 60 per second
     }
+    @Test public void onlyTheBroadcastOfANavigationBarButtonRestartsAFadeOut() {
+        for (int sign : new int[]{ PatchFade.SIGN_EXACT, PatchFade.SIGN_NAV, PatchFade.SIGN_BROADCAST }) {
+            assertTrue(PatchFade.takesSign(false, false, 0, sign));              // the first sign always counts
+            assertFalse(PatchFade.takesSign(true, false, 25, sign));             // a click in the dialog was exact: nothing moves it
+        }
+        assertTrue(PatchFade.takesSign(true, true, 25, PatchFade.SIGN_BROADCAST));    // Home: the button's click, then the broadcast the dialog obeys
+        assertFalse(PatchFade.takesSign(true, true, 25, PatchFade.SIGN_NAV));         // a second press of a button
+        assertFalse(PatchFade.takesSign(true, true, 25, PatchFade.SIGN_EXACT));       // a tap on the dialog that is already going
+        assertFalse(PatchFade.takesSign(true, true, 260, PatchFade.SIGN_BROADCAST));  // Back, and much later Home: the fade-out runs already
+    }
 }
