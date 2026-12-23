@@ -5866,8 +5866,8 @@ public class TjAccessibilityService extends AccessibilityService {
         scrimExact = exact;
         scrimTintNew = t != null && !exact && !StockScrim.sameAs(t, StockScrim.PLAIN);
         scrimT = t;
-        try {   // for Launcher control and the report (written only when it changed)
-            Features.setStringAsyncIfChanged(this, StockScrim.LOOK_KEY, StockScrim.describe(t, from));
+        try {   // for Launcher control and the report (written only when it changed, and never just to say that nothing is known: Launcher control says that by itself)
+            if (t != null || !Features.getString(this, StockScrim.LOOK_KEY, "").isEmpty()) Features.setStringAsyncIfChanged(this, StockScrim.LOOK_KEY, StockScrim.describe(t, from));
             if (Features.get(this, PatchTone.TINT_NEW_KEY, false) != scrimTintNew) Features.setAsync(this, PatchTone.TINT_NEW_KEY, scrimTintNew);
         } catch (Throwable ignored) { }
     }
