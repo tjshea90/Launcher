@@ -350,6 +350,7 @@ public class TjAccessibilityService extends AccessibilityService {
         Log.i(TAG, "connected; power mode=" + Features.powerMode(this) + " custom=" + Mode.isCustom(this));
         LockLog.add(this, "SERVICE", "connected, mode " + Mode.get(this) + (CrashGuard.automationOff(this) ? " PAUSED" : ""));
         AnimationSpeedup.forgetGrant();   // CA1 S6 review MED2: a (re)connect reads the adb grant fresh
+        new Thread(new Runnable() { @Override public void run() { RecentsPush.tidy(getApplicationContext()); } }, "tj-quick-tidy").start();   // SO1: blank cards that a killed process left in Recents (one look at our own tasks)
         curtainPreloadAsync();   // BL1: the stored home curtain is read into memory now (a worker thread), so the cover at the next Enter tap never waits for a disk read
         handler.postDelayed(new Runnable() { @Override public void run() { reconcileAfterGap("the helper (re)connected"); } }, 1500);   // AC1: was the helper away at an unlock? (after the connect has settled)
         handler.postDelayed(new Runnable() { @Override public void run() { try { if (keyguardLocked() && !CrashGuard.automationOff(getApplicationContext())) lockQuietNow("the helper connected on the lock screen"); } catch (Throwable t) { Log.e(TAG, "connect lock rules failed", t); } } }, 2000);   // AW2 / AW3: the first lock screen after a restart (or after the helper was away) gets the same rules
@@ -3945,10 +3946,10 @@ public class TjAccessibilityService extends AccessibilityService {
 
     // ---------------------------------------------------------------- N5: which app is in front (for the hidden hotspot and the probe)
     private String fgPkg = "";
-    /** SO1: the last app that was in front (no home, not Settings, not Solitaire): the one that is being LEFT when a return begins. */
+    /** SO1: the last app that was in front (no home, not Settings): the one that is being LEFT when a return begins. {@code target} = Solitaire's package, never counted as an app that is left. */
     private volatile String lastApp;
-    String peekLastApp() { return lastApp; }
-    String takeLastApp() { String p = lastApp; lastApp = null; return p; }
+    String peekLastApp(String target) { String p = lastApp; return p == null || p.equals(target) ? null : p; }
+    String takeLastApp(String target) { String p = peekLastApp(target); lastApp = null; return p; }
     /** SO1: the status-bar icon of an app that is always kept (LinkMeter's permanent one), word for word as it was after the last clean-up: the same icon again is no reason to open the shade. In memory only, never logged. */
     private volatile java.util.Set<String> stayingIcons = java.util.Collections.emptySet();
     void rememberStayingIcons() {
@@ -4062,7 +4063,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (pk.equals(fgPkg)) return;
         Log.i(TAG, "FG " + pk + " (" + e.getClassName() + ") t=" + android.os.SystemClock.uptimeMillis());   // HS7: one line per change of the app in front (the Solitaire patch follows it)
         fgPkg = pk; fgChangedAt = android.os.SystemClock.uptimeMillis();
-        if (SolitaireMode.on(this) && !pk.equals(getPackageName()) && !StockForceStop.SETTINGS_PKG.equals(pk) && !pk.equals(ReturnReset.targetPackage(this))) { ComponentName st = stockCached(); if (st == null || !pk.equals(st.getPackageName())) lastApp = pk; }   // SO1
+        if (!pk.equals(getPackageName()) && !StockForceStop.SETTINGS_PKG.equals(pk)) { ComponentName st = stockCached(); if (st == null || !pk.equals(st.getPackageName())) lastApp = pk; }   // SO1 (two names compared, nothing is looked up)
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();
@@ -5204,6 +5205,8 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { return false; }
     }
 
+    /** SO1: a return without {@link #runReset} (which starts the report itself) begins a new report. */
+    void startReport() { resetReport.setLength(0); }
     public void appendReport(String line) {
         resetReport.append(line).append("\n");
         Features.setStringAsync(this, RESET_REPORT_KEY, resetReport.toString());   // CY1 B1: see finishReset

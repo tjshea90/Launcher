@@ -477,10 +477,11 @@ public final class ReturnReset {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final int me = quickRun.incrementAndGet();
         final boolean tidy = via != null, notif = clearNotifications(app), cover = Features.get(app, COVER_KEY, true);
-        final String pkg = targetPackage(app), left = svc.takeLastApp();
+        final String pkg = targetPackage(app), left = svc.takeLastApp(pkg);
         final boolean there = gameStands && svc.isForeground(pkg);
         if (!there) startTarget(app);
         fastActive = false;
+        svc.startReport();
         if (cover && !there) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
         final java.util.concurrent.CountDownLatch front = new java.util.concurrent.CountDownLatch(1);
         new Thread(new Runnable() { @Override public void run() {
@@ -525,11 +526,11 @@ public final class ReturnReset {
                 MAIN.post(new Runnable() { @Override public void run() { if (me == quickRun.get() && Mode.isCustom(app)) runOnScreen(app, pocket, via); } });
                 return;
             }
-            if (svc.peekLastApp() == null) markRecentsClean(app);   // an app that came in front since the home start may lie before the home: the canary does not speak for it, so the marks stay
+            if (svc.peekLastApp(targetPackage(app)) == null) markRecentsClean(app);   // an app that came in front since the home start may lie before the home: the canary does not speak for it, so the marks stay
         }
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
         if (shade) quickShade(app, svc, via, cover, t0, front, shadeDone);
-        closeApps(app, cards);
+        closeApps(app, cards, pocket);
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         if (cards) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }
@@ -538,7 +539,7 @@ public final class ReturnReset {
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
-            if (look == 1) closeApps(app, cards);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
+            if (look == 1) closeApps(app, cards, pocket);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
             if (left != null && !came && NotifSightings.sincePackages(app).contains(left)) {
                 came = true; setLateState(app, left, QuickReturnRules.LATE);
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
@@ -546,14 +547,14 @@ public final class ReturnReset {
         }
         if (left != null && !came && !shade && QuickReturnRules.UNKNOWN.equals(how)) setLateState(app, left, QuickReturnRules.QUICK);
         if (!shade) {
-            Features.setStringAsync(app, TjAccessibilityService.RESET_REPORT_KEY, "Solitaire first: " + (there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms") + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + "; no notification to clear");
+            report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms") + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + "; no notification to clear");
             return;
         }
         if (!shadeDone.await(14_000, java.util.concurrent.TimeUnit.MILLISECONDS)) return;
         if (me != quickRun.get() || !Mode.isCustom(app)) return;
-        report(app, "Solitaire first: Recents " + (cards ? "emptied without its screen" : "had nothing to clear"));
+        report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": it started before the notifications were cleared; Recents " + (cards ? "emptied without its screen" : "had nothing to clear"));
         if (tidy && cards && RecentsPush.push(app)) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
-        closeApps(app, cards);
+        closeApps(app, cards, pocket);
         android.os.SystemClock.sleep(1000);
         if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
     }
@@ -562,7 +563,7 @@ public final class ReturnReset {
     private static void markRecentsClean(Context app) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
 
     /** {@code cards} = everything that had a card goes (system apps too, as "Clear all" does; LinkMeter and the keyboards never), else the apps Quickstep opened. */
-    private static void closeApps(Context app, boolean cards) { try { killApps(app, cards, true, cards); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
+    private static void closeApps(Context app, boolean cards, boolean pocket) { try { killApps(app, cards || pocket, true, cards); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
 
     private static volatile android.content.pm.ActivityInfo targetInfo; private static volatile String targetInfoKey;
     /** Starts Solitaire with its start screen from memory when it was looked up before in this process (the lookup loads the app's label again every time); another label or an update of the app looks again. No check that it came. */

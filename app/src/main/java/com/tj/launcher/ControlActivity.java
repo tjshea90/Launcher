@@ -129,7 +129,7 @@ public class ControlActivity extends Activity {
         action("Switch to the custom launcher", "Also closes the apps you opened from Quickstep.", new Runnable() { public void run() {
             CrashGuard.clearTripped(ControlActivity.this);
             Mode.set(ControlActivity.this, Mode.CUSTOM);
-            goHome();
+            if (ReturnReset.enabled(ControlActivity.this) && !Exp.has("old")) ProfileSession.startCustomHome(ControlActivity.this, "Launcher control"); else goHome();   // SO1: the home itself, not through the router: the clean-up below starts at once
             ReturnReset.run(ControlActivity.this);
         }});
         action("Choose the apps shown in the custom launcher", "Everything else stays hidden there (new installs start hidden).", new Runnable() { public void run() {
