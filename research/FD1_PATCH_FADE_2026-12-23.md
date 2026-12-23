@@ -23,11 +23,26 @@ blocks the one thread that also draws the patch, and it runs on SystemUI's drawi
 beside it was already bright. On top of that the fade-out was modelled for the slow emulator: 40 ms late, with a floor of 10 %. The fade-IN never had this fault because the scans wait for its end since AZ1.
 
 ## 3. The cure
-1. **No node scan while the stock menu fades out** (startClose -> deferWork, evaluateScan returns early). Nothing is lost: until 440 ms after the sign a scan could not end the fade-out anyway. The window's removal event ends the wait early
-   (dialogGone), the safety timer (490 ms, as before) ends it if that event never comes.
-2. **The exact start.** Android 10's ValueAnimator takes the time of the first display frame after `start()` as its zero, and display frames have the same times in every process: `PatchFade.firstFrameAfter` computes it from the click's time
-   and any frame of our own.
-3. **This device's own delay is measured, not guessed.** When the first frame of the stock fade-out takes longer than two display frames, ValueAnimator moves its start (commitAnimationFrame): 25 to 85 ms on the emulator's software renderer.
-   Nothing says so while it runs, but the dialog's window goes away when the fade-out ends, so the last five closings tell (`PatchFade.startDelay`: second smallest, minus 17 ms, below 12 ms = 0, at most 80 ms). In memory only.
-   The tablet's log of 2026-11-10 fits "window gone about 314 ms after the click", which means no delay there.
-4. **The report says it**: "last fade-OUT (FD1)": how long the stock menu took to go, how many frames the patch drew, the worst gap, the delay in use.
+1. **No node search while the stock menu fades out** (`startClose` -> `deferWork`, `evaluateScan` returns early). Nothing is lost, only postponed: until 440 ms after the sign a scan could not end the fade-out anyway. The window's
+   removal event ends the wait early (`dialogGone`; the postponed work runs 40 ms later), the safety timer (490 ms, as before) ends it if that event never comes. PIN-pad events, the finger-down event and the unlock-key tracking never waited
+   for scans and do not wait now.
+2. **The exact start.** Android 10's ValueAnimator takes the time of the first display frame after `start()` as its zero, and display frames have the same times in every process: `PatchFade.firstFrameAfter` computes it from the sign's time
+   and any frame of our own. No waiting time, no floor. Tj's timing nudge in Launcher control still counts.
+3. **The signs.** A tap or pull-up (click in the dialog), our own BACK and Back on the navigation bar (a click in another SystemUI window: the full-screen dialog lets no other touch through) are exact. Home and Recents only ask the system to
+   send the broadcast the dialog obeys, so that broadcast restarts the fade (`PatchFade.takesSign`).
+4. **The second pull-up.** A finger that comes down again while the menu fades out is remembered: the patch does not rest in front of the lock screen that starts moving.
+5. **The report says it**: "last fade-OUT (FD1)": how long the stock menu took to go, how many frames the patch drew, the worst gap, node searches meanwhile.
+
+### Tried and dropped
+- A start delay learned from the window's removal time (commit 18127004). It rested on the idea that ValueAnimator moves its start after a slow first frame (`commitAnimationFrame`). The code for that is in Android 10, but nothing calls it
+  (`addOneShotCommitCallback` has no caller in the bytecode). The emulator's fade-out ends late only because its last frames come late. The learned delay made the patch 8 to 14 % darker; found by the fresh review.
+
+## 4. Numbers (emulator; "darkest" = the worst display frame, percent of the screen's brightness, median of the films)
+| | v0.9.44 | v0.9.45 |
+|---|---|---|
+| tap or pull-up, full size (the emulator drops frames there) | -15.2 % (worst -20 %), off by 3 % or more for 134 ms, 4 frames, 180 ms of node searches | see the gate table |
+| tap or pull-up, quarter size (drawn in time, like a tablet with a GPU) | -4.4 % (worst -7.3 %), 33 ms, 22 ms of node searches | -0.1 %, 0 ms, 18 frames, none |
+| Back on the navigation bar | not followed at all: -20 % until the window is gone | followed like a tap |
+| PIN pull-up with the menu closed | 0 flash frames in 6 films | the same |
+
+Not followed on purpose: a hardware / injected Back key (no sign exists; the tablet has none), a pull-up from the navigation bar on the lock screen (the menu stays open), Home or Recents over Solitaire (the game leaves the screen, its patch goes with it).
