@@ -2694,6 +2694,7 @@ public class TjAccessibilityService extends AccessibilityService {
             android.content.Context app = getApplicationContext();
             if (!UsageGap.sessionEndedWhileAway(app)) return;
             LockLog.add(app, "RECONCILE", why + ": the keyguard was shown after the Quickstep session began and no handshake was confirmed: ending the session like a plain unlock");
+            Exp.log("beginReturn reconcile");
             qsApp = null; resumedPkg = null;
             Mode.set(app, Mode.CUSTOM);
             if (Exp.has("old")) startRouter("custom"); else ProfileSession.startCustomHome(app, "reconcile");   // SO1: the same race as at the plain PIN

@@ -34,13 +34,13 @@ def parse(path):
             if k in ('create', 'resume', 'frame', 'focus'): d[k] = ms      # the LAST start counts (the first copy may have been closed by the clear)
             if k == 'create': d['creates'] = d.get('creates', 0) + 1; d['cold'] = 'COLD' in msg
             if k == 'pause' : d['pauses'] = d.get('pauses', 0) + 1
+        if tag == 'TjPush' and (msg.startswith('push ok') or msg.startswith('push FAILED')): tag, msg = 'RA', msg.replace('canary=', 'canaries=')
+        if tag == 'TjPush' and 'was launched' in msg: d['launched'] = d.get('launched', 0) + 1
         if tag == 'RA':
             if msg.startswith('push ok'): d['push'] = 'ok'; d['pushed'] = ms; d['pushms'] = int(re.search(r'total (\d+)', msg).group(1))
             if msg.startswith('push FAILED'): d['push'] = 'FAILED'; d['pushmsg'] = msg
             if msg.startswith('shade='): d['shade'] = msg[:120]
             if msg.startswith('push and kill'): d['killed'] = ms
-            if msg.startswith('filler LAUNCHED'): d['launched'] = d.get('launched', 0) + 1
-            if msg.startswith('canary made'): d['canary'] = int(re.search(r'in (\d+)', msg).group(1))
     if 'pin' in d and 'focus' not in d and early is not None: d['focus'] = (early - t0) * 1000
     if 'focus' in d and ('frame' in d or 'create' not in d):   # no start at all = Solitaire already stood there (behind the lock screen)
         d['seen'] = max(d.get('frame', 0), d['focus'], d.get('uncover', 0))
@@ -79,7 +79,7 @@ def main():
         if nogame: print('   %-14s Solitaire was NOT in front at the end of round(s) %s (warm-up included)' % (v, ','.join(map(str, nogame))))
         if bad: print('   %-14s Recents was NOT cleared in round(s) %s' % (v, ','.join(map(str, bad))))
         last = use[-1] if use else {}
-        extra = 'push %s at %s took %s ms, canary %s ms, processes closed %s, fillers launched %s | ' % ('/'.join(str(d.get('push', '-')) for d in use), g('pushed'), g('pushms'), g('canary'), g('killed'), sum(d.get('launched', 0) for d in use)) if any('push' in d for d in use) else ('clear: %s | ' % last.get('how', '-'))
+        extra = 'push %s at %s took %s ms, processes closed %s, blank cards launched %s | ' % ('/'.join(str(d.get('push', '-')) for d in use), g('pushed'), g('pushms'), g('killed'), sum(d.get('launched', 0) for d in use)) if any('push' in d for d in use) else ('clear: %s | ' % last.get('how', '-'))
         print('   %-14s %sshade %s | after: %s' % (v, extra, last.get('shade', '-'), ' || '.join(d['after'] for d in use[-2:])))
         for d in use:
             if d.get('push') == 'FAILED': print('   FAILED: ' + d['pushmsg']); break

@@ -86,8 +86,8 @@ SECTIONS="${SECTIONS:-}"
 # tj_unified_launcher (Unified.debugOverride; a release build never reads it). The Quickstep home is then OUR launcher (unlocked profile), so every check "the stock launcher is on screen in Quickstep" reads QSHOME_RE.
 UNIFIED=0; case ",$SECTIONS," in *",unified,"*) UNIFIED=1;; esac
 if [ "$UNIFIED" = 1 ]; then adb shell settings put global tj_unified_launcher 1 >/dev/null 2>&1; QSHOME_RE='com.tj.launcher/com.android.launcher3.Launcher'; else adb shell settings delete global tj_unified_launcher >/dev/null 2>&1; QSHOME_RE='com.android.launcher3/'; fi
-# SO1 (Tj, 2026-12-23): lowram_on makes this emulator an Android Go device (needs root; the framework restarts); the tokens `sopush`, `sofast` and `sopin` in the sections list (they name no section) run the WHOLE run on such a device with the
-# research switch "push" ON (debug builds only, Exp.init reads the global setting tj_exp), so the ordinary checks say what the return without the Recents screen would break.
+# SO1 (Tj, 2026-12-23): lowram_on makes this emulator an Android Go device (needs root; the framework restarts); the tokens `sofirst`, `soold` and `solow` in the sections list (they name no section) run the WHOLE run on such a device, with the
+# switch "Solitaire first" at its release default / with every return as in v0.9.45 / as it is (debug builds only, Exp.init reads the global setting tj_exp), so the ordinary checks say what the new return would break.
 lowram_on(){ adb root >/dev/null 2>&1; sleep 3; command adb wait-for-device; sleep 2
   [ "$(adb shell getprop ro.config.low_ram 2>/dev/null | tr -d '\r')" = true ] && return 0
   adb shell setprop persist.adb.notify 0   # no "USB debugging connected" icon: it would make every return read the shade, which the tablet does not have
@@ -95,7 +95,7 @@ lowram_on(){ adb root >/dev/null 2>&1; sleep 3; command adb wait-for-device; sle
   local i; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
   adb shell wm size 600x1024; adb shell wm overscan 0,0,0,48; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 2
   [ "$(adb shell getprop ro.config.low_ram 2>/dev/null | tr -d '\r')" = true ]; }
-SOX=""; case ",$SECTIONS," in *",sopush,"*) SOX=push,late;; *",sofast,"*) SOX=fast;; *",sopin,"*) SOX=direct,icons;; esac   # which switch: sopush | sofast | sopin
+SOX=""; case ",$SECTIONS," in *",sofirst,"*) SOX=rel;; *",soold,"*) SOX=old;; esac   # sofirst: "Solitaire first" ON as in a release build | soold: every return as in v0.9.45 | solow: neither
 case "${SOX:+x},$SECTIONS," in x*) lowram_on && ensurehome; adb shell settings put global tj_exp "$SOX" >/dev/null 2>&1; adb shell am force-stop "$PKG" >/dev/null 2>&1; echo "INFO  SOPUSH: this whole run has the research switch $SOX ON; low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r')" | tee -a "$OUT/results.txt";; *",solow,"*) lowram_on && ensurehome; adb shell settings delete global tj_exp >/dev/null 2>&1; echo "INFO  SOLOW: the same low-memory device WITHOUT the switch (the control of a sopush run); low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r')" | tee -a "$OUT/results.txt";; *) adb shell settings delete global tj_exp >/dev/null 2>&1;; esac
 # per-section wall time (AJ1): every section that starts prints how long the PREVIOUS one took ("INFO  TIME <section> <s> s"), so the next cut of the gate is data-driven
 _SEC=""; _SECT0=0

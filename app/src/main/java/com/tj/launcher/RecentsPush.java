@@ -79,7 +79,7 @@ final class RecentsPush {
             card(app, "canary");
             for (int i = 0; i < max; i++) card(app, "card");
             for (ActivityManager.AppTask t : am.getAppTasks()) { if (isBlank(t, "canary")) canaries++; else if (isBlank(t, "card")) cards++; }
-            ok = QuickReturnRules.worked(canaries, cards, max);
+            ok = QuickReturnRules.worked(canaries, cards, max) && !Exp.has("failpush");   // "failpush": the CI scenario plays an Android on which it does not work (debug builds only)
         } catch (Throwable t) { Log.e(TAG, "push failed", t); }
         String stored = p(app).getString(FAILS, null);
         if (!ok || QuickReturnRules.fails(stored, android.os.Build.FINGERPRINT) > 0) p(app).edit().putString(FAILS, QuickReturnRules.afterResult(stored, android.os.Build.FINGERPRINT, ok)).apply();
