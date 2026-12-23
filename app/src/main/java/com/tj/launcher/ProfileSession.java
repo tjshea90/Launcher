@@ -153,6 +153,7 @@ public final class ProfileSession {
     static void startCustomHome(Context app, String why) {
         int flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION;
         try {
+            if (!ReturnReset.enabled(app)) throw new IllegalStateException("the return clean-up is switched off: nothing races the router, and only the router starts Solitaire then");
             try {
                 app.startActivity((Features.get(app, RouterActivity.HOME_TYPE_KEY, true)
                         ? new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_SECONDARY_HOME).setPackage(app.getPackageName())
@@ -161,9 +162,10 @@ public final class ProfileSession {
                 app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).setComponent(new android.content.ComponentName(app, "com.android.launcher3.Launcher")).addFlags(flags));
             }
         } catch (Throwable t) {
-            android.util.Log.e("TjRouter", "direct home start failed, through the router", t);
+            android.util.Log.w("TjRouter", "home not started directly, through the router: " + t);
             app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
                     .putExtra(RouterActivity.EXTRA_PREARM, "custom").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            return;   // the router does its side duties itself
         }
         try { DemoModeProfile.cleanupOnce(app); KeepAliveService.ensure(app); } catch (Throwable t) { android.util.Log.e("TjRouter", "home side duties failed", t); }
         LockLog.add(app, "ROUTER", "custom home started directly (" + why + "), mode " + Mode.get(app));

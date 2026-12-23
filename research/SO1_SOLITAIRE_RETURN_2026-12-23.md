@@ -107,7 +107,7 @@ A fresh reviewer read the study, the code, Android's source and the logs without
 
 **Step A, small, one version: `direct` + `icons`.** No new mechanism, the clean-up stays as it is.
 - `ProfileSession.startCustomHome` for the tile / icon and for the plain PIN that ends a Quickstep session (`applyUnlockChoiceBody`), instead of the router start; the router stays the way for Home presses and for the lock preparation.
-  The `Exp.has("direct")` tests go, `startRouter("custom")` stays as the fallback when the direct start throws.
+  With the whole return clean-up switched off the router stays the way (only it starts Solitaire then; nothing races it). The `Exp.has("direct")` tests go, `startRouter("custom")` stays as the fallback when the direct start throws.
 - `iconsLeft` after "Clear all" in the tidy return. Only when "Clear all" was pressed AND the list was not found AND the status bar can be read; everything else as today.
 - Proof before a release: plans `d1`, `d2`, `d3` with the release switches (0 rounds "nothing was cleared"), sections `ac, uf, cs, td, pk, sk, sp, pm, e1`, plus a check of its own for both doors in `cs` (count the line "nothing was cleared").
 - What Tj would see in Launcher control and the report: `reset_last` no longer says "nothing was cleared".
