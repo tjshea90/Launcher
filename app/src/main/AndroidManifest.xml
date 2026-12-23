@@ -339,6 +339,16 @@
         <!-- BN1: the drawer entry of the look-alike: label "Settings", the stock Settings icon, a LAUNCHER filter (the drawer lists only components that have one). DISABLED here and in Quickstep mode: SettingsSpoof flips it
              to enabled (PackageManager, DONT_KILL_APP) only in the custom mode while the switch settings_spoof is on, so the stock drawer keeps its single real Settings. AppVisibility.ALWAYS_SHOWN_OWN_COMPONENTS lets it
              through the custom drawer's filter. The name has no class behind it (it is a name only; the target is SsPageActivity). -->
+        <!-- SO1: a blank card that is never launched: nine of them push the closed session's apps out of Recents without its screen (RecentsPush). Not exported, no window (NoDisplay), its own affinity so it never joins another task. -->
+        <activity
+            android:name="com.tj.launcher.BlankCardActivity"
+            android:exported="false"
+            android:label=" "
+            android:maxRecents="18"
+            android:persistableMode="persistNever"
+            android:taskAffinity="com.tj.launcher.blankcard"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <activity-alias
             android:name="com.tj.launcher.SettingsAlias"
             android:targetActivity="com.tj.launcher.SsPageActivity"
