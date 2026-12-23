@@ -67,7 +67,10 @@ Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of
 | about 550 MB free (51435576318) | 729 -> . -> 194; notification 2576 -> . -> 548 | |
 "Left behind": `new` 0 cards, processes, notifications in every round of every plan, except the service app after a plain PIN, which `old` leaves too. Ordinary checks with the switch ON: 93 of 93 (51435640879), 76 of 77 (51435610131, TD5d, known).
 
-**Runs of the changed order (2796157f).** 51447188088 `boost`, 51447221042 `n2`, 51447253016 `u1` with `unified`, 51447282832 `n2s`; to start after them: `n1`, `n3`, `mem`, `cost`, `sofirst,td,cs,pk,uf`, `sofirst,sk,sp,pm,ac,e1`.
+**F6 measured (51447188088, `atrace hal`): fixed.** The calls to the power HAL after the LAST blank card: tile 3 of 3 rounds: host start, game start, and the last one 227 to 288 ms later, when the game reports idle (= OFF); double Home 3 of 3 (194 to 262 ms);
+PIN 3 of 3: the tick's start, then OFF 66 to 95 ms after the last card; after a visit to Settings 2 of 2 (52 to 54 ms). Android sends OFF only once per ON, so the last call of each row is the OFF. The ten cards take 36 to 113 ms.
+
+**Runs of the changed order (2796157f; the gate and the rest run on 2db2198c, ids in `research/so1-results/gate-runs.txt`).** 51447188088 `boost` (done), 51447221042 `n2`, 51447253016 `u1` with `unified`, 51447282832 `n2s`; to start after them: `n1`, `n3`, `mem`, `cost`, `sofirst,td,cs,pk,uf`, `sofirst,sk,sp,pm,ac,e1`.
 
 **Next:** read them; a second, short look by a fresh reviewer at `git diff 305aa1e7`; `bash tools/gate.sh 07a4e416`; version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps for Tj.
 

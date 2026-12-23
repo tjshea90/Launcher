@@ -1,0 +1,39 @@
+===== RESULTS: 4 PASS, 0 FAIL, 19 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 389 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO boost: power HAL: Y ; trace category:  hal - Hardware Modules
+INFO  SO boost tile/user round 1: power hints 22 up to the last card, 8 after it: +17 +19 +100 +100 +287 +288 +945 +946 ms | push ok,
+INFO  SO boost home2/user round 1: power hints 40 up to the last card, 6 after it: +22 +22 +121 +121 +261 +261 ms | push ok,
+INFO  SO boost tile/user round 2: power hints 22 up to the last card, 6 after it: +17 +17 +64 +64 +232 +232 ms | push ok,
+INFO  SO boost home2/user round 2: power hints 40 up to the last card, 6 after it: +14 +14 +66 +67 +194 +194 ms | push ok,
+INFO  SO boost tile/user round 3: power hints 22 up to the last card, 6 after it: +35 +36 +80 +80 +227 +227 ms | push ok,
+INFO  SO boost home2/user round 3: power hints 40 up to the last card, 6 after it: +27 +27 +89 +90 +262 +266 ms | push ok,
+INFO  SO boost tile/hold round 1: power hints 44 up to the last card, 4 after it: +6 +6 +52 +52 ms | push ok,tick done +27,push ok,
+INFO  SO boost tile/hold round 2: power hints 44 up to the last card, 4 after it: +7 +10 +54 +55 ms | push ok,tick done +21,push ok,
+INFO  SO boost pin/user round 1: power hints 32 up to the last card, 4 after it: +14 +15 +95 +96 ms | tick done +43,push ok,
+INFO  SO boost pin/user round 2: power hints 34 up to the last card, 4 after it: +10 +10 +79 +79 ms | tick done +51,push ok,
+INFO  SO boost pin/user round 3: power hints 32 up to the last card, 4 after it: +10 +10 +66 +67 ms | tick done +43,push ok,
+INFO  TIME so 339 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/91930e6c-709c-4d4c-9ecc-f723a0088814' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2960) (java)
+Terminate orphan process: pid (3657) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
