@@ -1,23 +1,24 @@
-# CHECKPOINT 6199 — read me first, then TASKS.md
+# CHECKPOINT 6201 — read me first, then TASKS.md
 
-**Written:** 2026-12-23T08:00:14Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/screenshot-patches` · **builds on:** `118dd83d` (this checkpoint is the commit after it)
+**Written:** 2026-12-23T08:28:19Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/screenshot-patches` · **builds on:** `13314ac4` (this checkpoint is the commit after it)
 
 ## Just done
-SB1 gate on 118dd83d: n+hf x8 (0 misses, before 4 of 8), sb 24/0, pt 31/0, hp+sp 42/0, CI green; the extra saved line that disturbed the tests is gone
+v0.9.44 (code 83) released and recorded: SB1 patches match (menu tint), three brightness controls + volume keys, new Solitaire photo button
 
 ## Do this next
-read 51281100820/51281104021/51281107336 (o chain) against v0.9.43 51281110949/51281114460/51281117680; then tick SB1e and release v0.9.44 (android.yml full_build)
+nothing open in SB1 except Tj's look on the tablet (TASKS SB1f); next version is v0.9.45 / code 84
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
 ## Uncommitted right now
      M CHECKPOINT.md
+     M HANDOFF.md
      M TASKS.md
-     M research/SB1_PATCH_MATCH_2026-12-23.md
 
 ## Last ten checkpoints
 ```
+  f9ea2620 ckpt 6199: SB1 gate on 118dd83d: n+hf x8 (0 misses, before 4 of 8), sb 24/0, pt 31/0, h
   9c0ebe01 ckpt 6195: sb: lock patch +0.01 levels; the light test wallpaper was refused as a menu 
   54389a69 ckpt 6193: section sb made sturdy (home phases without Solitaire mode, lock photo witho
   4b8ef26c ckpt 6192: SB1 emulator run 2: the bug is reproduced on Android 10's own menu (-6.77 le
@@ -27,5 +28,4 @@ read 51281100820/51281104021/51281107336 (o chain) against v0.9.43 51281110949/5
   2bff7496 ckpt 6188: SB1 code: StockScrim (worked-out tint), PatchTone (3 brightness values, volu
   2402ef25 ckpt 6187: SB1 request + findings written (no product code yet)
   b6a9fd96 ckpt 1985: v0.9.43 released and recorded, SP2 done
-  77a2a1ce ckpt 1984: SP2 tested and reviewed, v0.9.43 ready, release dispatched next
 ```
