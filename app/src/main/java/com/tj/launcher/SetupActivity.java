@@ -59,7 +59,10 @@ public class SetupActivity extends Activity {
             int[] px = new int[w * h];
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = 0xFF000000 | ((x * 255 / w) << 16) | ((y * 255 / h) << 8) | ((((x / 2 + y / 2) & 1) * 150) + 50);
             String shade = getIntent().getStringExtra(EXTRA_TEST_WALLPAPER_SHADE);
-            if (shade != null) { int lo = "light".equals(shade) ? 200 : 0, span = "light".equals(shade) ? 55 : 90; for (int i = 0; i < px.length; i++) { int q = px[i]; px[i] = 0xFF000000 | ((lo + ((q >> 16) & 255) * span / 255) << 16) | ((lo + ((q >> 8) & 255) * span / 255) << 8) | (lo + (q & 255) * span / 255); } }
+            if (shade != null) {   // "light" is a light yellow: a light GREY picture looks like the menu's own panel to the calibration (PatchShot.looksLikeMenu), which then rightly refuses it
+                boolean li = "light".equals(shade); int rLo = li ? 240 : 0, gLo = li ? 225 : 0, bLo = li ? 150 : 0, rSpan = li ? 15 : 90, gSpan = li ? 25 : 90, bSpan = li ? 50 : 90;
+                for (int i = 0; i < px.length; i++) { int q = px[i]; px[i] = 0xFF000000 | ((rLo + ((q >> 16) & 255) * rSpan / 255) << 16) | ((gLo + ((q >> 8) & 255) * gSpan / 255) << 8) | (bLo + (q & 255) * bSpan / 255); }
+            }
             b.setPixels(px, 0, w, 0, 0, w, h);
             android.app.WallpaperManager.getInstance(this).setBitmap(b, null, true, shade != null ? android.app.WallpaperManager.FLAG_SYSTEM | android.app.WallpaperManager.FLAG_LOCK : android.app.WallpaperManager.FLAG_SYSTEM);   // the stock menu's tint follows the LOCK wallpaper
             Features.setString(this, "test_home_wallpaper_done", "yes " + w + "x" + h);
