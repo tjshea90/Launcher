@@ -1,0 +1,43 @@
+===== RESULTS: 4 PASS, 0 FAIL, 23 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4 root=1; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 341 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO fast tile/apps/keepout=off base           SEEN 1273 ms (n=2 of 2; 1292 1252) | cover up 72, cards cleared 635, Solitaire created 977 resumed 996 frame 1258 focus 1258, cover gone 1273 | starts 1 cold 2/2 pauses -
+INFO  SO fast    base           clear: the list was empty +515ms 
+INFO  SO fast tile/apps/keepout=off push           SEEN 814 ms (n=2 of 2; 809 818) | cover up 115, cards cleared -, Solitaire created 436 resumed 471 frame 544 focus 735, cover gone 814 | starts 1 cold 0/2 pauses 1
+INFO  SO fast    push           push ok/ok at 507 took 388 ms, canary 11 ms, processes closed 618, fillers launched 0 
+INFO  SO fast tile/apps/keepout=off push,direct    SEEN 831 ms (n=2 of 2; 972 690) | cover up 80, cards cleared -, Solitaire created 680 resumed 686 frame 764 focus 776, cover gone 831 | starts 2 cold 0/2 pauses 1
+INFO  SO fast    push,direct    push ok/ok at 385 took 302 ms, canary 10 ms, processes closed 445, fillers launched 0 
+INFO  SO fast home2/apps/keepout=off base           SEEN 1565 ms (n=2 of 2; 1756 1373) | cover up 82, cards cleared 589, Solitaire created 1087 resumed 1110 frame 1484 focus 1485, cover gone 1565 | starts 1 cold 2/2 pauses -
+INFO  SO fast    base           clear: the list was empty +493ms 
+INFO  SO fast home2/apps/keepout=off push           SEEN 789 ms (n=2 of 2; 770 806) | cover up 97, cards cleared -, Solitaire created 539 resumed 546 frame 663 focus 680, cover gone 789 | starts 1 cold 0/2 pauses 1
+INFO  SO fast    push           push ok/ok at 403 took 306 ms, canary 8 ms, processes closed 481, fillers launched 0 
+INFO  SO throttle: threads of the emulator:  71 RenderThread; 35 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 20 (vcpu threads 4); 2000 10000; threads in v0: 1; type threaded
+INFO  SO bench: slowed: 1148 ms
+INFO  SO slow tile/apps/keepout=off base           SEEN - ms (n=0 of 2; ) | cover up -, cards cleared -, Solitaire created - resumed - frame - focus -, cover gone - | starts - cold 0/0 pauses -
+INFO  SO slow    base           clear: - 
+INFO  SO slow tile/apps/keepout=off push,direct    SEEN 4493 ms (n=2 of 2; 4624 4362) | cover up 975, cards cleared -, Solitaire created 3220 resumed 3310 frame 3660 focus 3931, cover gone 4493 | starts 1 cold 0/2 pauses 1
+INFO  SO slow    push,direct    push ok/ok at 2541 took 1562 ms, canary 54 ms, processes closed 2961, fillers launched 0 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 1; type threaded
+INFO  TIME so 366 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/ba2cbb49-c843-4453-862f-eb4d9b4859cf' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3087) (java)
+Terminate orphan process: pid (3811) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

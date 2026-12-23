@@ -1,0 +1,53 @@
+===== RESULTS: 4 PASS, 0 FAIL, 33 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4 root=1; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 163 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO fast pin/apps/keepout=off base           SEEN 862 ms (n=2 of 2; 887 836) | cover up 35, cards cleared 536, Solitaire created 620 resumed 629 frame 792 focus 793, cover gone 862 | starts 1 cold 2/2 pauses 2
+INFO  SO fast    base           clear: closed 4 card(s), none left +492ms | shade - 
+INFO  SO fast pin/apps/keepout=off push           SEEN 268 ms (n=2 of 2; 265 269) | cover up 87, cards cleared -, Solitaire created - resumed - frame - focus 178, cover gone 268 | starts - cold 0/2 pauses -
+INFO  SO fast    push           push FAILED/FAILED at - took - ms, canary - ms, processes closed 100, fillers launched 0 | shade shade=true icons=true seen=false since=[] +35 ms 
+INFO  SO fast    FAILED: push FAILED max=9 made=9, canary before=1 after=1, total 65 ms (cards 59)
+INFO  SO fast tile/apps/keepout=off base           SEEN 840 ms (n=2 of 2; 865 813) | cover up 36, cards cleared 359, Solitaire created 597 resumed 604 frame 774 focus 775, cover gone 840 | starts 1 cold 2/2 pauses -
+INFO  SO fast    base           clear: the list was empty +277ms | shade - 
+INFO  SO fast tile/apps/keepout=off push           SEEN 349 ms (n=2 of 2; 361 336) | cover up 45, cards cleared -, Solitaire created - resumed 117 frame - focus 235, cover gone 349 | starts - cold 0/2 pauses -
+INFO  SO fast    push           push FAILED/FAILED at - took - ms, canary 2 ms, processes closed 124, fillers launched 0 | shade shade=true icons=true seen=false since=[] +40 ms 
+INFO  SO fast    FAILED: push FAILED max=9 made=9, canary before=1 after=1, total 37 ms (cards 33)
+INFO  SO fast home2/apps/keepout=off base           SEEN 773 ms (n=2 of 2; 737 809) | cover up 15, cards cleared 271, Solitaire created 528 resumed 537 frame 711 focus 711, cover gone 773 | starts 1 cold 2/2 pauses -
+INFO  SO fast    base           clear: the list was empty +266ms | shade - 
+INFO  SO fast home2/apps/keepout=off push           SEEN 355 ms (n=2 of 2; 348 361) | cover up 56, cards cleared -, Solitaire created - resumed 107 frame - focus 260, cover gone 355 | starts - cold 0/2 pauses -
+INFO  SO fast    push           push FAILED/FAILED at - took - ms, canary 6 ms, processes closed 144, fillers launched 0 | shade shade=true icons=true seen=false since=[] +70 ms 
+INFO  SO fast    FAILED: push FAILED max=9 made=9, canary before=1 after=1, total 72 ms (cards 71)
+INFO  SO label scan: 
+INFO  SO throttle: threads of the emulator:  73 RenderThread; 35 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 25 (vcpu threads 4); 2500 10000; threads in v0: 1; type threaded
+INFO  SO throttle: 27 (vcpu threads 4); 2700 10000; threads in v0: 1; type threaded
+INFO  SO slowed to 27 percent of a CPU each: the fixed work takes 522 ms (full speed 140, wanted 555)
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO label scan, slowed: full scan of 17 apps took 58 ms) 
+INFO  SO slow tile/apps/keepout=off base           SEEN 4937 ms (n=2 of 2; 6370 3503) | cover up 189, cards cleared 4061, Solitaire created 2706 resumed 1583 frame 3463 focus 4863, cover gone 4937 | starts 1 cold 1/2 pauses 1
+INFO  SO slow    base           clear: the list was empty +1713ms | shade - 
+INFO  SO slow tile/apps/keepout=off push           SEEN 2006 ms (n=2 of 2; 1080 2930) | cover up 1118, cards cleared -, Solitaire created 527 resumed 1500 frame 800 focus 1824, cover gone 2006 | starts 1 cold 0/2 pauses -
+INFO  SO slow    push           push FAILED/FAILED at - took - ms, canary 16 ms, processes closed 1471, fillers launched 0 | shade shade=true icons=true seen=false since=[] +2040 ms 
+INFO  SO slow    FAILED: push FAILED max=9 made=9, canary before=1 after=1, total 360 ms (cards 320)
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 3; type threaded
+INFO  TIME so 520 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/9a31e2af-157e-4892-b9fb-7a366dd09eca' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2908) (java)
+Terminate orphan process: pid (3620) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

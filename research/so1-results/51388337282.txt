@@ -1,0 +1,46 @@
+2026-12-23T17:08:30.6531185Z ===== RESULTS: 4 PASS, 0 FAIL, 26 INFO =====
+2026-12-23T17:08:30.6550922Z INFO  sections: so
+2026-12-23T17:08:30.6551956Z INFO  SO device: low_ram=true MemTotal=1992MB cpus=4 root=1; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+2026-12-23T17:08:30.6552696Z INFO  SO bench: 60000 shell loops take 180 ms at full speed
+2026-12-23T17:08:30.6553187Z INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+2026-12-23T17:08:30.6554022Z INFO  SO fast tile/apps/keepout=off base           SEEN 909 ms (n=2 of 2; 952 865) | cover up 32, cards cleared 392, Solitaire created 660 resumed 668 frame 850 focus 851, cover gone 909 | starts 1 cold 2/2 pauses -
+2026-12-23T17:08:30.6555248Z INFO  SO fast    base           clear: the list was empty +290ms 
+2026-12-23T17:08:30.6556571Z INFO  SO fast tile/apps/keepout=off look           SEEN 864 ms (n=2 of 2; 844 883) | cover up 33, cards cleared 343, Solitaire created 653 resumed 667 frame 853 focus 853, cover gone 864 | starts 1 cold 2/2 pauses -
+2026-12-23T17:08:30.6564273Z INFO  SO fast    look           clear: the list was empty +325ms 
+2026-12-23T17:08:30.6566168Z INFO  SO fast tile/apps/keepout=off push           SEEN 459 ms (n=2 of 2; 509 408) | cover up 57, cards cleared -, Solitaire created 366 resumed 379 frame 425 focus 435, cover gone 459 | starts 2 cold 0/2 pauses 1
+2026-12-23T17:08:30.6567703Z INFO  SO fast    push           push ok/ok at 185 took 128 ms, canary 8 ms, processes closed 204, fillers launched 0 
+2026-12-23T17:08:30.6568990Z INFO  SO fast tile/apps/keepout=off push,nocover   SEEN 465 ms (n=2 of 2; 427 501) | cover up 54, cards cleared -, Solitaire created 309 resumed 314 frame 374 focus 402, cover gone 465 | starts 2 cold 0/2 pauses 1
+2026-12-23T17:08:30.6570277Z INFO  SO fast    push,nocover   push ok/ok at 154 took 99 ms, canary 4 ms, processes closed 184, fillers launched 0 
+2026-12-23T17:08:30.6572261Z INFO  SO spike, last push return, launcher lines: 5504.938 RA      : begin exp=push|5504.944 RA      : beginReturn tile|5504.946 RA      : canary made in 3 ms|5504.987 RA      : runPush shade=true via=tile|5504.987 RA      : phases begin=8 homeStart=5 finish=36 ms (main thread)|5505.007 SOLI    : destroy pid=6962 id=597e699|5505.097 RA      : push ok max=9 made=9 in 55 ms, cana
+2026-12-23T17:08:30.6573506Z INFO  SO fast tile/note/keepout=off base           SEEN 2199 ms (n=2 of 2; 2273 2125) | cover up 26, cards cleared 382, Solitaire created 1939 resumed 1963 frame 2136 focus 2136, cover gone 2199 | starts 1 cold 2/2 pauses -
+2026-12-23T17:08:30.6574696Z INFO  SO fast    base           clear: the list was empty +279ms 
+2026-12-23T17:08:30.6576008Z INFO  SO fast tile/note/keepout=off push           SEEN 1150 ms (n=2 of 2; 1125 1174) | cover up 55, cards cleared -, Solitaire created 1075 resumed 1077 frame 1126 focus 1126, cover gone 1150 | starts 2 cold 0/2 pauses 1
+2026-12-23T17:08:30.6577339Z INFO  SO fast    push           push ok/ok at 151 took 95 ms, canary 4 ms, processes closed 165, fillers launched 0 
+2026-12-23T17:08:30.6578663Z INFO  SO throttle: threads of the emulator:  81 RenderThread; 29 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+2026-12-23T17:08:30.6579194Z INFO  SO throttle: 20 (vcpu threads 1); 2000 10000
+2026-12-23T17:08:30.6579488Z INFO  SO bench: slowed: 141 ms
+2026-12-23T17:08:30.6580078Z INFO  SO slow tile/apps/keepout=off base           SEEN 826 ms (n=2 of 2; 838 812) | cover up 34, cards cleared 330, Solitaire created 577 resumed 582 frame 766 focus 768, cover gone 826 | starts 1 cold 2/2 pauses -
+2026-12-23T17:08:30.6581557Z INFO  SO slow    base           clear: the list was empty +292ms 
+2026-12-23T17:08:30.6582636Z INFO  SO slow tile/apps/keepout=off push           SEEN 438 ms (n=2 of 2; 411 464) | cover up 55, cards cleared -, Solitaire created 282 resumed 287 frame 341 focus 399, cover gone 438 | starts 2 cold 0/2 pauses 1
+2026-12-23T17:08:30.6584025Z INFO  SO slow    push           push ok/ok at 185 took 130 ms, canary 2 ms, processes closed 193, fillers launched 0 
+2026-12-23T17:08:30.6584990Z INFO  SO throttle: off (vcpu threads 1); max 10000
+2026-12-23T17:08:30.6585438Z INFO  TIME so 387 s
+2026-12-23T17:08:30.6585650Z ===== END RESULTS =====
+2026-12-23T17:08:30.6638514Z Post job cleanup.
+2026-12-23T17:08:30.7309659Z [command]/usr/bin/git version
+2026-12-23T17:08:30.7344004Z git version 2.56.1
+2026-12-23T17:08:30.7369472Z Temporarily overriding HOME='/home/runner/work/_temp/a186f144-d599-4532-b662-58c380835db2' before making global git config changes
+2026-12-23T17:08:30.7370725Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:08:30.7373072Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+2026-12-23T17:08:30.7407286Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:08:30.7435929Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:08:30.7666011Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:08:30.7684395Z http.https://github.com/.extraheader
+2026-12-23T17:08:30.7708859Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-23T17:08:30.7722536Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:08:30.7933111Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:08:30.7958197Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:08:30.8295807Z Cleaning up orphan processes
+2026-12-23T17:08:30.8517103Z Terminate orphan process: pid (2919) (java)
+2026-12-23T17:08:30.8591290Z Terminate orphan process: pid (3647) (adb)
+2026-12-23T17:08:30.8651556Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

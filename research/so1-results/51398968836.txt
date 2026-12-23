@@ -1,0 +1,49 @@
+===== RESULTS: 4 PASS, 0 FAIL, 29 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4 root=1; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 262 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO fast pin/apps/keepout=off base           SEEN 3504 ms (n=6 of 6; 6228 6073 901 827 934 6148) | cover up 50, cards cleared 3278, Solitaire created 684 resumed 542 frame 879 focus 632, cover gone 3504 | starts 1 cold 3/6 pauses 1
+INFO  SO fast    base           Recents was NOT cleared in round(s) 2,3,7
+INFO  SO fast    base           clear: no Clear all button and no card with a Close action found: n | shade - 
+INFO  SO fast pin/apps/keepout=off look           SEEN 3522 ms (n=6 of 6; 938 6171 856 6105 868 6208) | cover up 46, cards cleared 3315, Solitaire created 641 resumed 453 frame 851 focus 576, cover gone 3522 | starts 1 cold 3/6 pauses 1
+INFO  SO fast    look           Recents was NOT cleared in round(s) 1,3,5,7
+INFO  SO fast    look           clear: no Clear all button and no card with a Close action found: n | shade - 
+INFO  SO fast pin/apps/keepout=off push           SEEN 155 ms (n=5 of 6; 183 223 132 154 149) | cover up 44, cards cleared -, Solitaire created - resumed 21 frame - focus -2, cover gone 155 | starts - cold 0/5 pauses -
+INFO  SO fast    push           push ok/ok/ok/ok/ok/ok at 229 took 109 ms, canary - ms, processes closed 249, fillers launched 0 | shade shade=false icons=false seen=false since=[] +19 ms 
+INFO  SO throttle: threads of the emulator:  75 RenderThread; 32 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 42 (vcpu threads 4); 4200 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 42 percent the Recents clear took 1499 ms (wanted 811), fixed work 423 ms (full speed 171)
+INFO  SO throttle: 66 (vcpu threads 4); 6600 10000; threads in v0: 1; type threaded
+INFO  SO calibration 2: at 66 percent the Recents clear took 682 ms (wanted 811), fixed work 250 ms (full speed 171)
+INFO  SO throttle: 58 (vcpu threads 4); 5800 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 58 percent the Recents clear took 651 ms (wanted 811), fixed work 319 ms (full speed 171)
+INFO  SO slow pin/apps/keepout=off base           SEEN 6328 ms (n=4 of 4; 6290 6396 6365 6240) | cover up 82, cards cleared 6310, Solitaire created - resumed 504 frame - focus 579, cover gone 6328 | starts - cold 0/4 pauses 1
+INFO  SO slow    base           Recents was NOT cleared in round(s) 1,2,3,4,5
+INFO  SO slow    base           clear: no Clear all button and no card with a Close action found: n | shade - 
+INFO  SO slow pin/apps/keepout=off look           SEEN 3893 ms (n=4 of 4; 1648 1378 6138 6391) | cover up 69, cards cleared 3431, Solitaire created 957 resumed 737 frame 1496 focus 975, cover gone 3893 | starts 1 cold 2/4 pauses 1
+INFO  SO slow    look           Recents was NOT cleared in round(s) 1,4,5
+INFO  SO slow    look           clear: no Clear all button and no card with a Close action found: n | shade - 
+INFO  SO slow pin/apps/keepout=off push           SEEN 242 ms (n=3 of 4; 238 242 302) | cover up 77, cards cleared -, Solitaire created - resumed 37 frame - focus 73, cover gone 242 | starts - cold 0/3 pauses -
+INFO  SO slow    push           push ok/ok/ok/ok at 407 took 199 ms, canary - ms, processes closed 429, fillers launched 0 | shade shade=false icons=false seen=false since=[] +61 ms 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 4; type threaded
+INFO  TIME so 1065 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/bce8cc55-add5-4619-8792-716b27b00d60' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2750) (java)
+Terminate orphan process: pid (3477) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

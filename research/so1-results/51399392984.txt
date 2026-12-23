@@ -1,0 +1,34 @@
+===== RESULTS: 4 PASS, 0 FAIL, 14 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 179 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO cost start: open an app (median) 37 ms, Home 11 ms | memory MB: system 120 statusbar 54 launcher 49, free 1188 | task records 15, stacks 4, layers 48
+INFO  SO cost: 40 returns as shipped: 
+INFO  SO cost after 40 as shipped (1): open an app (median) 52 ms, Home 12 ms | memory MB: system 117 statusbar 53 launcher 51, free 1183 | task records 15, stacks 4, layers 48
+INFO  SO cost: 40 returns with push:      40 push ok 
+INFO  SO cost after 40 with push (1): open an app (median) 33 ms, Home 11 ms | memory MB: system 119 statusbar 56 launcher 52, free 1231 | task records 15, stacks 4, layers 48
+INFO  SO cost: 40 returns as shipped: 
+INFO  SO cost after 40 as shipped (2): open an app (median) 39 ms, Home 11 ms | memory MB: system 119 statusbar 56 launcher 53, free 1227 | task records 15, stacks 4, layers 48
+INFO  SO cost: 40 returns with push:      40 push ok 
+INFO  SO cost after 40 with push (2): open an app (median) 39 ms, Home 11 ms | memory MB: system 119 statusbar 56 launcher 53, free 1224 | task records 15, stacks 4, layers 48
+INFO  TIME so 1086 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/4711c488-f8a2-41ed-bb14-2445b53767ea' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2924) (java)
+Terminate orphan process: pid (3626) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

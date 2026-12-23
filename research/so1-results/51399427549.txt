@@ -1,0 +1,71 @@
+===== RESULTS: 67 PASS, 0 FAIL, 50 INFO =====
+INFO  SOPUSH: this whole run has the research switch push ON; low_ram=true
+INFO  sections: sopush,ac,uf,e1,n,o
+INFO  TIME e1 57 s
+INFO  N4/N5: hardware key events seen by the helper after one console Volume Up: 0 ()
+INFO  N4/N5: console key events never reached the helper (the emulator's virtual keyboard bypasses the accessibility key filter: 0 seen, console said: OK
+ ); the key sequences are proven by KeySeq JVM tests, the hardware path only on the tablet
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  DM1e key filter lines: nothing stored [12-23 17:56:19.412  5906  5906 I TjA11y  : key filter want=false has=true custom=true] ends [12-23 17:56:19.415  5906  5906 I TjA11y  : key filter OFF] stored ON [12-23 17:56:52.937  6073  6073 I TjA11y  : key filter want=true has=false custom=true]
+INFO  N2 detail: mode=quickstep resumed=ActivityRecord{9a6c15e u0 com.android.launcher3/.Launcher t8} keyguard=showing=false a11y_bound=0 log: 12-23 17:57:45.802  6230  6230 I TjA11y  : UNLOCKCLICK class=DIGIT|12-23 17:57:46.334  6230  6230 I TjA11y  : UNLOCKCLICK class=DIGIT|12-23 17:57:46.959  6230  6230 I TjA11y  : UNLOCKCLICK class=ENTER|12-23 17:57:46.991  6230  6230 I TjA
+INFO  N2 lock log (newest 8): 17:57:47.003 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in front in a Quickstep session; the ST|17:57:47.004 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, unlock=none, mode=0s, before=?|17:57:47.050 ROUTER prepare stock, mode quickstep|17:57:47.210 PAD hidden|17:57:47.256 USER_PRESENT locked=false m
+INFO  N3: 1.5 s after the Enter tap of a plain PIN (a Quickstep session ended):     mResumedActivity: ActivityRecord{d2a9d74 u0 com.android.calendar/.AllInOneActivity t24}
+INFO  TIME n 154 s
+INFO  O4 detail (CV1 triage): mode=custom recents=0 breaker=[paused" value="false" / tripped" value="false" / ] helper_log=[tj-shell: unix socket up for uid 10116 tj-shell: tcp up on 127.0.0.1:47631 ] lock log: 17:59:57.037 LOCKPREP no shell helper: Quickstep's apps stay until the unlock, which then cleans on screen behind the cover (start the helper with the|18:00:04.989 MODE 
+INFO  O3: 1.5 s after the Enter tap:     mResumedActivity: ActivityRecord{d2a9d74 u0 com.android.calendar/.AllInOneActivity t24}
+INFO  TIME o 167 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-23 18:01:34.504  8754  8754 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 18:01:30.587 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no|18:01:34.294 ROUTER home press, mode quickstep|18:01:34.457 ROUTER home press, mode quickstep|18:01:34.459 MODE quickstep -> custom by ProfileSession.beginReturn:162|1
+INFO  AC3 log: 18:00:59.268 UNLOCK plain, mode custom, Enter to unlock 173 ms
+INFO  AC3 log: 18:01:04.737 ROUTER home press, mode quickstep
+INFO  AC3 log: 18:01:14.099 ROUTER home press, mode custom
+INFO  AC3 log: 18:01:14.150 LAUNCHER created (mode=custom, locked=false, process up 123 ms)
+INFO  AC3 log: 18:01:14.208 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 18:01:20.909 SERVICE connected, mode quickstep
+INFO  AC3 log: 18:01:24.602 ROUTER home press, mode quickstep
+INFO  AC3 log: 18:01:30.585 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 18:01:30.587 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 18:01:34.294 ROUTER home press, mode quickstep
+INFO  AC3 log: 18:01:34.457 ROUTER home press, mode quickstep
+INFO  AC3 log: 18:01:34.459 MODE quickstep -> custom by ProfileSession.beginReturn:162
+INFO  AC3 log: 18:01:34.504 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 18:01:34.839 RESET plan: tracked=true, Recents step=false, shade step=false (icons=false, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 18:01:34.873 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 18:01:34.873 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AN1: tap after device epoch 1798048968 (log cleared at 18:02:47, count taken at 18:02:51): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-23 18:03:31.253  9725  9725 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-23 18:06:27.389 10767 10767 I TjA11y  : ROUTER start stock|12-23 18:06:27.404 10767 10767 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{9a6c15e u0 com.android.launcher3/.Launcher t8}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 14x for "08:11" (now running, started at )|      keyguard-shown: 14x for "03:29"|      keyguard-hidden: 14x for "08:11" (now running, started at )|
+INFO  AC log: 405 lines; last: 18:07:03.043 LAUNCHER created (mode=custom, locked=false, process up 1780 ms)|18:07:03.120 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 367 s
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM STOCK:com.android.quickstep.RecentsActivity CUSTOM ; span 2612 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 18:06:34.208 RESET cover shown|18:06:38.712 RESET cover removed|18:08:18.996 RESET cover shown|18:08:21.499 RESET cover ; every resume with its time: 18:08:18.946 CUSTOM|18:08:19.488 STOCK:com.android.quickstep.RecentsActivity|18:08:21.558 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 97 ms; mode now: quickstep
+INFO  TIME uf 99 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/1ce4b3d6-c27e-4796-96d5-897268207d4a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2739) (java)
+Terminate orphan process: pid (3463) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

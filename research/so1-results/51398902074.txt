@@ -1,0 +1,57 @@
+===== RESULTS: 4 PASS, 0 FAIL, 37 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4 root=1; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 200 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO fast tile/apps/keepout=off base           SEEN 764 ms (n=6 of 6; 760 803 845 740 766 720) | cover up 39, cards cleared 382, Solitaire created 526 resumed 540 frame 752 focus 753, cover gone 764 | starts 1 cold 6/6 pauses -
+INFO  SO fast    base           clear: the list was empty +324ms | shade - 
+INFO  SO fast tile/apps/keepout=off look           SEEN 736 ms (n=6 of 6; 743 708 847 864 729 710) | cover up 44, cards cleared 375, Solitaire created 502 resumed 516 frame 727 focus 727, cover gone 736 | starts 1 cold 6/6 pauses -
+INFO  SO fast    look           clear: the list was empty +313ms | shade - 
+INFO  SO fast tile/apps/keepout=off push           SEEN 211 ms (n=6 of 6; 211 235 210 210 226 208) | cover up 61, cards cleared -, Solitaire created - resumed 138 frame - focus 201, cover gone 211 | starts - cold 0/6 pauses -
+INFO  SO fast    push           push ok/ok/ok/ok/ok/ok at 200 took 136 ms, canary - ms, processes closed 228, fillers launched 0 | shade shade=false icons=false seen=false since=[] +40 ms 
+INFO  SO fast tile/note/keepout=off base           SEEN 2384 ms (n=4 of 4; 2403 2345 2364 2486) | cover up 37, cards cleared 350, Solitaire created 2150 resumed 2164 frame 2363 focus 2363, cover gone 2384 | starts 1 cold 4/4 pauses -
+INFO  SO fast    base           clear: the list was empty +313ms | shade - 
+INFO  SO fast tile/note/keepout=off look           SEEN 2395 ms (n=4 of 4; 2252 2410 2385 2404) | cover up 35, cards cleared 365, Solitaire created 2156 resumed 2164 frame 2383 focus 2384, cover gone 2395 | starts 1 cold 4/4 pauses -
+INFO  SO fast    look           clear: the list was empty +348ms | shade - 
+INFO  SO fast tile/note/keepout=off push           SEEN 3470 ms (n=4 of 4; 3412 3521 3485 3453) | cover up 42, cards cleared -, Solitaire created 3400 resumed 3405 frame 3448 focus 3448, cover gone 3470 | starts 1 cold 0/4 pauses 2
+INFO  SO fast    push           push ok/ok/ok/ok at 166 took 121 ms, canary - ms, processes closed 194, fillers launched 0 | shade shade=true icons=true seen=true since=[com.tj.testnotifier] +43 ms 
+INFO  SO throttle: threads of the emulator:  64 RenderThread; 31 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 37 (vcpu threads 4); 3700 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 37 percent the Recents clear took 1416 ms (wanted 811), fixed work 416 ms (full speed 150)
+INFO  SO throttle: 55 (vcpu threads 4); 5500 10000; threads in v0: 1; type threaded
+INFO  SO calibration 2: at 55 percent the Recents clear took 571 ms (wanted 811), fixed work 273 ms (full speed 150)
+INFO  SO throttle: 42 (vcpu threads 4); 4200 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 42 percent the Recents clear took 774 ms (wanted 811), fixed work 369 ms (full speed 150)
+INFO  SO slow tile/apps/keepout=off base           SEEN 1918 ms (n=5 of 5; 1668 1917 2213 1717 1933) | cover up 150, cards cleared 830, Solitaire created 1124 resumed 1174 frame 1879 focus 1880, cover gone 1918 | starts 1 cold 5/5 pauses -
+INFO  SO slow    base           clear: the list was empty +685ms | shade - 
+INFO  SO slow tile/apps/keepout=off look           SEEN 1965 ms (n=5 of 5; 1964 1980 1756 2092 1682) | cover up 162, cards cleared 1027, Solitaire created 1258 resumed 1307 frame 1924 focus 1924, cover gone 1965 | starts 1 cold 5/5 pauses -
+INFO  SO slow    look           clear: the list was empty +653ms | shade - 
+INFO  SO slow tile/apps/keepout=off push           SEEN 877 ms (n=5 of 5; 1643 746 983 877 667) | cover up 330, cards cleared -, Solitaire created - resumed 682 frame - focus 790, cover gone 877 | starts - cold 0/5 pauses -
+INFO  SO slow    push           push ok/ok/ok/ok/ok at 732 took 402 ms, canary - ms, processes closed 773, fillers launched 0 | shade shade=false icons=false seen=false since=[] +273 ms 
+INFO  SO slow tile/note/keepout=off base           SEEN 5817 ms (n=3 of 3; 5834 5816 5430) | cover up 87, cards cleared 587, Solitaire created 4789 resumed 4799 frame 5797 focus 5798, cover gone 5817 | starts 1 cold 3/3 pauses -
+INFO  SO slow    base           clear: the list was empty +492ms | shade - 
+INFO  SO slow tile/note/keepout=off look           SEEN 5601 ms (n=3 of 3; 5379 5812 5601) | cover up 90, cards cleared 599, Solitaire created 4902 resumed 4934 frame 5577 focus 5577, cover gone 5601 | starts 1 cold 3/3 pauses -
+INFO  SO slow    look           clear: the list was empty +506ms | shade - 
+INFO  SO slow tile/note/keepout=off push           SEEN 6284 ms (n=3 of 3; 6283 6180 6318) | cover up 105, cards cleared -, Solitaire created 6080 resumed 6116 frame 6237 focus 6237, cover gone 6284 | starts 1 cold 0/3 pauses 2
+INFO  SO slow    push           push ok/ok/ok at 344 took 255 ms, canary - ms, processes closed 479, fillers launched 0 | shade shade=true icons=true seen=true since=[com.tj.testnotifier] +68 ms 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 1; type threaded
+INFO  TIME so 1198 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/68048e35-33d0-48b1-b58a-ab6cc3771d3f' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2739) (java)
+Terminate orphan process: pid (3420) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
