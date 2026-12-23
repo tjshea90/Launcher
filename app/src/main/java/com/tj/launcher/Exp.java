@@ -10,6 +10,14 @@ import android.content.Context;
 final class Exp {
     private Exp() {}
     static volatile String cur = "";
+    /** SO1: what {@link #cur} is when no intent said otherwise: "" or, in a debug build on the CI emulator, the global setting tj_exp (written only by the scenario's token {@code sopush}), so the ordinary emulator checks can run with a switch ON. */
+    static volatile String base = "";
+    /** Called once at the start of the main process; a release build returns at the first look and reads nothing. */
+    static void init(Context c) {
+        if (!ReturnReset.isDebuggable(c)) return;
+        String g = android.provider.Settings.Global.getString(c.getContentResolver(), "tj_exp");
+        base = cur = g == null ? "" : g;
+    }
     static boolean has(String k) { String c = cur; return !c.isEmpty() && ("," + c + ",").contains("," + k + ","); }
     static void log(String s) { if (!cur.isEmpty()) android.util.Log.i("RA", s); }
 

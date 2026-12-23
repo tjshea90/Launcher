@@ -254,7 +254,7 @@ public final class ReturnReset {
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
-        if (svc != null && recents) { Exp.Push ep = Exp.push(app); if (ep != null) { runPush(app, svc, ep, pocket || tidy, tidyVia, notif, labelsTask, clean, sol); return; } }   // SO1 research switch "push" (debug builds only)
+        if (svc != null && recents && clean) { Exp.Push ep = Exp.push(app); if (ep != null) { runPush(app, svc, ep, pocket || tidy, tidyVia, notif, labelsTask, clean, sol); return; } }   // SO1 research switch "push" (debug builds only); only where the clean-up is the complete one (a clean-up that must spare some cards needs the Recents screen)
         if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app), sol); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
         if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DT1 F6b: nothing reads the "heard since" list on this path, so it goes (the DB2b rule above)   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {

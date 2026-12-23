@@ -17,6 +17,7 @@ public class TjApplication extends Application {
         long t0 = android.os.SystemClock.uptimeMillis();
         super.onCreate();
         final boolean main = getPackageName().equals(Application.getProcessName());   // the short-lived :wallpaper_chooser / :wallpaper_picker processes have no business with the watchers below
+        try { if (main) Exp.init(this); } catch (Throwable ignored) { }   // SO1: research switches of a debug build on the CI emulator; a release build returns at once
         try { if (main) CrashGuard.install(this); } catch (Throwable ignored) { }   // AO1b: only the launcher's OWN process counts toward the crash breaker: a crash inside the wallpaper picker's process just closes the picker
         try { if (main) CrashGuard.clearIfNewer(this); } catch (Throwable ignored) { }   // CBR1: a tripped breaker is cleared by the first start of a NEWER version (a fair try); DR1 (second review F2): by the launcher's OWN process, like the breaker itself (a picker process must not write its preferences)
         try { if (main) ProcessLife.noteStart(this); } catch (Throwable ignored) { }   // BG1: how often does Android restart this process on the tablet? (one preference write with apply())

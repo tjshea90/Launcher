@@ -8,15 +8,8 @@ SO_N="${SO_N:-8}"
 SOSP="com.tj.testnotifier.soli"
 soprop(){ adb shell getprop "$1" 2>/dev/null | tr -d '\r'; }
 # ---------------------------------------------------------------- the device: Android Go like the tablet (low_ram decides how many Recents cards Android keeps)
-if adb root 2>&1 | grep -qiE 'cannot|production'; then SOROOT=0; else SOROOT=1; fi
-sleep 3; command adb wait-for-device; sleep 2
-if [ "${GBDEVICE:-}" = go ] && [ "$(soprop ro.config.low_ram)" != true ]; then
-  adb shell setprop persist.adb.notify 0   # no "USB debugging connected" icon: it would make every return read the shade, which the tablet does not have
-  adb shell setprop ro.config.low_ram true; adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start
-  for i in $(seq 1 60); do [ "$(soprop sys.boot_completed)" = 1 ] && break; sleep 3; done; sleep 10
-  adb shell wm size 600x1024; adb shell wm overscan 0,0,0,48; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 2
-fi
-info "SO device: low_ram=$(soprop ro.config.low_ram) MemTotal=$(adb shell cat /proc/meminfo | tr -d '\r' | awk '/MemTotal/{print int($2/1024)}')MB cpus=$(adb shell cat /proc/cpuinfo | grep -c '^processor') root=$SOROOT; recents: $(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep -iE 'mMaxNumVisible|mMinNumVisible|mHasVisible|mFreeze' | tr -s ' ' | tr '\n' ' ')"
+[ "${GBDEVICE:-}" = go ] && lowram_on
+info "SO device: low_ram=$(soprop ro.config.low_ram) MemTotal=$(adb shell cat /proc/meminfo | tr -d '\r' | awk '/MemTotal/{print int($2/1024)}')MB cpus=$(adb shell cat /proc/cpuinfo | grep -c '^processor'); recents: $(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep -iE 'mMaxNumVisible|mMinNumVisible|mHasVisible|mFreeze' | tr -s ' ' | tr '\n' ' ')"
 # ---------------------------------------------------------------- slow the emulator's CPUs down to about the tablet's speed (host side: a cgroup quota on every vCPU thread). sothrottle <percent|off>
 SOCG=/sys/fs/cgroup/soqemu
 sothrottle(){ local q="$1" pid t n=0
@@ -64,6 +57,7 @@ sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solit
   setmode custom; rebindwait; home; sleep 3
 }
 soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
+sobusy(){ adb shell "head -1 /proc/stat; grep MemAvailable /proc/meminfo" 2>/dev/null | tr -d '\r' | awk '/^cpu/{b=$2+$3+$4+$7+$8} /Mem/{m=int($2/1024)} END{print b+0, m+0}'; }   # ticks (10 ms) all processors worked since the start, and the free memory in MB
 so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   local way="$1" sc="$2" ko="$3" v="$4" r="$5" f="$OUT/so-raw-$1-$2-$3-$(echo "$4" | tr ',' '+')-$5.txt"
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp "$v" >/dev/null 2>&1; sleep 2.5
@@ -73,14 +67,15 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   fi
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
   command adb logcat -c; command adb logcat -b events -c
+  local c0 c1; c0="$(sobusy)"
   case "$way" in
     tile)  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$v" >/dev/null 2>&1;;
     home2) adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME" >/dev/null 2>&1;;
     pin)   pad 1 2 3 4 e;;
   esac
-  sleep "${SO_WAIT:-6}"
+  sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
-  { echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'sofiller' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
+  { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'sofiller' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
 }
 SOCAL="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.calendar 2>/dev/null | tr -d '\r' | tail -1)"; case "$SOCAL" in */*) ;; *) SOCAL="com.android.deskclock/.DeskClock";; esac
 soraw(){ echo "RAW $1"; sed -E 's/^ *[0-9]{6}([0-9.]+) +([0-9]+) +[0-9]+ [A-Z] /\1 \2 /' "$OUT/$1" | cut -c1-230 | head -${2:-120} | sed 's/^/RAW /'; }   # into the job log only (the artifact cannot be fetched by the session)
@@ -122,6 +117,21 @@ case "$SO_PLAN" in
     sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  cost)    # what the invisible clear costs elsewhere: many returns in a row as shipped and with it; before and after: memory of the system and of the launcher, records and layers left behind, Home and app-opening times
+    sofeat false
+    sonap(){ # sonap <label>
+      local i a="" h="" t; for i in 1 2 3 4 5 6 7; do t="$(adb shell am start -W -n "$SOCAL" 2>/dev/null | tr -d '\r' | awk -F': ' '/TotalTime/{print $2}')"; a="$a $t"; sleep 1; t="$(adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | awk -F': ' '/WaitTime/{print $2}')"; h="$h $t"; sleep 1; done
+      info "SO cost $1: open an app (median) $(gbmed2 $a) ms, Home $(gbmed2 $h) ms | memory MB: system $(sopss system) statusbar $(sopss com.android.systemui) launcher $(sopss $PKG), free $(sobusy | awk '{print $2}') | task records $(adb shell dumpsys activity activities 2>/dev/null | grep -c 'TaskRecord{' | tr -d '\r\n '), stacks $(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n '), layers $(adb shell dumpsys SurfaceFlinger --list 2>/dev/null | wc -l | tr -d ' ')"; }
+    sopss(){ adb shell dumpsys meminfo "$1" 2>/dev/null | tr -d '\r' | awk '/TOTAL/{print int($2/1024); exit}'; }
+    gbmed2(){ printf '%s\n' "$@" | grep -E '^[0-9]+$' | sort -n | awk '{a[NR]=$1} END{if(NR==0) print "?"; else print a[int((NR+1)/2)]}'; }
+    somany(){ local i; for i in $(seq 1 "$2"); do adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp "$1" >/dev/null 2>&1; sleep 1.5; adb shell am start -n "$SOCAL" >/dev/null 2>&1; sleep 1
+      adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$1" >/dev/null 2>&1; sleep 3; done; command adb logcat -d -s RA:I 2>/dev/null | grep -oE 'push (ok|FAILED)' | sort | uniq -c | tr '\n' ' '; }
+    somany base 5 >/dev/null; adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 2; sonap "start"
+    for k in 1 2; do
+      command adb logcat -c; info "SO cost: 40 returns as shipped: $(somany base 40)"; adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4; sonap "after 40 as shipped ($k)"
+      command adb logcat -c; info "SO cost: 40 returns with push: $(somany push 40)"; adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4; sonap "after 40 with push ($k)"
+    done
     ;;
   keep)    # "Solitaire never open in the unlocked launcher" ON (what Tj uses): Solitaire is started inside the launcher's own host task, then inside the helper app's host task
     sofeat true

@@ -13,8 +13,8 @@ public class BackToCustomActivity extends Activity {
         try {
             if (ReturnReset.isDebuggable(this)) {   // HS9: research switches, debug builds only
                 String ex = getIntent().getStringExtra("exp");
-                Exp.cur = ex == null ? "" : ex;   // "base" = no switch, but the timing lines are written
-                if (getIntent().getBooleanExtra("ra_q", false)) { if (!getIntent().getBooleanExtra("exp_keep", false)) Exp.cur = ""; ProfileSession.goToQuickstep(this, "ra"); finish(); overridePendingTransition(0, 0); return; }
+                Exp.cur = ex == null ? Exp.base : ex;   // "base" = no switch, but the timing lines are written
+                if (getIntent().getBooleanExtra("ra_q", false)) { if (!getIntent().getBooleanExtra("exp_keep", false)) Exp.cur = Exp.base; ProfileSession.goToQuickstep(this, "ra"); finish(); overridePendingTransition(0, 0); return; }
                 Exp.log("begin exp=" + Exp.cur);
             }
             boolean isTile = PocketRules.VIA_TILE.equals(getIntent().getStringExtra(EXTRA_VIA));   // CH1: the tile says so; the drawer icon has no extra

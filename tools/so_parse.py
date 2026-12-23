@@ -10,6 +10,8 @@ def parse(path):
     for raw in open(path, errors='replace'):
         if raw.startswith('AFTER '):
             after = raw.strip()[6:]; continue
+        if raw.startswith('COST '):
+            d.update({k: int(x) for k, x in re.findall(r'(\w+)=(-?\d+)', raw)}); continue
         m = LINE.match(raw)
         if not m: continue
         t, tag, msg = float(m.group(1)), m.group(2), m.group(3)
@@ -55,8 +57,8 @@ def main():
         use = ds[1:] if len(ds) >= 3 else ds
         ok = [d for d in use if 'seen' in d]
         g = lambda k: med([d.get(k) for d in ok])
-        print('%s/%s/keepout=%s %-14s SEEN %s ms (n=%d of %d; %s) | cover up %s, cards cleared %s, Solitaire created %s resumed %s frame %s focus %s, cover gone %s | starts %s cold %d/%d pauses %s' % (
-            way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses')))
+        print('%s/%s/keepout=%s %-14s SEEN %s ms (n=%d of %d; %s) | cover up %s, cards cleared %s, Solitaire created %s resumed %s frame %s focus %s, cover gone %s | starts %s cold %d/%d pauses %s | processor %s0 ms, free %s MB' % (
+            way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses'), g('busy'), g('memavail')))
         bad = [i for i, d in enumerate(ds, 1) if 'NOT' in d.get('how', '') or 'nothing was cleared' in d.get('how', '') or 'no Clear all' in d.get('how', '')]
         if bad: print('   %-14s Recents was NOT cleared in round(s) %s' % (v, ','.join(map(str, bad))))
         last = use[-1] if use else {}
