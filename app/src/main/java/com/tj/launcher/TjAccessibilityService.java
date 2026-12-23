@@ -2464,9 +2464,11 @@ public class TjAccessibilityService extends AccessibilityService {
      *  - O3: the custom home + Solitaire are put in front, behind the keyguard.
      * Never when the tablet is NOT locked (a plain wake must keep Quickstep's apps) and never while a handshake is armed.
      */
+    private Boolean soIconsAtLock;   // SO1 research switch "push" (debug builds only): what the status bar showed when the tablet was locked
     private void lockPrepare(String why) {
         try {
             android.content.Context app = getApplicationContext();
+            if (Exp.push(app) != null && !preArmedThisLock) { soIconsAtLock = hasNotificationIcons(); Exp.log("lockPrepare (" + why + "): icons=" + soIconsAtLock); }
             boolean locked = keyguardLocked();
             boolean armed = unlock.armedMethod() != null;
             boolean paused = CrashGuard.automationOff(app);
@@ -2576,6 +2578,11 @@ public class TjAccessibilityService extends AccessibilityService {
             final boolean customAtEnter = Mode.isCustom(app), pausedAtEnter = CrashGuard.automationOff(app);
             if (!ProfileSession.plainUnlockEndsQuickstep(customAtEnter, pausedAtEnter)) return;   // CY1 B3: coverAtEnter is false in custom mode / when paused (ProfileSessionTest): skip the helper ping inside mayHaveWork
             if (!ProfileSession.coverAtEnter(customAtEnter, pausedAtEnter, false, ReturnReset.mayHaveWork(app), Features.get(app, ReturnReset.COVER_KEY, true))) return;
+            if (Exp.push(app) != null) {   // SO1 research switch "push": Solitaire already stands behind the lock screen and nothing has to be cleared in the shade: there is nothing to hide
+                boolean quiet = preArmedThisLock && ReturnReset.autoOpenWanted(app) && Boolean.FALSE.equals(soIconsAtLock) && !NotifSightings.dirty(app) && NotifSightings.sincePackages(app).isEmpty();
+                Exp.log("enter: preArmed=" + preArmedThisLock + " iconsAtLock=" + soIconsAtLock + " -> " + (quiet ? "no cover" : "cover"));
+                if (quiet) return;
+            }
             showResetCover();
             handler.removeCallbacks(coverCheck);
             handler.postDelayed(coverCheck, 1800);

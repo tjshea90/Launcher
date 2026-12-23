@@ -88,6 +88,7 @@ soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rou
   local way="$1" sc="$2" ko="$3" vs="$4" n="$5" tag="$6" r v
   for r in $(seq 1 "$n"); do for v in $vs; do so1 "$way" "$sc" "$ko" "$v" "$r"; done; done
   python3 -I tools/so_parse.py "$OUT" "$way" "$sc" "$ko" $vs 2>&1 | while IFS= read -r l; do info "SO $tag $l"; done
+  for r in $(grep -lE 'nothing was cleared|NOT verified empty|no Clear all button' "$OUT"/so-raw-"$way-$sc-$ko"-*.txt 2>/dev/null | head -2); do soraw "$(basename "$r")" 80; done   # a clear that failed: its whole order of events into the job log
   mkdir -p "$OUT/so-$tag"; mv "$OUT"/so-raw-* "$OUT/so-$tag/" 2>/dev/null
 }
 # ---------------------------------------------------------------- the plan
@@ -104,6 +105,31 @@ case "$SO_PLAN" in
     soraw so-fast/so-raw-pin-apps-off-push-3.txt 90
     adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
     if SO_WAIT=8 socal 811; then SO_WAIT=8 soblock tile apps off "base push" 3 slow; soraw so-slow/so-raw-tile-apps-off-base-3.txt 90; sothrottle off; fi
+    ;;
+  tile)    # the tile / drawer-icon return (they run the same code), full speed and at the tablet's speed; 3 apps, and 3 apps + a clearable notification
+    sofeat false
+    soblock tile apps off "base look push" 7 fast
+    soblock tile note off "base look push" 5 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock tile apps off "base look push" 6 slow; soblock tile note off "base look push" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  home2)   # double Home; and the return when no app was opened at all
+    sofeat false
+    soblock home2 apps off "base look push" 7 fast
+    soblock tile idle off "base push" 5 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock home2 apps off "base look push" 6 slow; soblock tile idle off "base push" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  pin)     # a plain PIN that ends a Quickstep session
+    sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin apps off "base look push" 7 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  keep)    # "Solitaire never open in the unlocked launcher" ON (what Tj uses): Solitaire is started inside the launcher's own host task, then inside the helper app's host task
+    sofeat true
+    soblock tile apps own "base push" 6 fast
+    if adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; then adb shell am force-stop "$PKG"; rebindwait; home; soblock tile apps helper "base push" 6 fast; else info "SO: the helper did not install: $(tail -1 "$OUT/so-install-host.txt")"; fi
+    info "SO keep-out: how the last start went: $(adb logcat -d -s TjSolHost:I | tail -2 | cut -c1-200 | tr '\n' '|')"
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin apps helper "base push" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock tile apps helper "base push" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
 esac
 adb shell locksettings clear --old 1234 >/dev/null 2>&1

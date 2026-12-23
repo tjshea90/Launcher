@@ -6,13 +6,16 @@ import glob, os, re, statistics as st, sys
 LINE = re.compile(r'^\s*(\d+\.\d+)\s+\d+\s+\d+\s+\w\s+(\S+?)\s*:\s?(.*)$')
 
 def parse(path):
-    d, after, t0 = {}, "", None
+    d, after, t0, early = {}, "", None, None
     for raw in open(path, errors='replace'):
         if raw.startswith('AFTER '):
             after = raw.strip()[6:]; continue
         m = LINE.match(raw)
         if not m: continue
         t, tag, msg = float(m.group(1)), m.group(2), m.group(3)
+        if tag == 'TjA11y' and 'UNLOCKPICK enter tapped' in msg and t0 is None:   # a PIN return is timed from the Enter key
+            t0 = t; d['why'] = msg; d['pin'] = 1
+        if tag == 'SOLI' and t0 is None and msg.split()[0] == 'focus': early = t   # Solitaire can be in front a moment before the launcher hears of the Enter key
         if tag == 'RA' and (msg.startswith('begin exp') or msg.startswith('beginReturn')) and t0 is None:
             t0 = t; d['why'] = msg
         if t0 is None: continue
@@ -34,6 +37,7 @@ def parse(path):
             if msg.startswith('push and kill'): d['killed'] = ms
             if msg.startswith('filler LAUNCHED'): d['launched'] = d.get('launched', 0) + 1
             if msg.startswith('canary made'): d['canary'] = int(re.search(r'in (\d+)', msg).group(1))
+    if 'pin' in d and 'focus' not in d and early is not None: d['focus'] = (early - t0) * 1000
     if 'focus' in d and ('frame' in d or 'create' not in d):   # no start at all = Solitaire already stood there (behind the lock screen)
         d['seen'] = max(d.get('frame', 0), d['focus'], d.get('uncover', 0))
     d['after'] = after
@@ -53,6 +57,8 @@ def main():
         g = lambda k: med([d.get(k) for d in ok])
         print('%s/%s/keepout=%s %-14s SEEN %s ms (n=%d of %d; %s) | cover up %s, cards cleared %s, Solitaire created %s resumed %s frame %s focus %s, cover gone %s | starts %s cold %d/%d pauses %s' % (
             way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses')))
+        bad = [i for i, d in enumerate(ds, 1) if 'NOT' in d.get('how', '') or 'nothing was cleared' in d.get('how', '') or 'no Clear all' in d.get('how', '')]
+        if bad: print('   %-14s Recents was NOT cleared in round(s) %s' % (v, ','.join(map(str, bad))))
         last = use[-1] if use else {}
         extra = 'push %s at %s took %s ms, canary %s ms, processes closed %s, fillers launched %s | ' % ('/'.join(str(d.get('push', '-')) for d in use), g('pushed'), g('pushms'), g('canary'), g('killed'), sum(d.get('launched', 0) for d in use)) if any('push' in d for d in use) else ('clear: %s | ' % last.get('how', '-'))
         print('   %-14s %sshade %s | after: %s' % (v, extra, last.get('shade', '-'), ' || '.join(d['after'] for d in use[-2:])))
