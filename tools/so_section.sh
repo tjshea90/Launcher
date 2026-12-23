@@ -1,0 +1,89 @@
+# tools/so_section.sh — SO1 (Tj, 2026-12-23): section `so`, how fast every way back ends in Solitaire. SOURCED by tools/emulator_scenario.sh (uses its adb, info, home, rebindwait, ensurehome, setmode, lockpad, pad, beat, $OUT, $PKG).
+# Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
+# Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
+# start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
+# SO_PLAN (default below): lines "way scenario keepout variants", rounds = SO_N. way: tile | home2 | pin. scenario: idle (no app opened) | apps (3 apps opened) | note (the 3 apps + one that posted a clearable notification).
+beat "before SO"
+SO_N="${SO_N:-8}"
+SOSP="com.tj.testnotifier.soli"
+soprop(){ adb shell getprop "$1" 2>/dev/null | tr -d '\r'; }
+# ---------------------------------------------------------------- the device: Android Go like the tablet (low_ram decides how many Recents cards Android keeps)
+if adb root 2>&1 | grep -qiE 'cannot|production'; then SOROOT=0; else SOROOT=1; fi
+sleep 3; command adb wait-for-device; sleep 2
+if [ "${GBDEVICE:-}" = go ] && [ "$(soprop ro.config.low_ram)" != true ]; then
+  adb shell setprop ro.config.low_ram true; adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start
+  for i in $(seq 1 60); do [ "$(soprop sys.boot_completed)" = 1 ] && break; sleep 3; done; sleep 10
+  adb shell wm size 600x1024; adb shell wm overscan 0,0,0,48; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 2
+fi
+info "SO device: low_ram=$(soprop ro.config.low_ram) MemTotal=$(adb shell cat /proc/meminfo | tr -d '\r' | awk '/MemTotal/{print int($2/1024)}')MB cpus=$(adb shell cat /proc/cpuinfo | grep -c '^processor') root=$SOROOT; recents: $(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep -iE 'mMaxNumVisible|mMinNumVisible|mHasVisible|mFreeze' | tr -s ' ' | tr '\n' ' ')"
+# ---------------------------------------------------------------- slow the emulator's CPUs down to about the tablet's speed (host side: a cgroup quota on every vCPU thread). sothrottle <percent|off>
+SOCG=/sys/fs/cgroup/soqemu
+sothrottle(){ local q="$1" pid t n=0
+  pid="$(pgrep -f 'qemu-system' | head -1)"; [ -n "$pid" ] || { info "SO throttle: no emulator process found"; return 1; }
+  if [ ! -d "$SOCG" ]; then
+    sudo mkdir -p "$SOCG" && echo "$pid" | sudo tee "$SOCG/cgroup.procs" >/dev/null || return 1
+    info "SO throttle: threads of the emulator: $(for t in /proc/$pid/task/*; do cat $t/comm; done 2>/dev/null | sort | uniq -c | sort -rn | head -12 | tr -s ' ' | tr '\n' ';')"
+    for t in /proc/$pid/task/*; do
+      if grep -qiE 'CPU [0-9]+/|vcpu|kvm' "$t/comm" 2>/dev/null; then sudo mkdir -p "$SOCG/v$n"; echo threaded | sudo tee "$SOCG/v$n/cgroup.type" >/dev/null; echo "${t##*/}" > "$OUT/so-vcpu-$n.txt"; n=$((n+1)); fi
+    done
+    echo +cpu | sudo tee "$SOCG/cgroup.subtree_control" >/dev/null 2>&1
+    for i in $(seq 0 $((n-1))); do sudo tee "$SOCG/v$i/cgroup.threads" < "$OUT/so-vcpu-$i.txt" >/dev/null 2>&1; done
+    SO_VCPUS=$n
+  fi
+  for t in "$SOCG"/v*; do [ -d "$t" ] || continue; if [ "$q" = off ]; then echo "max 10000" | sudo tee "$t/cpu.max" >/dev/null; else echo "$((q*100)) 10000" | sudo tee "$t/cpu.max" >/dev/null; fi; done
+  info "SO throttle: $q (vcpu threads ${SO_VCPUS:-0}); $(cat "$SOCG"/v0/cpu.max 2>/dev/null)"
+  [ "${SO_VCPUS:-0}" -gt 0 ]
+}
+sobench(){ # a fixed piece of single-thread work inside Android (ms): how much slower is the emulator now?
+  adb shell 'S=$(date +%s%N); i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done; E=$(date +%s%N); echo $(((E-S)/1000000))' 2>/dev/null | tr -d '\r'; }
+# ---------------------------------------------------------------- the apps and the launcher
+for f in soli quick ctl; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
+adb install -r "$APK" > "$OUT/so-install-app.txt" 2>&1
+adb shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
+ensurehome
+sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solitaire mode, tidy and clean start ON; no shell helper
+  adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1; sleep 1; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"sol_keep_out\\\" value=\\\"$1\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"true\\\" /><boolean name=\\\"clean_start\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Solitaire</string></map>\" > shared_prefs/tj_features.xml'"
+  setmode custom; rebindwait; home; sleep 3
+}
+soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
+so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
+  local way="$1" sc="$2" ko="$3" v="$4" r="$5" f="$OUT/so-raw-$1-$2-$3-$(echo "$4" | tr ',' '+')-$5.txt"
+  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp "$v" >/dev/null 2>&1; sleep 2.5
+  if [ "$sc" != idle ]; then
+    soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; soopen com.android.settings/.Settings
+    [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
+  fi
+  if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
+  command adb logcat -c; command adb logcat -b events -c
+  case "$way" in
+    tile)  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$v" >/dev/null 2>&1;;
+    home2) adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME" >/dev/null 2>&1;;
+    pin)   pad 1 2 3 4 e;;
+  esac
+  sleep "${SO_WAIT:-6}"
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
+  { echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | grep -c 'Recent #' | tr -d '\r\n ') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'sofiller' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
+}
+SOCAL="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.calendar 2>/dev/null | tr -d '\r' | tail -1)"; case "$SOCAL" in */*) ;; *) SOCAL="com.android.deskclock/.DeskClock";; esac
+soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rounds> <tag>
+  local way="$1" sc="$2" ko="$3" vs="$4" n="$5" tag="$6" r v
+  for r in $(seq 1 "$n"); do for v in $vs; do so1 "$way" "$sc" "$ko" "$v" "$r"; done; done
+  python3 -I tools/so_parse.py "$OUT" "$way" "$sc" "$ko" $vs 2>&1 | while IFS= read -r l; do info "SO $tag $l"; done
+  mkdir -p "$OUT/so-$tag"; mv "$OUT"/so-raw-* "$OUT/so-$tag/" 2>/dev/null
+}
+# ---------------------------------------------------------------- the plan
+SO_PLAN="${SO_PLAN:-spike}"
+info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
+case "$SO_PLAN" in
+  spike)   # does the invisible clear work at all on this Android, and what does a first look say?
+    sofeat false
+    soblock tile apps off "base look push push,nocover" 3 fast
+    info "SO spike, last push return, launcher lines: $(cat "$OUT"/so-fast/so-raw-tile-apps-off-push-3.txt | grep -E ' (RA|SOLI) *: ' | sed -E 's/^ *([0-9.]+) +[0-9]+ +[0-9]+ [A-Z] /\1 /' | cut -c7-110 | tr '\n' '|' | cut -c1-1500)"
+    soblock tile note off "base push" 3 fast
+    if sothrottle 20; then info "SO bench: slowed: $(sobench) ms"; soblock tile apps off "base push" 2 slow; sothrottle off; fi
+    ;;
+esac
+adb shell locksettings clear --old 1234 >/dev/null 2>&1
+setfeat; setmode custom; home

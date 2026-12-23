@@ -254,6 +254,7 @@ public final class ReturnReset {
         } }, "tj-reset-bg").start();
         final boolean notif = clearNotifications(app), recents = clearRecents(app);
         TjAccessibilityService svc = TjAccessibilityService.get();
+        if (svc != null && recents) { Exp.Push ep = Exp.push(app); if (ep != null) { runPush(app, svc, ep, pocket || tidy, tidyVia, notif, labelsTask, clean, sol); return; } }   // SO1 research switch "push" (debug builds only)
         if (tidy && svc != null) { runTidyNoHelper(app, svc, tidyVia, recents, labelsTask != null ? labelsTask : startLabels(app), sol); return; }   // DB2b: the complete clear, then what still holds something is force-stopped through Settings
         if (tidy) { NotifSightings.takeSince(app); String nl = TidyRules.noHelperLine(tidyVia, false); LockLog.add(app, "TIDY", nl); Features.setStringAsync(app, TIDY_LAST_KEY, nl); }   // DT1 F6b: nothing reads the "heard since" list on this path, so it goes (the DB2b rule above)   // DB1: say plainly what this path can and cannot do
         if (svc != null && (notif || recents)) {
@@ -436,6 +437,43 @@ public final class ReturnReset {
         if (!recents) { tail.run(); return; }
         try { svc.runReset(false, true, null, false, true, tail); }
         catch (Throwable t) { Log.e(TAG, "accessibility reset failed, tidy goes on", t); tail.run(); }
+    }
+
+    /**
+     * SO1 (Tj, 2026-12-23, research switch "push", debug builds only): the return WITHOUT the Recents screen. Nothing to clear in the shade = Solitaire at once and the cards are pushed out behind it once it is in front;
+     * something to clear = the cards go first (it needs no screen, about a tenth of a second), Solitaire starts, and the shade is read while it loads. A push that did not work leaves the "Recents is dirty" flags alone.
+     */
+    private static void runPush(final Context app, final TjAccessibilityService svc, final Exp.Push ep, final boolean all, final String via, final boolean notif,
+                                final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final boolean clean, final boolean sol) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final boolean fast = AnimationSpeedup.begin(app);
+        fastActive = fast;
+        final boolean tidy = via != null;
+        final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, svc.hasNotificationIcons(), NotifSightings.dirty(app)) || (tidy && !NotifSightings.sincePackages(app).isEmpty());
+        if (Features.get(app, COVER_KEY, true) && (shade || !Exp.has("nocover"))) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
+        Exp.log("runPush shade=" + shade + " via=" + via);
+        final Runnable push = new Runnable() { @Override public void run() {
+            boolean ok = ep.push(app);
+            if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
+            try { killApps(app, all, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not)
+            Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+        } };
+        final Runnable restore = new Runnable() { @Override public void run() { AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
+        if (!shade) {
+            finalStep(app, clean, sol);
+            restore.run();
+            MAIN.postDelayed(new Runnable() { @Override public void run() { new Thread(push, "tj-push").start(); } }, Exp.has("pushsoon") ? 0 : 900);
+            return;
+        }
+        new Thread(new Runnable() { @Override public void run() {
+            push.run();
+            MAIN.post(new Runnable() { @Override public void run() {
+                startTargetBehindLock(app);   // loads while the shade is read; the last step below only confirms it
+                final Runnable finish = new Runnable() { @Override public void run() { finalStep(app, clean, sol); restore.run(); } };
+                if (tidy) { try { tidyTail(app, svc, via, labelsTask != null ? labelsTask : startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
+                else svc.runReset(true, false, null, true, clean, finish);
+            } });
+        } }, "tj-push").start();
     }
 
     private static void tidyTail(final Context app, final TjAccessibilityService svc, final String via, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final long t0, final Runnable finish) {
@@ -795,6 +833,7 @@ public final class ReturnReset {
     }
 
     private static void scheduleVerify(final Context c, final ResolveInfo ri, final String label, final int attempt) {
+        if (attempt == 1 && (Exp.has("look") || Exp.has("push"))) { verifyFast(c, ri, label); return; }   // SO1 research switches (debug builds only)
         MAIN.postDelayed(new Runnable() { @Override public void run() {
             try {
                 TjAccessibilityService svc = TjAccessibilityService.get();
@@ -806,6 +845,25 @@ public final class ReturnReset {
                 scheduleVerify(c, ri, label, attempt + 1);
             } catch (Throwable t) { Log.e(TAG, "verify failed", t); }
         } }, attempt == 1 ? (fastActive ? 300 : 450) : 500);
+    }
+
+    /** SO1 (research switches "look" and "push", debug builds only): the same rule as {@link #scheduleVerify} (a start that did not take is repeated after 450, then every 500 ms, five starts at most), but looked at every 40 ms, so the cover goes when Solitaire is in front and not at the next half second. */
+    private static void verifyFast(final Context c, final ResolveInfo ri, final String label) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final int[] starts = {1};
+        MAIN.postDelayed(new Runnable() { @Override public void run() {
+            try {
+                TjAccessibilityService svc = TjAccessibilityService.get();
+                if (!Mode.isCustom(c)) { if (svc != null) svc.hideResetCover(); return; }
+                long dt = android.os.SystemClock.uptimeMillis() - t0;
+                if (svc != null && svc.isForeground(ri.activityInfo.packageName)) { Exp.log("in front +" + dt + " ms, starts=" + starts[0]); report(c, "app: " + label + " is on screen" + (starts[0] > 1 ? " (needed " + starts[0] + " starts)" : "")); svc.hideResetCover(); return; }
+                if (dt >= 450 + 500L * (starts[0] - 1)) {
+                    if (starts[0] >= 5) { if (svc != null) svc.hideResetCover(); report(c, "app: " + label + " was started " + starts[0] + " times but could not be confirmed on screen" + (svc == null ? " (accessibility helper off, cannot check)" : "")); return; }
+                    launchOnce(c, ri, starts[0]); starts[0]++;
+                }
+                MAIN.postDelayed(this, 40);
+            } catch (Throwable t) { Log.e(TAG, "verify failed", t); }
+        } }, 40);
     }
 
     private static void report(Context c, String line) {

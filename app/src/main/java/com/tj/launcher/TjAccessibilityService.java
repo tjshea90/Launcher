@@ -2642,6 +2642,8 @@ public class TjAccessibilityService extends AccessibilityService {
             BatterySaverGuard.onUnlockAsync(app, false);   // BA2: the custom launcher keeps the saver off; Quickstep's memory waits for a later gesture unlock
             boolean ends = ProfileSession.plainUnlockEndsQuickstep(Mode.isCustom(app), CrashGuard.automationOff(app));
             if (ends) {
+                Exp.log("beginReturn pin");   // SO1 (debug builds only)
+                Exp.Push ep = Exp.push(app); if (ep != null) ep.canary(app);   // SO1 research switch "push"
                 Mode.set(app, Mode.CUSTOM);
                 startRouter("custom");           // quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app);            // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)

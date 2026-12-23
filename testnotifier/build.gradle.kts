@@ -31,6 +31,11 @@ android {
             applicationIdSuffix = ".board"
             manifestPlaceholders["appLabel"] = "Test board"
         }
+        create("soli") {   // SO1 (section so): a stand-in for Solitaire that logs every step of its start (src/soli)
+            dimension = "role"
+            applicationIdSuffix = ".soli"
+            manifestPlaceholders["appLabel"] = "Solitaire"
+        }
     }
     lint { abortOnError = false }
 }

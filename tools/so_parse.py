@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""SO1: reads the saved logs of section `so` (so-raw-<way>-<scenario>-<keepout>-<variant>-<round>.txt, logcat -v epoch) and prints one line per variant: medians of every step in ms after the start of the return.
+Round 1 of each variant is a warm-up and not counted when there are 3 or more. Usage: so_parse.py <dir> <way> <scenario> <keepout> <variant>..."""
+import glob, os, re, statistics as st, sys
+
+LINE = re.compile(r'^\s*(\d+\.\d+)\s+\d+\s+\d+\s+\w\s+(\S+?)\s*:\s?(.*)$')
+
+def parse(path):
+    d, after, t0 = {}, "", None
+    for raw in open(path, errors='replace'):
+        if raw.startswith('AFTER '):
+            after = raw.strip()[6:]; continue
+        m = LINE.match(raw)
+        if not m: continue
+        t, tag, msg = float(m.group(1)), m.group(2), m.group(3)
+        if tag == 'RA' and (msg.startswith('begin exp') or msg.startswith('beginReturn')) and t0 is None:
+            t0 = t; d['why'] = msg
+        if t0 is None: continue
+        ms = (t - t0) * 1000
+        def once(k): d.setdefault(k, ms)
+        if tag == 'TjA11y':
+            if 'RESET cover shown' in msg: once('cover')
+            if 'RESET cover removed' in msg: d['uncover'] = ms
+            if 'RESET recents (complete)' in msg: once('cleared'); d['how'] = msg.split('(complete)')[1].strip()[:60]
+        if tag == 'SOLI':
+            k = msg.split()[0]
+            if k in ('create', 'resume', 'frame', 'focus'): d[k] = ms      # the LAST start counts (the first copy may have been closed by the clear)
+            if k == 'create': d['creates'] = d.get('creates', 0) + 1; d['cold'] = 'COLD' in msg
+            if k == 'pause' : d['pauses'] = d.get('pauses', 0) + 1
+        if tag == 'RA':
+            if msg.startswith('push ok'): d['push'] = 'ok'; d['pushed'] = ms; d['pushms'] = int(re.search(r'total (\d+)', msg).group(1))
+            if msg.startswith('push FAILED'): d['push'] = 'FAILED'; d['pushmsg'] = msg
+            if msg.startswith('push and kill'): d['killed'] = ms
+            if msg.startswith('filler LAUNCHED'): d['launched'] = d.get('launched', 0) + 1
+            if msg.startswith('canary made'): d['canary'] = int(re.search(r'in (\d+)', msg).group(1))
+    if 'frame' in d and 'focus' in d:
+        d['seen'] = max(d['frame'], d['focus'], d.get('uncover', 0))
+    d['after'] = after
+    return d
+
+def med(xs):
+    xs = [x for x in xs if x is not None]
+    return '-' if not xs else '%d' % round(st.median(xs))
+
+def main():
+    out, way, sc, ko, variants = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
+    for v in variants:
+        fs = sorted(glob.glob(os.path.join(out, 'so-raw-%s-%s-%s-%s-*.txt' % (way, sc, ko, v.replace(',', '+')))), key=lambda p: int(re.search(r'-(\d+)\.txt$', p).group(1)))
+        ds = [parse(f) for f in fs]
+        use = ds[1:] if len(ds) >= 3 else ds
+        ok = [d for d in use if 'seen' in d]
+        g = lambda k: med([d.get(k) for d in ok])
+        print('%s/%s/keepout=%s %-14s SEEN %s ms (n=%d of %d; %s) | cover up %s, cards cleared %s, Solitaire created %s resumed %s frame %s focus %s, cover gone %s | starts %s cold %d/%d pauses %s' % (
+            way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses')))
+        last = use[-1] if use else {}
+        extra = 'push %s at %s took %s ms, canary %s ms, processes closed %s, fillers launched %s | ' % ('/'.join(str(d.get('push', '-')) for d in use), g('pushed'), g('pushms'), g('canary'), g('killed'), sum(d.get('launched', 0) for d in use)) if any('push' in d for d in use) else ('clear: %s | ' % last.get('how', '-'))
+        print('   %-14s %safter: %s' % (v, extra, ' || '.join(d['after'] for d in use[-2:])))
+        for d in use:
+            if d.get('push') == 'FAILED': print('   FAILED: ' + d['pushmsg']); break
+
+main()

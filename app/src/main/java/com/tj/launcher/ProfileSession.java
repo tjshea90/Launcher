@@ -159,6 +159,8 @@ public final class ProfileSession {
         CrashGuard.clearTripped(app);
         Mode.set(app, Mode.CUSTOM);
         Features.setStringAsync(app, FailsafeKeys.LAST_KEY, "back to custom via " + why + " at " + TimeFmt.hms(System.currentTimeMillis()));   // DT1 F3 / H1: display text only (Launcher control, report): no fsync right before the HOME start; Mode.set above stays a commit
+        Exp.log("beginReturn " + why);   // SO1: the time stamp of a double Home / tile / icon return (debug builds only)
+        Exp.Push ep = Exp.push(app); if (ep != null) ep.canary(app);   // SO1 research switch "push": made before the home start, so it ends up behind the home like the apps
         return new Return(pocket, tidyVia);
     }
 

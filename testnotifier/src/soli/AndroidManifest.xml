@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SO1 (emulator section so): a stand-in for the open-source Solitaire on Tj's tablet that says when each step of its start happened. Its only launcher screen is SoliActivity (no notification). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="com.tj.testnotifier.MainActivity" tools:node="remove" />
+        <activity android:name="com.tj.testnotifier.SoliActivity" android:exported="true" android:launchMode="standard" android:configChanges="orientation|keyboardHidden|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,12 +1,27 @@
 package com.tj.launcher;
 
+import android.content.Context;
+
 /**
- * HS9 (Tj, 2026-12-15: return-path A/B on the CI emulator): DEBUG-BUILD-ONLY experiment switches. {@link #cur} is set only by {@code BackToCustomActivity} in a debuggable build, from the intent extra "exp"
- * (comma list: nopre, modeasync). In a release build it is never set, so every {@link #has} is false. Research only: nothing here is a shipped behaviour; the shipped default is untouched.
+ * HS9 (Tj, 2026-12-15: return-path A/B on the CI emulator), SO1 (Tj, 2026-12-23: study of the return to Solitaire): DEBUG-BUILD-ONLY experiment switches. {@link #cur} is set only by {@code BackToCustomActivity} in a
+ * debuggable build, from the intent extra "exp" (comma list: nopre, modeasync; SO1: look, push, nocover). In a release build it is never set, so every {@link #has} is false. Research only: nothing here is a shipped
+ * behaviour; the shipped default is untouched.
  */
 final class Exp {
     private Exp() {}
     static volatile String cur = "";
-    static boolean has(String k) { return !cur.isEmpty() && cur.contains(k); }
+    static boolean has(String k) { String c = cur; return !c.isEmpty() && ("," + c + ",").contains("," + k + ","); }
     static void log(String s) { if (!cur.isEmpty()) android.util.Log.i("RA", s); }
+
+    /** SO1: the tool behind the switch "push". Its class ({@code SoPush}) is in src/debug, so a release build does not even hold it. */
+    interface Push { boolean supported(Context c); void canary(Context c); boolean push(Context c); }
+    private static Push push;
+    /** The tool, or null: switch off, a release build, or an Android on which it cannot work. */
+    static synchronized Push push(Context c) {
+        if (!has("push")) return null;
+        try {
+            if (push == null) push = (Push) Class.forName("com.tj.launcher.SoPush").getDeclaredConstructor().newInstance();
+            return push.supported(c) ? push : null;
+        } catch (Throwable t) { android.util.Log.e("RA", "no push tool", t); return null; }
+    }
 }

@@ -3,7 +3,7 @@
 #   section :: fixed waits in seconds (measured by counting `sleep` in tools/emulator_scenario.sh) :: tier :: path regex :: content regex :: what it protects
 # tier  core = runs for EVERY release that touches app/ or launcher3/ (the lock-safety core: never locked out, never a crash loop, never a factory reset).
 #       opt  = runs only when a changed file matches the path regex, or a changed line of the product code matches the content regex ("-" = never by that field).
-# NOT in the gate (kept in the scenario for manual runs): u s p rs rs2 rs3 rs4 gb (research: info lines, ZERO checks) and g gc (the phone guide: Tj has done the adb steps).
+# NOT in the gate (kept in the scenario for manual runs): u s p rs rs2 rs3 rs4 gb so (research: info lines, ZERO checks) and g gc (the phone guide: Tj has done the adb steps).
 # Wall time of a run is about 3 min (emulator boot) + 2.5 x the fixed waits of its sections (fits runs 173, 179, 183, 184, 185).
 base   :: 76  :: core :: - :: - :: manifest cannot touch the lock screen, HOME resolves to the router, mode switching, crash breaker, uninstall falls back to the stock launcher
 n      :: 45  :: core :: - :: - :: ways back to custom, the master failsafe, lock-screen profile switch
