@@ -3948,6 +3948,26 @@ public class TjAccessibilityService extends AccessibilityService {
 
     // ---------------------------------------------------------------- N5: which app is in front (for the hidden hotspot and the probe)
     private String fgPkg = "";
+    /** SO1 (research switch "fast"): the last app that was in front (not a home, not Settings, not Solitaire): the one that is being LEFT when a return begins. */
+    private volatile String lastApp;
+    public String takeLastApp() { String p = lastApp; lastApp = null; return p; }
+    /** SO1 (research switch "fast"): the status-bar icons of an app that is kept anyway (LinkMeter's permanent one), as they were worded after the last shade read: the same icon again is no reason to open the shade. In memory only. */
+    private final java.util.Set<String> stayingIcons = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+    private volatile boolean collectStaying;
+    public void rememberStayingIcons() {
+        collectStaying = true; stayingIcons.clear();
+        try { notificationIconsPresent(); } finally { collectStaying = false; }
+        Exp.log("staying icons: " + stayingIcons.size());
+    }
+    private boolean staysAnyway(CharSequence desc) {
+        if (!Exp.has("fast") || desc == null) return false;
+        String d = desc.toString();
+        if (!collectStaying) return stayingIcons.contains(d);
+        String kept = null;
+        try { kept = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo("com.tj.linkmeter", 0))); } catch (Throwable ignored) { }
+        if (kept != null && d.startsWith(kept + " ")) stayingIcons.add(d);
+        return false;
+    }
 
     // ---------------------------------------------------------------- U1 (Tj: "significant delay when loading either launcher from the lock screen"): measure it on the tablet itself
     public static final String UNLOCK_SPEED_KEY = "unlock_speed";
@@ -4049,6 +4069,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (pk.equals(fgPkg)) return;
         Log.i(TAG, "FG " + pk + " (" + e.getClassName() + ") t=" + android.os.SystemClock.uptimeMillis());   // HS7: one line per change of the app in front (the Solitaire patch follows it)
         fgPkg = pk; fgChangedAt = android.os.SystemClock.uptimeMillis();
+        if (Exp.has("fast") && !pk.equals(getPackageName()) && !"com.android.launcher3".equals(pk) && !"com.android.settings".equals(pk) && !pk.equals(ReturnReset.targetPackage(this))) lastApp = pk;   // SO1 research switch
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();
@@ -4700,10 +4721,9 @@ public class TjAccessibilityService extends AccessibilityService {
                 roots = recentsRoots();
                 if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
                 if (Exp.has("fast") || Exp.has("rows")) {   // SO1 research switch: every row says whether it can be dismissed, so the rows that will STAY are known before "Clear all" is pressed (afterwards the shade closes itself and there is nothing left to read)
-                    AccessibilityNodeInfo rl = shadeList(roots);
                     int[] n = new int[2];
-                    java.util.List<String> stay = rl == null ? null : stayingRows(rl, n);
-                    if (stay != null && n[0] > 0 && !late) {
+                    java.util.List<String> stay = stayingRows(roots, n);
+                    if (n[0] > 0 && !late) {
                         boolean pr = pressClearAll && n[1] > 0 && pressInRoots(roots, "clear all", "com.android.systemui");
                         if (pr || !pressClearAll || n[1] == 0 || dt >= 700L) {
                             finished = true;
@@ -4711,7 +4731,8 @@ public class TjAccessibilityService extends AccessibilityService {
                             shadeDone(cb, !stay.isEmpty(), stay, (pr ? "Clear all pressed, " : "no Clear all needed, ") + "rows read first (+" + dt + " ms, " + n[0] + " rows, " + stay.size() + " stay)");
                             return;
                         }
-                    }
+                    } else if (dt < 300L) { handler.postDelayed(this, 20); return; }   // no row to read yet: "Clear all" waits for it
+                    if (n[0] == 0) Exp.log("rows: none readable +" + dt + " ms, list=" + (shadeList(roots) != null));
                 }
                 if (!late && pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
                 AccessibilityNodeInfo list = shadeList(roots);
@@ -4750,23 +4771,29 @@ public class TjAccessibilityService extends AccessibilityService {
         return null;
     }
 
-    /** SO1 (research switch "rows" / "fast"): the app names of the rows that Android will not let anybody dismiss (= ongoing, a foreground service), without the apps that are kept anyway. count[0] = rows, count[1] = rows that can be dismissed. */
-    private java.util.List<String> stayingRows(AccessibilityNodeInfo list, int[] count) {
+    /**
+     * SO1 (research switch "rows" / "fast"): the app names of the rows that Android will not let anybody dismiss (= ongoing, a foreground service), without the apps that are kept anyway. count[0] = rows, count[1] = rows
+     * that can be dismissed. The list itself is not reported to accessibility on Android 10 ("list NOT found"), so the rows are found by the app name in their header and the way up from there.
+     */
+    private java.util.List<String> stayingRows(List<AccessibilityNodeInfo> roots, int[] count) {
         java.util.List<String> out = new java.util.ArrayList<>();
         String kept = null;
         try { kept = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo("com.tj.linkmeter", 0))); } catch (Throwable ignored) { }
         String own = String.valueOf(getApplicationInfo().loadLabel(getPackageManager()));
-        for (int i = 0; i < list.getChildCount(); i++) {
-            AccessibilityNodeInfo row = list.getChild(i);
-            if (row == null) continue;
-            List<AccessibilityNodeInfo> names = row.findAccessibilityNodeInfosByViewId("android:id/app_name_text");
-            if (names == null || names.isEmpty()) continue;   // the footer, a section header
-            count[0]++;
-            boolean can = false;
-            for (AccessibilityNodeInfo.AccessibilityAction a : row.getActionList()) if (a.getId() == AccessibilityNodeInfo.ACTION_DISMISS) can = true;
-            if (can) { count[1]++; continue; }
-            String name = String.valueOf(names.get(0).getText());
-            if (!name.equals(kept) && !name.equals(own) && !"Android System".equals(name) && !"System UI".equals(name)) out.add(name);
+        for (AccessibilityNodeInfo root : roots) {
+            if (!"com.android.systemui".contentEquals(String.valueOf(root.getPackageName()))) continue;
+            List<AccessibilityNodeInfo> names = root.findAccessibilityNodeInfosByViewId("android:id/app_name_text");
+            if (names == null) continue;
+            for (AccessibilityNodeInfo nm : names) {
+                boolean can = false;
+                AccessibilityNodeInfo up = nm;
+                for (int d = 0; d < 8 && up != null && !can; d++, up = up.getParent())
+                    for (AccessibilityNodeInfo.AccessibilityAction a : up.getActionList()) if (a.getId() == AccessibilityNodeInfo.ACTION_DISMISS) can = true;
+                count[0]++;
+                if (can) { count[1]++; continue; }
+                String name = String.valueOf(nm.getText());
+                if (!name.equals(kept) && !name.equals(own) && !"Android System".equals(name) && !"System UI".equals(name)) out.add(name);
+            }
         }
         return out;
     }
@@ -4799,7 +4826,7 @@ public class TjAccessibilityService extends AccessibilityService {
                     for (int i = 0; i < box.getChildCount(); i++) {
                         AccessibilityNodeInfo ch = box.getChild(i);
                         if (ch == null) continue;
-                        if (!KeepAlivePolicy.isOurIcon(ch.getContentDescription())) { n++; Exp.log("icon: " + ch.getContentDescription()); }   // AA2: our own do-nothing notification is not "something to clear"
+                        if (!KeepAlivePolicy.isOurIcon(ch.getContentDescription()) && !staysAnyway(ch.getContentDescription())) { n++; Exp.log("icon: " + ch.getContentDescription()); }   // AA2: our own do-nothing notification is not "something to clear"
                         ch.recycle();
                     }
                     return n > 0;

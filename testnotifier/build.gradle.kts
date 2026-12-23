@@ -36,6 +36,11 @@ android {
             applicationIdSuffix = ".soli"
             manifestPlaceholders["appLabel"] = "Solitaire"
         }
+        create("lm") {   // SO1 (section so): an app the clean-up always keeps, with a permanent notification (LinkMeter's place; nothing of LinkMeter is in it)
+            dimension = "role"
+            applicationId = "com.tj.linkmeter"
+            manifestPlaceholders["appLabel"] = "LinkMeter"
+        }
     }
     lint { abortOnError = false }
 }

@@ -518,7 +518,7 @@ public final class ReturnReset {
     private static void runFast(final Context app, final TjAccessibilityService svc, final Exp.Push ep, final boolean pocket, final String via, final boolean notif, final boolean clean, final boolean sol) {
         final long t0 = android.os.SystemClock.uptimeMillis();
         final boolean tidy = via != null, all = pocket || tidy, cover = Features.get(app, COVER_KEY, true);
-        final String pkg = targetPackage(app);
+        final String pkg = targetPackage(app), left = svc.takeLastApp();
         final boolean there = takeStands() && sol && pkg != null && svc.isForeground(pkg);
         if (!there) startFast(app);
         final long t1 = android.os.SystemClock.uptimeMillis();
@@ -529,32 +529,59 @@ public final class ReturnReset {
         final Thread th = new Thread(new Runnable() { @Override public void run() {
             if (invisibleReady(app)) { NotifSightings.takeSince(app); MAIN.post(new Runnable() { @Override public void run() { runInvisible(app, clean, pocket, via, sol); } }); return; }
             if (!tidy) NotifSightings.takeSince(app);
-            final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);
-            final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
-            Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms (start " + (t1 - t0) + ", cover " + (t2 - t1) + ")");
-            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + " (icons=" + icons + ", seen=" + seen + ", since=" + since.size() + ")");
-            final Runnable confirm = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front, shade); } };
+            final boolean lateApp = left != null && lateApps(app).contains(left);   // this app has shown before that its notification comes only when it is left: the cover stays until it is there
+            boolean shade = shadeWanted(app, svc, notif, tidy, t0, "first look (start " + (t1 - t0) + ", cover " + (t2 - t1) + ", left " + left + (lateApp ? ", known to be late" : "") + ")");
+            while (lateApp && !shade && android.os.SystemClock.uptimeMillis() - t0 < 900) { android.os.SystemClock.sleep(40); shade = shadeWanted(app, svc, notif, tidy, t0, null); }
+            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + (lateApp ? " (waited for " + left + ")" : ""));
             if (!shade) {
-                MAIN.post(confirm);
+                MAIN.post(new Runnable() { @Override public void run() { if (there) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front, false); } });
                 try { front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
             }
             boolean ok = ep.push(app);
             if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
-            if (shade) MAIN.post(new Runnable() { @Override public void run() {
-                fastActive = AnimationSpeedup.begin(app);
-                if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
-                final Runnable finish = new Runnable() { @Override public void run() { confirm.run(); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
-                if (tidy) { try { tidyTail(app, svc, via, startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
-                else svc.runReset(true, false, null, true, clean, finish);
-            } });
+            if (shade) fastShade(app, svc, via, clean, sol, cover, t0, front);
             closeApps(app, all, sol);
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             android.os.SystemClock.sleep(400); ep.tidy(app);
-            android.os.SystemClock.sleep(1000); if (Mode.isCustom(app)) closeApps(app, all, sol);   // see runPush: an app that was not in the background yet
+            // the later looks: an app can start a foreground service (and show its notification) as an ANSWER to being left, after the first look (Kestrel's "keep your page ready"; run 51404720761, scenario hold: it stayed open)
+            for (int look = 0; look < 2; look++) {
+                long at = look == 0 ? 800 : 1800, w = t0 + at - android.os.SystemClock.uptimeMillis();
+                if (w > 0) android.os.SystemClock.sleep(w);
+                if (!Mode.isCustom(app)) return;
+                if (look == 1) closeApps(app, all, sol);   // see runPush: an app that was not in the background yet
+                if (!shade && (pkg == null || svc.isForeground(pkg)) && shadeWanted(app, svc, notif, tidy, t0, "later look " + (look + 1))) {
+                    shade = true;
+                    if (left != null) addLateApp(app, left);
+                    LockLog.add(app, "RESET", "something appeared after the return (" + left + "): the shade step runs now; next time the return waits for it");
+                    fastShade(app, svc, via, clean, sol, cover, t0, new java.util.concurrent.CountDownLatch(1));
+                }
+            }
+            if (shade) { android.os.SystemClock.sleep(2500); if (Mode.isCustom(app)) svc.rememberStayingIcons(); }
         } }, "tj-fast");
         th.start();
     }
+
+    /** SO1 "fast": is there anything the shade must be read for? */
+    private static boolean shadeWanted(Context app, TjAccessibilityService svc, boolean notif, boolean tidy, long t0, String log) {
+        final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);
+        final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
+        if (log != null || shade) Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms " + (log == null ? "(waited)" : log));
+        return shade;
+    }
+
+    private static void fastShade(final Context app, final TjAccessibilityService svc, final String via, final boolean clean, final boolean sol, final boolean cover, final long t0, final java.util.concurrent.CountDownLatch front) {
+        MAIN.post(new Runnable() { @Override public void run() {
+            fastActive = AnimationSpeedup.begin(app);
+            if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
+            final Runnable finish = new Runnable() { @Override public void run() { confirmTarget(app, sol, clean, front, true); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
+            if (via != null) { try { tidyTail(app, svc, via, startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
+            else svc.runReset(true, false, null, true, clean, finish);
+        } });
+    }
+
+    private static java.util.Set<String> lateApps(Context c) { return new java.util.HashSet<>(c.getSharedPreferences("tj_so_late", 0).getStringSet("apps", new java.util.HashSet<String>())); }
+    private static void addLateApp(Context c, String pkg) { java.util.Set<String> s = lateApps(c); if (s.size() < 24 && s.add(pkg)) c.getSharedPreferences("tj_so_late", 0).edit().putStringSet("apps", s).apply(); }
 
     private static void closeApps(Context app, boolean all, boolean sol) {
         try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }

@@ -17,7 +17,7 @@ def parse(path):
         t, tag, msg = float(m.group(1)), m.group(2), m.group(3)
         if tag == 'TjA11y' and 'UNLOCKPICK enter tapped' in msg and t0 is None:   # a PIN return is timed from the Enter key
             t0 = t; d['why'] = msg; d['pin'] = 1
-        if tag == 'SOLI' and t0 is None and msg.split()[0] == 'focus': early = t   # Solitaire can be in front a moment before the launcher hears of the Enter key
+        if tag == 'SOLI' and t0 is None and msg.split()[0] in ('focus', 'resume'): early = t   # Solitaire can be in front a moment before the launcher hears of the Enter key
         if tag == 'RA' and (msg.startswith('begin exp') or msg.startswith('beginReturn')) and t0 is None:
             t0 = t; d['why'] = msg
         if t0 is None: continue

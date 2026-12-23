@@ -46,7 +46,7 @@ socal(){ # socal <ms>: slow the CPUs until a return as shipped presses "Clear al
   rm -f "$OUT"/so-raw-tile-apps-cal-*
 }
 # ---------------------------------------------------------------- the apps and the launcher
-for f in soli quick ctl; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
+for f in soli quick ctl lm; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
 adb install -r "$APK" > "$OUT/so-install-app.txt" 2>&1
 adb shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1
 adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
@@ -64,6 +64,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   if [ "$sc" != idle ]; then
     soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; soopen com.android.settings/.Settings
     [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
+    [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
   fi
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
@@ -118,6 +119,17 @@ case "$SO_PLAN" in
     sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  late)    # "fast" with a notification to clear, with an app that starts a foreground service only when it is LEFT (Kestrel), and with an app that is always kept and shows a permanent notification (LinkMeter)
+    sofeat false
+    soblock tile idle off "base fast" 5 fast
+    soblock tile note off "base base,rows fast" 4 fast
+    soraw so-fast/so-raw-tile-note-off-fast-3.txt 130
+    soblock tile hold off "base fast" 5 fast
+    soraw so-fast/so-raw-tile-hold-off-fast-1.txt 150; soraw so-fast/so-raw-tile-hold-off-fast-3.txt 150
+    soblock tile link off "base fast" 5 fast
+    soraw so-fast/so-raw-tile-link-off-fast-4.txt 110
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile idle off "base fast" 4 slow; soblock tile note off "base fast" 4 slow; soblock tile hold off "base fast" 4 slow; soraw so-slow/so-raw-tile-hold-off-fast-3.txt 150; soblock tile link off "base fast" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   fast)    # the version with everything taken out of Solitaire's way ("fast") against the first one and v0.9.45; with a clearable notification, and with an app that holds a foreground service (a visit to Settings is needed)
     sofeat false
