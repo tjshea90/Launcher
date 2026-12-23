@@ -2609,6 +2609,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Log.i(TAG, "UNLOCKPICK Enter click not recognised; pending pad entry evaluated at the unlock: " + (pm == null ? "none" : pm.id));
             }
             UnlockMethods.Method m = unlock.consume(System.currentTimeMillis());
+            final boolean wasPreArmed = preArmedThisLock;   // SO1
             preArmedThisLock = false; preCleanedThisLock = false;
             boolean wasFlipped = flippedByHandshake;
             flippedByHandshake = false;
@@ -2651,7 +2652,9 @@ public class TjAccessibilityService extends AccessibilityService {
             if (ends) {
                 Exp.log("beginReturn pin");   // SO1 (debug builds only)
                 Mode.set(app, Mode.CUSTOM);
-                if (Exp.push(app) == null || !isForeground(String.valueOf(ReturnReset.targetPackage(app)))) startRouter("custom");           // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
+                boolean routerFirst = Exp.push(app) == null || !isForeground(String.valueOf(ReturnReset.targetPackage(app)));   // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)
+                if (Exp.has("pinfix") && wasPreArmed) routerFirst = false;   // SO1 research switch "pinfix": the custom home and Solitaire already stand behind the lock screen; started again they land ON TOP of the Recents screen this return opens a moment later, "Clear all" is never seen and the clean-up waits 6 s for nothing
+                if (routerFirst) startRouter("custom");           // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app);            // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock ended the Quickstep session)");
                 Log.i(TAG, "UNLOCKPICK custom (session ended)");

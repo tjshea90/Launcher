@@ -118,6 +118,21 @@ case "$SO_PLAN" in
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
     ;;
+  idle)    # no app opened at all: where does Solitaire end? and the PIN return as shipped against the small fix "pinfix"
+    sofeat false
+    soblock tile idle off "base push push,late" 5 fast
+    soraw so-fast/so-raw-tile-idle-off-push-3.txt 90; soraw so-fast/so-raw-tile-idle-off-push-4.txt 90
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin apps off "base pinfix push" 8 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base pinfix push" 6 slow; soblock pin note off "pinfix push" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  tunekeep) # as tune, with Solitaire inside the helper's task (Tj's switch "never open in the unlocked launcher")
+    sofeat true
+    adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home
+    soblock tile apps helper "base look push push,late push,late,nocover" 6 fast
+    soraw so-fast/so-raw-tile-apps-helper-push+late-4.txt 110
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock tile apps helper "base look push push,late push,late,nocover" 6 slow; soraw so-slow/so-raw-tile-apps-helper-push+late-4.txt 110; SO_WAIT=6; sothrottle off; fi
+    ;;
   tune)    # when to push the cards (beside Solitaire's start, or once it is in front), with and without the black cover
     sofeat false
     soblock tile apps off "base push push,late push,late,nocover" 6 fast
