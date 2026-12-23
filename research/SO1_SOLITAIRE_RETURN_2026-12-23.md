@@ -81,7 +81,22 @@ Whether the tablet loses this race too can be read in its report (the line above
 "Clear all" in the shade closes the shade by itself, so the launcher's look at "which rows stayed" finds no list, reads the status bar instead, takes that for "rows that could not be read" and falls back to force-stopping the apps heard
 since the last return through Settings (at most two, 1.6 s each fast, about 4 s each slow). Every row says before the press whether it can be dismissed; read first, a plain notification needs no visit (switch `rows`).
 
-## 4. Third round, after the review (numbers follow)
+## 4. Third round, after the review (these are the numbers that count)
+
+`fix` = the home started directly + the icons decide (`direct`, `icons`): small, the clean-up stays as it is. `fast` = Solitaire first, Recents emptied without its screen, the rest behind the game. Medians in ms, from the tap / key until the
+game is on the screen with nothing over it; every row is one run, rounds counted in brackets.
+
+**Tile / drawer icon, keep-out off** (run 51417473860, commit 984fdc6f; slow = Recents clear 706 ms at calibration, tablet 533 and 811)
+
+| What is open when you go back | v0.9.45 fast | fix fast | `fast` fast | v0.9.45 slow | fix slow | `fast` slow |
+| --- | --- | --- | --- | --- | --- | --- |
+| nothing | 658 (9) | 630 (9) | 120 (9) | - | - | - |
+| 3 apps + an ordinary installed app | 646 (6) | 653 (6) | 127 (6) | 1327 (5) | 1488 (5) | 206 (5) |
+| the same + a notification waits | 2105 (4) | 838 (4) | 336 (4) | 5143 (3) | 1559 (3) | 682 (3) |
+| the same + an app that holds a background service (Settings must be visited) | 2163 (4) | 2819 (4) * | 1750 (4) * | 5400 (3) | 5931 (3) * | 2362 (3) * |
+
+\* with a needless wait of up to 0.55 s in this build: an icon that stays was watched for 700 ms; since commit f2c91e6a for 120 ms (run 51425343486).
+Processor work of one return, fast: 1.20 s as shipped, 0.53 s `fast` (ordinary app); 3.01 s, 1.49 s, 0.88 s (notification).
 
 ## 5. The review and what became of each finding
 
