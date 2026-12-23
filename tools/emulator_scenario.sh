@@ -95,7 +95,7 @@ lowram_on(){ adb root >/dev/null 2>&1; sleep 3; command adb wait-for-device; sle
   local i; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
   adb shell wm size 600x1024; adb shell wm overscan 0,0,0,48; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 2
   [ "$(adb shell getprop ro.config.low_ram 2>/dev/null | tr -d '\r')" = true ]; }
-SOX=""; case ",$SECTIONS," in *",sopush,"*) SOX=push,late;; *",sofast,"*) SOX=fast;; *",sopin,"*) SOX=pinfix,rows;; esac   # which switch: sopush | sofast | sopin
+SOX=""; case ",$SECTIONS," in *",sopush,"*) SOX=push,late;; *",sofast,"*) SOX=fast;; *",sopin,"*) SOX=direct,icons;; esac   # which switch: sopush | sofast | sopin
 case "${SOX:+x},$SECTIONS," in x*) lowram_on && ensurehome; adb shell settings put global tj_exp "$SOX" >/dev/null 2>&1; adb shell am force-stop "$PKG" >/dev/null 2>&1; echo "INFO  SOPUSH: this whole run has the research switch $SOX ON; low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r')" | tee -a "$OUT/results.txt";; *",solow,"*) lowram_on && ensurehome; adb shell settings delete global tj_exp >/dev/null 2>&1; echo "INFO  SOLOW: the same low-memory device WITHOUT the switch (the control of a sopush run); low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r')" | tee -a "$OUT/results.txt";; *) adb shell settings delete global tj_exp >/dev/null 2>&1;; esac
 # per-section wall time (AJ1): every section that starts prints how long the PREVIOUS one took ("INFO  TIME <section> <s> s"), so the next cut of the gate is data-driven
 _SEC=""; _SECT0=0

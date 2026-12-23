@@ -34,10 +34,10 @@ sobench(){ # a fixed piece of single-thread work inside Android (ms): how much s
 socal(){ # socal <ms>: slow the CPUs until a return as shipped presses "Clear all" / has the list empty about <ms> after the start of the clean-up (the tablet's report 2026-11-10: 811 ms)
   local want="$1" full q c i; full="$(sobench)"
   q=$((100*full/400)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 15 ] && q=15
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5; do
     sothrottle "$q" || return 1
-    so1 tile apps cal base "$i"; so1 tile apps cal base "$i"
-    c="$(grep -oE 'RESET recents \(complete\).*\+[0-9]+ms' "$OUT/so-raw-tile-apps-cal-base-$i.txt" | grep -oE '[0-9]+ms' | tail -1 | tr -dc 0-9)"
+    so1 tile apps cal base "$i"; so1 tile apps cal base "$i"; so1 tile apps cal base "$i$i"; so1 tile apps cal base "$i$i$i"   # the middle one of three
+    c="$(for f in "$i" "$i$i" "$i$i$i"; do grep -oE 'RESET recents \(complete\).*\+[0-9]+ms' "$OUT/so-raw-tile-apps-cal-base-$f.txt" | grep -oE '[0-9]+ms' | tail -1 | tr -dc '0-9\n'; done | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')"
     info "SO calibration $i: at ${q} percent the Recents clear took ${c:-?} ms (wanted $want), fixed work $(sobench) ms (full speed $full)"
     [ -n "$c" ] || { q=$((q+15)); continue; }
     [ "$c" -gt $((want*85/100)) ] && [ "$c" -lt $((want*118/100)) ] && break
@@ -63,6 +63,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp "$v" >/dev/null 2>&1; sleep 2.5
   if [ "$sc" != idle ]; then
     soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; soopen com.android.settings/.Settings
+    [ "$sc" = user ] && { adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2; }   # an ordinary installed app is the one that is left
     [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
@@ -74,6 +75,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     tile)  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp "$v" >/dev/null 2>&1;;
     home2) adb shell "input keyevent KEYCODE_HOME; input keyevent KEYCODE_HOME" >/dev/null 2>&1;;
     pin)   pad 1 2 3 4 e;;
+    qs)    adb shell "cmd statusbar expand-settings; sleep 1.2; cmd statusbar click-tile $PKG/com.tj.launcher.ReturnTile" >/dev/null 2>&1;;   # the REAL quick-settings tile, with the panel open over the app
   esac
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
@@ -119,6 +121,34 @@ case "$SO_PLAN" in
     sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  d1)      # third round (after the review): tile, keep-out off. direct = the home started directly (today's fault), icons = what stayed in the shade is asked from the icons, fast = Solitaire first and the invisible clear, corrected
+    sofeat false
+    soblock tile idle off "base direct fast" 10 fast
+    soblock tile user off "base direct fast" 7 fast
+    soblock tile note off "base direct,icons fast" 5 fast; soraw so-fast/so-raw-tile-note-off-direct+icons-3.txt 130; soraw so-fast/so-raw-tile-note-off-fast-3.txt 130
+    soblock tile hold off "base direct,icons fast" 5 fast; soraw so-fast/so-raw-tile-hold-off-fast-1.txt 150; soraw so-fast/so-raw-tile-hold-off-fast-4.txt 150
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "base direct fast" 6 slow; soraw so-slow/so-raw-tile-user-off-fast-4.txt 120; soblock tile note off "base direct,icons fast" 4 slow; soblock tile hold off "base direct,icons fast" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  d2)      # third round: the plain PIN after a Quickstep session, and double Home; keep-out off
+    sofeat false
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin user off "base direct fast" 11 fast; soraw so-fast/so-raw-pin-user-off-direct-4.txt 120
+    soblock pin idle off "base direct fast" 6 fast
+    soblock pin note off "base direct,icons fast" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock pin user off "base direct fast" 8 slow; soblock pin note off "base direct,icons fast" 4 slow; SO_WAIT=6; sothrottle off; fi
+    adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    soblock home2 user off "base fast" 6 fast
+    ;;
+  d3)      # third round: "Solitaire never open in the unlocked launcher" ON with its helper app, by the REAL quick-settings tile, the tile's own screen and the PIN
+    sofeat true
+    adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home
+    adb shell cmd statusbar add-tile "$PKG/com.tj.launcher.ReturnTile" >/dev/null 2>&1; sleep 2; info "SO tiles: $(adb shell settings get secure sysui_qs_tiles | tr -d '\r' | cut -c1-200)"
+    soblock qs user helper "base direct fast" 7 fast; soraw so-fast/so-raw-qs-user-helper-base-3.txt 90; soraw so-fast/so-raw-qs-user-helper-fast-4.txt 130
+    soblock tile user helper "base direct fast" 6 fast
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin user helper "base direct fast" 7 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock pin user helper "base direct fast" 6 slow; adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; soblock qs user helper "base direct fast" 6 slow; soraw so-slow/so-raw-qs-user-helper-fast-4.txt 130; SO_WAIT=6; sothrottle off; fi
     ;;
   late)    # "fast" with a notification to clear, with an app that starts a foreground service only when it is LEFT (Kestrel), and with an app that is always kept and shows a permanent notification (LinkMeter)
     sofeat false

@@ -328,7 +328,10 @@ public final class ReturnReset {
 
     private static void killApps(Context c) { killApps(c, false, false); }
 
-    private static void killApps(Context c, boolean pocket, boolean sol) {
+    private static void killApps(Context c, boolean pocket, boolean sol) { killApps(c, pocket, sol, false); }
+
+    /** {@code sys} (SO1 "push" / "fast" only): system apps too, because "Clear all" closed the ones that had a card and the invisible clear leaves every process alone. */
+    private static void killApps(Context c, boolean pocket, boolean sol, boolean sys) {
         PackageManager pm = c.getPackageManager();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         ComponentName stock = StockLauncher.find(c);
@@ -342,7 +345,7 @@ public final class ReturnReset {
         for (ResolveInfo ri : pm.queryIntentActivities(launcher, 0)) {
             String pkg = ri.activityInfo.packageName;
             if (!pocket && keep.contains(pkg)) continue;   // D5: apps opened from the custom launcher stay open (CH1: not in a pocket return: every open app closes)
-            if (pocket && (PocketRules.keepPackage(pkg) || isSystemApp(c, pkg))) continue;
+            if (pocket && (PocketRules.keepPackage(pkg) || (!sys && isSystemApp(c, pkg)))) continue;
             if (!SolitaireMode.mayClose(sol, solPkg, pkg, true)) continue;
             if (ResetPolicy.shouldKill(pkg, c.getPackageName(), stock == null ? null : stock.getPackageName(), ime)) {
                 am.killBackgroundProcesses(pkg);
@@ -473,11 +476,11 @@ public final class ReturnReset {
             boolean ok = false;
             try { ok = ep.push(app); } finally { pushed.countDown(); }
             if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
-            try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not, system apps included)
+            closeApps(app, all, sol);   // the trim leaves the processes alone ("Clear all" did not, system apps included)
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             android.os.SystemClock.sleep(500); ep.tidy(app);
             android.os.SystemClock.sleep(1000);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more (sopush run 51399497344, CS-B3)
-            if (Mode.isCustom(app)) try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "second kill failed", t); }
+            if (Mode.isCustom(app)) closeApps(app, all, sol);
         } }, "tj-push");
         pushThread.start();
         new Thread(new Runnable() { @Override public void run() {   // the look at the status bar costs a walk through SystemUI's tree: not on the main thread, which Android needs to finish the hand-over
@@ -491,7 +494,7 @@ public final class ReturnReset {
                 if (!shade) { finish.run(); return; }
                 if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
                 if (tidy) { try { tidyTail(app, svc, via, labelsTask != null ? labelsTask : startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
-                else svc.runReset(true, false, null, true, clean, finish);
+                else { NotifSightings.clearDirty(app); svc.runReset(true, false, null, true, clean, finish); }
             } });
         } }, "tj-push-look").start();
     }
@@ -529,37 +532,58 @@ public final class ReturnReset {
         final Thread th = new Thread(new Runnable() { @Override public void run() {
             if (invisibleReady(app)) { NotifSightings.takeSince(app); MAIN.post(new Runnable() { @Override public void run() { runInvisible(app, clean, pocket, via, sol); } }); return; }
             if (!tidy) NotifSightings.takeSince(app);
-            final boolean lateApp = left != null && lateApps(app).contains(left);   // this app has shown before that its notification comes only when it is left: the cover stays until it is there
-            boolean shade = shadeWanted(app, svc, notif, tidy, t0, "first look (start " + (t1 - t0) + ", cover " + (t2 - t1) + ", left " + left + (lateApp ? ", known to be late" : "") + ")");
-            while (lateApp && !shade && android.os.SystemClock.uptimeMillis() - t0 < 900) { android.os.SystemClock.sleep(40); shade = shadeWanted(app, svc, notif, tidy, t0, null); }
-            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + (lateApp ? " (waited for " + left + ")" : ""));
+            // An app can start a foreground service (and show its notification) as an ANSWER to being left (Kestrel's "keep your page ready"; run 51404720761, scenario hold). "late" = seen doing it: the cover stays until its
+            // notification is there. "" = an app of Tj's that could (it asks for the permission) and was never watched: the cover stays as long as the shipped clean-up needs before it looks. "quick" = watched, nothing came.
+            final String how = left == null ? "quick" : lateState(app, left);
+            final long until = "late".equals(how) ? 900 : how.isEmpty() ? 450 : 0;
+            Boolean icons = svc.hasNotificationIcons();
+            while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.hasNotificationIcons(); }   // the quick-settings panel is still closing over the status bar
+            boolean shade = shadeWanted(app, svc, notif, tidy, t0, "first look (start " + (t1 - t0) + ", cover " + (t2 - t1) + ", left " + left + " [" + how + "])");
+            while (!shade && android.os.SystemClock.uptimeMillis() - t0 < until) { android.os.SystemClock.sleep(40); shade = shadeWanted(app, svc, notif, tidy, t0, null); }
+            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + (until > 0 ? " (waited for " + left + ")" : ""));
             if (!shade) {
                 MAIN.post(new Runnable() { @Override public void run() { if (there) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front, false); } });
                 try { front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
             }
-            boolean ok = ep.push(app);
-            if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
+            if (!Mode.isCustom(app)) return;   // gone to Quickstep meanwhile: nothing of it is closed
+            final boolean ok = ep.push(app), alone = svc.peekLastApp() == null;   // an app that came in front since the home start may lie before the home: then the canary does not speak for it
+            if (ok && alone) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
+            Features.setStringAsync(app, TjAccessibilityService.RESET_REPORT_KEY, "recents: " + (ok ? "emptied without its screen" : "the invisible clear did NOT work") + " (+" + (android.os.SystemClock.uptimeMillis() - t0) + " ms)");
             if (shade) fastShade(app, svc, via, clean, sol, cover, t0, front);
             closeApps(app, all, sol);
             try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             android.os.SystemClock.sleep(400); ep.tidy(app);
-            // the later looks: an app can start a foreground service (and show its notification) as an ANSWER to being left, after the first look (Kestrel's "keep your page ready"; run 51404720761, scenario hold: it stayed open)
-            for (int look = 0; look < 2; look++) {
+            boolean came = false;
+            for (int look = 0; look < 2; look++) {   // later looks: only to learn. The game is on screen: it is never covered again. What came late is closed by the next return (its sighting stays noted)
                 long at = look == 0 ? 800 : 1800, w = t0 + at - android.os.SystemClock.uptimeMillis();
                 if (w > 0) android.os.SystemClock.sleep(w);
                 if (!Mode.isCustom(app)) return;
                 if (look == 1) closeApps(app, all, sol);   // see runPush: an app that was not in the background yet
-                if (!shade && (pkg == null || svc.isForeground(pkg)) && shadeWanted(app, svc, notif, tidy, t0, "later look " + (look + 1))) {
-                    shade = true;
-                    if (left != null) addLateApp(app, left);
-                    LockLog.add(app, "RESET", "something appeared after the return (" + left + "): the shade step runs now; next time the return waits for it");
-                    fastShade(app, svc, via, clean, sol, cover, t0, new java.util.concurrent.CountDownLatch(1));
+                if (left != null && !came && NotifSightings.sincePackages(app).contains(left)) {
+                    came = true; setLateState(app, left, "late");
+                    LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
                 }
             }
+            if (left != null && !came && !shade && how.isEmpty()) setLateState(app, left, "quick");
+            Exp.log("later looks: came=" + came + " how=" + how);
             if (shade) { android.os.SystemClock.sleep(2500); if (Mode.isCustom(app)) svc.rememberStayingIcons(); }
         } }, "tj-fast");
         th.start();
+    }
+
+    /** SO1 "fast": what is known of the app being left: "late", "quick", or "" (an installed app that asks for foreground services and was never watched since its last update). */
+    private static String lateState(Context c, String pkg) {
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(pkg, PackageManager.GET_PERMISSIONS);
+            if (isSystemApp(c, pkg) || PocketRules.keepPackage(pkg)) return "quick";   // never force-stopped anyway
+            String v = c.getSharedPreferences("tj_so_late", 0).getString(pkg, "");
+            if (v.endsWith(":" + pi.lastUpdateTime)) return v.substring(0, v.indexOf(':'));
+            return pi.requestedPermissions != null && java.util.Arrays.asList(pi.requestedPermissions).contains("android.permission.FOREGROUND_SERVICE") ? "" : "quick";
+        } catch (Throwable t) { return ""; }
+    }
+    private static void setLateState(Context c, String pkg, String how) {
+        try { c.getSharedPreferences("tj_so_late", 0).edit().putString(pkg, how + ":" + c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime).apply(); } catch (Throwable ignored) { }
     }
 
     /** SO1 "fast": is there anything the shade must be read for? */
@@ -576,15 +600,12 @@ public final class ReturnReset {
             if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
             final Runnable finish = new Runnable() { @Override public void run() { confirmTarget(app, sol, clean, front, true); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
             if (via != null) { try { tidyTail(app, svc, via, startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
-            else svc.runReset(true, false, null, true, clean, finish);
+            else { NotifSightings.clearDirty(app); svc.runReset(true, false, null, true, clean, finish); }
         } });
     }
 
-    private static java.util.Set<String> lateApps(Context c) { return new java.util.HashSet<>(c.getSharedPreferences("tj_so_late", 0).getStringSet("apps", new java.util.HashSet<String>())); }
-    private static void addLateApp(Context c, String pkg) { java.util.Set<String> s = lateApps(c); if (s.size() < 24 && s.add(pkg)) c.getSharedPreferences("tj_so_late", 0).edit().putStringSet("apps", s).apply(); }
-
     private static void closeApps(Context app, boolean all, boolean sol) {
-        try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
+        try { killApps(app, all, sol, all); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }
     }
 
     /** SO1 (research switch "push"): Solitaire was started already; look until it is in front, start it again only when it does not come (or when a Settings visit went over it). */
@@ -612,8 +633,13 @@ public final class ReturnReset {
         }
         final boolean clearAll = clearNotifications(app);   // Tj's "Clear notifications" switch still decides whether "Clear all" is pressed; the rows that stay are read either way
         if (clearAll) NotifSightings.clearDirty(app);
-        svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows, final java.util.List<String> texts, final String note) {
+        svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows0, final java.util.List<String> texts0, final String note) {
             new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
+                boolean rows = rows0; java.util.List<String> texts = texts0;
+                if ((Exp.has("icons") || Exp.has("fast")) && note != null && note.contains("Clear all pressed") && note.contains("list NOT found")) {   // SO1: the shade closed itself after "Clear all": ask the icons what stayed
+                    java.util.List<String> stay = svc.iconsLeft(since, 700);
+                    if (stay != null) { since.clear(); since.addAll(stay); texts = new java.util.ArrayList<>(); rows = !stay.isEmpty(); }
+                }
                 java.util.Map<String, java.util.List<String>> labels = null;
                 if (texts != null && !texts.isEmpty()) {   // review item 5 (v0.9.39): no shade rows = nothing to match, so no wait for the label list (the result is empty either way)
                     try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }

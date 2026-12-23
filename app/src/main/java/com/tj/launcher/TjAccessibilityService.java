@@ -2609,7 +2609,6 @@ public class TjAccessibilityService extends AccessibilityService {
                 Log.i(TAG, "UNLOCKPICK Enter click not recognised; pending pad entry evaluated at the unlock: " + (pm == null ? "none" : pm.id));
             }
             UnlockMethods.Method m = unlock.consume(System.currentTimeMillis());
-            final boolean wasPreArmed = preArmedThisLock;   // SO1
             preArmedThisLock = false; preCleanedThisLock = false;
             boolean wasFlipped = flippedByHandshake;
             flippedByHandshake = false;
@@ -2653,9 +2652,8 @@ public class TjAccessibilityService extends AccessibilityService {
                 Exp.log("beginReturn pin");   // SO1 (debug builds only)
                 Mode.set(app, Mode.CUSTOM);
                 boolean routerFirst = Exp.push(app) == null || !isForeground(String.valueOf(ReturnReset.targetPackage(app)));   // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)
-                if (Exp.has("pinfix") && wasPreArmed) routerFirst = false;   // SO1 research switch "pinfix": the custom home and Solitaire already stand behind the lock screen; started again they land ON TOP of the Recents screen this return opens a moment later, "Clear all" is never seen and the clean-up waits 6 s for nothing
                 ReturnReset.solitaireStands = !routerFirst && Exp.pushOn();   // SO1
-                if (routerFirst) startRouter("custom");           // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
+                if (routerFirst) { if (Exp.has("direct") || Exp.push(app) != null) ProfileSession.startCustomHome(app, "plain PIN"); else startRouter("custom"); }   // (SO1 "direct": ProfileSession.startCustomHome says why)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app);            // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock ended the Quickstep session)");
                 Log.i(TAG, "UNLOCKPICK custom (session ended)");
@@ -3950,6 +3948,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private String fgPkg = "";
     /** SO1 (research switch "fast"): the last app that was in front (not a home, not Settings, not Solitaire): the one that is being LEFT when a return begins. */
     private volatile String lastApp;
+    public String peekLastApp() { return lastApp; }
     public String takeLastApp() { String p = lastApp; lastApp = null; return p; }
     /** SO1 (research switch "fast"): the status-bar icons of an app that is kept anyway (LinkMeter's permanent one), as they were worded after the last shade read: the same icon again is no reason to open the shade. In memory only. */
     private final java.util.Set<String> stayingIcons = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
@@ -4720,20 +4719,6 @@ public class TjAccessibilityService extends AccessibilityService {
                 final boolean late = dt >= 1500L;   // the deadline is decided FIRST: past it nothing is pressed, the shade is read once and the callback comes
                 roots = recentsRoots();
                 if (anyTextInRoots(roots, new String[] { "no notifications" }, new String[] { "com.android.systemui" })) { finished = true; shadeDone(cb, false, new java.util.ArrayList<String>(), "the shade says no notifications (+" + dt + " ms)"); return; }
-                if (Exp.has("fast") || Exp.has("rows")) {   // SO1 research switch: every row says whether it can be dismissed, so the rows that will STAY are known before "Clear all" is pressed (afterwards the shade closes itself and there is nothing left to read)
-                    int[] n = new int[2];
-                    java.util.List<String> stay = stayingRows(roots, n);
-                    if (n[0] > 0 && !late) {
-                        boolean pr = pressClearAll && n[1] > 0 && pressInRoots(roots, "clear all", "com.android.systemui");
-                        if (pr || !pressClearAll || n[1] == 0 || dt >= 700L) {
-                            finished = true;
-                            Exp.log("rows=" + n[0] + " dismissible=" + n[1] + " staying=" + stay + " pressed=" + pr + " +" + dt + " ms");
-                            shadeDone(cb, !stay.isEmpty(), stay, (pr ? "Clear all pressed, " : "no Clear all needed, ") + "rows read first (+" + dt + " ms, " + n[0] + " rows, " + stay.size() + " stay)");
-                            return;
-                        }
-                    } else if (dt < 300L) { handler.postDelayed(this, 20); return; }   // no row to read yet: "Clear all" waits for it
-                    if (n[0] == 0) Exp.log("rows: none readable +" + dt + " ms, list=" + (shadeList(roots) != null));
-                }
                 if (!late && pressClearAll && !pressed[0] && pressInRoots(roots, "clear all", "com.android.systemui")) { pressed[0] = true; pressedAt[0] = now; }
                 AccessibilityNodeInfo list = shadeList(roots);
                 long settle = ReturnReset.fastActive ? 120L : 350L;
@@ -4772,30 +4757,44 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     /**
-     * SO1 (research switch "rows" / "fast"): the app names of the rows that Android will not let anybody dismiss (= ongoing, a foreground service), without the apps that are kept anyway. count[0] = rows, count[1] = rows
-     * that can be dismissed. The list itself is not reported to accessibility on Android 10 ("list NOT found"), so the rows are found by the app name in their header and the way up from there.
+     * SO1 (research switches "icons" / "fast"), any thread but the main one: which of these apps STILL have a status-bar icon? Asked after "Clear all" was pressed in the shade: Android closes the shade by itself then, so the list of
+     * what stayed cannot be read, and the shipped code takes that for "something stayed" and force-stops every app heard since the last return through Settings. An icon that is gone says its notification is gone. Looks every
+     * 40 ms, answers as soon as none is left; null = the icons could not be read (then everything goes on as today).
      */
-    private java.util.List<String> stayingRows(List<AccessibilityNodeInfo> roots, int[] count) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        String kept = null;
-        try { kept = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo("com.tj.linkmeter", 0))); } catch (Throwable ignored) { }
-        String own = String.valueOf(getApplicationInfo().loadLabel(getPackageManager()));
-        for (AccessibilityNodeInfo root : roots) {
-            if (!"com.android.systemui".contentEquals(String.valueOf(root.getPackageName()))) continue;
-            List<AccessibilityNodeInfo> names = root.findAccessibilityNodeInfosByViewId("android:id/app_name_text");
-            if (names == null) continue;
-            for (AccessibilityNodeInfo nm : names) {
-                boolean can = false;
-                AccessibilityNodeInfo up = nm;
-                for (int d = 0; d < 8 && up != null && !can; d++, up = up.getParent())
-                    for (AccessibilityNodeInfo.AccessibilityAction a : up.getActionList()) if (a.getId() == AccessibilityNodeInfo.ACTION_DISMISS) can = true;
-                count[0]++;
-                if (can) { count[1]++; continue; }
-                String name = String.valueOf(nm.getText());
-                if (!name.equals(kept) && !name.equals(own) && !"Android System".equals(name) && !"System UI".equals(name)) out.add(name);
+    public java.util.List<String> iconsLeft(java.util.Collection<String> pkgs, long maxMs) {
+        java.util.Map<String, String> labels = new java.util.LinkedHashMap<>();
+        for (String p : pkgs) try { labels.put(p, String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p, 0)))); } catch (Throwable ignored) { }
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        java.util.List<String> left = null;
+        for (;;) {
+            java.util.List<String> texts = iconTexts();
+            if (texts != null) {
+                left = new java.util.ArrayList<>();
+                for (java.util.Map.Entry<String, String> e : labels.entrySet()) for (String t : texts) if (t.contains(e.getValue())) { left.add(e.getKey()); break; }
+                if (left.isEmpty()) break;
             }
+            if (android.os.SystemClock.uptimeMillis() - t0 >= maxMs) break;
+            android.os.SystemClock.sleep(40);
         }
-        return out;
+        Exp.log("icons left of " + pkgs + ": " + left + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
+        return left;
+    }
+
+    /** The descriptions of the status bar's notification icons ("<app name> notification: ..."), or null when the status bar cannot be read (it is hidden, or the shade is still open over it). Never logged in a release build. */
+    private java.util.List<String> iconTexts() {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo root = w.getRoot();
+                if (root == null || !"com.android.systemui".contentEquals(String.valueOf(root.getPackageName()))) continue;
+                List<AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByViewId("com.android.systemui:id/notificationIcons");
+                if (hit == null || hit.isEmpty()) continue;
+                if (!hit.get(0).isVisibleToUser()) return null;
+                java.util.List<String> out = new java.util.ArrayList<>();
+                for (int i = 0; i < hit.get(0).getChildCount(); i++) { AccessibilityNodeInfo ch = hit.get(0).getChild(i); if (ch != null) out.add(String.valueOf(ch.getContentDescription())); }
+                return out;
+            }
+        } catch (Throwable t) { Log.e(TAG, "icon texts failed", t); }
+        return null;
     }
 
     private void shadeTexts(AccessibilityNodeInfo n, int depth, java.util.List<String> out, int[] count) {
@@ -6403,6 +6402,7 @@ public class TjAccessibilityService extends AccessibilityService {
         AccessibilityNodeInfo active = null;
         try { active = getRootInActiveWindow(); } catch (Throwable ignored) { }
         if (active != null) o.homeFront = getPackageName().equals(String.valueOf(active.getPackageName()));
+        if (Exp.pushOn() && active != null && !o.homeFront) o.homeFront = String.valueOf(active.getPackageName()).equals(ReturnReset.targetPackage(this));   // SO1: Solitaire is already in front under the Settings visit: a Back press there would close it (or take a move back)
         // every window of Settings (the confirm dialog is a window of its own; the active one is not always the dialog)
         List<AccessibilityNodeInfo> roots = new java.util.ArrayList<AccessibilityNodeInfo>();
         if (active != null && StockForceStop.SETTINGS_PKG.equals(String.valueOf(active.getPackageName()))) roots.add(active);
