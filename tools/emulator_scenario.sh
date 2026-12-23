@@ -3542,7 +3542,7 @@ HF_TRY=0; : > "$OUT/hf-a-log.txt"
 while [ "$HF_TRY" -lt 3 ] && ! grep -q "CARD area" "$OUT/hf-a-log.txt"; do
   HF_TRY=$((HF_TRY+1)); adb logcat -c; hpopen; hpclose; sleep 2
   hplog | grep "CARD area" > "$OUT/hf-a-log.txt"
-  grep -q "CARD area" "$OUT/hf-a-log.txt" || { info "HF A try $HF_TRY: no CARD line; helper log: $(hplog | tail -n 6 | cut -c25-120 | tr '\n' '|'); accessibility: $(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-90); focus: $(adb shell dumpsys window | grep -m1 mCurrentFocus | cut -c1-110)"; hfquiet; }
+  grep -q "CARD area" "$OUT/hf-a-log.txt" || { info "HF A try $HF_TRY: no CARD line; helper log: $(hplog | tail -n 6 | cut -c25-120 | tr '\n' '|'); accessibility: $(adb shell settings get secure enabled_accessibility_services | tr -d '\r' | cut -c1-90); focus: $(adb shell dumpsys window | grep -m1 mCurrentFocus | cut -c1-110); bound: $(adb shell dumpsys accessibility | grep -iE "Bound services|Binding services|Crashed services" | tr -d "\r" | tr "\n" "|" | cut -c1-240); process: $(adb shell pidof $PKG | tr -d "\r"); crash: $(adb logcat -d -b crash | grep -A3 FATAL | tail -n 4 | tr -d "\r" | tr "\n" "|" | cut -c1-240)"; hfquiet; }
 done
 CL="$(tail -1 "$OUT/hf-a-log.txt")"
 set -- $(hpnums "$CL" full); FL=${1:-}; FT=${2:-}; FR=${3:-}; FB=${4:-}
