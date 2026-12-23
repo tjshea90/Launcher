@@ -9,7 +9,7 @@ Two independent sources, because the emulator's film alone is too coarse (its so
   python3 -I tools/fd_analyze.py <label> <atrace text> <helper log> --sui PID [--depth 0.20]
   python3 -I tools/fd_analyze.py --selftest
 Prints: FDM label=.. arm=.. anim=<start>/<end> (ms after the sign) first=<first SystemUI frame> gone=<the window's removal reached the helper> frames=N err=<worst patch-minus-stock, % of the screen's
-brightness; + = the patch is brighter> late=<ms the patch ran behind the stock curve at its steepest part> tail=<ms the patch stayed darker than 1 % after the stock scrim was gone> suigap=<worst SystemUI frame gap>
+brightness; + = the patch is brighter> late=<ms the patch ran behind the stock curve at its steepest part> tail=<ms the patch stayed darker than 1 % after the stock scrim was gone> suigap=<worst SystemUI frame gap> delay=<start delay the helper had learned> scans=<node scans during the fade-out>/<ms they took>
 """
 import math
 import re
@@ -113,16 +113,16 @@ def main(argv):
     depth = float(argv[argv.index("--depth") + 1]) if "--depth" in argv else 0.20
     spans, frames, vs = parse_trace(tr, sui)
     n = 0
-    for m in re.finditer(r"FDCLOSE arm=(\d) sign=(\d+) began=(-?\d+) end=(\w+) endafter=(\d+) frames=(\d+) gap=(\d+) trace=([ 0-9:-]*)", lg):
+    for m in re.finditer(r"FDCLOSE arm=(\d) sign=(\d+) began=(-?\d+) end=(\w+) endafter=(\d+) frames=(\d+) gap=(\d+) (?:delay=(\d+) scans=(\S+) )?trace=([ 0-9:-]*)", lg):
         n += 1
-        pts = [(float(a), int(b) / 1000.0) for a, b in re.findall(r"(-?\d+):(\d+)", m.group(8))]
+        pts = [(float(a), int(b) / 1000.0) for a, b in re.findall(r"(-?\d+):(\d+)", m.group(10))]
         r = analyse(float(m.group(2)), pts, spans, frames, vs, depth)
         if "error" in r:
             print("FDM label=%s arm=%s began=%s gone=%s:%s frames=%s error=%s" % (label, m.group(1), m.group(3), m.group(4), m.group(5), m.group(6), r["error"]))
             continue
         tail = int(m.group(5)) - r["end_rel"] if r["dark"] else 0
-        print("FDM label=%s arm=%s began=%s anim=%s begin=%s first=%s gone=%s:%s frames=%s gap=%s err=%s late=%s tail=%.0f suigap=%s" % (
-            label, m.group(1), m.group(3), r["anim"], r["begin"], r["first"], m.group(4), m.group(5), m.group(6), m.group(7), r["err"], r["late"], max(0, tail), r["suigap"]))
+        print("FDM label=%s arm=%s began=%s anim=%s begin=%s first=%s gone=%s:%s frames=%s gap=%s err=%s late=%s tail=%.0f suigap=%s delay=%s scans=%s" % (
+            label, m.group(1), m.group(3), r["anim"], r["begin"], r["first"], m.group(4), m.group(5), m.group(6), m.group(7), r["err"], r["late"], max(0, tail), r["suigap"], m.group(8) or "?", m.group(9) or "?"))
     if n == 0:
         print("FDM label=%s error=the patch did not follow this close (no FDCLOSE line)%s" % (label, "; SystemUI animators of 200-900 ms: " + ", ".join("%.0f+%.0f" % (s[0], s[1] - s[0]) for s in spans if 200 <= s[1] - s[0] <= 900) if spans else ""))
         return 1
