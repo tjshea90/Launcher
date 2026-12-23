@@ -37,6 +37,11 @@ sothrottle(){ local q="$1" pid t n=0
 }
 sobench(){ # a fixed piece of single-thread work inside Android (ms): how much slower is the emulator now?
   adb shell 'S=$(date +%s%N); i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done; E=$(date +%s%N); echo $(((E-S)/1000000))' 2>/dev/null | tr -d '\r'; }
+socal(){ # socal <ms>: slow the CPUs until the fixed work of sobench takes about <ms>
+  local want="$1" full q b; full="$(sobench)"; q=$((100*full/want)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 10 ] && q=10
+  sothrottle "$q" || return 1; b="$(sobench)"; if [ "${b:-0}" -gt 0 ]; then q=$((q*b/want)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 10 ] && q=10; sothrottle "$q"; fi
+  info "SO slowed to ${q} percent of a CPU each: the fixed work takes $(sobench) ms (full speed $full, wanted $want)"
+}
 # ---------------------------------------------------------------- the apps and the launcher
 for f in soli quick ctl; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
 adb install -r "$APK" > "$OUT/so-install-app.txt" 2>&1
@@ -80,12 +85,18 @@ SO_PLAN="${SO_PLAN:-spike}"
 info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
 case "$SO_PLAN" in
   spike)   # does the invisible clear work at all on this Android, and what does a first look say?
-    sofeat false
-    soblock tile apps off "base push push,direct" 3 fast
-    for v in base push push+direct; do soraw "so-fast/so-raw-tile-apps-off-$v-2.txt"; soraw "so-fast/so-raw-tile-apps-off-$v-3.txt"; done
+    sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin apps off "base push" 3 fast
+    soraw so-fast/so-raw-pin-apps-off-push-3.txt 90; soraw so-fast/so-raw-pin-apps-off-base-3.txt 60
+    adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    soblock tile apps off "base push" 3 fast
+    soraw so-fast/so-raw-tile-apps-off-push-3.txt 90
     soblock home2 apps off "base push" 3 fast
-    soraw so-fast/so-raw-home2-apps-off-push-3.txt
-    if sothrottle 20; then info "SO bench: slowed: $(sobench) ms"; soblock tile apps off "base push,direct" 2 slow; sothrottle off; fi
+    info "SO label scan: $(command adb logcat -d -s TjReset:I | grep -o 'full scan.*' | tail -2 | tr '\n' ' ')"
+    if socal 555; then
+      adb shell am force-stop "$PKG"; sleep 1; adb shell "run-as $PKG sed -i 's/target_pkg_for_solitaire/target_x/' shared_prefs/tj_features.xml"; rebindwait; home; sleep 6
+      info "SO label scan, slowed: $(command adb logcat -d -s TjReset:I | grep -o 'full scan.*' | tail -2 | tr '\n' ' ')"
+      SO_WAIT=9 soblock tile apps off "base push" 3 slow; sothrottle off; fi
     ;;
 esac
 adb shell locksettings clear --old 1234 >/dev/null 2>&1

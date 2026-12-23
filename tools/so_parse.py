@@ -30,11 +30,12 @@ def parse(path):
         if tag == 'RA':
             if msg.startswith('push ok'): d['push'] = 'ok'; d['pushed'] = ms; d['pushms'] = int(re.search(r'total (\d+)', msg).group(1))
             if msg.startswith('push FAILED'): d['push'] = 'FAILED'; d['pushmsg'] = msg
+            if msg.startswith('shade='): d['shade'] = msg[:120]
             if msg.startswith('push and kill'): d['killed'] = ms
             if msg.startswith('filler LAUNCHED'): d['launched'] = d.get('launched', 0) + 1
             if msg.startswith('canary made'): d['canary'] = int(re.search(r'in (\d+)', msg).group(1))
-    if 'frame' in d and 'focus' in d:
-        d['seen'] = max(d['frame'], d['focus'], d.get('uncover', 0))
+    if 'focus' in d and ('frame' in d or 'create' not in d):   # no start at all = Solitaire already stood there (behind the lock screen)
+        d['seen'] = max(d.get('frame', 0), d['focus'], d.get('uncover', 0))
     d['after'] = after
     return d
 
@@ -54,7 +55,7 @@ def main():
             way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses')))
         last = use[-1] if use else {}
         extra = 'push %s at %s took %s ms, canary %s ms, processes closed %s, fillers launched %s | ' % ('/'.join(str(d.get('push', '-')) for d in use), g('pushed'), g('pushms'), g('canary'), g('killed'), sum(d.get('launched', 0) for d in use)) if any('push' in d for d in use) else ('clear: %s | ' % last.get('how', '-'))
-        print('   %-14s %safter: %s' % (v, extra, ' || '.join(d['after'] for d in use[-2:])))
+        print('   %-14s %sshade %s | after: %s' % (v, extra, last.get('shade', '-'), ' || '.join(d['after'] for d in use[-2:])))
         for d in use:
             if d.get('push') == 'FAILED': print('   FAILED: ' + d['pushmsg']); break
 

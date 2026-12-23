@@ -14,7 +14,7 @@ final class Exp {
     static void log(String s) { if (!cur.isEmpty()) android.util.Log.i("RA", s); }
 
     /** SO1: the tool behind the switch "push". Its class ({@code SoPush}) is in src/debug, so a release build does not even hold it. */
-    interface Push { boolean supported(Context c); void canary(Context c); boolean push(Context c); }
+    interface Push { boolean supported(Context c); void canary(Context c); boolean push(Context c); void tidy(Context c); }
     private static Push push;
     /** The tool, or null: switch off, a release build, or an Android on which it cannot work. */
     static synchronized Push push(Context c) {

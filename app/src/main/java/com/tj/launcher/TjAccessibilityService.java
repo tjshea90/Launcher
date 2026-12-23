@@ -2448,6 +2448,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private void prearmCustom(String why) {
         try {
             android.content.Context app = getApplicationContext();
+            if (!Mode.isCustom(app)) { Exp.Push ep = Exp.push(app); if (ep != null) ep.canary(app); }   // SO1 research switch "push": the canary lies behind the custom home from here on, as the apps of the session do
             startRouter("custom");            // the router starts the custom home and THEN the target app (same activity, fixed order)
             preArmedThisLock = true;
             profileNote("lock screen (" + why + "): custom home" + (ReturnReset.autoOpenWanted(app) ? " + " + ReturnReset.appLabel(app) : " (Solitaire NOT started: \"Open Solitaire automatically\" is off)") + " put in front behind the keyguard");
@@ -2593,7 +2594,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void applyUnlockChoiceBody() {
         try {
-            android.content.Context app = getApplicationContext();
+            final android.content.Context app = getApplicationContext();
             handler.removeCallbacks(coverCheck);
             lastUnlockAt = System.currentTimeMillis();
             ensureUnlockListener();
@@ -2608,6 +2609,7 @@ public class TjAccessibilityService extends AccessibilityService {
             unlock.reset();
             long sinceEnter = lastEnterAt > 0 ? System.currentTimeMillis() - lastEnterAt : -1;   // AC7: how long the PIN check took (the log is how a slow tablet shows itself)
             if (m != null) {
+                final Exp.Push hp = Exp.push(app); if (hp != null) new Thread(new Runnable() { @Override public void run() { hp.tidy(app); } }, "tj-push-tidy").start();   // SO1 research switch "push": the session goes on, so the canary made at the lock goes
                 if (Mode.isCustom(app)) Mode.set(app, Mode.QUICKSTEP);
                 // The stock home was started behind the lock screen; only if the pre-start did not land (not in front now) press the router's Home.
                 // A6 (CW1): ONE look at the active window, and only the lookups whose answer is used (the stock lookup and the other side's root fetches were thrown away); the decision is UnifiedRules.quickstepFrontOk, unchanged
@@ -2643,9 +2645,8 @@ public class TjAccessibilityService extends AccessibilityService {
             boolean ends = ProfileSession.plainUnlockEndsQuickstep(Mode.isCustom(app), CrashGuard.automationOff(app));
             if (ends) {
                 Exp.log("beginReturn pin");   // SO1 (debug builds only)
-                Exp.Push ep = Exp.push(app); if (ep != null) ep.canary(app);   // SO1 research switch "push"
                 Mode.set(app, Mode.CUSTOM);
-                startRouter("custom");           // quiet: the stack is already (or about to be) in front; no Home press, no double-Home
+                if (Exp.push(app) == null || !isForeground(String.valueOf(ReturnReset.targetPackage(app)))) startRouter("custom");           // (SO1 research switch "push": Solitaire already stands there, so the home is not started over it)   quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app);            // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock ended the Quickstep session)");
                 Log.i(TAG, "UNLOCKPICK custom (session ended)");
@@ -4659,6 +4660,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 resetReport.append("notifications: ").append(result == PRESSED ? "cleared" : result == EMPTY ? "none to clear" : "no Clear all button found")
                         .append(" (+").append(android.os.SystemClock.uptimeMillis() - t0).append(" ms)\n");
                 Log.i(TAG, "RESET notifications result=" + result + " +" + (android.os.SystemClock.uptimeMillis() - t0) + "ms");
+                if (Exp.has("push")) sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); else   // SO1: as in shadeDone
                 performGlobalAction(GLOBAL_ACTION_BACK);
                 handler.postDelayed(afterShade, ReturnReset.fastActive ? 40 : 90);   // 30 ms was too short on the emulator (Recents opened while the shade was still collapsing); with animations off 40 ms is enough
             }
@@ -4709,7 +4711,8 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     private void shadeDone(ShadeRead cb, boolean rows, java.util.List<String> texts, String note) {
-        try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
+        if (Exp.has("push")) { try { sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { } }   // SO1 research switch: Solitaire is already under the shade, and a Back press that comes too early or too late would close the game
+        else try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
         try { cb.done(rows, texts, note); } catch (Throwable t) { Log.e(TAG, "shade read follow-up failed", t); }
     }
 
@@ -4751,7 +4754,7 @@ public class TjAccessibilityService extends AccessibilityService {
                     for (int i = 0; i < box.getChildCount(); i++) {
                         AccessibilityNodeInfo ch = box.getChild(i);
                         if (ch == null) continue;
-                        if (!KeepAlivePolicy.isOurIcon(ch.getContentDescription())) n++;   // AA2: our own do-nothing notification is not "something to clear"
+                        if (!KeepAlivePolicy.isOurIcon(ch.getContentDescription())) { n++; Exp.log("icon: " + ch.getContentDescription()); }   // AA2: our own do-nothing notification is not "something to clear"
                         ch.recycle();
                     }
                     return n > 0;
