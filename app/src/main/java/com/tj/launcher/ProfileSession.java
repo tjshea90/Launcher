@@ -137,7 +137,7 @@ public final class ProfileSession {
         Return r = beginReturn(app, why, pocketVia);
         if (r == null) return;
         long t1 = android.os.SystemClock.uptimeMillis();
-        if (Exp.has("direct") || Exp.push(app) != null) startCustomHome(app, why);   // SO1 research switch "direct": see there
+        if (!Exp.has("old")) startCustomHome(app, why);   // SO1: the home itself, as the double Home does it, not through the router
         else app.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).setPackage(app.getPackageName())
                 .putExtra(RouterActivity.EXTRA_PREARM, "custom").putExtra("ra_nopre", Exp.has("nopre")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
         long t2 = android.os.SystemClock.uptimeMillis();
@@ -148,14 +148,14 @@ public final class ProfileSession {
     private static volatile long homeStartedAt = 0;
     /**
      * SO1: true for a moment after {@link #startCustomHome}: the home is on its way to the front while the window list still names Solitaire, so "Solitaire is already on screen" must not be trusted and Solitaire is started (it only comes
-     * forward again). Without this a PIN return with nothing to clear ended on the home (run 51417511136, pin/idle, 6 of 6). The router did that start itself. Always false in a release build (nothing calls startCustomHome there).
+     * forward again). Without this a PIN return with nothing to clear ended on the home (run 51417511136, pin/idle, 6 of 6); the router did that start itself.
      */
-    static boolean homeJustStarted() { long t = homeStartedAt; return t != 0 && android.os.SystemClock.uptimeMillis() - t < 1500L; }
+    static boolean homeJustStarted() { return QuickReturnRules.homeFresh(homeStartedAt, android.os.SystemClock.uptimeMillis()); }
 
     /**
-     * SO1 (research switch "direct"; debug builds only until Tj says otherwise): the custom home started by itself, as the double Home does it, not through {@link RouterActivity}. The router is a screen of this process: it runs only after
+     * SO1: the custom home started by itself, as the double Home does it, not through {@link RouterActivity}. The router is a screen of this process: it runs only after
      * the current message of the main thread, and that same message goes on to press Recents ({@link ReturnReset#run}). So the router's own starts (the home, then Solitaire) sometimes came AFTER the Recents screen and covered it:
-     * "Clear all" was never seen, nothing was cleared and the return waited its full time (v0.9.45: PIN 10 of 14, tile 1 of 4 with no app open; run 51403450350). The router's side duties are done here.
+     * "Clear all" was never seen, nothing was cleared and the return waited up to 6 s behind the black cover (v0.9.45 on the emulator: 41 of 82 PIN returns, 2 of 209 by the tile). The router's side duties are done here.
      */
     static void startCustomHome(Context app, String why) {
         int flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION;
