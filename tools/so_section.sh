@@ -122,6 +122,14 @@ case "$SO_PLAN" in
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
     ;;
+  p1)      # the plain PIN once more after the fix of "nothing to clear" (Solitaire must end in front), keep-out off and on
+    sofeat false
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin idle off "base direct,icons fast" 7 fast; soblock pin user off "direct,icons fast" 6 fast
+    sofeat true; adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home
+    soblock pin idle helper "base direct,icons fast" 7 fast; soraw so-fast/so-raw-pin-idle-helper-direct+icons-3.txt 90; soblock pin note helper "base direct,icons fast" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock pin idle helper "base direct,icons fast" 5 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
   q1)      # the REAL quick-settings tile (Quickstep's tile list as on the tablet), keep-out ON with its helper
     sofeat true
     adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home

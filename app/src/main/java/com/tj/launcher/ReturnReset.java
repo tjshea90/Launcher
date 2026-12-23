@@ -962,7 +962,7 @@ public final class ReturnReset {
         final String label = labels.get(i);
         if (solitaire) {
             TjAccessibilityService svc = TjAccessibilityService.get();
-            if (svc != null && svc.isForeground(ri.activityInfo.packageName)) { svc.hideResetCover(); report(c, "app: " + label + " is already on screen (Solitaire mode)"); return; }   // the lock preparation put it there: no second start, no flicker
+            if (svc != null && !ProfileSession.homeJustStarted() && svc.isForeground(ri.activityInfo.packageName)) { svc.hideResetCover(); report(c, "app: " + label + " is already on screen (Solitaire mode)"); return; }   // the lock preparation put it there: no second start, no flicker
         }
         launchOnce(c, ri, 0, solitaire);
         scheduleVerify(c, ri, label, 1);
