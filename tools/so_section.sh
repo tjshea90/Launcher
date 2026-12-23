@@ -118,6 +118,12 @@ case "$SO_PLAN" in
     soblock pin apps off "base look push" 7 fast
     if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock pin apps off "base look push" 5 slow; SO_WAIT=6; sothrottle off; fi
     ;;
+  tune)    # when to push the cards (beside Solitaire's start, or once it is in front), with and without the black cover
+    sofeat false
+    soblock tile apps off "base push push,late push,late,nocover" 6 fast
+    soraw so-fast/so-raw-tile-apps-off-push+late-4.txt 110
+    if SO_WAIT=8 socal 811; then SO_WAIT=8; soblock tile apps off "base push push,late push,late,nocover" 6 slow; soraw so-slow/so-raw-tile-apps-off-push+late-4.txt 110; SO_WAIT=6; sothrottle off; fi
+    ;;
   cost)    # what the invisible clear costs elsewhere: many returns in a row as shipped and with it; before and after: memory of the system and of the launcher, records and layers left behind, Home and app-opening times
     sofeat false
     sonap(){ # sonap <label>
