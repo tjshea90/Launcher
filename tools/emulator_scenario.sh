@@ -7119,8 +7119,8 @@ ensurehome
 #      separately. Currently the solitaire patch is darker than it is supposed to be ... find a way for the solitaire patch and lock screen and home screen patches to match better because the colors are slightly off").
 #      A card table of our own (testnotifier's flavour "board") stands in for Solitaire: its gradient lets tools/pb_probe.py fit what the STOCK menu really does to the screen beside the patch and compare the patch with it.
 #      A: a DARK wallpaper: the tint is worked out from its hints; the home patch with it and, as the control, without it (= every version before). B: the table's own picture waits for its start message to go; the patch
-#      over it matches. C: a brightness of its own moves only that patch. D: the button in Launcher control: the old picture stays until the new one is stored. E: real volume keys while the menu is open. F: the
-#      lock screen. G: a LIGHT wallpaper turns the tint round. (Sideways the stock menu of this image lays its buttons out in a ROW, which no version of the patch covers: not tested here.)
+#      over it matches. C: a brightness of its own moves only that patch. D: the button in Launcher control: the old picture stays until the new one is stored. E: real volume keys while the menu is open. F: a
+#      LIGHT wallpaper turns the tint round. G: the lock screen. (Sideways the stock menu of this image lays its buttons out in a ROW, which no version of the patch covers: not tested here.)
 beat "before SB"
 SBA=com.tj.testnotifier.board
 adb install -r -g testnotifier/build/outputs/apk/board/debug/testnotifier-board-debug.apk > "$OUT/sb-install.txt" 2>&1
@@ -7220,18 +7220,19 @@ check "SB11: ... holding Volume down goes on by itself" bash -c "[ -n '$SB_K2' ]
 check "SB11: ... the tablet's own volume did not change meanwhile" bash -c "[ -n '$SB_V0' ] && [ '$SB_V0' = '$SB_V1' ]"
 check "SB11: ... and with the menu closed the volume keys are the tablet's again (the patch keeps its value)" bash -c "[ '$SB_V2' != '$SB_V1' ] && [ '$SB_K3' = '$SB_K2' ]"
 hpint patch_tone_sol 0
-# ---------------- phase F: the lock screen (calibrated by itself, nothing measured)
+# ---------------- phase F: a light wallpaper: Android turns the tint light grey
+sbwall light; adb logcat -c; sbhome; sbrest
+info "SB F: the light wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
+sbprobe home-light
+check "SB12: a light wallpaper: the stock menu's tint is light (offset 40 to 48) and the home patch follows it (within 1.5 levels)" bash -c "$(declare -f sbm sbnear sbtint); OUT='$OUT'; sbtint home-light 40 48 && sbnear home-light 1.5"
+# ---------------- phase G: the lock screen (calibrated by itself, nothing measured)
+adb shell settings put secure lock_screen_show_notifications 0   # like the tablet (LockQuiet): this image shows its own notifications right where the menu opens
 hpkey patch_auto_cal true; adb shell locksettings set-pin 1234 >/dev/null 2>&1; adb logcat -c; sbup; palock
 hpopen; hpclose; for i in $(seq 1 30); do pastatus | grep -q CALIBRATED && break; sleep 2; done; sleep 3
-info "SB F: locked: $(adb shell dumpsys window 2>/dev/null | grep -oE 'isStatusBarKeyguard=[a-z]*|mShowingLockscreen=[a-z]*' | tr '\n' ' '); lock patch: $(pastatus | cut -c1-160); the look: $(sbstr patch_look)"
+info "SB G: locked: $(adb shell dumpsys window 2>/dev/null | grep -oE 'isStatusBarKeyguard=[a-z]*|mShowingLockscreen=[a-z]*' | tr '\n' ' '); lock patch: $(pastatus | cut -c1-160); the look: $(sbstr patch_look)"
 sbprobe lock
-check "SB12: the lock patch matches the lock screen beside it (within 1.5 levels)" sbnear lock 1.5
-adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 3
-# ---------------- phase G: a light wallpaper: Android turns the tint light grey
-sbwall light; adb logcat -c; sbhome; sbrest
-info "SB G: the light wallpaper's hints: $(sbstr patch_wall_hints); the look: $(sbstr patch_look)"
-sbprobe home-light
-check "SB13: a light wallpaper: the stock menu's tint is light (offset 40 to 48) and the home patch follows it (within 1.5 levels)" bash -c "$(declare -f sbm sbnear sbtint); OUT='$OUT'; sbtint home-light 40 48 && sbnear home-light 1.5"
+check "SB13: the lock patch matches the lock screen beside it (within 1.5 levels)" sbnear lock 1.5
+adb shell settings put secure lock_screen_show_notifications 1; adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell input keyevent KEYCODE_POWER; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 3
 adb uninstall "$SBA" >/dev/null 2>&1
 hpinit false; hpwall; setmode custom; rebind; home
 fi # section sb
