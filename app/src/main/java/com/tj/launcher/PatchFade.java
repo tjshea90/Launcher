@@ -112,6 +112,18 @@ public final class PatchFade {
     /** What the patch draws while it follows the fade-out: {@link #closeProgressAt}, but never below {@link #CLOSE_FLOOR}. */
     public static float closeLook(long nowMs, long startMs, long leadMs) { return Math.max(CLOSE_FLOOR, closeProgressAt(nowMs, startMs, leadMs)); }
 
+    /**
+     * FD1 (Tj, 2026-12-23: "it doesn't lighten back up with the rest of the screen"): when the stock fade-out really begins. The click handler starts the animator; Android 10's ValueAnimator takes the time of the FIRST
+     * display frame after that as its start (ValueAnimator.doAnimationFrame) and every later frame shows curve(frame - start). Display frames have the same times in every process, so with the time of any frame of our own
+     * the start is known to the millisecond: the first frame of the grid after the sign. (The model of v0.8.4 began 40 ms after the click, tuned on the CI emulator: up to 28 ms late on a real display, at the steepest part.)
+     * @param signMs  uptime ms of the sign of the dismissal (the click's own time)
+     * @param frameMs uptime ms of any display frame (AnimationUtils.currentAnimationTimeMillis() inside a draw)
+     */
+    public static long firstFrameAfter(long signMs, long frameMs, float intervalMs) {
+        double i = intervalMs >= 4f && intervalMs <= 50f ? intervalMs : 1000.0 / 60;
+        return Math.round(frameMs + (Math.floor((signMs - frameMs) / i) + 1) * i);
+    }
+
     /** True while a frame drawn at {@code nowMs} still has something to follow (the fade-out is not over). */
     public static boolean closing(long nowMs, long startMs, long leadMs) { return nowMs + leadMs - startMs < CLOSE_MS; }
 }

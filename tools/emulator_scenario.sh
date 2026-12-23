@@ -7235,6 +7235,142 @@ adb shell settings put secure lock_screen_show_notifications 1; adb shell lockse
 adb uninstall "$SBA" >/dev/null 2>&1
 hpinit false; hpwall; setmode custom; rebind; home
 fi # section sb
+if want fd; then # section fd
+ensurehome
+# ---- FD1 (Tj, 2026-12-23: "when I pull up to type the pin from the lock screen, the patch flashes, or if I press the middle of the home screen to close the power menu, it doesn't lighten back up with the rest of
+#      the screen ... Figure out all the times the screen fades in and out on different screens such as the lock screen, home screen, solitaire open, etc."). Every way the stock menu opens and closes over the lock
+#      screen, the home screen and a Solitaire stand-in, animations ON: the film (tools/pt_analyze.py) and, because the emulator's renderer shows the stock scrim in ~100 ms steps, a trace of SystemUI's own animator next to
+#      the helper's own frames (tools/fd_analyze.py: how far the patch is from the stock curve in every display frame). The debug-only global setting tj_fd_arm (0 = the fade-out model of v0.9.44) films old and new in ONE build.
+#      FD_N (default 3) = films per case. Run it ALONE, with device=go.
+beat "before FD"
+FD_N="${FD_N:-3}"; case ",$SECTIONS," in *,fdquick,*) FD_N=2;; esac
+SBA=com.tj.testnotifier.board
+adb install -r -g testnotifier/build/outputs/apk/board/debug/testnotifier-board-debug.apk > "$OUT/fd-install.txt" 2>&1
+for P in READ_EXTERNAL_STORAGE WRITE_SECURE_SETTINGS; do adb shell pm grant "$PKG" android.permission.$P >/dev/null 2>&1; done
+adb shell settings put secure lock_screen_show_notifications 0
+adb shell "run-as $PKG rm -f shared_prefs/tj_restore.xml" >/dev/null 2>&1
+adb shell pkill -f com.tj.launcher.ShellServer >/dev/null 2>&1; sleep 1
+fdanim(){ for n in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $n "$1"; done; }
+FD_SU=""; adb shell su 0 id 2>/dev/null | grep -q 'uid=0' && FD_SU="su 0 "
+FD_PWR="$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_POWER/{print d; exit}')"
+fdpower(){ # the side key held for 0.9 s like a finger does (one dialog; `input keyevent --longpress` shows it TWICE, ~0.8 s apart)
+  if [ -n "$FD_PWR" ]; then adb shell "log -t TjA11y \"PATCH input power t=\$(( \$(cut -d' ' -f1 /proc/uptime | tr -d .) * 10 ))\"; ${FD_SU}sendevent $FD_PWR 1 116 1; ${FD_SU}sendevent $FD_PWR 0 0 0; sleep 0.9; ${FD_SU}sendevent $FD_PWR 1 116 0; ${FD_SU}sendevent $FD_PWR 0 0 0" >/dev/null 2>&1
+  else adb shell input keyevent --longpress KEYCODE_POWER; fi; }
+fdinput(){ adb shell "log -t TjA11y \"PATCH input $1 t=\$(( \$(cut -d' ' -f1 /proc/uptime | tr -d .) * 10 ))\"; $2"; }
+fdget(){ grep "label=$1 " "$OUT/fd-metrics.txt" 2>/dev/null | tail -1 | grep -o "$2=[^ ]*" | head -1 | cut -d= -f2 | tr -d 's+'; }
+fdm(){ grep "FDM label=$1 " "$OUT/fd-metrics.txt" 2>/dev/null | tail -1 | grep -o " $2=[^ ]*" | head -1 | cut -d= -f2; }
+fdrun(){ # fdrun <label> <way to close>: one film: the menu opens, stays 1.6 s, closes that way
+  local L="$1" M="$2" SUI
+  adb logcat -c; adb shell rm -f /sdcard/fd.mp4 /data/local/tmp/fd.trace >/dev/null 2>&1
+  SUI="$(adb shell pidof com.android.systemui | tr -d '\r\n' | awk '{print $1}')"
+  ( adb shell screenrecord --time-limit 6 /sdcard/fd.mp4 >/dev/null 2>&1 & )
+  sleep 1.2
+  fdpower; sleep 0.9
+  adb shell atrace --async_start -b 8192 view gfx >/dev/null 2>&1
+  sleep 0.5
+  case "$M" in
+    tap) fdinput tap "input tap 150 700";;
+    slot) fdinput slot "input tap $PX $PY";;                          # a tap on the hidden Screenshot spot: the patch answers with its own BACK
+    up) fdinput up "input swipe 300 940 300 420 220";;                # a pull-up from just above the navigation bar
+    upnav) fdinput upnav "input swipe 300 1012 300 420 260";;          # a pull-up from the very bottom edge (it starts ON the navigation bar)
+    backkey) fdinput backkey "input keyevent KEYCODE_BACK";;
+    navback) fdinput navback "input tap $FD_NBACK";;
+    navhome) fdinput navhome "input tap $FD_NHOME";;
+    navrecent) fdinput navrecent "input tap $FD_NREC";;
+    homekey) fdinput homekey "input keyevent KEYCODE_HOME";;
+    dlg) fdinput dlg "am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --es reason homekey";;
+  esac
+  sleep 1.6
+  adb shell "atrace --async_stop | grep -E 'animator|doFrame|VSYNC-app|clock_sync'" > "$OUT/fd-trace-$L.txt" 2>/dev/null
+  for i in 1 2 3 4 5 6; do adb shell pidof screenrecord >/dev/null 2>&1 || break; sleep 0.7; done
+  adb pull /sdcard/fd.mp4 "$OUT/fd-$L.mp4" >/dev/null 2>&1
+  python3 -I tools/pt_analyze.py "$OUT/fd-$L.mp4" "$L" --disp 600x1024 --p "$PX,$PY" --s "$SX,$SY;$SX2,$SY" >> "$OUT/fd-metrics.txt" 2>&1
+  adb logcat -d -s TjA11y:I 2>/dev/null | grep -E 'FDCLOSE|PATCHEV|PATCH |HOMEP|SOLP|CARD area' | sed 's/^.*TjA11y *: //' > "$OUT/fd-log-$L.txt"
+  python3 -I tools/fd_analyze.py "$L" "$OUT/fd-trace-$L.txt" "$OUT/fd-log-$L.txt" --sui "${SUI:-0}" >> "$OUT/fd-metrics.txt" 2>&1
+  [ -n "$(fdget $L onset)" ] && rm -f "$OUT/fd-$L.mp4"
+  info "FD $L: open_shape=$(fdget $L open_shape) open_final=$(fdget $L open_final) close_max=$(fdget $L close_max) close_final=$(fdget $L close_final) | $(grep "FDM label=$L " "$OUT/fd-metrics.txt" | tail -1 | cut -c5-250)"; }
+fdevents(){ local E; E="$(grep -vE 'FDCLOSE' "$OUT/fd-log-$1.txt" | python3 -I -c 'import sys; sys.path.insert(0,"tools"); import pt_analyze; print(pt_analyze.events(sys.stdin.read()))' 2>/dev/null)"; E="$(echo "$E" | grep -o '<input [a-z]* *> .*' | head -1)"; info "FD $1 events after the input: ${E:0:320}"; [ "${#E}" -gt 320 ] && info "FD $1 events (2): ${E:320:320}"; return 0; }
+fdcase(){ # fdcase <surface> <way> [preparation command]: FD_N films with the new model, FD_N with the old one, alternating
+  local k A; for k in $(seq 1 "$FD_N"); do for A in 1 0; do
+    adb shell settings put global tj_fd_arm $A
+    [ -n "${3:-}" ] && eval "$3"
+    fdrun "$1-$2-a$A-$k" "$2"; done; done; fdevents "$1-$2-a1-1"; }
+fdboxes(){ # the probe boxes from the CARD line in $1
+  set -- $(hpnums "$1" full) "|" $(hpnums "$1" area); FL=${1:-}; FT=${2:-}; FR=${3:-}; FB=${4:-}; CB=${9:-}
+  [ -n "$FL" ] && [ -n "$CB" ] || return 1
+  PX=$(( (FL + FR) / 2 )); PY=$(( (CB + FB) / 2 )); SX=$(( FL - 70 )); SY=$PY; SX2=$(( FL - 160 )); }
+fdsummary(){ # fdsummary <surface> <way>: the median of both arms
+  local A M="" L V K; for A in 0 1; do for K in err late tail close_max; do V="$(for L in $(seq 1 "$FD_N"); do if [ $K = close_max ]; then fdget "$1-$2-a$A-$L" $K; else fdm "$1-$2-a$A-$L" $K | cut -d@ -f1 | tr -d '+-'; fi; done | grep -E '^[0-9.]+$' | sort -n | awk '{a[NR]=$1} END{print NR ? a[int((NR+1)/2)] "(" NR ")" : "?"}')"; M="$M $K=$V"; done; [ $A = 0 ] && M="v0.9.44:$M | new:" || true; done
+  info "FD SUM $1 $2 (medians, films read): $M"; }
+: > "$OUT/fd-metrics.txt"
+info "FD device: low_ram=$(adb shell getprop ro.config.low_ram | tr -d '\r') cores=$(adb shell nproc | tr -d '\r') power key device: ${FD_PWR:-none} (su [$FD_SU]); navigation bar: $(adb shell dumpsys window windows 2>/dev/null | grep -A6 'NavigationBar' | grep -oE 'mFrame=\[[0-9,]*\]\[[0-9,]*\]|frame=\[[0-9,]*\]\[[0-9,]*\]' | head -1)"
+FD_NBACK="150 1000"; FD_NHOME="300 1000"; FD_NREC="450 1000"
+fdhas(){ case ",$SECTIONS," in *,fdlock,*|*,fdhome,*|*,fdsol,*) case ",$SECTIONS," in *",$1,"*) return 0;; esac; return 1;; esac; return 0; }   # tokens fdlock / fdhome / fdsol limit the run to those surfaces
+# ================ A: the lock screen (set up like section pt)
+if fdhas fdlock; then
+pafeat true 0; adb shell am force-stop "$PKG"; sleep 1
+setmode quickstep; rebind; home
+adb shell am start -n "$PKG/.SetupActivity" --ez test_lock_wallpaper true >/dev/null 2>&1; sleep 6
+setmode custom; rebind; home
+adb shell locksettings set-pin 1234 > "$OUT/fd-setpin.txt" 2>&1
+palock; adb logcat -c; hpopen; hpclose
+for i in $(seq 1 30); do pastatus | grep -q CALIBRATED && break; sleep 2; done
+sleep 4; hplog | grep "CARD area" | tail -1 > "$OUT/fd-card.txt"
+info "FD lock setup: $(pastatus | cut -c1-120)"
+fdanim 1.0; fdboxes "$(cat "$OUT/fd-card.txt")"
+check "FD0 lock: the menu's place is known" bash -c "[ -n '$PX' ]"
+if [ -n "$PX" ]; then
+  adb shell am force-stop "$PKG"; sleep 1; setmode custom; rebind; palock; sleep 2; fdrun lock-warm tap; shot fd-lock; fdpower; sleep 1; shot fd-lock-open; adb shell input keyevent KEYCODE_BACK; sleep 2
+  for W in tap up upnav slot dlg backkey; do fdcase lock $W "sleep 1.5"; done
+  # the PIN pad with the menu CLOSED: pulled up quickly, slowly and from the navigation bar; the patch must be gone before the screen darkens (FL boxes of section fl)
+  FL_CORE="$((FL+6)),$((CB+6)),$((FR-6)),$((FB-6))"; FL_RING="$((FL-50)),$CB,$((FL-20)),$FB;$FL,$((FB+45)),$FR,$((FB+60))"; FL_TOP="$((FL+10)),$((FT+10)),$((FR-10)),$((CB-10))"; FL_SHEET="$((FL-60)),$((FT-10)),$((FR+4)),$((FB+70))"; rm -f "$OUT/fl-metrics.txt"
+  palock; sleep 3
+  for W in "fast 300 940 300 420 160" "slow 300 940 300 420 900" "nav 300 1012 300 420 260"; do set -- $W; for k in 1 2; do
+    sleep 3; adb logcat -c; flrec 9; fdinput "pad$1" "input swipe $2 $3 $4 $5 $6"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 3.5; flend "pad$1$k" flash; done; done
+  # the pull-up right after a tap closed the menu, and a pull-up with the menu still open followed by a second one (what a person does)
+  for k in 1 2; do sleep 3; adb logcat -c; flrec 9; fdpower; sleep 0.8; fdinput tapup "input swipe 300 940 300 420 200"; sleep 0.5; fdinput up2 "input swipe 300 940 300 420 200"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1; flend "padmenu$k" flash; done
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+fi
+fdanim 0; adb shell settings put global tj_fd_arm 1
+b6unlock || info "FD: the lock screen did not open"
+adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 2
+fi
+# ================ B: the home screen (set up like section hf)
+if fdhas fdhome; then
+PX=""; hpinit false; hpwall; adb logcat -c; hpopen; hpclose; sleep 2; hplog | grep "CARD area" | tail -1 > "$OUT/fd-card.txt"
+hpkey home_patch true; setmode custom; rebind; adb logcat -c; home
+FD_T="$(hpwait 'PATCH rest on' 90)"; sleep 3
+fdanim 1.0; fdboxes "$(cat "$OUT/fd-card.txt")"
+info "FD home setup: the patch rests after $FD_T s; $(hpstatus | cut -c1-120)"
+check "FD0 home: the menu's place is known and the patch rests" bash -c "[ -n '$PX' ] && [ '$FD_T' != never ]"
+if [ -n "$PX" ]; then
+  fdrun home-warm tap; shot fd-home; sleep 3
+  for W in tap up upnav slot navback navhome navrecent; do fdcase home $W "adb shell input keyevent KEYCODE_HOME; sleep 4.5"; done
+fi
+fdanim 0; adb shell settings put global tj_fd_arm 1
+fi
+# ================ C: a Solitaire stand-in (set up like section sb)
+if fdhas fdsol; then
+PX=""; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+FD_B64="$(printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes"?><map><boolean name="startup_open" value="false" /><boolean name="profile_battery_saver_on_quickstep" value="false" /><boolean name="allow_setup_autorun" value="true" /><boolean name="patch_auto_cal" value="false" /><boolean name="scrim_measure" value="false" /><boolean name="home_patch" value="false" /><boolean name="solitaire_mode" value="true" /><string name="return_app_label">Test board</string><string name="power_mode">hide_screenshot</string></map>' | base64 -w0)"
+adb shell "run-as $PKG sh -c 'rm -f files/solshot_*; echo $FD_B64 | base64 -d > shared_prefs/tj_features.xml'"
+setmode custom; rebind; adb logcat -c; home; hpopen; hpclose; sleep 1; hplog | grep "CARD area" | tail -1 > "$OUT/fd-card.txt"
+fdboard(){ adb shell am start -n "$SBA/com.tj.testnotifier.BoardActivity" >/dev/null 2>&1; }
+adb logcat -c; fdboard; FD_T="$(hpwait 'SOLPATCH calibration end: ok=true' 60)"; sleep 4
+fdanim 1.0; fdboxes "$(cat "$OUT/fd-card.txt")"
+info "FD Solitaire setup: its picture after $FD_T s"
+check "FD0 Solitaire: the menu's place is known and the stand-in has its picture" bash -c "[ -n '$PX' ] && [ '$FD_T' != never ]"
+if [ -n "$PX" ]; then
+  fdrun sol-warm tap; shot fd-sol; sleep 2
+  for W in tap up slot navback navhome navrecent; do fdcase sol $W "fdboard; sleep 3"; done
+fi
+fdanim 0; adb shell settings put global tj_fd_arm 1
+fi
+adb shell settings delete global tj_fd_arm >/dev/null 2>&1
+for S in lock home sol; do for W in tap up upnav slot navback navhome navrecent backkey dlg; do grep -q "label=$S-$W-a" "$OUT/fd-metrics.txt" && fdsummary $S $W; done; done
+adb uninstall "$SBA" >/dev/null 2>&1; adb shell settings put secure lock_screen_show_notifications 1
+setfeat; setmode custom; adb shell am force-stop "$PKG"; ensurehome; rebind; home
+fi # section fd
 if want sk; then # section sk
 ensurehome
 # ---- HS10 (Tj, 2026-12-15: "never have solitaire open at all when I'm in the unlocked launcher ... while always opening it when i go to the custom launcher"; "Build it as an option in launcher settings i can

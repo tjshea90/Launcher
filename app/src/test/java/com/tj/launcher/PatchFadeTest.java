@@ -125,4 +125,18 @@ public class PatchFadeTest {
         assertEquals(open, PatchFade.mix(rest, open, 1f), 1e-6f);
         assertTrue(PatchFade.mix(rest, open, 0.5f) < rest && PatchFade.mix(rest, open, 0.5f) > open);
     }
+    // ---- FD1: the fade-out begins with the first display frame after the click, and frame times are the same in every process
+    @Test public void theStockFadeOutBeginsWithTheFirstDisplayFrameAfterTheClick() {
+        float i = 1000f / 60;
+        assertEquals(1017, PatchFade.firstFrameAfter(1005, 1017, i));       // our own first frame is that frame
+        assertEquals(1017, PatchFade.firstFrameAfter(1005, 1033, i), 1);    // our first frame is one late: the start is still the frame before it
+        assertEquals(1017, PatchFade.firstFrameAfter(1005, 1117, i), 1);    // six frames late
+        assertEquals(1033, PatchFade.firstFrameAfter(1020, 1017, i), 1);    // the frame lies before the click: the next one
+        for (long sign = 1000; sign < 1100; sign++) {                        // whatever the phase: later than the click, by one frame at most
+            long b = PatchFade.firstFrameAfter(sign, 1217, i);
+            assertTrue("sign=" + sign + " began=" + b, b >= sign && b <= sign + 18);
+        }
+        assertEquals(1008, PatchFade.firstFrameAfter(1005, 1017, 1000f / 120), 1);   // another display rate
+        assertEquals(1017, PatchFade.firstFrameAfter(1005, 1017, 0f));               // a rate nobody told us: 60 per second
+    }
 }
