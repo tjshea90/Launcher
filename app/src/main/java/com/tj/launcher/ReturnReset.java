@@ -480,7 +480,7 @@ public final class ReturnReset {
             Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             if (shade) { front.countDown(); try { pushed.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { } }   // services that end with their task must be gone before the rows are read (DB2b)
             MAIN.post(new Runnable() { @Override public void run() {
-                final Runnable finish = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
+                final Runnable finish = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front, shade); AnimationSpeedup.restoreLater(app, clean && !sol ? 2000 : 700); } };
                 if (!shade) { finish.run(); return; }
                 if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); }
                 if (tidy) { try { tidyTail(app, svc, via, labelsTask != null ? labelsTask : startLabels(app), t0, finish); } catch (Throwable t) { Log.e(TAG, "tidy tail failed", t); finish.run(); } }
@@ -526,7 +526,7 @@ public final class ReturnReset {
             final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
             Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms (start " + (t1 - t0) + ", cover " + (t2 - t1) + ")");
             LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + " (icons=" + icons + ", seen=" + seen + ", since=" + since.size() + ")");
-            final Runnable confirm = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front); } };
+            final Runnable confirm = new Runnable() { @Override public void run() { if (there && !shade) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, sol, clean, front, shade); } };
             if (!shade) {
                 MAIN.post(confirm);
                 try { front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
@@ -554,14 +554,14 @@ public final class ReturnReset {
     }
 
     /** SO1 (research switch "push"): Solitaire was started already; look until it is in front, start it again only when it does not come (or when a Settings visit went over it). */
-    private static void confirmTarget(Context app, boolean sol, boolean clean, java.util.concurrent.CountDownLatch front) {
+    private static void confirmTarget(Context app, boolean sol, boolean clean, java.util.concurrent.CountDownLatch front, boolean afterShade) {
         String pkg = sol ? targetForAction(app) : null;
         List<String> labels = new ArrayList<>();
         List<ResolveInfo> ris = pkg == null ? new ArrayList<ResolveInfo>() : launchablesOf(app, pkg, labels);
         if (ris.isEmpty()) { front.countDown(); finalStep(app, clean, sol); return; }
         int i = Math.max(0, ResetPolicy.pickLabel(labels, appLabel(app)));
         TjAccessibilityService svc = TjAccessibilityService.get();
-        if (front.getCount() == 0 || (svc != null && fastActive && !svc.isForeground(pkg))) launchOnce(app, ris.get(i), 0, true);   // after the shade or a Settings visit something else may be in front: started again it only comes forward
+        if (afterShade && svc != null && !svc.isForeground(pkg)) launchOnce(app, ris.get(i), 0, true);   // after the shade or a Settings visit something else may be in front: started again it only comes forward
         verifyFast(app, ris.get(i), labels.get(i), front);
     }
 
