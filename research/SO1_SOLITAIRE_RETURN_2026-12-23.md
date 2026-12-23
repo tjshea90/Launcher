@@ -4,12 +4,12 @@ Tj (2026-12-23 16:35Z, verbatim): "Do a deep study on ways to improve the speed 
 
 ## State (rewritten at every step; read this first when you take over)
 
-- Done: every way back read from the code (section 1); Android 10's rules for Recents read from its source (section 2); the emulator section `so` (`tools/so_section.sh`, `tools/so_parse.py`, stand-in Solitaire =
-  `testnotifier` flavour `soli`, host-side slow-down calibrated to the tablet's own 811 ms Recents clear); research switches in DEBUG builds only (`look`, `push`; `Exp.java`, `ReturnReset.runPush`, `app/src/debug/`).
-- First looks (2 rounds each, spikes 51388337282, 51390711153, 51393329182, 51396059179): the invisible clear works on Android 10 Go; at about the tablet's speed a tile return took 1982 ms as shipped and 785 ms with it.
-- Now: the four full runs of commit eb5f7404: 51398902074 (plan tile), 51398936487 (home2), 51398968836 (pin), 51399002696 (keep). Their result lines are in the job log after `===== RESULTS`.
-- Next: put their numbers into section 3; the plan `cost` (Home, unlock, app opening, memory, processor before / after many returns, handshake afterwards); a fresh reviewer; the verdict.
-- Run it: `gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=claude/solitaire-return-speed -f 'inputs[sections]=so' -f 'inputs[device]=go' -f 'inputs[plan]=tile'`
+- Done: sections 1 and 2; the emulator section `so` (`tools/so_section.sh`, `tools/so_parse.py`, stand-in Solitaire = `testnotifier` flavour `soli`, host-side slow-down calibrated to the tablet's own 811 ms Recents clear);
+  research switches in DEBUG builds only (`Exp.java`): `look`, `push` (+ `late`, `nocover`), `fast`, `rows`, `pinfix`; tokens `sopush` / `solow` run the ordinary checks with the switch on / their control.
+- Numbers so far: section 3. Now: run 51404720761 (plan `fast`), 51403450350 (`idle`: where does Solitaire end when no app was opened; the PIN return against `pinfix`), 51403486064 (`tunekeep`).
+- Next: the ordinary checks with `tj_exp=fast` (change the token in `tools/emulator_scenario.sh`), a fresh reviewer (Agent, model opus, effort max), the verdict, HANDOFF.
+- Run it: `gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=claude/solitaire-return-speed -f 'inputs[sections]=so' -f 'inputs[device]=go' -f 'inputs[plan]=tile'`; the result lines
+  are in the job log after `===== RESULTS`, raw event orders in lines that start with `RAW`.
 
 ## 1. The ways back (from the code)
 
@@ -45,3 +45,35 @@ So the time to win is in the first six lines, and it is the same block in all of
   in the list; the custom launcher's Recents button would have to be pressed in that half second to see one.
 - A first form of this idea used `ActivityManager.addAppTask`; dropped, because a card added that way leaves an empty task record in Android's memory until the next restart when it is removed.
 
+## 3. Measured (Android 10 Go emulator; medians in ms from the tap / key to the moment Solitaire's picture is on the screen, has the focus and nothing covers it)
+
+"Fast" = the emulator at full speed; "slow" = its processors held down until the launcher's own Recents clear takes about as long as on the tablet (811 ms). Compare only inside one run; runners differ by a factor of two.
+Keep-out = the switch "Solitaire never open in the unlocked launcher".
+
+| Way back | Keep-out | v0.9.45 fast | without the Recents screen, fast | v0.9.45 slow | without, slow | Run |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tile / drawer icon, 3 apps open | off | 764 | 211 | 1918 | 877 | 51398902074 |
+| the same, push only after Solitaire is in front (`late`) | off | 802 | 231 | 1496 | 450 | 51400054368 |
+| Double Home, 3 apps open | off | 1168 | 390 | 2006 | 747 | 51398936487 |
+| Tile, 3 apps open | on, helper app | 761 | 422 | 1137 | 819 | 51399002696 |
+| Tile, 3 apps open | on, launcher's own host | 769 | 463 | - | - | 51399002696 |
+| Plain PIN after a Quickstep session (from the Enter key) | off | 827-934 or about 6100 (see below) | 155 | about 6300 | 242 | 51398968836 |
+| Tile, 3 apps and one waiting notification | off | 2384 | 3470 (first version; worse) | 5817 | 6284 | 51398902074 |
+
+Taking the cover away the moment Solitaire is in front (`look`), alone: no gain (764 -> 736, 1918 -> 1965, 1168 -> 1120, 2006 -> 2138): the cover is not what is waited for.
+
+**Processor work of one tile return, all processes** (run 51400054368, slow): 2.56 s as shipped, 1.87 s with `push`, 1.61 s with `push,late`.
+**Many returns in a row** (run 51399392984): 80 of 80 pushes worked; after 40 + 40 returns the memory of the system, the status bar and the launcher, the number of task records (15), stacks (4) and layers (48), the time of Home (11 ms)
+and of opening an app were the same as after 40 returns as shipped.
+
+### A fault in v0.9.45 found on the way: the PIN return can clear nothing and wait 6 seconds
+
+When a plain PIN ends a Quickstep session in Solitaire mode, `applyUnlockChoiceBody` starts the router again (custom home, then Solitaire) and right after it `ReturnReset.run` opens the Recents screen to press "Clear all". Both starts
+race. When the router wins last (7 of 14 rounds fast, 8 of 10 slow), Solitaire lies ON TOP of the Recents screen, "Clear all" is never seen, the clean-up waits its full 6 s under the black cover and the lock log says "no Clear all
+button and no card with a Close action found: nothing was cleared". The apps' cards stay in Recents. The router start is not needed there: the lock preparation already put the home and Solitaire behind the lock screen.
+Whether the tablet loses this race too can be read in its report (the line above, `RESET recents (complete clear)`).
+
+### A waiting notification costs a visit to Settings
+
+"Clear all" in the shade closes the shade by itself, so the launcher's look at "which rows stayed" finds no list, reads the status bar instead, takes that for "rows that could not be read" and falls back to force-stopping the apps heard
+since the last return through Settings (at most two, 1.6 s each fast, about 4 s each slow). Every row says before the press whether it can be dismissed; read first, a plain notification needs no visit (switch `rows`).
