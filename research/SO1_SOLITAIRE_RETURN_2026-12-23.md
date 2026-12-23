@@ -98,6 +98,16 @@ game is on the screen with nothing over it; every row is one run, rounds counted
 \* with a needless wait of up to 0.55 s in this build: an icon that stays was watched for 700 ms; since commit f2c91e6a for 120 ms (run 51425343486).
 Processor work of one return, fast: 1.20 s as shipped, 0.53 s `fast` (ordinary app); 3.01 s, 1.49 s, 0.88 s (notification).
 
+**Keep-out ON with its helper app (what Tj uses)** (run 51417541947, 984fdc6f; `fix` = `direct` here; slow: the calibration did not settle, the Recents clear of `fix` itself took 809 ms, close to the tablet's 811)
+
+| Way back | v0.9.45 fast | fix fast | `fast` fast | v0.9.45 slow | fix slow | `fast` slow |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tile, 3 apps + an ordinary app | 622 (5) | 642 (5) | 150 (5) | - | - | - |
+| Plain PIN after a Quickstep session, same apps | 6117 (6) | 791 (6) | 84 (6) | 6384 (5) | 1693 (5) | 328 (5) |
+
+The fault of v0.9.45 in that run: 5 of 7 PIN returns fast, 5 of 6 slow (warm-up rounds counted): nothing cleared, 6 s black. With `fix` and with `fast`: 0 of 26. A PIN return of v0.9.45 that goes well takes 805 to 833 fast and about 1630 slow.
+The real quick-settings tile was not in the panel in that run (the launcher keeps Quickstep's tile list); plan `q1` (run 51427294169) uses the tablet's own list.
+
 ## 5. The review and what became of each finding
 
 A fresh reviewer read the study, the code, Android's source and the logs without knowing the author's reasons. Every finding was then checked in the code or a log before anything was changed.
