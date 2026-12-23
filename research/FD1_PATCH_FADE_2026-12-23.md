@@ -40,9 +40,22 @@ beside it was already bright. On top of that the fade-out was modelled for the s
 ## 4. Numbers (emulator; "darkest" = the worst display frame, percent of the screen's brightness, median of the films)
 | | v0.9.44 | v0.9.45 |
 |---|---|---|
-| tap or pull-up, full size (the emulator drops frames there) | -15.2 % (worst -20 %), off by 3 % or more for 134 ms, 4 frames, 180 ms of node searches | see the gate table |
-| tap or pull-up, quarter size (drawn in time, like a tablet with a GPU) | -4.4 % (worst -7.3 %), 33 ms, 22 ms of node searches | -0.1 %, 0 ms, 18 frames, none |
+| tap or pull-up, full size (the emulator drops frames there) | -15.2 % (worst -20 %), off by 3 % or more for 134 ms, 4 frames, 180 ms of node searches | -4.4 to -6.3 % in six runs (lock, home, Solitaire, two rounds), off for 17 to 33 ms, 9 to 13 frames, none |
+| tap or pull-up, quarter size (drawn in time, like a tablet with a GPU) | -4.4 % (worst -7.3 %), 33 ms, 22 ms of node searches | -0.1 %, 0 ms, 18 frames, none (24 of 24 closings on home and Solitaire) |
 | Back on the navigation bar | not followed at all: -20 % until the window is gone | followed like a tap |
 | PIN pull-up with the menu closed | 0 flash frames in 6 films | the same |
 
 Not followed on purpose: a hardware / injected Back key (no sign exists; the tablet has none), a pull-up from the navigation bar on the lock screen (the menu stays open), Home or Recents over Solitaire (the game leaves the screen, its patch goes with it).
+
+What is left at full size is the emulator's own stall (software drawing plus the film recorder on 4 shared cores): the weakest film (lock, pull-up, -16.8 %) had 217 ms without any frame of ours and no work of ours in the log. Where the emulator
+draws in time nothing is left. So the small-size run (`fd,fdsmall,fdhome,fdsol`, device=go) is the precise one; the full-size runs only guard against big regressions.
+
+Cost: nothing runs while no menu is open (no new timer, listener or setting; the change sits in handlers that already ran). During a fade-out: 18 small redraws of the patch instead of 3 node searches.
+
+## 5. Reviews
+Two fresh reviewers who had not written it, 11 findings, each checked in the code first. Fixed: the learned start delay (wrong, dropped); Home's click taken as the exact sign (the broadcast is); a dark patch over the PIN pad when a tapped menu was still
+leaving; the second quick pull-up; the report line missing when a scan ended the fade-out; tests that did not test their claim; dead code and wrong comments. Left: a tap on the volume panel over an open menu counts as a sign (the patch is up to
+0.35 s too light, the entry stays covered).
+
+## 6. Not tried on the tablet
+Everything above is the emulator. The tablet's own report now has the "last fade-OUT (FD1)" line: read it first if the patch still differs. Its log of 2026-11-10 fits the model (window gone about 314 ms after the click, 19 to 20 frames per 300 ms fade).
