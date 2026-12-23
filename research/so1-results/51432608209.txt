@@ -1,0 +1,49 @@
+===== RESULTS: 4 PASS, 0 FAIL, 29 INFO =====
+INFO  sections: so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 413 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO throttle: threads of the emulator:  72 RenderThread; 25 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 52 (vcpu threads 4); 5200 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 52 percent the Recents clear took 742 ms (wanted 811), fixed work 407 ms (full speed 210)
+INFO  SO slow qs/user/keepout=helper base           SEEN 1170 ms (n=12 of 12; 1181 1203 1108 1226 1142 1246 1269 1098 1157 1154 1240 1153) | cover up 153, cards cleared 743, Solitaire created 969 resumed 985 frame 1080 focus 1101, cover gone 1170 | starts 1 cold 0/12 pauses - | processor 2720 ms, free 1202 MB
+INFO  SO slow    base           left behind: 13x cards 0, alive 0, notes 0
+INFO  SO slow    base           clear: the list was empty +616ms | shade - 
+INFO  SO slow qs/user/keepout=helper direct,icons   SEEN 1115 ms (n=12 of 12; 1116 1085 1098 1147 1220 1187 1112 1140 1145 1017 1004 1031) | cover up 116, cards cleared 725, Solitaire created 933 resumed 952 frame 1072 focus 1072, cover gone 1115 | starts 1 cold 0/12 pauses - | processor 2640 ms, free 1201 MB
+INFO  SO slow    direct,icons   left behind: 13x cards 0, alive 0, notes 0
+INFO  SO slow    direct,icons   clear: the list was empty +637ms | shade - 
+INFO  SO slow qs/user/keepout=helper direct,icons,look SEEN 1089 ms (n=12 of 12; 1075 1096 1176 1071 1087 1069 1152 1085 1177 1111 1005 1091) | cover up 121, cards cleared 697, Solitaire created 918 resumed 941 frame 1041 focus 1042, cover gone 1089 | starts 1 cold 0/12 pauses - | processor 2580 ms, free 1200 MB
+INFO  SO slow    direct,icons,look left behind: 13x cards 0, alive 0, notes 0
+INFO  SO slow    direct,icons,look clear: the list was empty +592ms | shade - 
+INFO  SO slow pin/user/keepout=helper base           SEEN 2251 ms (n=7 of 7; 1804 6599 1914 6169 6442 2057 2250) | cover up 57, cards cleared 1230, Solitaire created 1500 resumed 1272 frame 1453 focus 1375, cover gone 2251 | starts 1 cold 0/7 pauses 1 | processor 4110 ms, free 1184 MB
+INFO  SO slow    base           left behind: 4x cards a.settings+android.task.calendar+android.task.contacts+t.testnotifier.ctl, alive 0, notes 0 | 3x cards 0, alive 0, notes 0 | 1x cards t.testnotifier.ctl, alive 0, notes 0
+INFO  SO slow    base           Recents was NOT cleared in round(s) 1,3,5,6
+INFO  SO slow    base           clear: the list was empty +744ms | shade - 
+INFO  SO slow pin/user/keepout=helper direct,icons   SEEN 1684 ms (n=7 of 7; 1589 1582 2059 1908 1684 1689 1668) | cover up 76, cards cleared 1028, Solitaire created 1442 resumed 1453 frame 1619 focus 1619, cover gone 1684 | starts 1 cold 0/7 pauses 1 | processor 4750 ms, free 1185 MB
+INFO  SO slow    direct,icons   left behind: 6x cards 0, alive 0, notes 0 | 2x cards t.testnotifier.ctl, alive 0, notes 0
+INFO  SO slow    direct,icons   clear: the list was empty +686ms | shade - 
+INFO  SO slow pin/user/keepout=helper direct,icons,look SEEN 1746 ms (n=7 of 7; 1656 1746 2180 2055 1687 1741 1959) | cover up 72, cards cleared 1113, Solitaire created 1535 resumed 1552 frame 1730 focus 1730, cover gone 1746 | starts 1 cold 0/7 pauses 1 | processor 4590 ms, free 1178 MB
+INFO  SO slow    direct,icons,look left behind: 7x cards 0, alive 0, notes 0 | 1x cards t.testnotifier.ctl, alive 0, notes 0
+INFO  SO slow    direct,icons,look clear: the list was empty +685ms | shade - 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 8; type threaded
+INFO  TIME so 1664 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/62cae9de-a1cb-4343-8841-1606414ea81e' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2952) (java)
+Terminate orphan process: pid (3692) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -36,18 +36,40 @@ Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of
 | `ControlActivity` | the switch "Solitaire first (the clean-up runs behind it)" next to Solitaire mode; it is a boolean, so the tablet report lists it by itself; `reset_last` says how the last return went |
 | `Exp` | only `old` (= v0.9.45), `fix` (= the switch OFF), `rel` (release default in a debug build), `failpush` (the push "fails"), plus the timing lines |
 
-**Emulator runs under way (started 2026-12-23 about 20:49Z to 20:53Z; read them with `bash tools/so1/results.sh <id>` when `completed`).** Variants in one boot: `old` = v0.9.45, `fix` = switch OFF, `new` = as shipped.
-| Run | Commit | What | What decides |
-| --- | --- | --- | --- |
-| 51432608209 (`t1`), 51432638937 (`t2`) | 00611043 | the last study runs of the prototype (look, direct on the tile) | only for the record: the release candidate is measured below |
-| 51434830328 (`n1`) | 5a2fb2df | tile, keep-out OFF: nothing open / ordinary app / notification / app with a late service / LinkMeter; then slowed down | `new` clearly faster than `old`, "left behind" the same, no NOT-in-front line |
-| 51435480533 (`n2`), 51435513868 (`n2s` slowed) | 305aa1e7 | as on the tablet: keep-out ON with its helper, the real tile, double Home, PIN | the same; `fix` must not be slower than `old` |
-| 51435544540 (`n3`) | 305aa1e7 | icon, helper-away return, PIN, keep-out without the helper app, `failpush` | `failpush`: rounds 1 and 2 clean up on screen and leave nothing, from round 3 on no push is tried |
-| 51435576318 (`mem`) | 305aa1e7 | about 250 MB free memory | the game stays in front, nothing left behind |
-| 51435610131 (`sofirst,td,cs,pk,uf`), 51435640879 (`sofirst,sk,sp,pm,ac,e1`) | 305aa1e7 | the ordinary checks with the switch ON | all pass but TD5d (log wording; fails in v0.9.45 on this device too) |
-Still to start: `cost` (80 returns; memory, Home and app opening before / after).
+**Third review (fresh, opus, max effort; the whole text: `research/SO1_REVIEW3_2026-12-23.md`): "ship after fixing". Every finding was checked in the code, and F6 in Android's own source, before anything was changed (commit 2796157f).**
+| Finding | True? | What was done |
+| --- | --- | --- |
+| F6 every blank card switches Android's launch boost ON and nothing switches it OFF while the game is played | yes (android10-release: `ActivityStarter` 1697, `RootActivityContainer` 2030-2057 and 2264-2302, `ActivityRecord.completeResumeLocked` sets `idle = false`) | the order is turned round: home, cards, THEN the game: its own "resumed and idle" takes the boost back. When the game already stands there (plain PIN, after a visit to Settings) one blank card is really launched after the others and ends at once (`RecentsPush.tick`): the game is resumed again, behind the cover. Plan `boost` counts the calls to the power HAL |
+| F1 Home pressed at once after a return: the unlocked layout for a part of a second (one launcher for both worlds) | yes, by reading | `coverOldLayout`: the cover that bridges a flip on a visible home, now also at a Home press and at the Launcher's resume while the flip is still loading. Plan `u1` |
+| F2 an app whose notification was there before is learned as "late" | yes (run 51435513868) | only what was not in the list at the start counts |
+| F3 `RecentsGuard` can flag a card in the middle of a push | yes, rare | blank cards are passed over |
+| F4 the direct home start forgets "Home pressed on the home" | yes | the router's own extra is set |
+| F5 steps posted to the main thread have no catch | yes | `onMain`: logs and takes the cover away |
+| F7 after a failed push the system apps stay alive | yes (`failpush` rounds) | they are closed before the fallback |
+| F8 the home's late window event takes the game's place | yes, once | one look at the window list 3 s after the return, only when the events do not name the game |
+| N1 N2 N3 N6 N8 N13 N14 | yes | cover first, then the words; the report line; the last readable answer about the icons counts; the never-used "no cover at Enter" is gone; longer wait for several visits to Settings; the switch's text says when it gave up; time already passed since an app was left counts |
+| N5 the "250 MB" run had 550 MB free | yes | the plan fills in four steps now; to be run again |
+| N12 an app with only an ordinary notification is no longer force-stopped | yes, wanted | goes into the release note |
+| N4 never run with the one launcher ON | yes | `u1` with the token `unified` |
+| N7 N9 N10 N11 N15 N16 | N10: no second Back press unless Settings is in front; the others are the same in v0.9.45 or harmless | |
 
-**Next:** fresh reviewer over `git diff 07a4e416` (its findings: `research/SO1_REVIEW3_2026-12-23.md`), `bash tools/gate.sh 07a4e416`, version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps for Tj.
+**First measurement of the release candidate (before the order was changed; all blocks in `research/so1-results/`).** Medians in ms, v0.9.45 -> switch OFF -> new; "slow" = slowed to about the tablet's speed.
+| Way | full speed | slow |
+| --- | --- | --- |
+| real tile, keep-out with helper, ordinary app (51435480533 / 51435513868) | 811 -> 611 -> 254 | 1056 -> 997 -> 411 |
+| the same with a notification | 2610 -> 794 -> 626 | 5334 -> 1347 -> 1197 |
+| double Home | 739 -> 572 -> 221 | 1082 -> 1085 -> 467 |
+| plain PIN | 6196 -> 935 -> 194 (nothing cleared in 6 of 7 rounds of v0.9.45) | 6463 -> 1556 -> 347 (6 of 7) |
+| plain PIN, nothing opened | 201 -> 223 -> 137 | |
+| plain PIN with a notification | 1053 -> 1099 -> 500 | 1999 -> 1753 -> 870 |
+| tile, keep-out off: nothing / app / notification / late service / LinkMeter (51434830328) | 839/965/3125/3150/1213 -> 800/934/1198/3184/1185 -> 196/187/564/2760/237 | app 2093 -> 1905 -> 263, notification 6069 -> 1904 -> 914, service 5961 -> 5889 -> 4778 |
+| app icon, helper away at the unlock (51435544540) | 1050 -> . -> 209; 1137 -> 1003 -> 267 | |
+| about 550 MB free (51435576318) | 729 -> . -> 194; notification 2576 -> . -> 548 | |
+"Left behind": `new` 0 cards, processes, notifications in every round of every plan, except the service app after a plain PIN, which `old` leaves too. Ordinary checks with the switch ON: 93 of 93 (51435640879), 76 of 77 (51435610131, TD5d, known).
+
+**Runs of the changed order (2796157f).** 51447188088 `boost`, 51447221042 `n2`, 51447253016 `u1` with `unified`, 51447282832 `n2s`; to start after them: `n1`, `n3`, `mem`, `cost`, `sofirst,td,cs,pk,uf`, `sofirst,sk,sp,pm,ac,e1`.
+
+**Next:** read them; a second, short look by a fresh reviewer at `git diff 305aa1e7`; `bash tools/gate.sh 07a4e416`; version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps for Tj.
 
 **How to build, run and read.** No Android build works in this container (Maven is blocked): every compile and test runs on GitHub (`emulator.yml`, `ci.yml`, `android.yml`), about 5 minutes to the first answer. The source pins run here in seconds with plain
 `javac` (stand-ins for `org.junit.Test` / `Assert`). Start: `bash tools/so1/run.sh <plan>` (plans: the `case` in `tools/so_section.sh`) or `bash tools/so1/run.sh n1 "<sections>"` for the ordinary checks, e.g. `sofirst,td,cs,pk`. Read:

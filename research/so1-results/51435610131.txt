@@ -1,0 +1,61 @@
+===== RESULTS: 76 PASS, 1 FAIL, 40 INFO =====
+FAIL  TD5d: the log says the shade found the app and Settings stopped it
+INFO  SOPUSH: this whole run has the research switch rel ON; low_ram=true
+INFO  sections: sofirst,td,cs,pk,uf
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM CUSTOM ; span 3361 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 20:57:11.098 RESET cover shown|20:57:14.432 RESET cover removed|; every resume with its time: 20:57:11.122 CUSTOM|20:57:14.483 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 154 ms; mode now: quickstep
+INFO  TIME uf 108 s
+INFO  CS progress: part A, hidden app left the screen, +178s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{7ac50e5 #23 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Ta
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 20:59:14.389 LOCKPREP screen off, locked: locked=true armed=false mode=custom|20:59:14.485 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 4 protected|20:59:20.189 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +238s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{f1285c8 #9 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 pkg=com.android.launcher3 cmp=com.and|  * Recent #1: TaskRecord{30b4e09 #39 A=android.task.calendar U=0 StackId=
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:com.android.quickstep.RecentsActivity CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +164 ms|HOME custom home in front +9 ms after the clean-up|
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 1839 ms after the Enter tap [keyguard 676 ms; relative to the keyguard going away: Launcher resumed -551, first frame -45, black cover gone +1163 (up 1729)
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+128 ms)&#10;recents: the list was empty (+1044 ms)&#10;took 1100 ms&#10;clean start: the custom home is on screen (+9 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{4511939 u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 21:00:16.051 RESET cover shown|21:00:17.780 RESET cover removed|; every resume with its time: 21:00:16.000 CUSTOM|21:00:16.916 STOCK:com.android.quickstep.RecentsActivity|21:00:17.710 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +298s
+INFO  TIME cs 160 s
+INFO  PK1: lock preparations after the screen went off, switch OFF, ms after the key press (the old code runs at 700 ms and 6.5 s): 917 screen off, locked:|
+INFO  PK2: Wi-Fi before: 'Wi-Fi is enabled', after: 'Wi-Fi is disabled'; POCKET lines: POCKET start via tile (switch on)|POCKET keyboard: (not run yet)|POCKET VPN: none up|POCKET phone: LinkMeter did not answer (not installed, or an older LinkMeter without the Launcher bridge): |POCKET tablet Wi-Fi off -> true (no phone job (LinkMeter did not answer (not installed, or an older 
+INFO  PK4: lock preparations after the screen went off, switch ON, ms after the key press: 211 screen off, locked:|460 screen off, locked:|911 screen off, locked:|
+INFO  TIME pk 95 s
+INFO  TD A (switch OFF): before: notifications 1, process '8558', tasks 1; after: notifications 1, process '8558', tasks 1
+INFO  TD B (switch ON, helper): before: notifications 1, process '8811', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 5, notifying 1, running 18); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD C (app in front when the tile is pressed): before: notifications 0, process '9089', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 3, notifying 1, running 17); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD D1 (no helper, a hold like Kestrel's today): before: notifications 1, process '9599', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY debug: the shade showed 0 texts []; matched []|TIDY via tile (no helper): sightings found 1, Force stop 1, 3877 ms; [com.tj.testnotifier.ctl=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+596 ms
+INFO  TD D1: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +263 ms|
+INFO  TD D1: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 1 apps;I TjA11y  : RESET recents (complete) the list was empty +384ms;I TjA11y  : RESET cover removed;
+INFO  TD D1: Recents tasks now: 89:com.tj.launcher/com.android.launcher3.Launcher 91:com.android.settings 14:com.android.launcher3/com.android.quickstep.RecentsActivity 9:com.android.launcher3/.Launcher 
+INFO  TD D1 SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +645 ms: Force stop pressed, accepted=true|SF +1624 ms: OK pressed, accepted=true|SF +2006 ms: com.tj.testnotifier.ctl: the dialog closed after OK|SF +2006 ms: the dialog closed after OK|SF queue over after 2506 ms: [com.tj.testnotifier.ctl=stopped]|
+INFO  TD D2 (no helper, a hold that stops with its task): before: notifications 1, process '9888', tasks 1; after: notifications 0, process '', tasks 0
+INFO  TD D2: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +278 ms|
+INFO  TD D2: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 1 apps;I TjA11y  : RESET recents (complete) the list was empty +400ms;I TjA11y  : RESET cover removed;
+INFO  TD D2: Recents tasks now: 96:com.tj.launcher/com.android.launcher3.Launcher 98:com.android.settings 14:com.android.launcher3/com.android.quickstep.RecentsActivity 9:com.android.launcher3/.Launcher 
+INFO  TD F (two holds, no helper): notifications 0+0, processes '' ''; SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +383 ms: Force stop pressed, accepted=true|SF +544 ms: OK pressed, accepted=true|SF +680 ms: com.tj.testnotifier: the dialog closed after OK|SF +848 ms: Force stop pressed, accepted=true|SF +1235 ms: OK pressed, accepted=
+INFO  TD end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME td 247 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/0f7f575d-e4f2-49bd-8666-9668d806c6f6' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2949) (java)
+Terminate orphan process: pid (3636) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
