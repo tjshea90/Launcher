@@ -4,13 +4,13 @@ Tj (2026-12-23 16:35Z, verbatim): "Do a deep study on ways to improve the speed 
 
 ## State (rewritten at every step; read this first when you take over)
 
-- Done: sections 1 and 2; the emulator section `so` (`tools/so_section.sh`, `tools/so_parse.py`, stand-in Solitaire = `testnotifier` flavour `soli`, host-side slow-down calibrated to the tablet's own 811 ms Recents clear);
-  research switches in DEBUG builds only (`Exp.java`): `look`, `push` (+ `late`, `nocover`), `fast`, `rows`, `pinfix`; tokens `sopush` / `solow` run the ordinary checks with the switch on / their control.
-- Numbers so far: section 3. Found on 2026-12-23 evening: (1) `fast` was TOO quick for an app that starts a foreground service as an answer to being left (Kestrel does): the look at the status bar came before its
-  notification, so it stayed open (run 51404720761, scenario hold). Now two later looks (0.8 s and 1.8 s) run the shade step after all, and the app is remembered (`tj_so_late`): next time the return keeps its cover until the
-  notification is there. (2) The rows of the shade are found by the app name in their header (the list itself is not reported on Android 10). (3) `push` trusted "Solitaire is in front" after a home start and closed it (51403450350): fixed.
-- Running (commit 500d9c51): 51410364699 (plan `late`: idle, note, hold, link), ordinary checks 51410422568 (`sofast,ac,uf,e1,n,o`), 51410458782 (`sofast,td,cs,y2,b4`), 51410491742 (`sopin,ac,uf,e1,td,cs`).
-- Next: read them, then a fresh reviewer (Agent, model opus, effort max), the verdict, HANDOFF.
+- Done: sections 1 to 4; a fresh reviewer (opus, max effort, 2026-12-23 evening) went over study and code: 13 findings, section 5; the four HIGH ones were checked in the code and logs and are right.
+- Research switches in DEBUG builds only (`Exp.java`), third round (commit 984fdc6f): `direct` (the home started directly: the fix for the v0.9.45 fault), `icons` (after "Clear all" the status bar's icons say what stayed: no Settings detour
+  for a plain notification), `fast` (Solitaire first, the invisible clear; corrected after the review; includes both). Older: `look`, `push` (+ `late`, `nocover`). Dropped: `pinfix` (replaced by `direct`), `rows` (never read a row).
+  Tokens for the ordinary checks: `sofast` = fast, `sopin` = direct,icons, `sopush` = push,late, `solow` = control.
+- Running (984fdc6f): timing 51417473860 (plan `d1`: tile, keep-out off), 51417511136 (`d2`: PIN, double Home), 51417541947 (`d3`: keep-out ON with its helper, the REAL tile); checks 51418464250 (`sofast,td,cs,pk`),
+  51418494694 (`sofast,sk,sp,pm,uf,ac`), 51418529765 (`sopin,td,cs,pk`), 51418561284 (`sopin,sk,sp,pm,uf,ac,e1`), 51418592854 (control `solow,sk,sp,pm,pk`). TD5d fails in the control too (known).
+- Next: read them into section 4, the verdict (section 6), HANDOFF, TASKS, the answer to Tj. No answer yet to "should it also be built and released?".
 - Run it: `gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=claude/solitaire-return-speed -f 'inputs[sections]=so' -f 'inputs[device]=go' -f 'inputs[plan]=tile'`; the result lines
   are in the job log after `===== RESULTS`, raw event orders in lines that start with `RAW`.
 
@@ -80,3 +80,25 @@ Whether the tablet loses this race too can be read in its report (the line above
 
 "Clear all" in the shade closes the shade by itself, so the launcher's look at "which rows stayed" finds no list, reads the status bar instead, takes that for "rows that could not be read" and falls back to force-stopping the apps heard
 since the last return through Settings (at most two, 1.6 s each fast, about 4 s each slow). Every row says before the press whether it can be dismissed; read first, a plain notification needs no visit (switch `rows`).
+
+## 4. Third round, after the review (numbers follow)
+
+## 5. The review and what became of each finding
+
+A fresh reviewer read the study, the code, Android's source and the logs without knowing the author's reasons. Every finding was then checked in the code or a log before anything was changed.
+
+| # | Finding | Checked | What was done |
+| --- | --- | --- | --- |
+| 1 | The v0.9.45 fault is one race with two doors: the PIN return AND the tile / icon return ask the router for the home and press Recents in the same message of the main thread; the router's own starts come later and can cover Recents. Double Home starts the home directly: 0 of 26 failed | right (`ProfileSession.returnToCustom`, `applyUnlockChoiceBody`; idle round 3 of 51403450350 = 2615 ms, nothing cleared) | `direct`: both doors start the home directly |
+| 2 | In the new path the Settings visit pressed Back inside the running game (the game closed and started again; the tablet's Solitaire uses Back as Undo) | right (`am_finish_activity ... SoliActivity` after the visit) | "Solitaire in front" now ends the visit |
+| 3 | The later looks put the black cover back over a game that was already on the screen | right (it was meant to; it is a bad trade) | later looks only learn; what came late is closed by the next return |
+| 4 | The real tile was never tested; while the panel closes the status bar cannot be read, which means "read the shade" | plausible, now tested (plan `d3`, way `qs`) | looks again for up to 0.5 s |
+| 5 | Reading the rows before "Clear all" never read one | right (15 of 15 "none readable") | dropped; `icons` instead (the reviewer's idea) |
+| 6 | `pinfix` trusted a flag a withdrawn handshake can leave set | right by reading | dropped with 1 |
+| 7 | The ordinary checks hardly use the new path: debug builds have clean start and tidy OFF; only `cs`, `td`, `pk` switch them on | right | those three run with each candidate; section `so` itself uses Tj's release switches |
+| 8 | The second close pass skipped the exceptions for LinkMeter and other keyboards | right | one pass with the exceptions, system apps added |
+| 9 | The "something was posted" flag was not taken down on returns without the tidy | right | taken down |
+| 10 | The canary speaks only for what lies behind the home | right | the "Recents is dirty" marks stay when another app came forward meanwhile |
+| 11 | The list of "late" apps learned the app that was left, not the one that posted, for ever | right | only when that app posted; forgotten when the app is updated |
+| 12 | LinkMeter's icon is remembered by its exact text | right; if its text changes, the shade is read as today | kept |
+| 13 | Small ones (no mode check before the push; blank cards of a killed process) | right | mode check added; the blank cards would need the start-up clean-up in a real build |
