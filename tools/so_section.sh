@@ -11,6 +11,7 @@ soprop(){ adb shell getprop "$1" 2>/dev/null | tr -d '\r'; }
 if adb root 2>&1 | grep -qiE 'cannot|production'; then SOROOT=0; else SOROOT=1; fi
 sleep 3; command adb wait-for-device; sleep 2
 if [ "${GBDEVICE:-}" = go ] && [ "$(soprop ro.config.low_ram)" != true ]; then
+  adb shell setprop persist.adb.notify 0   # no "USB debugging connected" icon: it would make every return read the shade, which the tablet does not have
   adb shell setprop ro.config.low_ram true; adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start
   for i in $(seq 1 60); do [ "$(soprop sys.boot_completed)" = 1 ] && break; sleep 3; done; sleep 10
   adb shell wm size 600x1024; adb shell wm overscan 0,0,0,48; adb shell wm density 170; adb shell settings put system font_scale 1.2; sleep 2
@@ -37,10 +38,19 @@ sothrottle(){ local q="$1" pid t n=0
 }
 sobench(){ # a fixed piece of single-thread work inside Android (ms): how much slower is the emulator now?
   adb shell 'S=$(date +%s%N); i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done; E=$(date +%s%N); echo $(((E-S)/1000000))' 2>/dev/null | tr -d '\r'; }
-socal(){ # socal <ms>: slow the CPUs until the fixed work of sobench takes about <ms>
-  local want="$1" full q b; full="$(sobench)"; q=$((100*full/want)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 10 ] && q=10
-  sothrottle "$q" || return 1; b="$(sobench)"; if [ "${b:-0}" -gt 0 ]; then q=$((q*b/want)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 10 ] && q=10; sothrottle "$q"; fi
-  info "SO slowed to ${q} percent of a CPU each: the fixed work takes $(sobench) ms (full speed $full, wanted $want)"
+socal(){ # socal <ms>: slow the CPUs until a return as shipped presses "Clear all" / has the list empty about <ms> after the start of the clean-up (the tablet's report 2026-11-10: 811 ms)
+  local want="$1" full q c i; full="$(sobench)"
+  q=$((100*full/400)); [ "$q" -gt 100 ] && q=100; [ "$q" -lt 15 ] && q=15
+  for i in 1 2 3; do
+    sothrottle "$q" || return 1
+    so1 tile apps cal base "$i"; so1 tile apps cal base "$i"
+    c="$(grep -oE 'RESET recents \(complete\).*\+[0-9]+ms' "$OUT/so-raw-tile-apps-cal-base-$i.txt" | grep -oE '[0-9]+ms' | tail -1 | tr -dc 0-9)"
+    info "SO calibration $i: at ${q} percent the Recents clear took ${c:-?} ms (wanted $want), fixed work $(sobench) ms (full speed $full)"
+    [ -n "$c" ] || { q=$((q+15)); continue; }
+    [ "$c" -gt $((want*85/100)) ] && [ "$c" -lt $((want*118/100)) ] && break
+    q="$(awk -v q="$q" -v c="$c" -v w="$want" 'BEGIN{n=q*exp(log(c/w)/1.35); if(n>100)n=100; if(n<12)n=12; printf "%d", n}')"
+  done
+  rm -f "$OUT"/so-raw-tile-apps-cal-*
 }
 # ---------------------------------------------------------------- the apps and the launcher
 for f in soli quick ctl; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
@@ -85,18 +95,15 @@ SO_PLAN="${SO_PLAN:-spike}"
 info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
 case "$SO_PLAN" in
   spike)   # does the invisible clear work at all on this Android, and what does a first look say?
-    sofeat false; adb shell locksettings set-pin 1234 >/dev/null 2>&1
-    soblock pin apps off "base push" 3 fast
-    soraw so-fast/so-raw-pin-apps-off-push-3.txt 90; soraw so-fast/so-raw-pin-apps-off-base-3.txt 60
-    adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    sofeat false
     soblock tile apps off "base push" 3 fast
     soraw so-fast/so-raw-tile-apps-off-push-3.txt 90
     soblock home2 apps off "base push" 3 fast
-    info "SO label scan: $(command adb logcat -d -s TjReset:I | grep -o 'full scan.*' | tail -2 | tr '\n' ' ')"
-    if socal 555; then
-      adb shell am force-stop "$PKG"; sleep 1; adb shell "run-as $PKG sed -i 's/target_pkg_for_solitaire/target_x/' shared_prefs/tj_features.xml"; rebindwait; home; sleep 6
-      info "SO label scan, slowed: $(command adb logcat -d -s TjReset:I | grep -o 'full scan.*' | tail -2 | tr '\n' ' ')"
-      SO_WAIT=9 soblock tile apps off "base push" 3 slow; sothrottle off; fi
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin apps off "base push" 3 fast
+    soraw so-fast/so-raw-pin-apps-off-push-3.txt 90
+    adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    if SO_WAIT=8 socal 811; then SO_WAIT=8 soblock tile apps off "base push" 3 slow; soraw so-slow/so-raw-tile-apps-off-base-3.txt 90; sothrottle off; fi
     ;;
 esac
 adb shell locksettings clear --old 1234 >/dev/null 2>&1

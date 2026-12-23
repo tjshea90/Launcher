@@ -462,7 +462,7 @@ public final class ReturnReset {
             if (ok) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
             try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not, system apps included)
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
-            android.os.SystemClock.sleep(1200); ep.tidy(app);
+            android.os.SystemClock.sleep(Exp.has("tidysoon") ? 0 : 500); ep.tidy(app);
         } }, "tj-push").start();
         new Thread(new Runnable() { @Override public void run() {   // the look at the status bar costs a walk through SystemUI's tree: not on the main thread, which Android needs to finish the hand-over
             final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);

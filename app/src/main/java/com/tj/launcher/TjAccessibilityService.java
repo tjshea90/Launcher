@@ -2448,7 +2448,6 @@ public class TjAccessibilityService extends AccessibilityService {
     private void prearmCustom(String why) {
         try {
             android.content.Context app = getApplicationContext();
-            if (!Mode.isCustom(app)) { Exp.Push ep = Exp.push(app); if (ep != null) ep.canary(app); }   // SO1 research switch "push": the canary lies behind the custom home from here on, as the apps of the session do
             startRouter("custom");            // the router starts the custom home and THEN the target app (same activity, fixed order)
             preArmedThisLock = true;
             profileNote("lock screen (" + why + "): custom home" + (ReturnReset.autoOpenWanted(app) ? " + " + ReturnReset.appLabel(app) : " (Solitaire NOT started: \"Open Solitaire automatically\" is off)") + " put in front behind the keyguard");
@@ -2594,7 +2593,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void applyUnlockChoiceBody() {
         try {
-            final android.content.Context app = getApplicationContext();
+            android.content.Context app = getApplicationContext();
             handler.removeCallbacks(coverCheck);
             lastUnlockAt = System.currentTimeMillis();
             ensureUnlockListener();
@@ -2609,7 +2608,6 @@ public class TjAccessibilityService extends AccessibilityService {
             unlock.reset();
             long sinceEnter = lastEnterAt > 0 ? System.currentTimeMillis() - lastEnterAt : -1;   // AC7: how long the PIN check took (the log is how a slow tablet shows itself)
             if (m != null) {
-                final Exp.Push hp = Exp.push(app); if (hp != null) new Thread(new Runnable() { @Override public void run() { hp.tidy(app); } }, "tj-push-tidy").start();   // SO1 research switch "push": the session goes on, so the canary made at the lock goes
                 if (Mode.isCustom(app)) Mode.set(app, Mode.QUICKSTEP);
                 // The stock home was started behind the lock screen; only if the pre-start did not land (not in front now) press the router's Home.
                 // A6 (CW1): ONE look at the active window, and only the lookups whose answer is used (the stock lookup and the other side's root fetches were thrown away); the decision is UnifiedRules.quickstepFrontOk, unchanged
