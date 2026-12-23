@@ -6,8 +6,11 @@ Tj (2026-12-23 16:35Z, verbatim): "Do a deep study on ways to improve the speed 
 
 - Done: sections 1 and 2; the emulator section `so` (`tools/so_section.sh`, `tools/so_parse.py`, stand-in Solitaire = `testnotifier` flavour `soli`, host-side slow-down calibrated to the tablet's own 811 ms Recents clear);
   research switches in DEBUG builds only (`Exp.java`): `look`, `push` (+ `late`, `nocover`), `fast`, `rows`, `pinfix`; tokens `sopush` / `solow` run the ordinary checks with the switch on / their control.
-- Numbers so far: section 3. Now: run 51404720761 (plan `fast`), 51403450350 (`idle`: where does Solitaire end when no app was opened; the PIN return against `pinfix`), 51403486064 (`tunekeep`).
-- Next: the ordinary checks with `tj_exp=fast` (change the token in `tools/emulator_scenario.sh`), a fresh reviewer (Agent, model opus, effort max), the verdict, HANDOFF.
+- Numbers so far: section 3. Found on 2026-12-23 evening: (1) `fast` was TOO quick for an app that starts a foreground service as an answer to being left (Kestrel does): the look at the status bar came before its
+  notification, so it stayed open (run 51404720761, scenario hold). Now two later looks (0.8 s and 1.8 s) run the shade step after all, and the app is remembered (`tj_so_late`): next time the return keeps its cover until the
+  notification is there. (2) The rows of the shade are found by the app name in their header (the list itself is not reported on Android 10). (3) `push` trusted "Solitaire is in front" after a home start and closed it (51403450350): fixed.
+- Running (commit 500d9c51): 51410364699 (plan `late`: idle, note, hold, link), ordinary checks 51410422568 (`sofast,ac,uf,e1,n,o`), 51410458782 (`sofast,td,cs,y2,b4`), 51410491742 (`sopin,ac,uf,e1,td,cs`).
+- Next: read them, then a fresh reviewer (Agent, model opus, effort max), the verdict, HANDOFF.
 - Run it: `gh api -X POST repos/tjshea90/launcher/actions/workflows/emulator.yml/dispatches -f ref=claude/solitaire-return-speed -f 'inputs[sections]=so' -f 'inputs[device]=go' -f 'inputs[plan]=tile'`; the result lines
   are in the job log after `===== RESULTS`, raw event orders in lines that start with `RAW`.
 
