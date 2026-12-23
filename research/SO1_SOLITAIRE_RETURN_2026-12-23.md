@@ -25,25 +25,35 @@ Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of
 - **Ruled out:** `addAppTask` cards (leave empty records), blank cards flagged exclude-from-recents (nothing is pushed), `rows` (never reads a row), `pinfix` (trusts a wrong flag), covering a game that is already visible, a Back press
   after the shade or a Settings visit while the game is under it (it closes the game / takes a move back).
 
-**Emulator runs under way (started 2026-12-23, read them with `bash tools/so1/results.sh <id>` when `completed`).**
-| Run | Commit | What it tests | What decides what |
+**Moved into the real code (SO1g, commit 305aa1e7; the prototype stays in git history, 00611043).**
+| File | What |
+| --- | --- |
+| `QuickReturnRules` (+ test) | the pure rules: switch and its defaults, on which Android, did the push work, two failures = give up, apps that show a notification only when left, what stayed after "Clear all" |
+| `RecentsPush`, `BlankCardActivity`, manifest | the ten blank cards: push, proof (canary), failure count, taking them away (also when the service connects, for a killed process) |
+| `ReturnReset` | `run` -> `runQuick` (main thread: start the game, cover up) -> `quickWorker` (own thread) -> `quickShade` when something is to be cleared; `runOnScreen` = the old body, line for line, also the fallback; `verifyFront` = the cover goes when the game is in front (looks every 40 ms); `tidyTail`: icons say what stayed; `killApps(sys)` |
+| `ProfileSession.startCustomHome` | the home itself instead of the router: tile, icon, PIN, `reconcileAfterGap`, the button in Launcher control |
+| `TjAccessibilityService` | which app is being left, icons, no Back press while the game lies under the shade or Settings, no cover at the Enter tap when there is nothing to hide |
+| `ControlActivity` | the switch "Solitaire first (the clean-up runs behind it)" next to Solitaire mode; it is a boolean, so the tablet report lists it by itself; `reset_last` says how the last return went |
+| `Exp` | only `old` (= v0.9.45), `fix` (= the switch OFF), `rel` (release default in a debug build), `failpush` (the push "fails"), plus the timing lines |
+
+**Emulator runs under way (started 2026-12-23 about 20:49Z to 20:53Z; read them with `bash tools/so1/results.sh <id>` when `completed`).** Variants in one boot: `old` = v0.9.45, `fix` = switch OFF, `new` = as shipped.
+| Run | Commit | What | What decides |
 | --- | --- | --- | --- |
-| 51432608209 (plan `t1`) | 00611043 | slowed down, keep-out ON: `base` / `direct,icons` / `direct,icons,look`, real tile 13 rounds each, PIN 8 each | is `look` faster and is `direct` not slower on the tile? yes = both ship in part A; `direct` slower on the tile = only for the PIN |
-| 51432638937 (plan `t2`) | 00611043 | the same at full speed, plus hold, idle and keep-out off with `fast` | "left behind" of `fast` must equal `base` (no Settings alive, no card); "cover gone BEFORE the first picture" must not appear for `look` |
-| 51428228722 (plan `p1`) | 87ac3b70 | PIN with nothing to clear, after the fix `homeJustStarted`, keep-out off and on | no "Solitaire was NOT in front" line = the fix holds |
+| 51432608209 (`t1`), 51432638937 (`t2`) | 00611043 | the last study runs of the prototype (look, direct on the tile) | only for the record: the release candidate is measured below |
+| 51434830328 (`n1`) | 5a2fb2df | tile, keep-out OFF: nothing open / ordinary app / notification / app with a late service / LinkMeter; then slowed down | `new` clearly faster than `old`, "left behind" the same, no NOT-in-front line |
+| 51435480533 (`n2`), 51435513868 (`n2s` slowed) | 305aa1e7 | as on the tablet: keep-out ON with its helper, the real tile, double Home, PIN | the same; `fix` must not be slower than `old` |
+| 51435544540 (`n3`) | 305aa1e7 | icon, helper-away return, PIN, keep-out without the helper app, `failpush` | `failpush`: rounds 1 and 2 clean up on screen and leave nothing, from round 3 on no push is tried |
+| 51435576318 (`mem`) | 305aa1e7 | about 250 MB free memory | the game stays in front, nothing left behind |
+| 51435610131 (`sofirst,td,cs,pk,uf`), 51435640879 (`sofirst,sk,sp,pm,ac,e1`) | 305aa1e7 | the ordinary checks with the switch ON | all pass but TD5d (log wording; fails in v0.9.45 on this device too) |
+Still to start: `cost` (80 returns; memory, Home and app opening before / after).
 
-**In progress: moving it into the real code** (the prototype stays in git history, 00611043). Order: 1. `QuickReturnRules` + `QuickReturnRulesTest` (written, not wired in). 2. `RecentsPush` + `BlankCardActivity` in src/main (from
-src/debug `SoPush` / `SoFillerActivity`, which go). 3. `ReturnReset`: `run()` -> `runQuick` (from `runFast`) with the fallback to the old body, `openApp` / `scheduleVerify` / `tidyTail` for part A; every `Exp` branch of the prototype out.
-4. `ProfileSession.startCustomHome`, the PIN door, `reconcileAfterGap`, `coverAtEnter`, `StockForceStop` observation, `lastApp`, icons in `TjAccessibilityService`. 5. switch in `ControlActivity` next to Solitaire mode, keys in
-`ReportState`. 6. `Exp`: only `old` (behave like v0.9.45), `fix` (part A only), `rel` (debug build with the release defaults) stay, for measuring in one boot. 7. `so_section.sh` variants `old` / `fix` / `base`. 8. measure (SO1h), fresh
-review, `tools/gate.sh 07a4e416`, version lines, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps.
+**Next:** fresh reviewer over `git diff 07a4e416` (its findings: `research/SO1_REVIEW3_2026-12-23.md`), `bash tools/gate.sh 07a4e416`, version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps for Tj.
 
-**How to build, run and read.** No Android build works in this container (Maven is blocked): every compile and test runs on GitHub (`emulator.yml`, `ci.yml`, `android.yml`), about 5 minutes to the first answer. Start: `bash tools/so1/run.sh
-<plan>` (plans: the `case` in `tools/so_section.sh`) or `bash tools/so1/run.sh tile "<sections>"` for the ordinary checks, e.g. `sofast,td,cs,pk`. Read: `bash tools/so1/results.sh <id>` (keeps the block in `research/so1-results/`; all
-earlier blocks are there). Save: `bash tools/so1/ck.sh "did" "next"`. A result line: `SEEN` = median ms from the tap / Enter until the game is on the screen with nothing over it (first round dropped), then the steps; "left behind" = cards,
-processes and notifications after the return. RAW lines in the job log = the event order of single rounds.
-Prototype switches (`Exp`, comma list in the intent extra `exp`): `base` = v0.9.45, `direct`, `icons`, `look` (see part A), `fast` = part B + A, `push`, `late`, `nocover` = older forms. Tokens for the ordinary checks: `sofast`, `sopin` (=
-direct,icons), `sopush`, `solow` (= control).
+**How to build, run and read.** No Android build works in this container (Maven is blocked): every compile and test runs on GitHub (`emulator.yml`, `ci.yml`, `android.yml`), about 5 minutes to the first answer. The source pins run here in seconds with plain
+`javac` (stand-ins for `org.junit.Test` / `Assert`). Start: `bash tools/so1/run.sh <plan>` (plans: the `case` in `tools/so_section.sh`) or `bash tools/so1/run.sh n1 "<sections>"` for the ordinary checks, e.g. `sofirst,td,cs,pk`. Read:
+`bash tools/so1/results.sh <id>` (keeps the block in `research/so1-results/`; all earlier blocks are there). Save: `bash tools/so1/ck.sh "did" "next"`. A result line: `SEEN` = median ms from the tap / Enter until the game is on the screen with
+nothing over it (first round dropped), then the steps; "left behind" = cards, processes and notifications after the return. RAW lines in the job log = the event order of single rounds. Tokens for the ordinary checks: `sofirst` (switch ON as in a
+release), `soold` (every return as in v0.9.45), `solow` (neither, only the Go device). The prototype's switches (`base` `direct` `icons` `look` `fast` `push` `late` `nocover`) appear in the older result blocks only.
 
 ## 1. The ways back (from the code)
 
