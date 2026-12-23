@@ -465,11 +465,14 @@ public final class ReturnReset {
             try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "kill failed", t); }   // the trim leaves the processes alone ("Clear all" did not, system apps included)
             Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             android.os.SystemClock.sleep(500); ep.tidy(app);
+            android.os.SystemClock.sleep(1000);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more (sopush run 51399497344, CS-B3)
+            if (Mode.isCustom(app)) try { killApps(app, false, sol); if (all) killApps(app, true, sol); } catch (Throwable t) { Log.e(TAG, "second kill failed", t); }
         } }, "tj-push");
         pushThread.start();
         new Thread(new Runnable() { @Override public void run() {   // the look at the status bar costs a walk through SystemUI's tree: not on the main thread, which Android needs to finish the hand-over
             final Boolean icons = svc.hasNotificationIcons(); final boolean seen = NotifSightings.dirty(app); final java.util.List<String> since = NotifSightings.sincePackages(app);
             final boolean shade = NotifSightings.shadeStepWanted(notif || tidy, icons, seen) || (tidy && !since.isEmpty());
+            LockLog.add(app, "RESET", "plan: " + (clean ? "clean start, " : "") + (tidy ? "tidy, " : "") + "Recents emptied without its screen, shade step=" + shade + " (icons=" + icons + ", seen=" + seen + ", since=" + since.size() + ")");
             Exp.log("shade=" + shade + " icons=" + icons + " seen=" + seen + " since=" + since + " +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
             if (shade) { front.countDown(); try { pushed.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { } }   // services that end with their task must be gone before the rows are read (DB2b)
             MAIN.post(new Runnable() { @Override public void run() {
