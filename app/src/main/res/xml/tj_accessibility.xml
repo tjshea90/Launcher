@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Helper: reads window contents only to find the system power menu (text "Power off" + "Screenshot"), to press "Clear all" on return, to notice the stock launcher's home window,
-     to cover the quick-settings pencil, and (opt-in) to notice WHICH TYPE of key was tapped on the PIN pad (key id only: no digit is ever read), and - only while a volume unlock handshake is switched on and only on the lock screen - the volume keys (never consumed). No gestures, no network.
+     to cover the quick-settings pencil, and (opt-in) to notice WHICH TYPE of key was tapped on the PIN pad (key id only: no digit is ever read), and - only while a volume unlock handshake is switched on and only on the lock screen - the volume keys (never consumed; SB1: with one exception, the 15 minutes in which the volume keys set the brightness of the patch under the open power menu). No gestures, no network.
      BH1: typeNotificationStateChanged is subscribed ONLY to note which app posted a notification and when (the package name; its title and text are never read), so the tablet report can say which app
      showed up and the start-of-session clean-up knows when to look in the shade. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"

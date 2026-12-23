@@ -371,6 +371,8 @@ public class TjAccessibilityService extends AccessibilityService {
     static final float DIM_OPEN = 0.80f;   // AZ1c (Tj: "the darkened patch may be slightly too dark"): was 0.79. The AOSP source says the stock scrim is alpha 0.2 of a black-ish colour = exactly 0.80 (ScrimController.GRADIENT_SCRIM_ALPHA); emulator run 242 section v measured R 0.795 / G 0.800 / B 0.798
     /** The brightness factor of the lock-screen patch: the photo already has the keyguard's dim (only the dialog's scrim is missing), the wallpaper MODEL has neither. Tj's nudge (Launcher control) scales it. */
     private float lockPatchDim(boolean photo) {
+        int own = PatchTone.own(this, PatchTone.LOCK);
+        if (own != PatchTone.UNSET) return Math.max(0.3f, Math.min(1f, (photo ? DIM_OPEN : DIM_KEYGUARD * DIM_OPEN) * (1f + (PatchTone.clamp(own) + (photo ? 0 : PatchProfile.lockDimPct(android.os.Build.DEVICE))) / 100f)));   // SB1: the lock patch's own brightness instead of the two shared settings
         float open = openScrim();
         float k = (photo ? open : DIM_KEYGUARD * open) * (1f + (Features.getInt(this, PATCH_DIM_KEY, 0) + (photo ? 0 : PatchProfile.lockDimPct(android.os.Build.DEVICE))) / 100f);   // v0.7.6 AH3: + the per-device lift of the MODEL (not of a photo)
         return Math.max(0.3f, Math.min(1f, k));
@@ -397,6 +399,11 @@ public class TjAccessibilityService extends AccessibilityService {
     public static final String PATCH_SCRIM_KEY = "patch_scrim_pct";
     private volatile boolean patchOpenHome = false;   // AH1: the HOME-screen patch is dimmed like the dialog's scrim only while the menu is open (closed = invisible seam)
     private float openScrim() { return PatchRest.openScrim(DIM_OPEN, Features.getInt(this, PATCH_SCRIM_KEY, 0)); }
+    /** SB1: the wallpaper-mode home patch under the open menu: its own brightness when it has one, else the older shared setting. */
+    private float homeOpenDim() {
+        int own = PatchTone.own(this, PatchTone.HOME);
+        return own == PatchTone.UNSET ? openScrim() : Math.max(0.3f, Math.min(1f, DIM_OPEN * (1f + PatchTone.clamp(own) / 100f)));
+    }
     private volatile boolean patchResting = false;
     /**
      * AZ1 (Tj, 2026-11-06 20:40: "a slight flicker when I press the side key ... can the darkening to match the background be faster or fade"): the patch FADES to its open-menu brightness along the stock dialog's
@@ -587,7 +594,8 @@ public class TjAccessibilityService extends AccessibilityService {
     /** AE3: brightness of the RESTING patch: no dialog scrim (the menu is closed), so the photo path keeps its own keyguard dim (k = 1) and the wallpaper MODEL gets only the keyguard's dim; Tj's brightness nudge still applies. */
     private float restDim(boolean photo) {
         if (photo) return 1f;   // v0.7.6 (review of v0.7.5): the photo already has the real keyguard brightness and no dialog scrim is open: exactly 1, whatever the brightness nudge says (it corrects the MODEL's keyguard dim only)
-        float k = DIM_KEYGUARD * (1f + (Features.getInt(this, PATCH_DIM_KEY, 0) + PatchProfile.lockDimPct(android.os.Build.DEVICE)) / 100f);   // v0.7.6 AH3: + the per-device lift of the MODEL
+        int own = PatchTone.own(this, PatchTone.LOCK);   // SB1
+        float k = DIM_KEYGUARD * (1f + ((own != PatchTone.UNSET ? PatchTone.clamp(own) : Features.getInt(this, PATCH_DIM_KEY, 0)) + PatchProfile.lockDimPct(android.os.Build.DEVICE)) / 100f);   // v0.7.6 AH3: + the per-device lift of the MODEL
         return Math.max(0.3f, Math.min(1f, k));
     }
     public static final String LOCK_PATCH_KEY = "lock_patch";   // Tj V1: wallpaper patch + short card on the lock screen (default ON; needs the wallpaper permission)
@@ -624,6 +632,10 @@ public class TjAccessibilityService extends AccessibilityService {
             if (POWER_CARD_KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { try { removeOverlay(); refreshLayers(); } catch (Throwable t) { Log.e(TAG, "card switch failed", t); } } });   // AM1: the card appears / disappears now
             if (LockQuiet.KEY.equals(key)) { try { LockQuiet.applyNotificationsAsync(getApplicationContext()); } catch (Throwable ignored) { } }   // AK1: the switch changed: hide / put back the lock-screen notification setting now
             if (PatchRest.KEY.equals(key) || LOCK_PATCH_KEY.equals(key) || PATCH_DIM_KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { layerRefresh.run(); patchShow(overlayShown); } });   // AE3: the always-on switch / dim nudge changed: apply it now
+            if (PatchTone.isKey(key)) handler.post(patchRedraw);   // SB1: a patch's own brightness: the next frame has it
+            if (ScrimMeasure.KEY.equals(key) || StockScrim.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { reloadScrim(); if (patchView != null) patchView.invalidate(); } });   // SB1: which dimming the patches use is decided when it is loaded, not per frame
+            if (PatchTone.TUNE_KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { tuneChanged(); } });   // SB1
+            if (SolitaireMode.ASK_KEY.equals(key)) handler.post(layerRefresh);   // SB1: a new picture of Solitaire was asked for
             if ("mode".equals(key)) handler.post(new Runnable() { @Override public void run() { updateHotspot(); } });
             if ("mode".equals(key) || ReturnReset.BOOT_CLEAN_KEY.equals(key) || HomeCurtainRules.KEY.equals(key)) handler.post(new Runnable() { @Override public void run() { curtainMemoryFollow(); } });   // CA1 M1
             if (key != null && (key.startsWith("unlock_m_") || key.startsWith("return_m_") || "mode".equals(key))) handler.post(new Runnable() { @Override public void run() { updateMotion(); } });
@@ -636,7 +648,7 @@ public class TjAccessibilityService extends AccessibilityService {
         @Override public void onReceive(android.content.Context c, android.content.Intent i) { try { ReturnReset.forgetMissingTarget(); } catch (Throwable ignored) { } }
     };
     private final android.content.BroadcastReceiver wallpaperReceiver = new android.content.BroadcastReceiver() {
-        @Override public void onReceive(android.content.Context c, android.content.Intent i) { dropWallpaper(); lockBmp = null; lockCalSig = ""; lockShot = null; lockShotFresh = false; homeWallId = -1; homeWallBmp = null; homeBuiltAtMs = 0; handler.post(new Runnable() { @Override public void run() { removeOverlay(); removePatch(); refreshLayers(); } }); }
+        @Override public void onReceive(android.content.Context c, android.content.Intent i) { dropWallpaper(); lockBmp = null; lockCalSig = ""; lockShot = null; lockShotFresh = false; homeWallId = -1; homeWallBmp = null; homeBuiltAtMs = 0; handler.post(new Runnable() { @Override public void run() { removeOverlay(); removePatch(); refreshLayers(); } }); readWallHints(true); handler.removeCallbacks(wallHintsLater); handler.postDelayed(wallHintsLater, 6000); }
     };
 
     /**
@@ -665,6 +677,8 @@ public class TjAccessibilityService extends AccessibilityService {
         try { android.content.IntentFilter pf = new android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED); pf.addDataScheme("package"); registerReceiver(packageAddedReceiver, pf); } catch (Throwable t) { Log.e(TAG, "package receiver failed", t); }   // CA1 S7 review LOW7
         try { registerReceiver(closeDialogsReceiver, new android.content.IntentFilter(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable t) { Log.e(TAG, "close dialogs receiver not registered", t); }   // BC2
         patchWatching = true;
+        readWallHints(true);   // SB1: the tint of the stock menu depends on the wallpaper: known before the first patch is drawn
+        tuneChanged();         // SB1: a volume-key adjustment that was running goes on after a restart of the helper
         refreshLayers();
     }
 
@@ -1313,8 +1327,11 @@ public class TjAccessibilityService extends AccessibilityService {
     } };
     private final Runnable solCalAbort = new Runnable() { @Override public void run() { try { if (solCalRunning) solCalFinish(false, "no screenshot appeared in time"); } catch (Throwable ignored) { } } };
 
+    private boolean solCalAsked = false;   // SB1: the running calibration is one that was asked for
+
     private void solCalRefundTry() {
         try {
+            if (solCalAsked) { Features.setIntAsync(this, SolitaireMode.ASK_KEY, Math.min(SolitaireMode.ASK_TRIES, Features.getInt(this, SolitaireMode.ASK_KEY, 0) + 1)); return; }
             String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
             int n = solCalStartsToday(false);
             if (n > 0) Features.setStringAsync(this, SolitaireMode.CAL_DAY_KEY, day + ":" + (n - 1));
@@ -1333,17 +1350,21 @@ public class TjAccessibilityService extends AccessibilityService {
 
     private void maybeSolCalibrate() {
         if (solCalRunning) return;
-        appPatchTarget();
-        if (!solNeedsCal) return;
+        final int askLeft = Features.getInt(this, SolitaireMode.ASK_KEY, 0);
+        final boolean ask = askLeft > 0;   // SB1: "Take a new photo of Solitaire" in Launcher control
+        boolean pictured = appPatchTarget() != null;
+        if (!solNeedsCal && !(ask && pictured)) return;
         String tgt = ReturnReset.targetPackage(this);
         if (tgt == null || !tgt.equals(activeWindowPackage()) || !isScreenOn()) { solStatus("not calibrating yet: Solitaire is not the active window"); return; }
         boolean perm = checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        long sinceOn = screenOnEpoch > 0 ? Math.max(0, System.currentTimeMillis() - screenOnEpoch) : Long.MAX_VALUE;
+        long wait = perm ? SolitaireMode.frontWaitMs(Math.min(since(fgChangedAt), sinceOn)) : 0;   // SB1: its start screen is gone, the board is drawn and a start message can be closed
+        if (wait > 0) { solStatus("a picture of Solitaire is taken in " + (wait + 999) / 1000 + " s"); handler.removeCallbacks(solCalTrigger); handler.postDelayed(solCalTrigger, wait + 50); return; }
         boolean other = calibrating() || homeCalRunning || scrimStage != 0 || primeRunning() || resetCover != null || overlayShown;
         int today = solCalStartsToday(false);
-        long sinceOn = screenOnEpoch > 0 ? Math.max(0, System.currentTimeMillis() - screenOnEpoch) : Long.MAX_VALUE;
-        if (!SolitaireMode.calAllowed(today, since(solCalLastStartUp), since(menuUpAtMs), sinceOn, other, perm)) {
+        if (!(ask ? SolitaireMode.askAllowed(since(solCalLastStartUp), since(menuUpAtMs), sinceOn, other, perm) : SolitaireMode.calAllowed(today, since(solCalLastStartUp), since(menuUpAtMs), sinceOn, other, perm))) {
             if (!perm) { solStatus("not calibrating: needs Launcher control > Allow wallpaper access (to read the screenshot)"); return; }
-            if (today >= SolitaireMode.CAL_MAX_PER_DAY) { solStatus("not calibrating: " + today + " tries today already (the card hides the Screenshot button meanwhile)"); return; }
+            if (!ask && today >= SolitaireMode.CAL_MAX_PER_DAY) { solStatus("not calibrating: " + today + " tries today already (the card hides the Screenshot button meanwhile)"); return; }
             if (++solCalRepolls > 120) { solStatus("not calibrating: gave up waiting (10 minutes); it starts again at the next screen change"); solCalRepolls = 0; return; }   // deadline of the polling loop
             handler.removeCallbacks(solCalTrigger); handler.postDelayed(solCalTrigger, 5000);   // a "not yet" reason (the menu, the screen, another calibration, the last try a moment ago): look again
             return;
@@ -1352,7 +1373,8 @@ public class TjAccessibilityService extends AccessibilityService {
         if (card == null) return;
         Rect win = patchRect(card, true);
         solCalWin = new Rect(win); solCalPkg = tgt; solCalSig = solSig(tgt); solCalRot = rotation(); solCalRepolls = 0;
-        solCalStartsToday(true);
+        solCalAsked = ask;
+        if (ask) Features.setIntAsync(this, SolitaireMode.ASK_KEY, askLeft - 1); else solCalStartsToday(true);   // SB1: counted when it starts, so a run that is cut off cannot repeat for ever
         solCalGen++;
         solCalRunning = true; solCalAskedWall = System.currentTimeMillis(); solCalLastStartUp = android.os.SystemClock.uptimeMillis();
         Log.i(TAG, "SOLPATCH calibration starts, window " + win.toShortString());
@@ -1420,6 +1442,11 @@ public class TjAccessibilityService extends AccessibilityService {
         solShotCache = null; solShotCacheKey = null;   // HS7: a new (or no) crop: the next load reads the file
         solCalGen++; solCalRunning = false;
         try { if (!calibrating() && !homeCalRunning) stopShotWatch(); } catch (Throwable ignored) { }
+        if (solCalAsked) {   // SB1
+            if (ok) { Features.setIntAsync(this, SolitaireMode.ASK_KEY, 0); try { android.widget.Toast.makeText(this, "New picture of Solitaire saved", android.widget.Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) { } }
+            else if (Features.getInt(this, SolitaireMode.ASK_KEY, 0) <= 0) msg += "; " + (SolitaireShot.count(this) > 0 ? "the older picture stays in use, " : "") + "ask again in Launcher control to try again";
+            solCalAsked = false;
+        }
         solStatus(TimeFmt.hms(System.currentTimeMillis()) + "  " + (ok ? "" : "calibration did not finish: ") + msg);
         Log.i(TAG, "SOLPATCH calibration end: ok=" + ok + " " + msg);
         logPatch("Solitaire calibration " + (ok ? "ok" : "failed") + ": " + msg);
@@ -1802,6 +1829,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 if (Features.isCover(Features.powerMode(this)) && coverWorld()) warmUp();   // plain cover mode keeps its pre-built card
                 return;
             }
+            if (targetIsApp && !solCalRunning && Features.getInt(this, SolitaireMode.ASK_KEY, 0) > 0 && !handler.hasCallbacks(solCalTrigger)) handler.postDelayed(solCalTrigger, SolitaireMode.CAL_SETTLE_MS);   // SB1: there is a picture, but a new one was asked for
             if (targetIsHome) {   // CA1 M2: the home flavour draws its own crop (patchShotBmp), never these: the lock-model wallpaper (4.9 MB on the tablet, up to 12 MB for a separate lock photo) and the platform's copy were kept for the whole home session
                 lockBmp = null;
                 if (!Features.POWER_WALLPAPER.equals(Features.powerMode(this))) dropWallpaper();
@@ -1878,7 +1906,7 @@ public class TjAccessibilityService extends AccessibilityService {
              * has been measured), so it is repeated when the kind changes, and a draw that could not happen (no picture, no mask) or threw is not counted.
              */
             private void warmOpenLookOnce(android.graphics.Canvas c) {
-                int kind = scrimT != null && Features.get(TjAccessibilityService.this, ScrimMeasure.KEY, ScrimMeasure.defaultOn(debuggable())) ? 2 : 1;
+                int kind = scrimT != null || PatchTone.own(TjAccessibilityService.this, patchKind()) != PatchTone.UNSET ? 2 : 1;
                 if (warmedKind >= kind) return;
                 boolean haveBitmap = patchLockMode && (lockShot != null || patchShotBmp != null) || (patchLockMode ? lockBmp : wallpaperBmp) != null;
                 if (!haveBitmap) return;   // nothing to draw yet: try again at the next resting frame
@@ -1906,7 +1934,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 android.graphics.Bitmap b = patchLockMode ? lockBmp : wallpaperBmp;
                 if (b == null) return;
                 // AC6: the real lock screen is darker than its wallpaper (keyguard scrim), so the MODEL patch is drawn darker too (the photo path above already has the real colours)
-                if (patchLockMode) setDim(p, rest ? restDim(false) : PatchFade.mix(restDim(false), lockPatchDim(false), fadeProgress())); else setDim(p, patchOpenHome ? PatchFade.mix(1f, openScrim(), fadeProgress()) : 1f);   // AH1: the home patch was always drawn UNDIMMED = a lighter block while the stock dialog dims the screen; AZ1: both follow the stock fade-in
+                if (patchLockMode) setDim(p, rest ? restDim(false) : PatchFade.mix(restDim(false), lockPatchDim(false), fadeProgress())); else setDim(p, patchOpenHome ? PatchFade.mix(1f, homeOpenDim(), fadeProgress()) : 1f);   // AH1: the home patch was always drawn UNDIMMED = a lighter block while the stock dialog dims the screen; AZ1: both follow the stock fade-in
                 // How Android 10's wallpaper engine places the picture: scaled to COVER the display, centred vertically, shifted sideways by the launcher's offset.
                 float s = Math.max((float) dm.heightPixels / b.getHeight(), (float) dm.widthPixels / b.getWidth());
                 float dw = b.getWidth() * s, dh = b.getHeight() * s;
@@ -2088,6 +2116,7 @@ public class TjAccessibilityService extends AccessibilityService {
      * Unlocked in CUSTOM: the Konami master failsafe (N5). Only key-down, only Back and the volume keys are looked at; nothing is stored.
      */
     @Override protected boolean onKeyEvent(android.view.KeyEvent ev) {
+        try { if (ev != null && tuneUntil != 0 && tuneKey(ev)) return true; } catch (Throwable t) { Log.e(TAG, "patch brightness key failed", t); }   // SB1: the ONE case where a key is consumed: Tj asked for it in Launcher control and the power menu is open
         try {
             if (ev != null && Features.get(this, "raw_key_log", false)) Log.i(TAG, "KEYRAW " + android.view.KeyEvent.keyCodeToString(ev.getKeyCode()) + " action=" + ev.getAction());   // research only (AB5, default off): which keys does Android's key filter ever hand a service?
             if (ev == null || ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
@@ -2122,6 +2151,56 @@ public class TjAccessibilityService extends AccessibilityService {
         return false;
     }
 
+    // ---------------------------------------------------------------- SB1: the volume keys change the brightness of the patch under the open power menu (switched on in Launcher control, for 15 minutes)
+    private long tuneUntil = 0;         // epoch ms, 0 = off (main thread; the key filter asks it first, so an ordinary key press costs one comparison)
+    private int tuneHeld = 0;           // the volume keys whose press was consumed (1 = up, 2 = down): their release is consumed too
+    private int tuneRepeats = 0;
+    private final Runnable tuneEnd = new Runnable() { @Override public void run() { tuneChanged(); } };
+    private final Runnable tuneRepeat = new Runnable() { @Override public void run() {
+        try { if (tuneHeld == 0 || !tuneReady() || ++tuneRepeats > PatchTone.MAX - PatchTone.MIN) return; tuneStep(tuneHeld == 1 ? 1 : -1); handler.postDelayed(this, PatchTone.HOLD_NEXT_MS); } catch (Throwable t) { Log.e(TAG, "patch brightness repeat failed", t); }
+    } };
+
+    /** The switch was turned on or off, its time is over, or the helper (re)connected. */
+    private void tuneChanged() {
+        long until = PatchTone.tuneUntil(this), now = System.currentTimeMillis();
+        boolean on = PatchTone.tuning(until, now);
+        handler.removeCallbacks(tuneEnd);
+        if (on) handler.postDelayed(tuneEnd, until - now + 100); else { tuneHeld = 0; handler.removeCallbacks(tuneRepeat); }
+        if (on == (tuneUntil != 0)) { tuneUntil = on ? until : 0; return; }
+        tuneUntil = on ? until : 0;
+        Log.i(TAG, "PATCH brightness keys " + (on ? "ON" : "off"));
+        updateKeyFilter();
+    }
+
+    /** Is there a patch on the screen, under an open power menu, that the keys may change? */
+    private boolean tuneReady() { return PatchTone.tuning(tuneUntil, System.currentTimeMillis()) && overlayShown && !closing && patchView != null && patchView.getAlpha() > 0.5f; }
+
+    /** A key while the adjustment is on. True = consumed: only a volume key, only with the power menu open over a visible patch (and the release of a press that was consumed). */
+    private boolean tuneKey(android.view.KeyEvent ev) {
+        int code = ev.getKeyCode(), bit = code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 1 : code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ? 2 : 0;
+        if (bit == 0) return false;
+        if (ev.getAction() == android.view.KeyEvent.ACTION_UP) {
+            if ((tuneHeld & bit) == 0) return false;
+            tuneHeld &= ~bit; handler.removeCallbacks(tuneRepeat);
+            return true;
+        }
+        if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+        if (ev.getRepeatCount() > 0) return (tuneHeld & bit) != 0;   // the helper repeats a held key itself (Android gives a key filter no repeats)
+        if (!tuneReady()) return false;
+        tuneHeld |= bit; tuneRepeats = 0;
+        handler.removeCallbacks(tuneRepeat);
+        tuneStep(bit == 1 ? 1 : -1);
+        if (tuneHeld == bit) handler.postDelayed(tuneRepeat, PatchTone.HOLD_FIRST_MS);
+        return true;
+    }
+
+    private void tuneStep(int by) {
+        int patch = patchKind(), was = PatchTone.shown(this, patch), v = PatchTone.clamp(was + by);
+        if (v == was && PatchTone.own(this, patch) != PatchTone.UNSET) return;
+        Features.setIntAsync(this, PatchTone.key(patch), v);   // the preference listener redraws the patch
+        Log.i(TAG, "PATCH brightness " + PatchTone.key(patch) + " " + v + " %");
+    }
+
     /** The key filter is switched on only while a volume handshake is on (it needs the capability declared in tj_accessibility.xml). */
     private void updateKeyFilter() {
         try {
@@ -2129,7 +2208,8 @@ public class TjAccessibilityService extends AccessibilityService {
             if (info == null) return;
             android.content.Context app = getApplicationContext();
             boolean want = UnlockMethods.needsKeys(storedEnabled)
-                    || (Mode.isCustom(app) ? FailsafeKeys.konami(app) : ReturnMethods.needsKeys(app));
+                    || (Mode.isCustom(app) ? FailsafeKeys.konami(app) : ReturnMethods.needsKeys(app))
+                    || tuneUntil != 0;   // SB1: only while the volume keys adjust a patch (15 minutes at most)
             boolean has = (info.flags & android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
             keyFilter = has ? PinTypingStats.FILTER_ON : PinTypingStats.FILTER_OFF;   // DM1b: the report says whether Android's input filter (every touch through system_server) is installed for this helper
             Log.i(TAG, "key filter want=" + want + " has=" + has + " custom=" + Mode.isCustom(app));
@@ -5113,7 +5193,7 @@ public class TjAccessibilityService extends AccessibilityService {
             h.append("display ").append(dm.widthPixels).append('x').append(dm.heightPixels).append(" px, rotation ").append(rotation()).append(", density ").append(dm.density).append(" (").append(dm.densityDpi).append(" dpi), font scale ").append(getResources().getConfiguration().fontScale).append('\n');
             h.append("stock panel ").append(panel.toShortString()).append(" (").append(panel.width()).append('x').append(panel.height()).append("), first entry top ").append(lastOffTop).append(" height ").append(lastItemH).append(", entry pitch ").append(lastPitch).append(", Screenshot entry top ").append(lastCut).append('\n');
             h.append("our card would be [").append(card[0]).append(',').append(card[1]).append("][").append(card[2]).append(',').append(card[3]).append("] (").append(card[2] - card[0]).append('x').append(card[3] - card[1]).append(")\n");
-            h.append("patch: ").append(Features.getString(this, PATCH_STATUS_KEY, "?")).append(" | calibration: ").append(Features.getString(this, CAL_STATUS_KEY, "?")).append(" | brightness nudge ").append(Features.getInt(this, PATCH_DIM_KEY, 0)).append(" % | patch nudges dx ").append(Features.getInt(this, PATCH_DX_KEY, 0)).append(" dy ").append(Features.getInt(this, PATCH_DY_KEY, 0)).append(" size ").append(Features.getInt(this, PATCH_SCALE_KEY, 0)).append(" %\n");
+            h.append("patch: ").append(Features.getString(this, PATCH_STATUS_KEY, "?")).append(" | calibration: ").append(Features.getString(this, CAL_STATUS_KEY, "?")).append(" | brightness nudge ").append(Features.getInt(this, PATCH_DIM_KEY, 0)).append(" %, lock ").append(PatchTone.shown(this, PatchTone.LOCK)).append(" % home ").append(PatchTone.shown(this, PatchTone.HOME)).append(" % Solitaire ").append(PatchTone.shown(this, PatchTone.SOLITAIRE)).append(" % | menu dimming ").append(Features.getString(this, StockScrim.LOOK_KEY, "?")).append(" | patch nudges dx ").append(Features.getInt(this, PATCH_DX_KEY, 0)).append(" dy ").append(Features.getInt(this, PATCH_DY_KEY, 0)).append(" size ").append(Features.getInt(this, PATCH_SCALE_KEY, 0)).append(" %\n");
             h.append("tree of the menu window (class #id 'label' [left,top][right,bottom] click):\n");
             PowerMenuDump.writeAsync(this, locked, h.toString(), PowerMenuDump.walk(root));   // DR1 (Gemini F3): the walk stays here (the root is recycled right after this scan); the file read + rewrite runs off the main thread, no longer ahead of showOverlay
         } catch (Throwable t) { Log.e(TAG, "power menu dump failed", t); }
@@ -5694,7 +5774,47 @@ public class TjAccessibilityService extends AccessibilityService {
     // ================================================================================================================================================================================
     /** The scrim measured for the CURRENT lock screen (wallpaper / rotation / size / theme), null = none yet: the patch then uses the generic brightness (0.80 x Tj's nudges). Read by the draw. */
     private volatile ScrimFit.Transform scrimT;
-    private float openLookQ = -1f, openLookNudge = -1f; private android.graphics.ColorFilter openLookFilter; private ScrimFit.Transform openLookT;
+    private float openLookQ = -1f, openLookNudge = -1f, openLookTop = -1f; private android.graphics.ColorFilter openLookFilter; private ScrimFit.Transform openLookT;
+    // SB1 (research/SB1_PATCH_MATCH_2026-12-23.md): what scrimT is when no measurement fits this lock screen: a measurement of another rotation, or the tint worked out from Android's own source (StockScrim)
+    private volatile boolean scrimExact = false;     // scrimT was measured for this wallpaper, rotation and size
+    private volatile boolean scrimTintNew = false;   // scrimT replaces the plain 0.80 of the older versions (see PatchTone: the two old corrections are not added on top)
+    private volatile int wallHints = StockScrim.UNKNOWN; private volatile String wallHintsId = "";
+    private volatile boolean wallHintsReading = false; private volatile long wallHintsAskedAt = 0;
+
+    private final Runnable wallHintsLater = new Runnable() { @Override public void run() { readWallHints(true); } };   // the change is announced before Android has worked out the new picture's colours: look again when it has
+
+    private boolean stockTintOn() { return Features.get(this, StockScrim.KEY, StockScrim.defaultOn(debuggable())); }
+    /** Which patch the window draws now (its own brightness). */
+    private int patchKind() { return patchAppMode ? PatchTone.SOLITAIRE : patchLockMode && !patchHomeMode ? PatchTone.LOCK : PatchTone.HOME; }
+
+    /** SB1: reads the wallpaper's colour hints on a worker thread ({@code now}: at a connect or a wallpaper change; otherwise at most once a minute) and loads the look again when they changed. */
+    private void readWallHints(boolean now) {
+        if (!stockTintOn() || wallHintsReading) return;
+        long up = android.os.SystemClock.uptimeMillis();
+        if (!now && wallHintsAskedAt != 0 && up - wallHintsAskedAt < 60_000) return;
+        wallHintsAskedAt = up; wallHintsReading = true;
+        final android.content.Context app = getApplicationContext();
+        try { new Thread(new Runnable() { @Override public void run() {
+            try {
+                final String id = StockScrim.idOf(shotSig());
+                final int h = StockScrim.readHints(app);
+                if (!id.equals(StockScrim.idOf(shotSig()))) { wallHintsAskedAt = 0; return; }   // the wallpaper changed meanwhile: read again when it is asked for
+                if (h == StockScrim.UNKNOWN) return;
+                Features.setStringAsyncIfChanged(app, StockScrim.HINTS_KEY, id + "#" + h);
+                if (h == wallHints && id.equals(wallHintsId)) return;
+                wallHints = h; wallHintsId = id;
+                handler.post(new Runnable() { @Override public void run() { reloadScrim(); if (patchView != null) patchView.invalidate(); } });
+            } catch (Throwable t) { Log.e(TAG, "wallpaper hints failed", t); } finally { wallHintsReading = false; }
+        } }, "tj-wallhints").start(); } catch (Throwable t) { wallHintsReading = false; Log.e(TAG, "wallpaper hints worker could not start", t); }
+    }
+
+    /** SB1: the hints of the wallpaper {@code id} (memory, then the stored line), or UNKNOWN: then they are being read and the look is loaded again when they are there. */
+    private int hintsFor(String id) {
+        if (id.equals(wallHintsId) && wallHints != StockScrim.UNKNOWN) return wallHints;
+        int h = StockScrim.storedHints(Features.getString(this, StockScrim.HINTS_KEY, ""), id);
+        if (h != StockScrim.UNKNOWN) { wallHints = h; wallHintsId = id; } else readWallHints(false);
+        return h;
+    }
     private long screenOnEpoch = 0;   // when the screen last came on (wall clock): the lock screen settles before it is measured
 
     private boolean debuggable() { return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0; }
@@ -5706,36 +5826,62 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     /** BQ2: the stored measurement that answers for the look the lock screen is in now (the dark look uses the light measurement when it has none of its own), or null. Binder calls: not per frame. */
-    private ScrimFit.Transform scrimLoad() {
-        int rot = rotation(); String sig = shotSig();
-        for (boolean n : ScrimMeasure.slotOrder(isNightNow())) {
+    private ScrimFit.Transform scrimLoad() { return scrimLoad(rotation(), shotSig(), isNightNow(), StockScrim.UNKNOWN); }
+
+    /** {@link #scrimLoad()} for the rotation {@code rot} with its signature {@code sig}; SB1: a measurement of the other theme is corrected for this one when the wallpaper's hints are known. */
+    private ScrimFit.Transform scrimLoad(int rot, String sig, boolean night, int hints) {
+        for (boolean n : ScrimMeasure.slotOrder(night)) {
             ScrimFit.Transform t = ScrimFit.decode(Features.getString(this, ScrimMeasure.valueKey(rot, n), ""), sig, n);
-            if (t != null) return t;
+            if (t != null) return StockScrim.forTheme(t, n, night, hints);
         }
         return null;
     }
 
-    /** Loads the measurement stored for the lock screen as it is now (binder calls: not per frame). */
+    /**
+     * Loads the look the open patch gets (binder calls: not per frame): the measurement stored for the lock screen as it is now (BB2: one slot per theme; BQ2: the dark look uses the light measurement when it has none).
+     * SB1: when there is none, a measurement of the same wallpaper in another rotation (the menu's scrim does not depend on it), else the tint worked out from the wallpaper's hints ({@link StockScrim}). Null = none of
+     * them: the generic 0.80. With "Measure the menu's real dimming" off, only the worked-out tint is used.
+     */
     private void reloadScrim() {
-        try { scrimT = scrimLoad(); }   // BB2: one slot per theme; BQ2: the dark look uses the light measurement when it has none
-        catch (Throwable t) { scrimT = null; Log.e(TAG, "scrim reload failed", t); }
+        ScrimFit.Transform t = null; boolean exact = false; String from = "nothing measured and the wallpaper's colours are not known";
+        try {
+            int rot = rotation(); String sig = shotSig(); boolean night = isNightNow(), tint = stockTintOn();
+            int hints = tint ? hintsFor(StockScrim.idOf(sig)) : StockScrim.UNKNOWN;
+            if (Features.get(this, ScrimMeasure.KEY, ScrimMeasure.defaultOn(debuggable()))) {
+                t = scrimLoad(rot, sig, night, hints); exact = t != null; from = "measured on the lock screen";
+                for (int r = 0; tint && t == null && r < 4; r++) {
+                    String other = r == rot ? null : StockScrim.sigAt(sig, r);
+                    if (other != null) { t = scrimLoad(r, other, night, hints); from = "measured on the lock screen the other way up"; }
+                }
+            }
+            if (t == null) { t = StockScrim.look(hints, night); from = t == null ? "nothing measured and the wallpaper's colours are not known" : "worked out from the wallpaper"; }
+        } catch (Throwable e) { t = null; exact = false; Log.e(TAG, "scrim reload failed", e); }
+        scrimExact = exact;
+        scrimTintNew = t != null && !exact && !StockScrim.sameAs(t, StockScrim.PLAIN);
+        scrimT = t;
+        try {   // for Launcher control and the report (written only when it changed)
+            Features.setStringAsyncIfChanged(this, StockScrim.LOOK_KEY, StockScrim.describe(t, from));
+            if (Features.get(this, PatchTone.TINT_NEW_KEY, false) != scrimTintNew) Features.setAsync(this, PatchTone.TINT_NEW_KEY, scrimTintNew);
+        } catch (Throwable ignored) { }
     }
 
     /**
      * The look of the patch while the stock menu is open, {@code progress} 0..1 along the stock fade (0 = the screen as it was, 1 = the scrim complete). With a measurement: per channel {@code out = s * in + o},
      * interpolated from the identity exactly as the stock scrim ((1 - a) * L + a * C) grows with its alpha; Tj's two brightness nudges scale the measured s (0 % = exactly what was measured). Without one: the
-     * generic brightness of v0.8.1 (a black scrim of 0.80).
+     * generic brightness of v0.8.1 (a black scrim of 0.80). SB1: each patch has its own brightness ({@link PatchTone}); a patch without one keeps the two older settings, exactly as before.
      */
     private void setOpenLook(android.graphics.Paint p, float progress) {
         ScrimFit.Transform t = scrimT;
-        // the Control switch is also the way back: OFF = the generic brightness again, even when a measurement is stored (it stays stored and applies again when the switch is turned back on)
-        if (t == null || !Features.get(this, ScrimMeasure.KEY, ScrimMeasure.defaultOn(debuggable()))) { setDim(p, PatchFade.mix(restDim(true), lockPatchDim(true), progress)); return; }
-        float nudge = (1f + Features.getInt(this, PATCH_SCRIM_KEY, 0) / 100f) * (1f + Features.getInt(this, PATCH_DIM_KEY, 0) / 100f);
+        int own = PatchTone.own(this, patchKind());
+        if (t == null && own == PatchTone.UNSET) { setDim(p, PatchFade.mix(restDim(true), lockPatchDim(true), progress)); return; }
+        if (t == null) t = StockScrim.PLAIN;   // no tint known, but a brightness of its own (which may be above the picture's: setDim can only darken)
+        float nudge = PatchTone.factor(own, Features.getInt(this, PATCH_DIM_KEY, 0), Features.getInt(this, PATCH_SCRIM_KEY, 0), scrimTintNew), top = own == PatchTone.UNSET ? 1f : PatchTone.MAX_SCALE;
         float q = Math.round(Math.max(0f, Math.min(1f, progress)) * 255f) / 255f;
-        if (openLookFilter == null || q != openLookQ || t != openLookT || nudge != openLookNudge) {   // one filter per step of the fade, not one per draw
+        if (openLookFilter == null || q != openLookQ || t != openLookT || nudge != openLookNudge || top != openLookTop) {   // one filter per step of the fade, not one per draw
+            openLookTop = top;
             float[] m = new float[20];
             for (int c = 0; c < 3; c++) {
-                float sEnd = Math.max(0.3f, Math.min(1f, t.s[c] * nudge));
+                float sEnd = Math.max(0.3f, Math.min(top, t.s[c] * nudge));
                 m[c * 6] = 1f + (sEnd - 1f) * q;      // the diagonal: 0, 6, 12
                 m[c * 5 + 4] = t.o[c] * q;            // the translate column: 4, 9, 14 (levels, 0..255)
             }
@@ -5775,7 +5921,7 @@ public class TjAccessibilityService extends AccessibilityService {
         st.permitted = checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         st.geometryKnown = cachedCard() != null;
         st.validCrop = patchShotBmp != null || PatchShot.has(app, rotation(), shotSig());   // the same test as the automatic calibration: the picture exists, whether or not the patch window has loaded it yet
-        st.haveMeasurement = scrimT != null || scrimStored();                                // the STORED value counts too: right after a restart the memory copy is only loaded when the patch window is built
+        st.haveMeasurement = scrimExact || scrimStored();   // SB1: a worked-out or borrowed look is no measurement: this lock screen is still measured once, by the same rules as before; the STORED value counts too: right after a restart the memory copy is only loaded when the patch window is built
         st.calibrating = calibrating();
         st.stageRunning = scrimStage != 0;
         st.night = isNightNow();   // BQ2
@@ -5799,7 +5945,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (scrimStage != 0) return;
         android.content.Context app = getApplicationContext();
         ScrimMeasure.State st = scrimState();
-        if (st.haveMeasurement) { scrimNote("measured for this lock screen: " + ScrimFit.describe(scrimT)); return; }
+        if (st.haveMeasurement) { scrimNote("measured for this lock screen: " + ScrimFit.describe(scrimExact ? scrimT : scrimLoad())); return; }
         String reason = ScrimMeasure.decision(st);
         if (!reason.isEmpty()) {
             scrimNote(reason);

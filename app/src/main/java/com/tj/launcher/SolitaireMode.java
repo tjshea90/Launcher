@@ -93,6 +93,33 @@ public final class SolitaireMode {
     }
 
     /**
+     * SB1 (Tj, 2026-12-23: "add one feature to recalibrate (Take a new photo) the solitaire patch"): how many tries a picture asked for in Launcher control still has (0 = none asked for). Asking never throws the stored
+     * picture away: it stays in use until the new one is saved over it.
+     */
+    public static final String ASK_KEY = "sol_photo_ask";
+    public static final int ASK_TRIES = 3;
+    public static final long ASK_GAP_MS = 10_000L;
+    /**
+     * SB1: Solitaire must have been the app in front for this long before its picture is taken. It was {@link #CAL_SETTLE_MS}: on the slow tablet the picture could be the app's start screen, or the board while a start
+     * message still dims it, and was then kept for good.
+     */
+    public static final long FRONT_SETTLE_MS = 8000L;
+
+    /** Pure: how much longer Solitaire must stay in front (0 = long enough). */
+    public static long frontWaitMs(long msInFront) { return Math.max(0, FRONT_SETTLE_MS - Math.max(0, msInFront)); }
+
+    /** Pure: {@link #calAllowed} for a picture that was asked for: the limits that protect against flashes nobody wanted (tries a day, a minute apart) do not count, everything else does. */
+    public static boolean askAllowed(long msSinceLastStart, long msSinceMenu, long msSinceScreenOn, boolean otherCalibration, boolean permission) {
+        return calAllowed(0, msSinceLastStart >= ASK_GAP_MS ? CAL_MIN_GAP_MS : 0, msSinceMenu, msSinceScreenOn, otherCalibration, permission);
+    }
+
+    /** Launcher control's button. */
+    public static void askNewPicture(Context c) {
+        Features.setString(c, STATUS_KEY, "a new picture was asked for: it is taken after Solitaire has been open for " + FRONT_SETTLE_MS / 1000 + " seconds in the custom launcher");
+        Features.setInt(c, ASK_KEY, ASK_TRIES);
+    }
+
+    /**
      * HS6 (Tj, 2026-12-14: "it took a screenshot of the solitaire app for the power menu patch, but it isn't using it to cover the screenshot button"): v0.9.36 REFUSED a crop whose region was not one colour
      * (cards under the slot; the stock panel sits at the right edge, over Solitaire's right-hand column) and also refused a bright, colourless crop as "the power menu" (white cards look like it), so the
      * flash happened and the card was used. Every screenshot of Solitaire is now kept: the menu is excluded by TIME instead of colour.

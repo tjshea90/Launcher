@@ -157,6 +157,24 @@ public class SolitaireModeTest {
         assertTrue(ca.contains("Features.set(ControlActivity.this, SolitaireMode.KEY, v); } });"));
     }
 
+    @Test public void aPictureThatWasAskedFor() {   // SB1 (Tj, 2026-12-23: "add one feature to recalibrate (Take a new photo) the solitaire patch")
+        assertEquals(SolitaireMode.FRONT_SETTLE_MS, SolitaireMode.frontWaitMs(0));
+        assertEquals(1000, SolitaireMode.frontWaitMs(SolitaireMode.FRONT_SETTLE_MS - 1000));
+        assertEquals(0, SolitaireMode.frontWaitMs(Long.MAX_VALUE));
+        assertTrue("no daily limit, no minute between two", SolitaireMode.askAllowed(SolitaireMode.ASK_GAP_MS, 60_000, 60_000, false, true));
+        assertFalse("the last try was a moment ago", SolitaireMode.askAllowed(SolitaireMode.ASK_GAP_MS - 1, 60_000, 60_000, false, true));
+        assertFalse("the power menu was just open", SolitaireMode.askAllowed(Long.MAX_VALUE, 2999, 60_000, false, true));
+        assertFalse("the screen just came on", SolitaireMode.askAllowed(Long.MAX_VALUE, 60_000, 500, false, true));
+        assertFalse(SolitaireMode.askAllowed(Long.MAX_VALUE, 60_000, 60_000, true, true));
+        assertFalse(SolitaireMode.askAllowed(Long.MAX_VALUE, 60_000, 60_000, false, false));
+    }
+    @Test public void aPictureThatWasAskedForIsWired() throws Exception {
+        String s = read("TjAccessibilityService.java");
+        assertTrue("a stored picture does not stop it", s.contains("if (!solNeedsCal && !(ask && pictured)) return;"));
+        assertTrue("it starts while the old picture is in use", s.contains("if (targetIsApp && !solCalRunning && Features.getInt(this, SolitaireMode.ASK_KEY, 0) > 0"));
+        assertTrue("counted when it starts", s.contains("if (ask) Features.setIntAsync(this, SolitaireMode.ASK_KEY, askLeft - 1); else solCalStartsToday(true);"));
+        assertTrue("done = not asked for any more", s.contains("if (ok) { Features.setIntAsync(this, SolitaireMode.ASK_KEY, 0);"));
+    }
     @Test public void wiringInTheService() throws Exception {
         String s = read("TjAccessibilityService.java");
         assertTrue("plain PIN unlock", s.contains("ReturnReset.openSolitaireAfterUnlock(app)"));

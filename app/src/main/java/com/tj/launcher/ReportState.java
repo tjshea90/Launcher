@@ -25,7 +25,7 @@ public final class ReportState {
             "guard_count", "guard_last", "guard_custom_count", "guard_custom_last", "mode_flips", "keyboard_status", "quickstep_keyboard", "pocket_return", "pocket_last", "wallpaper_patch_status", "lock_cal_status",
             "compile_done_code", "boot_count_seen", "keytest_summary", "keytest_output", "keytest_menu", "keytest_at", "keep_alive_blocked_why", "battery_saver_last", "migrate_note",
             // v0.7.6 (review of v0.7.5): the wallpaper kind was documented as "in the report" but never listed; the patch nudges are plain numbers (never the lock-screen number TEXT)
-            "wallpaper_kind", "wallpaper_geometry", "patch_dx", "patch_dy", "patch_scale_pct", "patch_dim_pct", "patch_scrim_pct",
+            "wallpaper_kind", "wallpaper_geometry", "patch_dx", "patch_dy", "patch_scale_pct", "patch_dim_pct", "patch_scrim_pct", "patch_tone_lock", "patch_tone_home", "patch_tone_sol", "patch_look", "patch_wall_hints", "sol_patch_status", "sol_photo_ask",
             "lock_text_size_pct", "lock_text_weight_nudge", "lock_text_alpha_pct", "patch_shot_status", "hide_my_photos", "picker_status", "picker_dump", "recents_drawer_only", "recents_guard_status", "clean_start", "ss_alias_status", "gear_status", "ss_battery_status", "ss_storage_status", "recents_sweep", "clean_pending_boot", "patch_rest_info", "patch_auto_note", "patch_auto_cal", "patch_fade", "bs_heals", "bs_unstick_done", "lq_last"));
 
     /** Pure: the "key: value" lines for the preferences in {@code all}: every Boolean, plus the allow-listed text and number values; sorted, values flattened to one line and cut to 600 characters. */
