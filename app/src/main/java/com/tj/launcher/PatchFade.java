@@ -113,31 +113,8 @@ public final class PatchFade {
         return Math.round(frameMs + (Math.floor((signMs - frameMs) / i) + 1) * i);
     }
 
-    /** FD1: a Back key (our own, or the navigation bar's) reaches the stock dialog this much after the sign of it (3-5 ms on the emulator, section fd). */
-    public static final long KEY_MS = 5;
-
-    // FD1: does THIS device's SystemUI start later than the first display frame? ValueAnimator moves its own start when the first frame of the animation takes longer than two display frames (commitAnimationFrame): on
-    // the CI emulator, whose software renderer needs 50-110 ms for that frame, the stock fade-out ends 25-85 ms later than on a device that draws in time. Nothing says so while it runs, but the dialog's window is
-    // removed when the fade-out ends, so the past closings tell: the launcher measures, no constant is tuned to one machine.
-    /** How many closings are remembered. */
-    public static final int LATE_KEEP = 5;
-    /** The window goes away up to one display frame after the end of the curve, and the event about that takes a few ms more: this much is no delay. */
-    public static final int GONE_LAG_MS = 17;
-    /** A smaller delay is noise (0 is used), a larger one than {@link #DELAY_MAX_MS} is not believed. */
-    public static final int DELAY_MIN_MS = 12, DELAY_MAX_MS = 80;
-
-    /**
-     * The start delay to use from now on, from the last closings: {@code late} = window gone - (first display frame after the sign + {@link #CLOSE_MS}), a ring of {@link #LATE_KEEP}, {@code count} values were ever written.
-     * Fewer than three closings change nothing. The second smallest counts, not the middle one: a single busy closing can only be LATE, and a patch that follows a little early is less visible than one that stays dark.
-     */
-    public static int startDelay(int[] late, int count, int current) {
-        int n = Math.min(count, late.length);
-        if (n < 3) return current;
-        int[] v = java.util.Arrays.copyOf(late, n);
-        java.util.Arrays.sort(v);
-        int d = v[1] - GONE_LAG_MS;
-        return d < DELAY_MIN_MS ? 0 : Math.min(d, DELAY_MAX_MS);
-    }
+    /** FD1: our own BACK reaches the stock dialog this much after the tap that asked for it (2-5 ms on the emulator, section fd). */
+    public static final long KEY_MS = 3;
 
     /** True while a frame drawn at {@code nowMs} still has something to follow (the fade-out is not over). */
     public static boolean closing(long nowMs, long startMs, long leadMs) { return nowMs + leadMs - startMs < CLOSE_MS; }

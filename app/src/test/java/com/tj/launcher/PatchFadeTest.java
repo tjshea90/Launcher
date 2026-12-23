@@ -139,27 +139,4 @@ public class PatchFadeTest {
         assertEquals(1008, PatchFade.firstFrameAfter(1005, 1017, 1000f / 120), 1);   // another display rate
         assertEquals(1017, PatchFade.firstFrameAfter(1005, 1017, 0f));               // a rate nobody told us: 60 per second
     }
-    @Test public void aDeviceThatDrawsInTimeLearnsNoDelay() {
-        // window gone 5 - 35 ms after the ideal end = the last display frame of the curve + the event: no delay
-        assertEquals(0, PatchFade.startDelay(new int[]{ 5, 35, 12, 20, 28 }, 5, 0));
-        assertEquals(0, PatchFade.startDelay(new int[]{ 14, 14, 200, 0, 0 }, 3, 0));      // one busy closing among three
-        assertEquals(0, PatchFade.startDelay(new int[]{ 20, 25, 30, 240, 260 }, 5, 0));   // two busy ones among five
-        assertEquals(0, PatchFade.startDelay(new int[]{ -20, -5, 3, 8, 9 }, 5, 40));      // an old delay goes away with better closings
-    }
-    @Test public void aDeviceThatStartsLateIsFollowedLate() {
-        // the emulator's lock screen, section fd: 44 49 110 71 68 ms, the real start 25 - 85 ms late
-        assertEquals(32, PatchFade.startDelay(new int[]{ 44, 49, 110, 71, 68 }, 5, 0));
-        assertEquals(PatchFade.DELAY_MAX_MS, PatchFade.startDelay(new int[]{ 180, 190, 200, 210, 220 }, 5, 0));
-    }
-    @Test public void tooFewClosingsTeachNothing() {
-        assertEquals(0, PatchFade.startDelay(new int[]{ 60, 60, 0, 0, 0 }, 2, 0));
-        assertEquals(33, PatchFade.startDelay(new int[]{ 60, 60, 0, 0, 0 }, 0, 33));
-    }
-    @Test public void onlyTheLastFiveClosingsCount() {
-        int[] ring = new int[PatchFade.LATE_KEEP]; int n = 0, d = 0;
-        for (int i = 0; i < 5; i++) { ring[n++ % ring.length] = 70; d = PatchFade.startDelay(ring, n, d); }
-        assertEquals(53, d);
-        for (int i = 0; i < 5; i++) { ring[n++ % ring.length] = 15; d = PatchFade.startDelay(ring, n, d); }
-        assertEquals(0, d);
-    }
 }

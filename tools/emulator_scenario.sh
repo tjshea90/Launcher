@@ -7306,8 +7306,10 @@ fdverdict(){ # fdverdict <surface> <ways, as a pattern> <how many films>: the ch
   F="$(fdall "$1" frames "$W" | awk '$1 >= 4' | grep -c .)"; S="$(fdall "$1" scans "$W" | awk '{s += $1} END{print s + 0}')"; R="$(fdall "$1" frames "$W" | fdmed)"; M="$(fdall "$1" darkest "$W" | fdmed)"
   info "FD $1: $F of $N closings followed; median of the films: $R frames, $M % at the darkest, +$(fdall "$1" brightest "$W" | fdmed) % at the brightest, $(fdall "$1" off "$W" | fdmed) ms at 3 % or more"
   check "FD1 $1: the patch follows the stock menu's fade-out, whichever way it closes ($F of $N films, one miss allowed: the emulator)" test "$F" -ge $((N - 1))
-  check "FD2 $1: no node scan runs while the stock menu fades out (it would block the thread that redraws the patch; v0.9.44 ran three)" test "$S" -eq 0
-  check "FD3 $1: the patch is redrawn during the whole fade-out: a median of $R frames, 6 or more (v0.9.44: 2 to 5)" test "${R:-0}" -ge 6; }
+  check "FD2 $1: no node search (menu, PIN pad, pencil) runs while the stock menu fades out (it would block the thread that redraws the patch; v0.9.44 ran three)" test "$S" -eq 0
+  check "FD3 $1: the patch is redrawn during the whole fade-out: a median of $R frames, 6 or more (v0.9.44: 2 to 5)" test "${R:-0}" -ge 6
+  # at the full size the emulator drops frames at the end of the fade (one dropped frame = 4 to 8 %); v0.9.44 read -12 to -15 % there, and -4.4 % on the small display that is drawn in time
+  check "FD4 $1: in its worst frame the patch is at most $([ "$FD_SC" = 1 ] && echo 10 || echo 3) % darker and 3 % brighter than the stock curve leaves the screen (medians: $M %, +$(fdall "$1" brightest "$W" | fdmed) %)" awk -v d="${M:-99}" -v b="$(fdall "$1" brightest "$W" | fdmed)" -v l="$([ "$FD_SC" = 1 ] && echo 10 || echo 3)" 'BEGIN{exit !(d <= 0 && d >= -l && b != "" && b <= 3)}'; }
 fdboxes(){ # the probe boxes from the CARD line in $1
   set -- $(hpnums "$1" full) "|" $(hpnums "$1" area); FL=${1:-}; FT=${2:-}; FR=${3:-}; FB=${4:-}; CB=${9:-}
   [ -n "$FL" ] && [ -n "$CB" ] || return 1
@@ -7373,7 +7375,8 @@ info "FD home setup: the patch rests after $FD_T s; $(hpstatus | cut -c1-120)"
 check "FD0 home: the menu's place is known and the patch rests" bash -c "[ -n '$PX' ] && [ '$FD_T' != never ]"
 if [ -n "$PX" ]; then
   fdrun home-warm tap; shot fd-home; sleep 3
-  if fdtok fdnav; then for W in navback upnav; do fdcase home $W "sleep 4"; done; for W in navhome navrecent; do fdcase home $W "adb shell input keyevent KEYCODE_HOME; sleep 6"; done
+  if fdtok fdnav; then for W in navback upnav; do fdcase home $W "sleep 4"; done; adb shell input swipe 300 850 300 200 200; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 6   # All Apps opened once: AOSP's one-time "bounce" hint after a Home press would otherwise count as an open window over the home screen
+    fdcase home navhome "sleep 5"; fdcase home navrecent "adb shell input keyevent KEYCODE_HOME; sleep 6"
   else for W in tap up slot dlg backkey; do fdcase home $W "sleep 4"; done; fi
 fi
 fdanim 0
@@ -7398,7 +7401,8 @@ fdanim 0
 fi
 if [ "$FD_SC" != 1 ]; then adb shell wm size 600x1024; adb shell wm density 170; adb shell wm overscan 0,0,0,48; sleep 3; fi
 for S in lock home sol; do for W in tap up upnav slot navback navhome navrecent backkey dlg; do grep -q "FDM label=$S-$W-" "$OUT/fd-metrics.txt" && fdsummary $S $W; done; done
-for S in lock home sol; do FD_NF="$(grep -cE "FDM label=$S-(tap|up|slot|dlg|navback|navhome)-[0-9]+ " "$OUT/fd-metrics.txt")"; [ "$FD_NF" -gt 0 ] && fdverdict $S "tap|up|slot|dlg|navback|navhome" "$FD_NF"; done
+for S in lock home sol; do FD_W="tap|up|slot|dlg|navback"; [ $S = home ] && FD_W="$FD_W|navhome"   # Home over Solitaire: the game leaves the screen and its patch goes with it (HS7)
+  FD_NF="$(grep -cE "FDM label=$S-($FD_W)-[0-9]+ " "$OUT/fd-metrics.txt")"; [ "$FD_NF" -gt 0 ] && fdverdict $S "$FD_W" "$FD_NF"; done
 adb uninstall "$SBA" >/dev/null 2>&1; adb shell settings put secure lock_screen_show_notifications 1
 setfeat; setmode custom; adb shell am force-stop "$PKG"; ensurehome; rebind; home
 fi # section fd
