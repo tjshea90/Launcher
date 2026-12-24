@@ -63,7 +63,7 @@ def main():
         print('%s/%s/keepout=%s %-14s SEEN %s ms (n=%d of %d; %s) | cover up %s, cards cleared %s, Solitaire created %s resumed %s frame %s focus %s, cover gone %s | starts %s cold %d/%d pauses %s | processor %s0 ms, free %s MB' % (
             way, sc, ko, v, g('seen'), len(ok), len(use), ' '.join('%d' % d['seen'] for d in ok), g('cover'), g('cleared'), g('create'), g('resume'), g('frame'), g('focus'), g('uncover'), g('creates'), sum(1 for d in ok if d.get('cold')), len(ok), g('pauses'), g('busy'), g('memavail')))
         mid = st.median([d['seen'] for d in ok]) if ok else 0
-        slow = [i for i, d in enumerate(ds, 1) if i > 1 and v not in ('old', 'failpush') and 'seen' in d and d['seen'] > mid * 1.6 + 120]
+        slow = [i for i, d in enumerate(ds, 1) if i > 1 and v not in ('old', 'failpush') and (d.get('again') or 'seen' in d and d['seen'] > mid * 1.6 + 120)]
         if slow: print('   %-14s SLOWROUND %s' % (v, ' '.join(map(str, slow))))   # so_section.sh prints the order of events of these rounds
         bad = [i for i, d in enumerate(ds, 1) if 'NOT' in d.get('how', '') or 'nothing was cleared' in d.get('how', '') or 'no Clear all' in d.get('how', '')]
         again = [i for i, d in enumerate(ds, 1) if d.get('again')]

@@ -54,7 +54,7 @@ adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-ke
 ensurehome
 sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solitaire mode, tidy and clean start ON; no shell helper
   adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1; sleep 1; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"sol_keep_out\\\" value=\\\"$1\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"true\\\" /><boolean name=\\\"clean_start\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_first\\\" value=\\\"true\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Solitaire</string><string name=\\\"qs_tiles_quickstep\\\">wifi,battery,custom(com.tj.launcher/.ReturnTile)</string></map>\" > shared_prefs/tj_features.xml'"
+  adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?><map><boolean name=\\\"startup_open\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_mode\\\" value=\\\"true\\\" /><boolean name=\\\"sol_keep_out\\\" value=\\\"$1\\\" /><boolean name=\\\"tidy_return\\\" value=\\\"true\\\" /><boolean name=\\\"clean_start\\\" value=\\\"true\\\" /><boolean name=\\\"solitaire_first\\\" value=\\\"true\\\" /><boolean name=\\\"quiet_unlocked\\\" value=\\\"${SO_QUIET:-false}\\\" /><boolean name=\\\"profile_battery_saver_on_quickstep\\\" value=\\\"false\\\" /><boolean name=\\\"allow_setup_autorun\\\" value=\\\"true\\\" /><boolean name=\\\"home_patch\\\" value=\\\"false\\\" /><string name=\\\"return_app_label\\\">Solitaire</string><string name=\\\"qs_tiles_quickstep\\\">wifi,battery,custom(com.tj.launcher/.ReturnTile)</string></map>\" > shared_prefs/tj_features.xml'"
   setmode custom; rebindwait; home; sleep 3
 }
 sohelper(){ adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home   # the helper app of "Keep Solitaire out"; then one switch to Quickstep, so its tile list holds our tile
@@ -71,6 +71,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
   fi
+  if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
   command adb logcat -c; command adb logcat -b events -c
   local c0 c1; c0="$(sobusy)"
@@ -152,6 +153,19 @@ case "$SO_PLAN" in
     adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin user helper "old new" 6 fast; soblock pin idle helper "old new" 4 fast
     for h in 0.3 0.7; do SO_HOME=$h so1 pin user helper new "$h"; soraw "so-raw-pin-user-helper-new-$h.txt" 130 | grep -vE 'Blank|wm_task|am_kill|finish_activity'; done
     info "SO unified: the launcher's own log: $(adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | grep PROFILE | tail -14 | cut -c1-150 | tr '\n' '|')"
+    ;;
+  n5)      # Tj's exact settings, with the token `unified`: one launcher for both worlds AND "Quiet while unlocked" (no window events in Quickstep, every session ends with the shade marked as dirty), sessions longer than 8 s
+    SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
+    soblock qs user helper "old new" 5 fast; soraw so-fast/so-raw-qs-user-helper-new-3.txt 130; soblock qs hold helper "old new" 5 fast; soraw so-fast/so-raw-qs-hold-helper-new-2.txt 130; soraw so-fast/so-raw-qs-hold-helper-new-5.txt 130
+    soblock qs link helper "old new" 4 fast; soblock home2 user helper "old new" 4 fast
+    adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin user helper "old new" 6 fast; soraw so-fast/so-raw-pin-user-helper-new-3.txt 130; soblock pin hold helper "old new" 4 fast; soraw so-fast/so-raw-pin-hold-helper-new-3.txt 130; soblock pin link helper "old new" 4 fast
+    info "SO n5: the launcher's own log: $(adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | grep -E 'QUIET|not ready' | tail -12 | cut -c1-150 | tr '\n' '|')"
+    ;;
+  n5s)     # n5 at about the tablet's speed
+    SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
+    if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock qs user helper "old new" 5 slow; soraw so-slow/so-raw-qs-user-helper-new-3.txt 130; soblock qs hold helper "old new" 4 slow; soblock home2 user helper "old new" 4 slow
+      adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin user helper "old new" 5 slow; soraw so-slow/so-raw-pin-user-helper-new-3.txt 130; soblock pin link helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1

@@ -1,0 +1,60 @@
+===== RESULTS: 32 PASS, 12 FAIL, 28 INFO =====
+FAIL  PK1: switch OFF: the timed lock preparation is the old 700 ms one (nothing at the key press itself)
+FAIL  PK2: switch ON: the tile switches Quickstep to custom
+FAIL  PK2: the log says the return came from the tile
+FAIL  PK2: LinkMeter is absent here and the log says the phone steps are skipped
+FAIL  PK2: the tablet step does not wait for the phone: Wi-Fi off is in the log
+FAIL  PK2: the keyboard step ran
+FAIL  PK2: the VPN step ran
+FAIL  PK2: the preload step ran
+FAIL  PK2: the steps are in order (start, phone, Wi-Fi)
+FAIL  PK3: double Home with the switch ON returns to custom
+FAIL  PK3: and it is a pocket return, like the tile (a POCKET line)
+FAIL  PK4: switch ON: the timed lock preparations start at the key press (before 450 ms), at least three in the first 1.6 s (0, 250, 700 ms)
+INFO  sections: lq,bt,pk,td
+INFO  LQ: before the lock: wifi_on=1 lock_screen_show_notifications=0 tiles=wifi,bt,rotation,flashlight
+INFO  LQ: on the lock screen wifi_on=0; after something turned it on again, 6 s later: 0; tiles=rotation
+INFO  LQ/AW4: windows of the lock number on the lock screen (locked from Quickstep): 3
+INFO  LQ/AW3: after Wi-Fi was switched on 5 times in a row while locked, 12 s after the last: wifi_on=0; switch-offs by the lock rule: 6
+INFO  LQ: after the gesture unlock into Quickstep: wifi_on=1
+INFO  LQ/AW2: after the gesture unlock into Quickstep: tiles=wifi,bt,rotation,flashlight
+INFO  LQ: after a plain PIN (custom launcher): wifi_on=0
+INFO  LQ/AW2: after a plain PIN (custom launcher): tiles=rotation
+INFO  TIME lq 139 s
+INFO  BT1f: names on the Recents screen: content-desc="Settings"|
+INFO  BT0b log: 00:09:33.017 draw burst (draw 1, patch n|00:09:35.642 calibration starts (timer) |00:09:35.692 draw burst (draw 6, patch n|00:09:35.817 asking the system for a scr|00:09:36.940 calibration end: ok=true HO|00:09:36.965 window created: resting=fal|00:09:37.165 patch built, fresh=true ste|00:09:37.165 
+INFO  BT0b: calibration ended after 1 s, resting after 0 s
+INFO  BT1c ctl (gap 0 s): core_mean=+0.00; press: patch not fresh, shown as it is and rebuilt after the fade: a window guard is running [built 6687 ms ago, last draw 7122 ms ago, guard 1153 ms left, focus true] {r1 n1 fl=none b0 w11 rs0}
+INFO  BT1c ctl timeline (newest first): 44.278 fast skip: already open (the normal path |44.222 hold: no menu text found 447 ms after the|43.757 fast open: the dialog's window event is 6|42.411 away: another window (com.android.systemu|
+INFO  BT1c g04 (gap 0.4 s): core_mean=+0.00; press: fresh patch
+INFO  BT1c g04 timeline (newest first): 03.980 rest off top=9|03.980 fast open: the dialog's window event is 5|03.964 rest on top=9|03.964 menu closed t=289428|03.854 hold: no menu text found 462 ms after the|03.391 rest off top=9|03.390 fast open: the dialog's window event is 3|03.247 rest on top=9|03.247 patch visible again (other), no 
+INFO  BT1c g12 (gap 1.2 s): core_mean=+0.00; press: fresh patch
+INFO  BT1c g12 timeline (newest first): 22.522 fast skip: already open (the normal path |22.465 hold: no menu text found 516 ms after the|21.947 rest off top=9|21.946 fast open: the dialog's window event is 1|21.019 rest on top=9|21.019 patch visible again (other), no finger la|20.637 guard lifted: the Launcher has the focus |18.293 away:
+INFO  BT1c g4 (gap 4 s): core_mean=+0.00; press: fresh patch
+INFO  BT1c g4 timeline (newest first): 45.641 fast skip: already open (the normal path |45.605 hold: no menu text found 460 ms after the|45.144 rest off top=9|45.143 fast open: the dialog's window event is 4|41.388 rest on top=9|41.388 patch visible again (other), no finger la|41.007 guard lifted: the Launcher has the focus |38.715 away:
+INFO  BT1c latency: the patch rested again 3.0 s after the shade was closed (never = not within 12 s)
+INFO  BT1c latency timeline (newest first): 03.727 rest on top=9|01.184 away: another window (com.android.sys|01.180 guard lifted: the Launcher has the fo|59.070 away: another window (com.android.sys|
+INFO  TIME bt 179 s
+INFO  PK1: lock preparations after the screen went off, switch OFF, ms after the key press (the old code runs at 700 ms and 6.5 s): 
+INFO  PK2: Wi-Fi before: '', after: 'Wi-Fi is disabled'; POCKET lines: 
+INFO  PK2: the emulator's Wi-Fi was not on before (''): the real off state cannot be proven here
+INFO  PK4: lock preparations after the screen went off, switch ON, ms after the key press: 
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/546d4bfe-7cec-4946-bd8d-a3b0de91c328' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2952) (java)
+Terminate orphan process: pid (3665) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
