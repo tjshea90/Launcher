@@ -466,6 +466,8 @@ public final class ReturnReset {
 
     /** SO1: this return went through Settings (an app had to be force-stopped there). */
     private static volatile boolean settingsVisited = false;
+    /** SO1: the apps heard until the shade step had read the shade (the list starts again then). */
+    private static volatile java.util.List<String> heardInStep;
 
     /**
      * SO1 "Solitaire first" (Tj: "so it returns as fast as possible without breaking anything"). The caller has just started the custom home. Here, on the main thread: the black cover goes up, and that is all (Android needs this thread
@@ -482,14 +484,16 @@ public final class ReturnReset {
         final boolean tidy = via != null, notif = clearNotifications(app), cover = Features.get(app, COVER_KEY, true);
         final String pkg = targetPackage(app), left = svc.takeLastApp(pkg);
         final long leftFor = left == null ? 0 : svc.lastAppLeftFor(t0);
-        final boolean there = gameStands && svc.isForeground(pkg);
+        final long quietFrom = svc.quietStretchFrom();
+        final boolean there = gameStands;
         fastActive = false;
         settingsVisited = false;
+        heardInStep = null;
         svc.startReport();
         if (cover && !there) { svc.showResetCover(); if (tidy) svc.keepResetCover(11_000L); }
         final java.util.concurrent.CountDownLatch front = new java.util.concurrent.CountDownLatch(1);
         new Thread(new Runnable() { @Override public void run() {
-            try { quickWorker(app, svc, pocket, via, notif, cover, there, pkg, left, leftFor, me, t0, front); }
+            try { quickWorker(app, svc, pocket, via, notif, cover, there, pkg, left, leftFor, quietFrom, me, t0, front); }
             catch (Throwable t) {
                 Log.e(TAG, "quick return failed", t);
                 LockLog.add(app, "RESET", "the quick return failed (" + t.getClass().getSimpleName() + "): the clean-up runs on screen");
@@ -510,14 +514,23 @@ public final class ReturnReset {
 
     /** This same return cleans up on screen. The apps whose card the push had already taken are closed first: "Clear all" finds no card of theirs any more (F7). */
     private static void fallBack(final Context app, final boolean pocket, final String via, final int me) {
-        if (me != quickRun.get() || !Mode.isCustom(app)) return;
+        if (me != quickRun.get()) return;
+        if (!Mode.isCustom(app)) { coverOff(app); return; }
         closeApps(app, true, pocket);
-        onMain("clean-up on screen", new Runnable() { @Override public void run() { if (me == quickRun.get() && Mode.isCustom(app)) runOnScreen(app, pocket, via); } });
+        onMain("clean-up on screen", new Runnable() { @Override public void run() { if (me != quickRun.get()) return; if (Mode.isCustom(app)) runOnScreen(app, pocket, via); else coverOff(app); } });
     }
 
+    /** The person went to Quickstep in the middle of a return: the black cover goes at once, not at its own limit (fourth review H4). */
+    private static void coverOff(final Context app) {
+        onMain("cover", new Runnable() { @Override public void run() { TjAccessibilityService svc = TjAccessibilityService.get(); if (svc != null && !Mode.isCustom(app)) svc.hideResetCover(); } });
+    }
+
+    /** The app's name as the status bar's icons say it; null when unknown. */
+    private static String labelOf(Context c, String pkg) { try { return String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(pkg, 0))); } catch (Throwable t) { return null; } }
+
     /** Runs on its own thread; every wait has an end. */
-    private static void quickWorker(final Context app, final TjAccessibilityService svc, final boolean pocket, final String via, final boolean notif, final boolean cover, final boolean there, final String pkg, final String left,
-                                    final long leftFor, final int me, final long t0, final java.util.concurrent.CountDownLatch front) throws InterruptedException {
+    private static void quickWorker(final Context app, final TjAccessibilityService svc, final boolean pocket, final String via, final boolean notif, final boolean cover, final boolean there, final String pkg, String left,
+                                    long leftFor, final long quietFrom, final int me, final long t0, final java.util.concurrent.CountDownLatch front) throws InterruptedException {
         final boolean tidy = via != null;
         if (invisibleReady(app)) {   // the shell helper runs: its own invisible path does everything, as before
             NotifSightings.takeSince(app);
@@ -525,7 +538,7 @@ public final class ReturnReset {
             return;
         }
         if (!tidy) NotifSightings.takeSince(app);   // DB2b: the "heard since the last tidy" list never outlives a return that did not read it
-        final boolean heardBefore = left != null && NotifSightings.sincePackages(app).contains(left);
+        final List<String> heardBefore = NotifSightings.sincePackages(app);
         final boolean cards = tidy || recentsNeeded(app);   // the same question the clean-up on screen asks
         if (cards && !RecentsPush.cards(app)) { fallBack(app, pocket, via, me); return; }
         if (!there) startTarget(app); else if (cards) RecentsPush.tick(app);   // after the last card, always
@@ -537,18 +550,29 @@ public final class ReturnReset {
             }
             if (svc.peekLastApp(pkg) == null) markRecentsClean(app);   // an app that came in front since the home start may lie before the home: the canary does not speak for it, so the marks stay
         }
+        if (quietFrom > 0) {   // no window events came for a while ("Quiet while unlocked"): Android's own list says which app is being left (fourth review H1)
+            final long now = System.currentTimeMillis();
+            ComponentName stock = StockLauncher.find(app);
+            QuickstepUsage.Resumed r = QuickstepUsage.resumedEvents(app, quietFrom, now);
+            int i = r == null ? -1 : QuickReturnRules.lastApp(r.pkgs, java.util.Arrays.asList(app.getPackageName(), stock == null ? "" : stock.getPackageName(), StockForceStop.SETTINGS_PKG, pkg, SolHost.HELPER_PKG));
+            if (i >= 0) { left = r.pkgs[i]; leftFor = i + 1 < r.times.length ? Math.max(0, now - r.times[i + 1] - (android.os.SystemClock.uptimeMillis() - t0)) : 0; }
+        }
         final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
         final long until = QuickReturnRules.waitMs(how) - leftFor;
-        Boolean icons = svc.iconsToRead();
-        while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
+        List<String> texts = svc.iconTexts();
+        while (texts == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); texts = svc.iconTexts(); }   // the quick-settings panel is still closing over the status bar
+        Boolean icons = svc.iconsToRead(texts);
         boolean shade = shadeWanted(app, icons, notif, tidy);
-        while (!shade && android.os.SystemClock.uptimeMillis() - t0 < until) {
+        final boolean early = left == null || heardBefore.contains(left) || (until > 0 && QuickReturnRules.names(texts, labelOf(app, left)));   // its notification was there before it was left: the shade step sees it, nothing to wait for or to learn
+        boolean heard = early;
+        while ((!shade || !heard) && android.os.SystemClock.uptimeMillis() - t0 < until) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
             android.os.SystemClock.sleep(40);
-            Boolean now = svc.iconsToRead();
+            Boolean now = svc.iconsToRead(svc.iconTexts());
             if (now != null) icons = now;   // a game that hides the status bar is in front by now: the last answer counts
+            heard = early || NotifSightings.sincePackages(app).contains(left);
             shade = shadeWanted(app, icons, notif, tidy);
         }
-        final boolean cameLate = left != null && !heardBefore && NotifSightings.sincePackages(app).contains(left);   // it answered to being left: the next return from this app waits for it
+        final boolean cameLate = !early && NotifSightings.sincePackages(app).contains(left);   // it answered to being left: the next return from this app waits for it
         if (cameLate) setLateState(app, left, QuickReturnRules.LATE);
         Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (until > 0 ? " (waited for " + left + ")" : ""));
@@ -558,7 +582,7 @@ public final class ReturnReset {
         }
         final long shownAt = android.os.SystemClock.uptimeMillis() - t0;
         if (me != quickRun.get()) return;
-        if (!Mode.isCustom(app)) { onMain("cover", new Runnable() { @Override public void run() { if (!Mode.isCustom(app)) svc.hideResetCover(); } }); return; }   // gone to Quickstep meanwhile: nothing of it is closed
+        if (!Mode.isCustom(app)) { coverOff(app); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
         if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
         closeApps(app, cards, pocket);
@@ -566,7 +590,8 @@ public final class ReturnReset {
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         if (shade) {
             boolean ended = shadeDone.await(45_000, java.util.concurrent.TimeUnit.MILLISECONDS);   // a visit to Settings takes 1.5 to 4 s for each app; all of it has its own caps
-            if (me != quickRun.get() || !Mode.isCustom(app)) return;
+            if (me != quickRun.get()) return;
+            if (!Mode.isCustom(app)) { coverOff(app); return; }
             if (!ended) { gameUnderneath = false; LockLog.add(app, "RESET", "the shade step did not end in 45 s: this return stops here"); return; }   // the cover went by its own limit long ago, and whatever is on screen now is what the person wants (fourth review G3)
             boolean again = cards && settingsVisited;   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
             if (again) { RecentsPush.tidy(app); again = RecentsPush.cards(app); }
@@ -576,18 +601,20 @@ public final class ReturnReset {
             front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         if (cards) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }
+        final List<String> inStep = heardInStep;
         boolean came = cameLate;
+        if (!came && !early && inStep != null && inStep.contains(left)) { came = true; setLateState(app, left, QuickReturnRules.LATE); }   // it came while the shade was read
         for (int look = 0; look < 2; look++) {   // the later looks: only to LEARN. The game is on screen and is never covered again; what came late is closed by the next return (its sighting stays noted)
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
             if (look == 1) closeApps(app, cards, pocket);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
-            if (left != null && !came && !heardBefore && NotifSightings.sincePackages(app).contains(left)) {
+            if (!came && !early && NotifSightings.sincePackages(app).contains(left)) {
                 came = true; setLateState(app, left, QuickReturnRules.LATE);
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
             }
         }
-        if (left != null && !came && !shade && QuickReturnRules.UNKNOWN.equals(how)) setLateState(app, left, QuickReturnRules.QUICK);
+        if (!came && !early && QuickReturnRules.UNKNOWN.equals(how)) setLateState(app, left, QuickReturnRules.QUICK);
         report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
                 + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
         onMain("front check", new Runnable() { @Override public void run() { svc.checkFrontSoon(pkg); } });
@@ -640,7 +667,10 @@ public final class ReturnReset {
             final Runnable finish = new Runnable() { @Override public void run() { gameUnderneath = false; AnimationSpeedup.restoreLater(app, 700); done.countDown(); } };
             try {
                 if (via != null) tidyTail(app, svc, via, startLabels(app), t0, finish);
-                else { NotifSightings.clearDirty(app); svc.runReset(true, false, null, true, true, finish); }
+                else {
+                    NotifSightings.clearDirty(app);
+                    svc.readShade(true, new TjAccessibilityService.ShadeRead() { @Override public void done(boolean rows, List<String> texts, String note) { LockLog.add(app, "RESET", "notifications: " + note); report(app, "notifications: " + note); finish.run(); } });
+                }
             } catch (Throwable t) { Log.e(TAG, "shade step failed", t); finish.run(); }
         } });
     }
@@ -685,6 +715,7 @@ public final class ReturnReset {
                     try { labels = labelsTask.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable ignored) { }
                 }
                 final java.util.List<String> fromShade = ShadeStopRules.packagesForTexts(texts, labels);
+                heardInStep = NotifSightings.sincePackages(app);
                 NotifSightings.takeSince(app);
                 if (isDebuggable(app)) LockLog.add(app, "TIDY", "debug: the shade showed " + texts.size() + " texts " + (texts.size() > 12 ? texts.subList(0, 12) : texts) + "; matched " + fromShade);   // debug builds only (the CI emulator shows nothing of Tj's): says how a Settings / SystemUI of another make words its rows
                 java.util.Set<String> all = new java.util.LinkedHashSet<>(fromShade); all.addAll(since);

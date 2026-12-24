@@ -83,7 +83,7 @@ public final class TjHooks {
 
     public static void onLauncherResumed(final Context c) {
         launcherResumed = true; lastResumeMs = android.os.SystemClock.uptimeMillis();
-        try { TjAccessibilityService cv = TjAccessibilityService.get(); if (cv != null) cv.coverOldLayout("home shown again"); } catch (Throwable ignored) { }   // SO1
+        try { TjAccessibilityService cv = TjAccessibilityService.get(); if (cv != null) cv.coverOldLayout("home shown again", false); } catch (Throwable ignored) { }   // SO1
         try { HomeProfile.syncNow(c, "launcher resume"); } catch (Throwable ignored) { }   // CV1: level-triggered: the model must hold the wanted profile (custom / unlocked) whenever the home is in front
         try {
             if (!Mode.isCustom(c) && Unified.active(c)) { TjAccessibilityService sh = TjAccessibilityService.get(); if (sh != null) sh.quickstepHomeReached(); }   // CV1

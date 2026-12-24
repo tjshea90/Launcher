@@ -42,8 +42,30 @@ public class QuickReturnWiringTest {
         assertTrue("an app that came in front meanwhile keeps the marks", w.contains("if (svc.peekLastApp(pkg) == null) markRecentsClean(app);"));
         assertTrue("an exception ends in the clean-up on screen too", method(r, "private static void runQuick(").contains("fallBack(app, pocket, via, me);"));
         String f = method(r, "private static void fallBack(");
-        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "!Mode.isCustom(app)) return;") < at(f, "closeApps(app, true, pocket);") && at(f, "closeApps(app, true, pocket);") < at(f, "runOnScreen(app, pocket, via)"));
-        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { onMain(") < at(w, "closeApps(app, cards, pocket);"));
+        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(f, "closeApps(app, true, pocket);") && at(f, "closeApps(app, true, pocket);") < at(f, "runOnScreen(app, pocket, via)"));
+        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(w, "closeApps(app, cards, pocket);"));
+    }
+
+    /** Fourth review H1: "Quiet while unlocked" marks the shade as dirty in nearly every Quickstep session, so the shade step is wanted at the first look; Kestrel's notification comes only 0.3 to 0.9 s after it was left. */
+    @Test public void theWaitForALateNotificationAlsoRunsWhenTheShadeIsOpenedAnyway() throws Exception {
+        String w = method(java("ReturnReset.java"), "private static void quickWorker(");
+        at(w, "while ((!shade || !heard) && android.os.SystemClock.uptimeMillis() - t0 < until)");
+        assertTrue("after a quiet stretch the app being left comes from Android's own list", at(w, "if (quietFrom > 0) {") < at(w, "final String how ="));
+        assertTrue("what came while the shade was read is learned too", at(w, "inStep.contains(left)") > 0);
+    }
+
+    /** Fourth review H4, G1, G2, G3. */
+    @Test public void aReturnThatIsCutShortLeavesNothingBehind() throws Exception {
+        String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker(");
+        int step = at(w, "shadeDone.await(");
+        assertTrue("back to Quickstep during the shade step: the cover goes at once", w.indexOf("if (!Mode.isCustom(app)) { coverOff(app); return; }", step) > step);
+        assertTrue(method(r, "private static void fallBack(").contains("if (!Mode.isCustom(app)) { coverOff(app); return; }"));
+        assertTrue("a shade step without an end ends the return", w.indexOf("if (!ended) { gameUnderneath = false;", step) > step);
+        assertTrue("no blank card stays, however the return ended", method(r, "private static void runQuick(").contains("if (me == quickRun.get()) RecentsPush.tidy(app);"));
+        String t = java("TjAccessibilityService.java");
+        assertTrue("the game counts as standing there only after the lock preparation", t.contains("final boolean gameStands = prepared && "));
+        assertTrue("... and at the first unlock after a restart, where no home is started", t.contains("ReturnReset.run(app, false, null, standsInFront(ReturnReset.targetPackage(app)));"));
+        assertTrue("the resume call raises the cover only over the home (H3)", method(t, "void coverOldLayout(").contains("if (TjHooks.launcherInFront() && !keyguardLocked()) waitForProfile(why, 0);"));
     }
 
     /** Third review F6: Android's launch boost is switched on by every blank card and off only by a screen that is resumed afterwards. */
@@ -64,8 +86,8 @@ public class QuickReturnWiringTest {
     }
 
     @Test public void theOldLayoutIsNeverSeen() throws Exception {
-        assertTrue(method(java("RouterActivity.java"), "private boolean startOurs(").contains("cv.coverOldLayout(\"Home press\")"));
-        assertTrue(method(java("TjHooks.java"), "public static void onLauncherResumed(").contains("cv.coverOldLayout("));
+        assertTrue(method(java("RouterActivity.java"), "private boolean startOurs(").contains("cv.coverOldLayout(\"Home press\", true)"));
+        assertTrue(method(java("TjHooks.java"), "public static void onLauncherResumed(").contains("cv.coverOldLayout(\"home shown again\", false)"));
         assertTrue("a blank card is never flagged", java("RecentsGuard.java").contains("if (isBlankCard(info)) continue;"));
     }
 

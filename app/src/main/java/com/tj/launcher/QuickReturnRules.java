@@ -53,6 +53,12 @@ public final class QuickReturnRules {
     }
     static String store(String how, long lastUpdate) { return how + ":" + lastUpdate; }
 
+    /** Which of the screens that came in front, oldest first, was the last app? The index, or -1. {@code notApps}: our own package, the stock home, Settings, Solitaire. */
+    static int lastApp(String[] pkgs, Collection<String> notApps) {
+        for (int i = pkgs.length - 1; i >= 0; i--) if (pkgs[i] != null && !notApps.contains(pkgs[i])) return i;
+        return -1;
+    }
+
     // ------------------------------------------------------------------ what stayed after "Clear all"
 
     /**
@@ -68,8 +74,9 @@ public final class QuickReturnRules {
         }
         return out;
     }
-    private static boolean names(List<String> texts, String label) {
-        for (String t : texts) if (t != null && t.contains(label)) return true;
+    /** Does one of the icon texts name this app? Unknown texts or label = no. */
+    static boolean names(List<String> texts, String label) {
+        if (texts != null && label != null && !label.isEmpty()) for (String t : texts) if (t != null && t.contains(label)) return true;
         return false;
     }
 

@@ -84,4 +84,21 @@ public class QuickReturnRulesTest {
         assertFalse(QuickReturnRules.homeFresh(100, 1600));
         assertFalse("a clock that went back", QuickReturnRules.homeFresh(100, 50));
     }
+
+    @Test public void theAppThatIsLeftIsTheLastOneThatIsNoHome() {
+        java.util.List<String> not = java.util.Arrays.asList("own", "stock", "settings", "sol");
+        assertEquals(1, QuickReturnRules.lastApp(new String[] { "a", "kestrel", "stock", "own", "sol" }, not));
+        assertEquals(2, QuickReturnRules.lastApp(new String[] { "a", "stock", "b" }, not));
+        assertEquals(-1, QuickReturnRules.lastApp(new String[] { "own", null, "settings" }, not));
+        assertEquals(-1, QuickReturnRules.lastApp(new String[0], not));
+    }
+
+    @Test public void anIconNamesAnAppOnlyWhenBothAreKnown() {
+        java.util.List<String> texts = java.util.Arrays.asList("Kestrel notification: page kept", null);
+        assertTrue(QuickReturnRules.names(texts, "Kestrel"));
+        assertFalse(QuickReturnRules.names(texts, "LinkMeter"));
+        assertFalse(QuickReturnRules.names(texts, ""));
+        assertFalse(QuickReturnRules.names(texts, null));
+        assertFalse(QuickReturnRules.names(null, "Kestrel"));
+    }
 }

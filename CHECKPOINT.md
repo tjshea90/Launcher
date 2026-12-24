@@ -1,12 +1,12 @@
 # CHECKPOINT (SO1, written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-24T00:59:16Z · **Branch:** `claude/solitaire-return-speed` (mirrored to `main`) · **builds on:** `ae5d7ab6` (this checkpoint is the commit after it)
+**Written:** 2026-12-24T01:02:41Z · **Branch:** `claude/solitaire-return-speed` (mirrored to `main`) · **builds on:** `db600930` (this checkpoint is the commit after it)
 
 ## Just done
-SO1i: final narrow review done (research/SO1_REVIEW4_2026-12-23.md): ship after fixing H1 (late notification missed when 'quiet while unlocked' marks the shade as dirty), H3 (cover came back over the game once), H4 (cover stays when Quickstep comes back during the shade step), H2 (wording)
+Fourth review's H1, H3, H4 and H2's second part fixed, with pins (local pin tests green)
 
 ## Do this next
-Check H1 in TjAccessibilityService 2295-2320 and fix (a) and (b), fix H3 H4 H2; add quiet_unlocked + long sessions to so_section.sh (plan n5), run it with unified; then gate leftovers, release v0.9.46/85
+ci.yml on this head; then plan n5 (quiet while unlocked) in so_section.sh, run with unified; then gate leftovers, release v0.9.46/85
 
 Everything else a new session needs (Tj's words, runs under way, switches, how to build / run / read the tests): `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`, section "State". Boxes: TASKS.md, SO1f to SO1i.
 
@@ -14,6 +14,7 @@ Everything else a new session needs (Tj's words, runs under way, switches, how t
 
 ## Last ten commits
 ```
+  db600930 SO1i: final narrow review done (research/SO1_REVIEW4_2026-12-23.md): ship after fixing H1 (late notification missed when 'quiet while unlocked' marks
   ae5d7ab6 SO1h: final table of the release candidate and the gate's red checks explained in the study
   e777bf8b SO1h: u2 read: 15 of 15 PIN rounds quick with the one launcher (51469378116), the same without (51469407074); u1 started again to catch a 2 s round i
   520a29d8 SO1i: AR1 was mine (the page is one switch longer than the test scrolled): text shortened, two more swipes; AA3 passes on the repeat, TD5d fails in v
@@ -23,5 +24,4 @@ Everything else a new session needs (Tj's words, runs under way, switches, how t
   c4d6d665 SO1h/i: gate and timing runs read and saved (research/so1-results): times hold with the new order, nothing left behind; to explain: gate failures N2/
   b5b87b9b SO1: notes of the fourth reviewer (cut off by a usage limit) saved; run list refreshed
   955345d8 SO1h: the boost trace proves the F6 fix (OFF comes after the last card in 11 of 11 rounds)
-  42913443 SO1: tablet steps and release note drafted
 ```

@@ -1236,6 +1236,22 @@ public class TjAccessibilityService extends AccessibilityService {
         return SolitaireMode.sig(pkg, solUpdated(pkg), rotation(), dm.widthPixels, dm.heightPixels);
     }
 
+    /** SO1: is this app's screen the one in front? In the moment the lock screen goes, the active window can still be the lock screen's while the app is there already (some plain PIN returns were 1.5 s slower for it): the window
+     *  events and the window list are asked too. */
+    private boolean standsInFront(String tgt) { return tgt != null && (isForeground(tgt) || tgt.equals(fgPkg) || tgt.equals(topAppWindow())); }
+    /** The package of the top APP window (our overlays and the system's are skipped), null when it cannot be read. */
+    private String topAppWindow() {
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            if (ws != null) for (AccessibilityWindowInfo w : ws) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null) continue;
+                try { if (r.getPackageName() != null) return r.getPackageName().toString(); } finally { r.recycle(); }
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
     private long healAskedAt = 0;
     private String healTop = null;   // the top app window the last read found (kept 400 ms)
     private long fgChangedAt = 0;    // uptime of the last real change of fgPkg by a window event
@@ -2307,6 +2323,10 @@ public class TjAccessibilityService extends AccessibilityService {
         quietStateUp = up;
     }
 
+    private long quietLeftUp = 0;
+    /** SO1 (fourth review H1): when the quiet stretch began (wall clock) that is on, or that ended a moment ago because this return began; 0 = window events came all the time. After such a stretch {@link #takeLastApp} can be out of date. Main thread. */
+    long quietStretchFrom() { return quietNow || (quietLeftUp != 0 && android.os.SystemClock.uptimeMillis() - quietLeftUp < 3000) ? quietEnteredWall : 0; }
+
     private void quietEnter(String why) {
         if (quietNow) return;
         android.content.Context app = getApplicationContext();
@@ -2326,6 +2346,7 @@ public class TjAccessibilityService extends AccessibilityService {
         quietTick();
         int r = quietSet(false);
         quietNow = false;   // fail-open: from here on the service ACTS as full whatever the call said; the read-back below and every later wake set the values again
+        if (was) quietLeftUp = android.os.SystemClock.uptimeMillis();
         if (r != SET_SAME) quietCheckSoon(false);
         if (!was) return;
         quietWakes++;
@@ -2611,6 +2632,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Log.i(TAG, "UNLOCKPICK Enter click not recognised; pending pad entry evaluated at the unlock: " + (pm == null ? "none" : pm.id));
             }
             UnlockMethods.Method m = unlock.consume(System.currentTimeMillis());
+            final boolean prepared = preArmedThisLock;
             preArmedThisLock = false; preCleanedThisLock = false;
             boolean wasFlipped = flippedByHandshake;
             flippedByHandshake = false;
@@ -2655,7 +2677,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Mode.set(app, Mode.CUSTOM);
                 // SO1: "Solitaire first" and the lock preparation has already put the home and Solitaire there: neither is started again. Else the home is started directly: the router's own starts used to come after the Recents screen of
                 // this clean-up and cover it, "Clear all" was never seen and the unlock stayed black for 6 s with nothing cleared (v0.9.45, half of all plain-PIN returns on the emulator)
-                final boolean gameStands = ReturnReset.cleanStart(app) && ReturnReset.solitaireFirst(app) && isForeground(String.valueOf(ReturnReset.targetPackage(app)));
+                final boolean gameStands = prepared && ReturnReset.cleanStart(app) && ReturnReset.solitaireFirst(app) && standsInFront(ReturnReset.targetPackage(app));
                 if (Exp.has("old")) startRouter("custom"); else if (!gameStands) ProfileSession.startCustomHome(app, "plain PIN");   // quiet: the stack is already (or about to be) in front; no Home press, no double-Home
                 ReturnReset.run(app, false, null, gameStands);   // closes what Quickstep opened, clears the shade, radios off, Solitaire last (the cover is usually up already)
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (plain unlock ended the Quickstep session)");
@@ -2666,7 +2688,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (first unlock after a boot: Recents cleared)");
                 Log.i(TAG, "UNLOCKPICK custom (boot clean)");
                 LockLog.add(app, "UNLOCK", "plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock " + sinceEnter + " ms");
-                ReturnReset.run(app, false, null, isForeground(String.valueOf(ReturnReset.targetPackage(app))));   // SO1 (fourth review G1): no home is started here, so Solitaire (opened at the start) may really stand in front already
+                ReturnReset.run(app, false, null, standsInFront(ReturnReset.targetPackage(app)));   // SO1 (fourth review G1): no home is started here, so Solitaire (opened at the start) may really stand in front already
                 handler.postDelayed(new Runnable() { @Override public void run() { ReturnReset.clearBootClean(getApplicationContext()); } }, 10_000);   // whatever run() decided, the flag never repeats the clean-up at every later unlock
             } else {
                 boolean sol = !CrashGuard.automationOff(app) && ReturnReset.openSolitaireAfterUnlock(app);   // HS5: Solitaire mode: a plain PIN unlock also ends in Solitaire (it hides the cover once Solitaire is confirmed in front)
@@ -3033,9 +3055,9 @@ public class TjAccessibilityService extends AccessibilityService {
     private static final long SETTLE_PROFILE_CAP_MS = 4500;
 
     /** CV1: after a handshake unlock the unlocked profile must be ready; if the reload is still running a cover bridges it (cap 3.5 s, only a cover this call raised is removed). */
-    private void waitForProfile(final String why) { waitForProfile(why, false); }
-    /** {@code onlyOverHome} (SO1): the cover is for the home alone; it goes when something else is in front by then (a game that was started meanwhile). */
-    private void waitForProfile(final String why, final boolean onlyOverHome) {
+    private void waitForProfile(final String why) { waitForProfile(why, -1); }
+    /** {@code homeWithinMs} >= 0 (SO1): the cover is for the home alone; it goes when the home is not in front after that time (a game that was started meanwhile). -1 = whatever is in front. */
+    private void waitForProfile(final String why, final long homeWithinMs) {
         try {
             final android.content.Context app = getApplicationContext();
             if (!Unified.active(app) || HomeProfile.ready(app)) return;
@@ -3049,7 +3071,7 @@ public class TjAccessibilityService extends AccessibilityService {
             handler.post(new Runnable() { @Override public void run() {
                 try {
                     long dt = android.os.SystemClock.uptimeMillis() - t0;
-                    if (HomeProfile.ready(app) || dt > 3500 || keyguardLocked() || (onlyOverHome && dt > 700 && !TjHooks.launcherInFront())) {
+                    if (HomeProfile.ready(app) || dt > 3500 || keyguardLocked() || (homeWithinMs >= 0 && dt >= homeWithinMs && !TjHooks.launcherInFront())) {
                         // another flow (the power-menu prime, the stock force stop) may have started to work under this very cover meanwhile: then it stays for that flow / the cover's own 4.5 s failsafe
                         if (mine && resetCover == raised && !primeRunning() && sfPhase == StockForceStop.IDLE) hideResetCover();
                         LockLog.add(app, "PROFILE", "profile " + (HomeProfile.ready(app) ? "ready" : "NOT ready (cap)") + " +" + dt + " ms after the " + why);
@@ -3073,10 +3095,13 @@ public class TjAccessibilityService extends AccessibilityService {
 
     /**
      * SO1 (third review F1): "Solitaire first" shows the game while the home behind it is still loading the custom layout again (one launcher for both worlds). Home or Back pressed in that moment would show the old, unlocked layout
-     * for a part of a second: the same cover as at a flip on a visible home bridges it. Called at a Home press (before the home starts) and when the Launcher resumes; does nothing when no flip is loading.
+     * for a part of a second: the same cover as at a flip on a visible home bridges it. Called at a Home press (before the home starts) and when the Launcher resumes; does nothing when no flip is loading. At a resume the cover comes one message later and only when the home is still
+     * in front: a busy main thread delivers the home's first resume of a return only after the game has come over it (fourth review H3: the cover came back over the game).
      */
-    void coverOldLayout(String why) {
-        if (Mode.isCustom(this) && HomeProfile.flipLoading(this) && !keyguardLocked()) waitForProfile(why, true);
+    void coverOldLayout(final String why, boolean homePress) {
+        if (!Mode.isCustom(this) || !HomeProfile.flipLoading(this) || keyguardLocked()) return;
+        if (homePress) waitForProfile(why, 700);
+        else handler.post(new Runnable() { @Override public void run() { if (TjHooks.launcherInFront() && !keyguardLocked()) waitForProfile(why, 0); } });
     }
 
     public void settleHome() {
@@ -3977,7 +4002,7 @@ public class TjAccessibilityService extends AccessibilityService {
         stayingIcons = set;
     }
     /** SO1: TRUE = the status bar shows an icon the shade must be opened for, FALSE = none, null = it cannot be read (then the shade step runs, as before). */
-    Boolean iconsToRead() { java.util.List<String> now = iconTexts(); return now == null ? null : QuickReturnRules.news(now, stayingIcons); }
+    Boolean iconsToRead(java.util.List<String> now) { return now == null ? null : QuickReturnRules.news(now, stayingIcons); }
 
     // ---------------------------------------------------------------- U1 (Tj: "significant delay when loading either launcher from the lock screen"): measure it on the tablet itself
     public static final String UNLOCK_SPEED_KEY = "unlock_speed";
@@ -4682,7 +4707,7 @@ public class TjAccessibilityService extends AccessibilityService {
         final long t0 = android.os.SystemClock.uptimeMillis();
         Log.i(TAG, "RESET start notifications=" + clearNotifications + " recents=" + clearRecents);
         final Runnable afterShade = new Runnable() { @Override public void run() {
-            if (clearRecents) resetRecents(t0, done, closeLabels, complete); else { resetReport.append(ReturnReset.gameUnderneath ? "recents: not opened (Solitaire first)\n" : "recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
+            if (clearRecents) resetRecents(t0, done, closeLabels, complete); else { resetReport.append("recents: skipped (nothing opened from Quickstep, or the switch is OFF)\n"); finishReset(t0, done); }
         } };
         if (!clearNotifications) {
             resetReport.append("notifications: switch is OFF\n");
@@ -4703,7 +4728,6 @@ public class TjAccessibilityService extends AccessibilityService {
                 resetReport.append("notifications: ").append(result == PRESSED ? "cleared" : result == EMPTY ? "none to clear" : "no Clear all button found")
                         .append(" (+").append(android.os.SystemClock.uptimeMillis() - t0).append(" ms)\n");
                 Log.i(TAG, "RESET notifications result=" + result + " +" + (android.os.SystemClock.uptimeMillis() - t0) + "ms");
-                if (ReturnReset.gameUnderneath) sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); else   // SO1: as in shadeDone
                 performGlobalAction(GLOBAL_ACTION_BACK);
                 handler.postDelayed(afterShade, ReturnReset.fastActive ? 40 : 90);   // 30 ms was too short on the emulator (Recents opened while the shade was still collapsing); with animations off 40 ms is enough
             }
