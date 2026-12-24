@@ -1,0 +1,12 @@
+51469233703 in_progress claude/solitaire-return-speed c4d6d665 Emulator [x1,se,rb,gm] exp=
+51469230057 in_progress claude/solitaire-return-speed c4d6d665 Emulator [lq,bt,pk,td] exp=
+51469226162 queued claude/solitaire-return-speed c4d6d665 Emulator [o,an,hp,rt] exp=
+51469222378 in_progress claude/solitaire-return-speed c4d6d665 Emulator [base,legacy,e1,cs2,nq,last] exp=
+51469218473 queued claude/solitaire-return-speed c4d6d665 Emulator [n,ac,ss,sf] exp=
+51469214189 in_progress v0.9.45 9639478f Emulator [x1,se,rb,gm] exp=
+51469210616 in_progress v0.9.45 9639478f Emulator [lq,bt,pk,td] exp=
+51469206659 in_progress v0.9.45 9639478f Emulator [o,an,hp,rt] exp=
+51469202821 in_progress v0.9.45 9639478f Emulator [base,legacy,e1,cs2,nq,last] exp=
+51469198715 in_progress v0.9.45 9639478f Emulator [n,ac,ss,sf] exp=
+51448269683 completed claude/solitaire-return-speed 0b30ed82 Emulator [sofirst,sk,sp,pm,ac,e1] exp=
+51448261721 completed claude/solitaire-return-speed 0b30ed82 Emulator [sofirst,td,cs,pk,uf] exp=
