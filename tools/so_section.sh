@@ -172,8 +172,8 @@ case "$SO_PLAN" in
     ;;
   n7)      # n5s, only the apps that show a notification when they are left: freshly updated, known, left twice
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
-    soblock qs fresh helper "old new" 4 fast
-    if SO_WAIT=8 socal 811; then SO_WAIT=10; soblock qs fresh helper "old new" 6 slow; soraw so-slow/so-raw-qs-fresh-helper-new-2.txt 130; soblock qs hold helper "old new" 4 slow; soblock qs twice helper "old new" 5 slow; soraw so-slow/so-raw-qs-twice-helper-new-3.txt 130; SO_WAIT=6; sothrottle off; fi
+    soblock home2 twice helper "old new" 6 fast; soraw so-fast/so-raw-home2-twice-helper-new-4.txt 130; soblock qs hold helper "old new" 5 fast; soblock qs fresh helper "old new" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=10; soblock qs fresh helper "old new" 6 slow; soraw so-slow/so-raw-qs-fresh-helper-new-2.txt 130; soblock qs hold helper "old new" 4 slow; soblock home2 twice helper "old new" 5 slow; soraw so-slow/so-raw-home2-twice-helper-new-3.txt 130; soblock qs user helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1

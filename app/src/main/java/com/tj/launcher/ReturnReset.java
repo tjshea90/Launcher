@@ -341,10 +341,11 @@ public final class ReturnReset {
 
     private static void killApps(Context c) { killApps(c, false, false); }
 
-    private static void killApps(Context c, boolean pocket, boolean sol) { killApps(c, pocket, sol, false); }
+    private static void killApps(Context c, boolean pocket, boolean sol) { killApps(c, pocket, sol, false, false); }
 
-    /** {@code sys} (SO1, the quick return only): system apps too, because "Clear all" closes the ones that have a card and {@link RecentsPush} leaves every process alone; only LinkMeter and the keyboards are spared. */
-    private static void killApps(Context c, boolean pocket, boolean sol, boolean sys) {
+    /** {@code sys} (SO1, the quick return only): system apps too, because "Clear all" closes the ones that have a card and {@link RecentsPush} leaves every process alone; only LinkMeter and the keyboards are spared.
+     *  {@code settingsStay}: Settings is not closed: a visit to it may follow in this return (closed first, it took 1.15 s to come up again), or was just made (v0.9.45 leaves it in the background then too, so the next visit is quick). */
+    private static void killApps(Context c, boolean pocket, boolean sol, boolean sys, boolean settingsStay) {
         PackageManager pm = c.getPackageManager();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         ComponentName stock = StockLauncher.find(c);
@@ -359,6 +360,7 @@ public final class ReturnReset {
             String pkg = ri.activityInfo.packageName;
             if (!pocket && keep.contains(pkg)) continue;   // D5: apps opened from the custom launcher stay open (CH1: not in a pocket return: every open app closes)
             if (pocket && (sys ? PocketRules.keepOwn(pkg) : PocketRules.keepPackage(pkg) || isSystemApp(c, pkg))) continue;
+            if (settingsStay && StockForceStop.SETTINGS_PKG.equals(pkg)) continue;
             if (!SolitaireMode.mayClose(sol, solPkg, pkg, true)) continue;
             if (ResetPolicy.shouldKill(pkg, c.getPackageName(), stock == null ? null : stock.getPackageName(), ime)) {
                 am.killBackgroundProcesses(pkg);
@@ -513,7 +515,7 @@ public final class ReturnReset {
     private static void fallBack(final Context app, final boolean pocket, final String via, final int me) {
         if (me != quickRun.get()) return;
         if (!Mode.isCustom(app)) { coverOff(app); return; }
-        closeApps(app, true, pocket);
+        closeApps(app, true, pocket, false);
         onMain("clean-up on screen", new Runnable() { @Override public void run() { if (me != quickRun.get()) return; if (Mode.isCustom(app)) runOnScreen(app, pocket, via); else coverOff(app); } });
     }
 
@@ -578,7 +580,7 @@ public final class ReturnReset {
         if (!Mode.isCustom(app)) { coverOff(app); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
         if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
-        closeApps(app, cards, pocket);
+        closeApps(app, cards, pocket, shade);
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         if (shade) {
@@ -598,7 +600,7 @@ public final class ReturnReset {
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
-            if (look == 1) closeApps(app, cards, pocket);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
+            if (look == 1) closeApps(app, cards, pocket, settingsVisited);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
             if (!came && left != null && NotifSightings.heardSince(left, leftAt)) {
                 came = true; setLateState(app, left, QuickReturnRules.LATE);
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
@@ -617,7 +619,7 @@ public final class ReturnReset {
     private static void markRecentsClean(Context app) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
 
     /** {@code cards} = everything that had a card goes (system apps too, as "Clear all" does; LinkMeter and the keyboards never), else the apps Quickstep opened. */
-    private static void closeApps(Context app, boolean cards, boolean pocket) { try { killApps(app, cards || pocket, true, cards); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
+    private static void closeApps(Context app, boolean cards, boolean pocket, boolean settingsStay) { try { killApps(app, cards || pocket, true, cards, settingsStay); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
 
     private static volatile android.content.pm.ActivityInfo targetInfo; private static volatile String targetInfoKey;
     /** Starts Solitaire with its start screen from memory when it was looked up before in this process (the lookup loads the app's label again every time); another label or an update of the app looks again. No check that it came. */

@@ -42,8 +42,9 @@ public class QuickReturnWiringTest {
         assertTrue("an app that came in front meanwhile keeps the marks", w.contains("if (svc.peekLastApp(pkg) == null) markRecentsClean(app);"));
         assertTrue("an exception ends in the clean-up on screen too", method(r, "private static void runQuick(").contains("fallBack(app, pocket, via, me);"));
         String f = method(r, "private static void fallBack(");
-        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(f, "closeApps(app, true, pocket);") && at(f, "closeApps(app, true, pocket);") < at(f, "runOnScreen(app, pocket, via)"));
-        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(w, "closeApps(app, cards, pocket);"));
+        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(f, "closeApps(app, true, pocket, false);") && at(f, "closeApps(app, true, pocket, false);") < at(f, "runOnScreen(app, pocket, via)"));
+        assertTrue("Settings is not closed just before a visit to it, nor after one (its cold start cost 1.15 s); without a visit it goes with the last look", w.contains("if (look == 1) closeApps(app, cards, pocket, settingsVisited);"));
+        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(w, "closeApps(app, cards, pocket, shade);"));
     }
 
     /** Fourth review H1: "Quiet while unlocked" marks the shade as dirty in nearly every Quickstep session, so the shade step is wanted at the first look; Kestrel's notification comes only 0.3 to 0.9 s after it was left. */

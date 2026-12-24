@@ -28,3 +28,5 @@
 51485799474	CI	completed	success	4ec5d5e5
 51489392538	Emulator [unified,so] exp=	queued	30733946
 51489388599	CI	queued	30733946
+51490705902	Emulator [sofirst,sk,sp,pm,ac,e1] exp=	queued	1410a1c7
+51490702679	Emulator [sofirst,td,rt,rg] exp=	queued	1410a1c7
