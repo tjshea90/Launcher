@@ -1,0 +1,22 @@
+===== RESULTS: 46 PASS, 0 FAIL, 20 INFO =====
+INFO  sections: base,legacy,last
+INFO  AE7 long-press menu texts: text="Wallpapers" 
+INFO  hidden: the reinstalled app was forgotten after 0 extra second(s) of polling (0 = at the first look, 16 = never)
+INFO  breaker diag log: 5089  5089 E AndroidRuntime: android.app.RemoteServiceException: shell-induced crash|1769  4036 I am_crash: [5089,0,com.tj.launcher,549994054,android.app.RemoteServiceExceptio|5178  5178 E AndroidRuntime: FATAL EXCEPTION: main|5178  5178 E AndroidRuntime: Process: com.tj.launcher, PID: 5178|5178  5178 E AndroidRuntime: android.app.RemoteServiceException:
+INFO  breaker diag: mode=quickstep | round1=1try/0s/procs=5012:com.tj.launcher, round2=1try/0s/procs=5089:com.tj.launcher, round3=1try/0s/procs=5178:com.tj.launcher, | the breaker's file after crash 1 [    t1=1798086461502     t2=0     t3=0 ] 2 [    t1=1798086470792     t2=1798086461502     t3=0 ] 3 [    trip_version=85     t1=1798086480054     tripped=true     t2=1798086470792
+INFO  AR1: group headers missing from the page: none; texts seen: "&gt;" "0 of 1 switches on" "0 of 5 switches on" "1 of 1 switches on" "1 of 8 switches on" "2 of 7 switches on" "2 of 9 switches on" "3 of 7 switches on" "4 of 6 switches on" "9 of 16 switches on" "Accessibility helper settings" "Accessibility helper" "Active launcher" "Advanced &amp; diagnostics" "Animations off
+INFO  TIME base 254 s
+INFO  W3/W4: accessibility-overlay windows still attached after the power menu closed (pre-built card): 0
+INFO  recents entries before=9 after=9; apps still running: com.android.contacts ;com.android.gallery3d 4754;
+INFO  reset2: test notification count before=3 after=0 (after 0 extra 2 s poll(s)); the helper's RESET lines: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=true recents=true;I TjA11y  : RESET notifications result=1 +611ms;I TjA11y  : RESET recents result=3 +3082ms;I TjA11y  : RESET cover removed;
+INFO  keyboard: before=com.android.inputmethod.latin/.LatinIME afterCustom=com.android.inputmethod.latin/.LatinIME; 12-24 04:32:24.823  7402  7402 I TjKeyboard: custom: already com.android.inputmethod.latin/.LatinIME
+INFO  W5 before: resets and guard lines in the log so far (newest last): RESET cover shown|RESET start notifications=true recents=true|RESET notifications result=1 +611ms|RESET recents result=3 +3082ms|RESET cover removed|
+INFO  W5 after: resumed: ActivityRecord{4c0a9be u0 com.tj.launcher/com.android.launcher3.Launcher t88}; log in the 5 s: STRAY stock home shown in custom mode -> pre|
+INFO  D3 latency: 12-24 04:33:55.127  7958  7958 I TjA11y  : POWERLAT card shown (no broadcast seen), real menu not seen before the card
+INFO  W3b raw compare output: 0 (0)
+INFO  TIME legacy 318 s
+INFO  LAST state: keyguard showing=false; display Physical size: 320x640 Override size: 600x1024 Physical density: 160 Override density: 170 ; a11y services bound: 1; stock menu windows: 3; TjA11y log lines this boot: 156; resumed:     mResumedActivity: ActivityRecord{ed489e4 u0 com.tj.launcher/com.android.launcher3.Laun
+INFO  LAST what was found: card rect: 485 339 596 642  -> tap Restart at 540,566|  Window #1 Window{c98baa4 u0 com.tj.launcher}:|--|  Window #2 Window{fb13009 u0 ActionsDialog}:|--|  Window #6 Window{b02ca44 u0 com.tj.launcher/com.android.launcher3.Launcher}:|04:33:14.504  7627  7627 I TjA11y  : STRAY stock home shown in custom mode -> pressing Home (#1)|
+INFO  LAST card log tail: 12-24 04:34:36.584  8261  8261 I TjA11y  : card click Restart|12-24 04:34:36.597  8261  8261 I TjA11y  : press 'Restart' -> true|12-24 04:34:36.622  8261  8261 I TjA11y  : PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading|12-24 04:34:36.622  8261  8261 I TjA11y  : PATCH menu closed t=609013|
+INFO  TIME last 20 s
+===== END RESULTS =====

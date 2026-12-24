@@ -2,7 +2,7 @@
 
 Before you start: Launcher control, Solitaire mode ON. The new switch "Solitaire first (the clean-up runs behind it)" is right below it and is ON.
 
-What to expect: the screen still goes black for a moment on every return, but for about half as long as before. It is not "at once": with "Quiet while unlocked" ON the launcher looks into the notification panel on nearly every return.
+What to expect: the screen still goes black for a moment on every return, but for a shorter time: about a third less from the tile and with a double Home, about half after Kestrel, more than half less after a plain PIN (measured on the emulator at the tablet's speed). It is not "at once": with "Quiet while unlocked" ON the launcher looks into the notification panel on nearly every return.
 
 1. **Tile.** In Quickstep open two or three apps, stay there for ten seconds, pull down the panel, tap the return tile. Solitaire should be there clearly sooner than before.
 2. **PIN.** In Quickstep open an app, lock the tablet with the side key, unlock with the plain PIN. Solitaire should come after a short black moment. (Up to v0.9.45 this one could stay black for about 6 seconds and close nothing.)

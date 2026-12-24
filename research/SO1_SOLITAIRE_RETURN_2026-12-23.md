@@ -21,6 +21,9 @@ Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of
 - Sixth review (`research/SO1_REVIEW6_2026-12-24.md`), every finding checked in the code, all fixed in 9c23cde2: (1) an app that was opened before the quiet stretch and replaced during it counted as "left just now", so the return waited up to the limit for nothing; (2) limit 2.5 -> 4 s, for a cold start of the game; (3) pins for the wiring; (5) look-back 10 s, and the wait ends
   when the return was overtaken or the session went back to Quickstep. Plan n9 = the cold game and the app replaced during the quiet stretch.
 
+- **The numbers of the version that ships (9c23cde2), Tj's settings, emulator at the tablet's speed (run 51505713444: Recents clear 805 ms, tablet 811), v0.9.45 -> new, ms:** tile 1956 -> 1264, tile after an app like Kestrel 6278 -> 3201, double Home 1625 -> 1139, plain PIN 2814 -> 1095, plain PIN with LinkMeter's row 2377 -> 1165.
+  Cold start of the game (n9, 51505669086): after Kestrel 7292 -> 4444, ordinary app 2538 -> 1929. Left behind: the same as v0.9.45 in every block. Known and unchanged since v0.9.45 (scenario `under` of n9): an app like Kestrel that was left EARLIER in the session, with another app opened after it, keeps running with its notification.
+
 **State before that, 2026-12-24 02:00Z.** The code is in the app (table below), reviewed five times (`research/SO1_REVIEW3`, `4`, `5`); the last findings are fixed in c1921ff7. What is left: read the runs of c1921ff7 in
 `research/so1-results/final-runs.txt` (n5 / n5s = Tj's exact settings: one launcher for both worlds and "Quiet while unlocked" ON; n3; the ordinary checks), then release v0.9.46 (code 85) and give Tj `research/SO1_TABLET_STEPS.md`.
 **What to promise Tj (fourth review H2):** with "Quiet while unlocked" ON nearly every return looks into the notification shade, because nobody listened for notifications meanwhile. So the rows measured WITHOUT quiet (0.2 s) are not what
