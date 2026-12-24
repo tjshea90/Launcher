@@ -35,3 +35,7 @@
 51491662260	Emulator [sofirst,td,rt,rg]	54 of 55 (AP1)	763b59db
 51491655423	CI	success	763b59db
 51486819025	Emulator [cs2,an]	9 of 9 (the run itself was cut off by the time limit)	4ec5d5e5
+51498567325	Emulator [unified,so] n7	started 08909dd3
+51498591711	Emulator [unified,so] n8	started 08909dd3
+51498616992	Emulator [rg] alone	started 08909dd3
+51498556473	CI	started 08909dd3
