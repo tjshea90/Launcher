@@ -1,0 +1,92 @@
+===== RESULTS: 93 PASS, 0 FAIL, 72 INFO =====
+INFO  SOPUSH: this whole run has the research switch rel ON; low_ram=true
+INFO  sections: sofirst,sk,sp,pm,ac,e1
+INFO  TIME e1 54 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-23 22:05:10.571  5689  5689 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 22:05:10.559 MODE quickstep -> custom by ProfileSession.beginReturn:196|22:05:10.571 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|22:05:10.741 RESET plan: tracked=true, Recents step=false, shade step=true (icons=true, see
+INFO  AC3 log: 22:04:51.667 ROUTER home press, mode custom
+INFO  AC3 log: 22:04:58.055 SERVICE connected, mode quickstep
+INFO  AC3 log: 22:05:01.222 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:05:07.225 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:05:07.228 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:05:10.438 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:05:10.550 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:05:10.559 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 22:05:10.571 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 22:05:10.741 RESET plan: tracked=true, Recents step=false, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 22:05:10.753 COVER 22:05:10  black cover: switch off
+INFO  AC3 log: 22:05:10.789 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:05:10.790 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:05:10.797 ROUTER home press, mode custom
+INFO  AC3 log: 22:05:10.990 LAUNCHER created (mode=custom, locked=false, process up 12976 ms)
+INFO  AC3 log: 22:05:11.035 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AN1: tap after device epoch 1798063579 (log cleared at 22:06:19, count taken at 22:06:22): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-23 22:07:02.331  6666  6666 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-23 22:09:51.494  7725  7725 I TjA11y  : ROUTER start stock|12-23 22:09:51.504  7725  7725 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{a00359b u0 com.android.launcher3/.Launcher t8}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 7x for "04:42" (now running, started at )|      keyguard-shown: 7x for "01:22"|      keyguard-hidden: 7x for "04:42" (now running, started at )|
+INFO  AC log: 206 lines; last: 22:10:26.522 LAUNCHER created (mode=custom, locked=false, process up 1679 ms)|22:10:26.566 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 352 s
+INFO  PM A (switch OFF): mode custom; PRIME lines: 
+INFO  PM B (switch ON): mode custom; PRIME lines: 22:11:26.689 PRIME start (tile) after 2446 ms: cover black, menu asked, accepted=true|22:11:26.858 PRIME +176 ms: the menu is up|22:11:27.564 PRIME +880 ms: closing it|22:11:27.684 PRIME end: 22:11:27 opened and closed the stock menu in 999 ms|
+INFO  PM B: the run took 999 ms from the cover going up to the menu closed (the cover's own failsafe is 4500 ms)
+INFO  PM C (second return within a minute): PRIME start lines in the log: 1; PRIME lines: 22:11:26.689 PRIME start (tile) after 2446 ms: cover black, menu asked, accepted=true|22:11:26.858 PRIME +176 ms: the menu is up|22:11:27.564 PRIME +880 ms: closing it|22:11:27.684 PRIME end: 22:11:27 opened and closed the stock menu in 999 ms|
+INFO  PM D: menu windows with the real side key: open 3, after Back 0
+INFO  PM end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME pm 79 s
+INFO  SP B: calibration ended after 0 s; in front:     mResumedActivity: ActivityRecord{969ce6a u0 com.android.calendar/.AllInOneActivity t61}; patch windows: 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9232 I TjA11y  : SOLPATCH calibration starts, window [474,538][600,674]|  9232 I TjA11y  : SOLPATCH asking the system for a screenshot of So
+INFO  SP C: menu open over the stand-in: patch windows 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9232 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 19 ms after the first window event of the burst t=5|  9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PA
+INFO  SP D1: 1 s after Home (menu was open): patch windows 0; log:   9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=556293|
+INFO  SP D2: stand-in in front (menu closed): patch windows 1; 1 s after Recents: 0; log:   9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=564788|
+INFO  SP D3: 1 s after Recents with the menu open: patch windows 0; CARD lines without stock=true: 0; log:   9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=576579|
+INFO  SP E: home patch on: menu over the stand-in: patch windows 1; 1 s after Home: 1; status: away: Solitaire is not in front [in front: com.tj.launcher]; CARD lines without stock=true: 1; log:   9730 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9730 I TjA11y  : HOMEPATCH draw burst (draw 2, patch restable)|  9730 I TjA11y  : FG 
+INFO  SP E app:   9730 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 7 ms after the first window event of the burst t=60|  9730 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9730 I TjA11y  : PATCH fast skip: already open (the normal path follows) t=605567|
+INFO  TIME sp 102 s
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag A0: com.android.calendar pid='10355' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Calendar name="sol_keep_out" value="false" ; log:  10168 10168 I TjA11y  : ROUTER start custom| 10168 10168 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Calendar put in front behind the keyg
+INFO  SK A (switch OFF): after the handshake: mode quickstep; stand-in screens 1; host tasks 0; in front:     mResumedActivity: ActivityRecord{a00359b u0 com.android.launcher3/.Launcher t8}; log: 
+INFO  SK A2 (switch OFF): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{3ebdad3 u0 com.android.calendar/.AllInOneActivity t73}
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag B1: com.android.contacts pid='10911' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Contacts name="sol_keep_out" value="true" ; log:  10748 10748 I TjA11y  : ROUTER start custom| 10748 10748 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Contacts put in front behind the keygu
+INFO  SK B1 (switch ON, Contacts): locked, pad showing: stand-in screens 1 (inside the host: 1); host tasks 1; log:  10748 10748 I TjReset : start app attempt 1 (through the Solitaire host)|
+INFO  SK B2 (switch ON): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{2055516 u0 com.android.contacts/.activities.PeopleActivity t78}; resumed in order: com.android.contacts/.activities.PeopleActivity 
+INFO  SK B3 (switch ON): 4 s after Home: stand-in screens inside the host 1; host tasks 1; recents:   * Recent #0: TaskRecord{a2d6bf7 #77 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{bea5ab8 #78 A=co
+INFO  SK C (switch ON): after the handshake: mode quickstep; stand-in screens 0; host tasks 0; in front:     mResumedActivity: ActivityRecord{a00359b u0 com.android.launcher3/.Launcher t8}; status: 22:16:25  Solitaire was closed and taken out of Recents (Quickstep began); log:  10748 10748 I TjReset : start app attempt 1 (through the Solitaire host)| 10748 10748 I TjSolHost: So
+INFO  SK D (switch ON): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{ccce0e9 u0 com.android.contacts/.activities.PeopleActivity t84}; inside the host: 1
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK E1 (switch ON, Calendar): locked: calendar pid='11695'; host tasks 0; status: 22:17:31  Solitaire always opens in its own task, so it starts the normal way; at the handshake its app is closed instead
+INFO  SK E2 (switch ON, Calendar): after the handshake: mode quickstep; calendar pid=''; in front:     mResumedActivity: ActivityRecord{a00359b u0 com.android.launcher3/.Launcher t8}; status: 22:17:45  Solitaire opens in its own task, so its app was closed instead (handshake accepted); its card is closed when Recents opens; log:  11538 11538 I TjSolHost: remove (after the hands
+INFO  SK F (switch ON, Calendar): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{586ca65 u0 com.android.calendar/.AllInOneActivity t92}
+INFO  SK G0: helper install: Performing Streamed Install Success ; signatures: ours signatures=PackageSignatures{25da7f9 helper signatures=PackageSignatures{8491cbb
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK G1 (helper): locked: stand-in screens inside the helper task 1; helper tasks 1; our own host tasks 0; log:  12178 12178 I TjSolHost: Solitaire is opened inside the Solitaire helper's task (its Recents card reads Solitaire)| 12178 12178 I TjReset : start app attempt 1 (through the Solitaire host)|; helper log: g of system|g of main|
+INFO  SK G2 (helper): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{2e3f98a u0 com.android.contacts/.activities.PeopleActivity t95}
+INFO  SK G3 (helper): task descriptions on the device:  1 taskDescription: label="Contacts"| 1 taskDescription: label="Solitaire"| 3 taskDescription: label="null"|
+INFO  SK G4 (helper): Recents open: stand-in screens inside the helper task 1; screen text: Calendar|Solitaire|
+INFO  SK H (helper): after the handshake: mode quickstep; stand-in screens 0; helper tasks 0; in front:     mResumedActivity: ActivityRecord{a00359b u0 com.android.launcher3/.Launcher t8}; status: 22:19:31  the Solitaire helper says: Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake); log:  12178 12178 I TjSolHost: the Solitaire helper 
+INFO  SK I (helper): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{6762ced u0 com.android.contacts/.activities.PeopleActivity t102}; inside the helper: 1
+INFO  TIME sk 377 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/c72b39d7-98af-451c-ba35-74f41d1dda2a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2911) (java)
+Terminate orphan process: pid (3638) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

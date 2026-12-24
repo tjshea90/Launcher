@@ -1,0 +1,63 @@
+===== RESULTS: 68 PASS, 0 FAIL, 43 INFO =====
+INFO  sections: uf,cu,wf,sp
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM STOCK:.Launcher CUSTOM ; span 3276 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 22:04:18.031 RESET cover shown|22:04:21.208 RESET cover removed|; every resume with its time: 22:04:17.975 CUSTOM|22:04:18.950 STOCK:.Launcher|22:04:21.251 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 124 ms; mode now: quickstep
+INFO  TIME uf 108 s
+INFO  CU B: the whole wallpaper picture was kept after 1 s, the curtain was saved after 2 s; log:   4944 I TjA11y  : CURTAIN wallpaper picture kept (600x1024, wallpaper position 0)|  4833 I TjA11y  : CURTAIN picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)|
+INFO  CU B: touch indicators: show_touches=null pointer_location=null
+INFO  CU B: the capture line in the report: 22:06:10  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+INFO  CU C: the cover went up at 1798063605402 and was removed at 1798063608565 (device ms); screenshots inside its life: 4; MAE vs the bare home: 2:0.000855268 3:0.000855268 4:0.000855268 5:0.000855268; worst 0.000855268
+INFO  CU C: where the differing pixels sit (bounding box of |diff| > 4 %, WxH+X+Y): 2:581x16+10+5 3:581x16+10+5 4:581x16+10+5 5:581x16+10+5; the metric's own noise floor (two bare screenshots 1 s apart): MAE 9.57414e-08; screenshot end times: 1798063605782 1798063606564 1798063607067 1798063607395 1798063607700 ; taps: tap2@1798063605803 at 302,402 tap3@1798063606638 at 303,403
+INFO  CU C: negative control, the Quickstep screen against the bare home: MAE 0.378561
+INFO  CU C: the top band (600x24+0+0): MAE bare vs a capture inside the life: 0.0189604 0.0189604 0.0189604 0.0189604 ; mean colour bare 65,24,103,255 vs capture-3 59,18,98,255; the middle (600x900+0+60) bare 65,126,124,255 vs capture-3 64,125,124,255
+INFO  CU C: 'swallows touches now' lines 1; swallowed taps 3; the cover lines:          1798063605.402  5017  5017 I TjA11y  : RESET cover shown (curtain)|         1798063606.117  5017  5017 I TjA11y  : RESET curtain swallows touches now (the un|         1798063606.879  5017  5017 I TjA11y  : RESET curtain swallowed a tap at 303,403|         1798063607.241  5017  5017 I TjA11y 
+INFO  CU C: resumed at the end:     mResumedActivity: ActivityRecord{c97e91b u0 com.tj.launcher/com.android.launcher3.Launcher t30}; mode custom; the 'COVER' lock-log lines: 22:04:18.031 COVER 22:04:18  black cover: switch off|22:06:45.402 COVER 22:06:45  the curtain was shown (touches pass through until the unlock is confirmed)|
+INFO  TIME cu 118 s
+INFO  WF Bluetooth: bluetooth_on=1 (the emulator has no Bluetooth hardware: only the list and the JVM tests cover it)
+INFO  WF A (unlocked Quickstep, switch on): icon_blacklist=null marker=null wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF B (custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF Wi-Fi symbol (white pixels in its box of the status bar): Quickstep 100, custom launcher 0
+INFO  WF C (lock screen, showing=true): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1 net=mNetworkInfo [type: WIFI[]; switch-offs by the lock rule: 0; white pixels in the icon band: control (no hold) 326, with the hold 226
+INFO  WF D (after the gesture unlock into Quickstep): icon_blacklist=null marker=null wifi_on=1
+INFO  WF D2a (locked from Quickstep, helper running): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1
+INFO  WF D2b (the helper was away on the lock screen): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn
+INFO  WF D2c (the helper is back): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=0
+INFO  WF D2e (symbol lines of the lock log, order deferral / radios off / shown again: ok): 22:09:02.328 SYMBOLS Wi-Fi, Bluetooth and VPN symbols HIDDEN (screen off, window change)|22:09:19.018 SYMBOLS the helper is gone on a dark or locked screen: the lock rule switches the radios off, the symbols s|22:09:19.061 SYMBOLS no radio that must go is left on: the symbols may come ba
+INFO  WF D2d (gesture unlock into Quickstep): wifi_on=1 icon_blacklist=null
+INFO  WF E (after a plain PIN, custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1
+INFO  WF N0 (Wi-Fi off, the feature taken in the custom launcher, stale lock memory w1b1 planted before the helper connected): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn stale memory still stored: 0
+INFO  WF N (Wi-Fi off before the lock): after the gesture unlock wifi_on=0
+INFO  WF N: after a plain PIN wifi_on=0
+INFO  WF F (switch off): icon_blacklist=null marker=null
+INFO  WF G (all preference files gone, switch back to its debug default OFF): icon_blacklist=null marker=null
+INFO  WF H (no adb permission): wifi_on=0 icon_blacklist=null
+INFO  TIME wf 355 s
+INFO  SP B: calibration ended after 0 s; in front:     mResumedActivity: ActivityRecord{aa483bf u0 com.android.calendar/.AllInOneActivity t60}; patch windows: 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   7915 I TjA11y  : SOLPATCH calibration starts, window [474,538][600,674]|  7915 I TjA11y  : SOLPATCH asking the system for a screenshot of So
+INFO  SP C: menu open over the stand-in: patch windows 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   7915 I TjA11y  : PATCH fast open: the dialog's window event is 6 ms old, 24 ms after the first window event of the burst t=6|  7915 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  7915 I TjA11y  : PA
+INFO  SP D1: 1 s after Home (menu was open): patch windows 0; log:   7915 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  7915 I TjA11y  : PATCH removed|  7915 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=635990|
+INFO  SP D2: stand-in in front (menu closed): patch windows 1; 1 s after Recents: 0; log:   7915 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=644862|  7915 I TjA11y  : PATCH removed|  7915 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=645380|
+INFO  SP D3: 1 s after Recents with the menu open: patch windows 0; CARD lines without stock=true: 0; log:   7915 I TjA11y  : PATCH removed|  7915 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=657515|  7915 I TjA11y  : PATCH removed|  7915 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=657709|
+INFO  SP E: home patch on: menu over the stand-in: patch windows 1; 1 s after Home: 1; status: away: Solitaire is not in front [in front: com.tj.launcher]; CARD lines without stock=true: 1; log:   8333 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  8333 I TjA11y  : HOMEPATCH draw burst (draw 2, patch restable)|  8333 I TjA11y  : FG 
+INFO  SP E app:   8333 I TjA11y  : PATCH fast open: the dialog's window event is 5 ms old, 22 ms after the first window event of the burst t=6|  8333 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  8333 I TjA11y  : PATCH fast skip: already open (the normal path follows) t=689030|
+INFO  TIME sp 112 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/2f386223-7270-414e-8c87-9c3183b5badc' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3074) (java)
+Terminate orphan process: pid (3767) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

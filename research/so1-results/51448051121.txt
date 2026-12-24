@@ -1,0 +1,76 @@
+===== RESULTS: 73 PASS, 0 FAIL, 56 INFO =====
+INFO  sections: pm,ul,ul2,sk
+INFO  PM A (switch OFF): mode custom; PRIME lines: 
+INFO  PM B (switch ON): mode custom; PRIME lines: 22:03:12.004 PRIME start (tile) after 1690 ms: cover black, menu asked, accepted=true|22:03:12.219 PRIME +225 ms: the menu is up|22:03:12.924 PRIME +930 ms: closing it|22:03:13.036 PRIME end: 22:03:13 opened and closed the stock menu in 1043 ms|
+INFO  PM B: the run took 1043 ms from the cover going up to the menu closed (the cover's own failsafe is 4500 ms)
+INFO  PM C (second return within a minute): PRIME start lines in the log: 1; PRIME lines: 22:03:12.004 PRIME start (tile) after 1690 ms: cover black, menu asked, accepted=true|22:03:12.219 PRIME +225 ms: the menu is up|22:03:12.924 PRIME +930 ms: closing it|22:03:13.036 PRIME end: 22:03:13 opened and closed the stock menu in 1043 ms|
+INFO  PM D: menu windows with the real side key: open 3, after Back 0
+INFO  PM end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME pm 88 s
+INFO  UL seed rows injected into the custom layout: 6 (components: com.android.gallery3d/.app.GalleryActivity com.android.camera2/com.android.camera.CameraLauncher com.android.deskclock/.DeskClock)
+INFO  UL seed log (provider): 12-23 22:04:22.600  4314  4381 I LauncherProvider: unlocked layout seeded with 4 rows of the custom layout|
+INFO  UL the unlocked layout after the seed: rows=4 min=1000000001 folders=1 inFolder=2 lowIds=0 widgetOrShortcut=0 orphanLinks=0
+INFO  UL drawer in the unlocked profile: ||||||||  Search apps||Back to custom|Calendar|Camera|Clock|Contacts|Email|Files|Gallery|Launcher control|Messaging|Phone|Search|Settings|WebView Browser Tester|||
+INFO  UL a new app installed in the unlocked profile: home shortcut rows mentioning it in launcher_unlocked.db: 0 (0 = the image did not send the session-commit broadcast; nothing to compare then)
+INFO  UL drawer in the custom profile: ||||||||  Search apps||Camera|Clock|Files|Gallery|Messaging|Phone|Search|Settings|||
+INFO  UL24: double Home FROM AN APP: Contacts in front 3 of 3, custom afterwards 3 of 3, ms between the two routed presses (window 900): 375 211 221
+INFO  UL C: variant a: mode quickstep, router lines: 22:06:06.382 ROUTER home press, mode custom|22:06:14.462 ROUTER home press, mode custom|22:06:14.696 ROUTER home press, mode custom|22:06:14.895 ROUTER home press, mode custom|
+INFO  UL C: the failsafe worked with variant a
+INFO  UL16: STRAYCUSTOM lines written since the section started (22:03:58): 0; 
+INFO  UL log: 22:05:30.971 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 22:05:39.395 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 22:05:39.405 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 22:05:39.405 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 22:05:48.625 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 22:05:56.982 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 22:05:56.990 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 22:05:56.990 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 22:06:06.505 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 22:06:14.896 MODE custom -> quickstep by RouterActivity.route:69
+INFO  UL log: 22:06:14.902 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)
+INFO  UL log: 22:06:14.953 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  TIME ul 181 s
+INFO  TIME ul2 70 s
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag A0: com.android.calendar pid='6253' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Calendar name="sol_keep_out" value="false" ; log:   6045  6045 I TjA11y  : ROUTER start custom|  6045  6045 I TjA11y  : PROFILE lock screen (woke locked): custom home + Calendar put in front behind the keyguard|  6
+INFO  SK A (switch OFF): after the handshake: mode quickstep; stand-in screens 1; host tasks 0; in front:     mResumedActivity: ActivityRecord{19b061c u0 com.android.launcher3/.Launcher t5}; log: 
+INFO  SK A2 (switch OFF): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{375646 u0 com.android.calendar/.AllInOneActivity t65}
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag B1: com.android.contacts pid='6766' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Contacts name="sol_keep_out" value="true" ; log:   6609  6609 I TjA11y  : ROUTER start custom|  6609  6609 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Contacts put in front behind the keygua
+INFO  SK B1 (switch ON, Contacts): locked, pad showing: stand-in screens 1 (inside the host: 1); host tasks 1; log:   6609  6609 I TjReset : start app attempt 1 (through the Solitaire host)|
+INFO  SK B2 (switch ON): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{28ee557 u0 com.android.contacts/.activities.PeopleActivity t71}; resumed in order: com.android.contacts/.activities.PeopleActivity 
+INFO  SK B3 (switch ON): 4 s after Home: stand-in screens inside the host 1; host tasks 1; recents:   * Recent #0: TaskRecord{67a12b7 #70 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{42f5e78 #71 A=co
+INFO  SK C (switch ON): after the handshake: mode quickstep; stand-in screens 0; host tasks 0; in front:     mResumedActivity: ActivityRecord{19b061c u0 com.android.launcher3/.Launcher t5}; status: 22:10:56  Solitaire was closed and taken out of Recents (Quickstep began); log:   6609  6609 I TjReset : start app attempt 1 (through the Solitaire host)|  6609  6609 I TjSolHost: So
+INFO  SK D (switch ON): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{94f8bd5 u0 com.android.contacts/.activities.PeopleActivity t78}; inside the host: 1
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK E1 (switch ON, Calendar): locked: calendar pid='7495'; host tasks 0; status: 22:12:04  Solitaire always opens in its own task, so it starts the normal way; at the handshake its app is closed instead
+INFO  SK E2 (switch ON, Calendar): after the handshake: mode quickstep; calendar pid=''; in front:     mResumedActivity: ActivityRecord{19b061c u0 com.android.launcher3/.Launcher t5}; status: 22:12:19  Solitaire opens in its own task, so its app was closed instead (handshake accepted); its card is closed when Recents opens; log:   7341  7341 I TjSolHost: remove (after the hands
+INFO  SK F (switch ON, Calendar): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{57f9737 u0 com.android.calendar/.AllInOneActivity t86}
+INFO  SK G0: helper install: Performing Streamed Install Success ; signatures: ours signatures=PackageSignatures{35b43cb helper signatures=PackageSignatures{242697a
+INFO  rebindwait: the accessibility service needed 26 s after rebind to be bound
+INFO  SK G1 (helper): locked: stand-in screens inside the helper task 1; helper tasks 1; our own host tasks 0; log:   7936  7936 I TjSolHost: Solitaire is opened inside the Solitaire helper's task (its Recents card reads Solitaire)|  7936  7936 I TjReset : start app attempt 1 (through the Solitaire host)|; helper log: g of main|g of system|
+INFO  SK G2 (helper): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{c37affe u0 com.android.contacts/.activities.PeopleActivity t89}
+INFO  SK G3 (helper): task descriptions on the device:  1 taskDescription: label="Contacts"| 1 taskDescription: label="Solitaire"| 3 taskDescription: label="null"|
+INFO  SK G4 (helper): Recents open: stand-in screens inside the helper task 1; screen text: Contacts|Solitaire|
+INFO  SK H (helper): after the handshake: mode quickstep; stand-in screens 0; helper tasks 0; in front:     mResumedActivity: ActivityRecord{19b061c u0 com.android.launcher3/.Launcher t5}; status: 22:14:10  the Solitaire helper says: Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake); log:   7936  7936 I TjSolHost: the Solitaire helper 
+INFO  SK I (helper): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{4bdc34c u0 com.android.contacts/.activities.PeopleActivity t97}; inside the helper: 1
+INFO  TIME sk 401 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/69a92fc3-4049-41f1-819e-6db192112593' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3433) (java)
+Terminate orphan process: pid (4155) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

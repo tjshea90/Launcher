@@ -1,0 +1,56 @@
+===== RESULTS: 4 PASS, 0 FAIL, 36 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 348 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO fast qs/user/keepout=helper old            SEEN 881 ms (n=4 of 4; 972 876 884 805) | cover up 77, cards cleared 512, Solitaire created 653 resumed 660 frame 718 focus 718, cover gone 881 | starts 1 cold 0/4 pauses - | processor 2000 ms, free 1236 MB
+INFO  SO fast    old            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: the list was empty +388ms | shade - 
+INFO  SO fast qs/user/keepout=helper new            SEEN 405 ms (n=4 of 4; 388 403 407 552) | cover up 54, cards cleared -, Solitaire created 278 resumed 285 frame 354 focus 354, cover gone 405 | starts 1 cold 0/4 pauses - | processor 1580 ms, free 1236 MB
+INFO  SO fast    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok at 230 took 166 ms, processes closed 475, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +279 ms 
+INFO  SO fast qs/note/keepout=helper new            SEEN 719 ms (n=2 of 2; 724 713) | cover up 35, cards cleared -, Solitaire created 285 resumed 294 frame 374 focus 587, cover gone 719 | starts 1 cold 0/2 pauses - | processor 2200 ms, free 1224 MB
+INFO  SO fast    new            left behind: 3x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok at 251 took 198 ms, processes closed 518, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [] +264 ms 
+INFO  SO fast home2/user/keepout=helper old            SEEN 805 ms (n=3 of 3; 848 773 804) | cover up 62, cards cleared 435, Solitaire created 572 resumed 577 frame 636 focus 636, cover gone 805 | starts 1 cold 0/3 pauses - | processor 2010 ms, free 1227 MB
+INFO  SO fast    old            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: the list was empty +389ms | shade - 
+INFO  SO fast home2/user/keepout=helper new            SEEN 382 ms (n=3 of 3; 345 382 479) | cover up 34, cards cleared -, Solitaire created 285 resumed 292 frame 354 focus 354, cover gone 382 | starts 1 cold 0/3 pauses - | processor 1890 ms, free 1227 MB
+INFO  SO fast    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok at 281 took 225 ms, processes closed 457, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +394 ms 
+INFO  SO fast pin/user/keepout=helper old            SEEN 6253 ms (n=5 of 5; 1246 6252 6287 6269 1170) | cover up 47, cards cleared 6233, Solitaire created 952 resumed 430 frame 38 focus 453, cover gone 6253 | starts 1 cold 0/5 pauses 1 | processor 3180 ms, free 1210 MB
+INFO  SO fast    old            left behind: 3x cards t.testnotifier.ctl, alive 0, notes 0 | 3x cards a.settings+android.task.calendar+android.task.contacts+t.testnotifier.ctl, alive 0, notes 0
+INFO  SO fast    old            Recents was NOT cleared in round(s) 3,4,5
+INFO  SO fast    old            clear: the list was empty +470ms | shade - 
+INFO  SO fast pin/user/keepout=helper new            SEEN 417 ms (n=5 of 5; 416 410 2006 2012 342) | cover up 31, cards cleared -, Solitaire created 410 resumed 392 frame 41 focus 97, cover gone 417 | starts 1 cold 0/5 pauses 1 | processor 2320 ms, free 1214 MB
+INFO  SO fast    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok at 400 took 177 ms, processes closed 450, blank cards launched 0 | shade shade=false cards=true left=null [quick] +182 ms 
+INFO  SO fast pin/idle/keepout=helper old            SEEN 218 ms (n=3 of 3; 213 217 281) | cover up 44, cards cleared -, Solitaire created - resumed 229 frame 37 focus 218, cover gone 193 | starts - cold 0/3 pauses 1 | processor 1950 ms, free 1200 MB
+INFO  SO fast    old            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    old            clear: - | shade - 
+INFO  SO fast pin/idle/keepout=helper new            SEEN 196 ms (n=3 of 3; 157 233 196) | cover up 37, cards cleared -, Solitaire created - resumed 1 frame 31 focus 66, cover gone 196 | starts - cold 0/3 pauses - | processor 1810 ms, free 1202 MB
+INFO  SO fast    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO fast    new            clear: - | shade shade=false cards=false left=null [quick] +28 ms 
+INFO  SO unified: the launcher's own log: 22:13:39.713 PROFILE reload UNLOCKED -> CUSTOM (mode custom)|22:13:39.714 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|22:13:46.158 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)|22:13:46.158 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED|22:13:58.623 PROFILE reload UNLOCKED -> 
+INFO  TIME so 1037 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/059ea8aa-1fef-4da4-9cfe-1706c31f1d9c' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2950) (java)
+Terminate orphan process: pid (3672) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

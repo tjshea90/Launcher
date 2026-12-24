@@ -1,0 +1,73 @@
+===== RESULTS: 76 PASS, 1 FAIL, 52 INFO =====
+FAIL  TD5d: the log says the shade found the app and Settings stopped it
+INFO  SOPUSH: this whole run has the research switch rel ON; low_ram=true
+INFO  sections: sofirst,td,cs,pk,uf
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM CUSTOM ; span 3293 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 22:05:09.997 RESET cover shown|22:05:13.234 RESET cover removed|; every resume with its time: 22:05:09.990 CUSTOM|22:05:13.283 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 120 ms; mode now: quickstep
+INFO  TIME uf 109 s
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xe930a60 in tid 6117 (com.tj.launcher), pid 6117 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 00046489  libc.so (malloc+41);#05 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 002403b7  libhwui.so (android::Canvas::create_recording_canvas(int, int, andr;#07 pc 00100e36  libandroid_runtime.so (android::android_view_DisplayListCanvas_crea;#08 pc 002b88ab  /system/framework/x86/boot-framework.oat (art_jni_trampoline+59);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_st;#10 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art;#11 pc 00332542  /apex/com.android.runtime/lib/libart.so (art::interpreter::ArtInter;
+INFO  CS progress: part A, hidden app left the screen, +185s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{9b431b7 #23 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Ta
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 22:07:21.234 LOCKPREP screen off, locked: locked=true armed=false mode=custom|22:07:21.298 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 3 protected|22:07:27.034 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +245s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{e48b242 #9 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 pkg=com.android.launcher3 cmp=com.and|  * Recent #1: TaskRecord{80d5d02 #39 A=android.task.calendar U=0 StackId=
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:com.android.quickstep.RecentsActivity CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +196 ms|HOME custom home in front +7 ms after the clean-up|
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 1441 ms after the Enter tap [keyguard 597 ms; relative to the keyguard going away: Launcher resumed -487, first frame -17, black cover gone +844 (up 1339) 
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+128 ms)&#10;recents: the list was empty (+749 ms)&#10;took 796 ms&#10;clean start: the custom home is on screen (+7 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{81124d4 u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 22:08:19.248 RESET cover shown|22:08:20.586 RESET cover removed|; every resume with its time: 22:08:19.199 CUSTOM|22:08:19.999 STOCK:com.android.quickstep.RecentsActivity|22:08:20.524 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +301s
+INFO  TIME cs 164 s
+INFO  NATIVE CRASH #2 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #2 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x1c in tid 7650 (com.tj.launcher), pid 7650 (com.tj.launcher)
+INFO  NATIVE CRASH #2 frames up to #2: #00 pc 0006f3df  libc.so (je_extent_heap_remove+671);#01 pc 00070ff8  libc.so (extents_remove_locked+216);#02 pc 0006fcef  libc.so (extent_recycle+447);
+INFO  NATIVE CRASH #2 frames up to #5: #03 pc 0006fb17  libc.so (je_extents_alloc+71);#04 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);#05 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);
+INFO  NATIVE CRASH #2 frames up to #8: #06 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);#07 pc 0004aeb2  libc.so (je_malloc+1234);#08 pc 00046489  libc.so (malloc+41);
+INFO  NATIVE CRASH #2 frames up to #11: #09 pc 00069af9  libc++.so (operator new(unsigned int)+57);#10 pc 00357f84  libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas:;#11 pc 00100f54  libandroid_runtime.so (android::android_view_DisplayListCanvas_draw;
+INFO  PK1: lock preparations after the screen went off, switch OFF, ms after the key press (the old code runs at 700 ms and 6.5 s): 888 screen off, locked:|
+INFO  PK2: Wi-Fi before: 'Wi-Fi is enabled', after: 'Wi-Fi is disabled'; POCKET lines: POCKET start via tile (switch on)|POCKET keyboard: (not run yet)|POCKET phone: LinkMeter did not answer (not installed, or an older LinkMeter without the Launcher bridge): |POCKET VPN: none up|POCKET tablet Wi-Fi off -> true (no phone job (LinkMeter did not answer (not installed, or an older 
+INFO  PK4: lock preparations after the screen went off, switch ON, ms after the key press: 183 screen off, locked:|433 screen off, locked:|883 screen off, locked:|
+INFO  TIME pk 101 s
+INFO  TD A (switch OFF): before: notifications 1, process '8744', tasks 1; after: notifications 1, process '8744', tasks 1
+INFO  TD B (switch ON, helper): before: notifications 1, process '8997', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 5, notifying 1, running 17); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD C (app in front when the tile is pressed): before: notifications 0, process '9275', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 3, notifying 1, running 16); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD D1 (no helper, a hold like Kestrel's today): before: notifications 1, process '9787', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY debug: the shade showed 0 texts []; matched []|TIDY via tile (no helper): sightings found 1, Force stop 1, 3863 ms; [com.tj.testnotifier.ctl=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+521 ms
+INFO  TD D1: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +269 ms|
+INFO  TD D1: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 1 apps;I TjA11y  : RESET recents (complete) the list was empty +371ms;I TjA11y  : RESET cover removed;
+INFO  TD D1: Recents tasks now: 89:com.tj.launcher/com.android.launcher3.Launcher 91:com.android.settings 14:com.android.launcher3/com.android.quickstep.RecentsActivity 9:com.android.launcher3/.Launcher 
+INFO  TD D1 SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +644 ms: Force stop pressed, accepted=true|SF +1636 ms: OK pressed, accepted=true|SF +2108 ms: com.tj.testnotifier.ctl: the dialog closed after OK|SF +2108 ms: the dialog closed after OK|SF queue over after 2630 ms: [com.tj.testnotifier.ctl=stopped]|
+INFO  TD D2 (no helper, a hold that stops with its task): before: notifications 1, process '10076', tasks 1; after: notifications 0, process '', tasks 0
+INFO  TD D2: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +240 ms|
+INFO  TD D2: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 1 apps;I TjA11y  : RESET recents (complete) the list was empty +356ms;I TjA11y  : RESET cover removed;
+INFO  TD D2: Recents tasks now: 96:com.tj.launcher/com.android.launcher3.Launcher 98:com.android.settings 14:com.android.launcher3/com.android.quickstep.RecentsActivity 9:com.android.launcher3/.Launcher 
+INFO  TD F (two holds, no helper): notifications 0+0, processes '' ''; SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +255 ms: Force stop pressed, accepted=true|SF +456 ms: OK pressed, accepted=true|SF +602 ms: com.tj.testnotifier: the dialog closed after OK|SF +1020 ms: Force stop pressed, accepted=true|SF +1159 ms: OK pressed, accepted
+INFO  TD end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME td 248 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/031d7130-117c-4bfa-8f9c-af6c5173de48' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3023) (java)
+Terminate orphan process: pid (3729) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

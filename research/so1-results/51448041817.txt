@@ -1,0 +1,191 @@
+===== RESULTS: 46 PASS, 3 FAIL, 168 INFO =====
+FAIL  RB4: after the restart the PIN unlocks and Home shows the launcher or Solitaire
+FAIL  RB9: the launcher did not crash while the tablet started up
+FAIL  GM2 gmSlow: the stock menu opened (menu frames 165) and its Screenshot entry never showed (frames 6, 100 ms; flashA 0 of at most 1; S5.85-5.95)
+INFO  sections: x1,se,rb,gm
+INFO  Y3: lock-screen number white-pixel box on the emulator (WxH+x+y of the crop): 104x17+158+35
+INFO  TIME x1 34 s
+INFO  SE entrance log: 3 entrance(s): flick -> Quickstep,rotate_tile -> Quickstep,charger -> Quickstep,
+INFO  TIME se 165 s
+INFO  RB before the restart: tiles 'rotation', policy_control 'immersive.status=*', users: 1, mode: custom
+INFO  RB the tablet came back after the restart: yes (about 12 s after the old system was gone)
+INFO  RB right after the restart: user0 State: RUNNING_LOCKED, ce_available=, keyguard: mDreamingLockscreen=true 
+INFO  RB the screen right after the restart shows: 
+INFO  RB unlock after the restart: done on try 1 (keys); resumed:     mResumedActivity: ActivityRecord{9860cd4 u0 android/com.android.internal.app.ResolverActivity t43}
+INFO  RB display after the restart: Physical size: 320x640 | Physical density: 160 Override density: 170 | overscan: mOverscan=[0,0][320,640] | font_scale=1.2
+INFO  RB after the restart: tiles 'rotation', policy_control 'immersive.status=*', mode: custom, resumed:     mResumedActivity: ActivityRecord{9860cd4 u0 android/com.android.internal.app.ResolverActivity t43}
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x1c in tid 2711 (com.tj.launcher), pid 2711 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 0006f3df  libc.so (je_extent_heap_remove+671);#01 pc 00070ff8  libc.so (extents_remove_locked+216);#02 pc 0006fcef  libc.so (extent_recycle+447);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0006fb17  libc.so (je_extents_alloc+71);#04 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);#05 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);#07 pc 0004aeb2  libc.so (je_malloc+1234);#08 pc 0004e0cc  libc.so (je_realloc+780);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 00046661  libc.so (realloc+49);#10 pc 0062742f  libhwui.so (android::uirenderer::RecordingCanvas::onDrawDrawable(Sk;#11 pc 001b2ef9  libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas:;
+INFO  TIME rb 97 s
+INFO  FL geometry: panel [485,339][596,642] card bottom 547; core 491,553,590,636; ring 435,547,465,642;485,687,596,702; top 495,349,586,537; animations before: 0.0
+INFO  GM: input commands: 0 line(s) name motionevent; animations before: 0.0
+INFO  FL gpSlow: label=gpSlow mode=flash ref=last frames=419 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gpSlow tl: 0.0:1/1 0.2:1/1 0.4:1/1 0.6:1/1 0.8:1/1 1.0:3/3 1.2:10/10 1.4:20/20 1.6:40/40 1.8:59/59 2.0:80/77 2.2:82/74 2.4:82/79 2.6:82/79 2.8:82/79 3.0:82/79 3.2:82/79 3.4:82/79 3.6:82/79 3.8:82/79 4.0:82/79 4.2:82/79 4.4:82/79 4.6:82/79 4.8:82/79 5.0:82/79 5.2:82/75 5.4:1/1 5.6:0/0 5.8:0/0 6.0:0/0
+INFO  FL gpSlow tl: 6.2:0/0 6.4:0/0 6.6:0/0 6.8:0/0
+INFO  FL gpSlow panes: 
+INFO  FL gpSlow seq:0.01 touch hide (a finger went; 0.10 pin hide (the PIN pad; 0.27 pencil took 145 ms t=142791; 0.29 scan took 20 ms t=142812; 0.41 scan took 18 ms t=142927; 5.17 pin pad left t=147691: the; 5.90 pin pad cancelled t=148419: 728; 
+INFO  FL gpSlow events (debug PATCHEV, count type pkg cls):  2 PATCHEV type=0x800 pkg=SUI cls=w.TextView; 2 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout; 1 PATCHEV type=0x20 pkg=com.tj.launcher cls=android.view.View;
+INFO  FL gpHalf: label=gpHalf mode=flash ref=last frames=358 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gpHalf tl: 0.0:1/1 0.2:1/1 0.4:1/1 0.6:1/1 0.8:1/1 1.0:1/1 1.2:1/1 1.4:1/1 1.6:1/1 1.8:3/3 2.0:3/3 2.2:8/8 2.4:8/8 2.6:17/17 2.8:17/17 3.0:17/17 3.2:17/17 3.4:17/17 3.6:17/17 3.8:17/17 4.0:3/3 4.2:3/3 4.4:1/1 4.6:0/0 4.8:0/0 5.0:0/0 5.2:0/0 5.4:0/0 5.6:0/0 5.8:0/0
+INFO  FL gpHalf panes: 
+INFO  FL gpHalf seq:-0.00 touch hide (a finger went; 0.47 pin hide (the PIN pad; 0.67 pencil took 53 ms t=178495; 0.70 scan took 37 ms t=178532; 0.81 scan took 23 ms t=178637; 0.84 scan took 17 ms t=178675; 4.21 pin pad left t=182040: the; 4.93 pin pad cancelled t=182763: 723; 
+INFO  FL gpHalf events (debug PATCHEV, count type pkg cls):  1 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout;
+INFO  FL gpHold: label=gpHold mode=flash ref=last frames=1050 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gpHold tl: 0.0:1/1 0.2:1/1 0.4:1/1 0.6:1/1 0.8:1/1 1.0:1/1 1.2:1/1 1.4:1/1 1.6:5/5 1.8:22/23 2.0:22/23 2.2:56/56 2.4:56/56 2.6:82/76 2.8:82/78 3.0:82/78 3.2:82/79 3.4:82/79 3.6:82/79 3.8:82/79 4.0:82/79 4.2:82/79 4.4:82/79 4.6:82/79 4.8:82/79 5.0:82/79 5.2:82/79 5.4:82/79 5.6:82/78 5.8:1/1 6.0:0/0 6
+INFO  FL gpHold tl:.2:0/0 6.4:0/0 6.6:0/0 6.8:0/0 7.0:0/0 7.2:0/0 7.4:0/0 7.6:0/0 7.8:0/0 8.0:0/0 8.2:0/0 8.4:0/0 8.6:0/0 8.8:0/0 9.0:0/0 9.2:0/0 9.4:0/0 9.6:0/0 9.8:0/0 10.0:0/0 10.2:0/0 10.4:0/0 10.6:0/0 10.8:0/0 11.0:0/0 11.2:0/0 11.4:0/0 11.6:0/0 11.8:0/0 12.0:0/0 12.2:0/0 12.4:0/0 12.6:0/0 12.8:0/0 13.0
+INFO  FL gpHold tl::0/0 13.2:0/0 13.4:0/0 13.6:0/0 13.8:0/0 14.0:0/0 14.2:0/0 14.4:0/0 14.6:0/0 14.8:0/0 15.0:0/0 15.2:0/0 15.4:0/0 15.6:0/0 15.8:0/0 16.0:0/0 16.2:0/0 16.4:0/0 16.6:0/0 16.8:0/0 17.0:0/0 17.2:0/0 17.4:0/0
+INFO  FL gpHold panes: 
+INFO  FL gpHold seq:0.01 touch hide (a finger went; 0.48 pin hide (the PIN pad; 0.53 pencil took 22 ms t=214126; 0.56 scan took 32 ms t=214158; 0.71 scan took 19 ms t=214311; 5.64 pin pad left t=219238: the; 6.36 pin pad cancelled t=219964: 726; 11.81 pencil took 16 ms t=225410; 
+INFO  FL gpHold events (debug PATCHEV, count type pkg cls):  2 PATCHEV type=0x800 pkg=SUI cls=w.TextView; 2 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout;
+INFO  FL gpFling: label=gpFling mode=flash ref=last frames=298 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gpFling tl: 0.0:1/1 0.2:1/1 0.4:1/1 0.6:82/78 0.8:82/79 1.0:82/79 1.2:82/79 1.4:82/79 1.6:82/79 1.8:82/79 2.0:82/79 2.2:82/79 2.4:82/79 2.6:82/79 2.8:82/79 3.0:82/79 3.2:82/77 3.4:1/1 3.6:0/0 3.8:0/0 4.0:0/0 4.2:0/0 4.4:0/0 4.6:0/0 4.8:0/0
+INFO  FL gpFling panes: 
+INFO  FL gpFling seq:0.00 touch hide (a finger went; 0.06 pin hide (the PIN pad; 0.10 scan took 15 ms t=255009; 3.17 pin pad left t=258075: the; 3.19 pencil took 16 ms t=258101; 3.89 pin pad cancelled t=258802: 727; 
+INFO  FL gpFling events (debug PATCHEV, count type pkg cls):  1 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout;
+INFO  FL gsHalf: label=gsHalf mode=flash ref=last frames=335 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gsHalf tl: 0.0:1/1 0.2:1/1 0.4:0/1 0.6:0/1 0.8:0/0 1.0:0/0 1.2:0/0 1.4:0/0 1.6:0/0 1.8:0/0 2.0:0/0 2.2:0/0 2.4:0/0 2.6:0/0 2.8:0/0 3.0:0/0 3.2:0/0 3.4:0/0 3.6:0/0 3.8:0/0 4.0:0/0 4.2:0/0 4.4:0/0 4.6:0/0 4.8:0/0 5.0:0/0 5.2:0/0 5.4:0/0
+INFO  FL gsHalf panes: 2.28 cct=0x8 txt=Quick_settings.; 
+INFO  FL gsHalf seq:0.00 touch hide (a finger went; 0.62 scan took 20 ms t=288916; 2.28 shade open (event) t=290583 ; 4.16 shade closed (event) t=292455 ; 
+INFO  FL gsHalf events (debug PATCHEV, count type pkg cls):  18 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout; 2 PATCHEV type=0x400000 pkg=null cls=null; 1 PATCHEV type=0x800 pkg=SUI cls=w.ImageView; 1 PATCHEV type=0x20 pkg=com.tj.launcher cls=android.view.View; 1 PATCHEV type=0x20 pkg=SUI cls=w.FrameLayout;
+INFO  FL gsQS: label=gsQS mode=flash ref=last frames=340 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=0 shot=0 shot_ms=0 first_menu=none worst=0 spans=none
+INFO  FL gsQS tl: 0.0:1/1 0.2:1/1 0.4:1/1 0.6:0/0 0.8:0/0 1.0:0/0 1.2:0/0 1.4:0/0 1.6:0/0 1.8:0/0 2.0:0/0 2.2:0/0 2.4:0/0 2.6:0/0 2.8:0/0 3.0:0/0 3.2:0/0 3.4:0/0 3.6:0/0 3.8:0/0 4.0:0/0 4.2:0/0 4.4:0/0 4.6:0/0 4.8:0/0 5.0:0/0 5.2:0/0 5.4:0/0 5.6:0/0
+INFO  FL gsQS panes: 0.25 cct=0x8 txt=Quick_settings.; 
+INFO  FL gsQS seq:0.00 touch hide (a finger went; 0.25 shade open (event) t=324410 ; 4.78 pencil took 18 ms t=328937; 4.78 shade closed (event) t=328937 ; 
+INFO  FL gsQS events (debug PATCHEV, count type pkg cls):  4 PATCHEV type=0x800 pkg=SUI cls=w.FrameLayout; 1 PATCHEV type=0x400000 pkg=null cls=null; 1 PATCHEV type=0x20 pkg=SUI cls=w.FrameLayout;
+INFO  FL gmSlow: label=gmSlow mode=menu ref=last frames=520 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=165 shot=6 shot_ms=100 first_menu=5.85 worst=0 spans=S5.85-5.95
+INFO  FL gmSlow tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:1/1/-1 0.8:1/1/-1 1.0:3/3/-3 1.2:10/10/-8 1.4:21/21/-19 1.6:36/37/-32 1.8:64/64/-57 2.0:79/76/-71 2.2:82/74/-73 2.4:82/78/-73 2.6:82/79/-73 2.8:82/79/-73 3.0:82/79/-73 3.2:82/79/-73 3.4:82/79/-73 3.6:82/79/-73 3.8:82/79/-73 4.0:82/79/-73 4.2:82/79/-73 4.4
+INFO  FL gmSlow tl::82/79/-73 4.6:82/79/-73 4.8:82/79/-73 5.0:82/79/-73 5.2:82/75/-73 5.4:1/1/-1 5.6:0/0/0 5.8:5/3/5 6.0:25/59/121 6.2:26/60/121 6.4:26/51/105 6.6:26/60/121 6.8:26/60/121 7.0:26/60/121 7.2:26/60/121 7.4:26/60/121 7.6:26/60/121 7.8:26/60/121 8.0:26/60/121 8.2:26/60/121 8.4:26/59/121 8.6:26/19/
+INFO  FL gmSlow tl:35
+INFO  FL gmSlow panes: 6.05 cct=0x0 txt=Phone_options; 
+INFO  FL gmSlow seq:0.00 touch hide (a finger went; 0.13 pin hide (the PIN pad; 0.26 scan took 29 ms t=360681; 0.36 scan took 29 ms t=360783; 5.17 pin pad left t=365587: the; 5.48 fast open age=125 ms old,; 5.48 fade start lag=127 ms t=365899; 5.68 fade end lock first=169 ms; 6.04 scan took 207 ms t=366461; 6
+INFO  FL gmSlow seq:.05 fast skip: already open (the; 6.20 scan took 154 ms t=366622; 8.27 menu closed t=368690  ; 
+INFO  FL gmSlow log: PATCH touch hide (a finger went down) t=360423
+INFO  FL gmSlow log: PATCH pin hide (the PIN pad scan found it) t=360547 resting 124 ms after the finger went down
+INFO  FL gmSlow log: PATCH rest off (PIN pad up) top=9
+INFO  FL gmSlow log: PATCH scan took 29 ms t=360681
+INFO  FL gmSlow log: PATCH scan took 29 ms t=360783
+INFO  FL gmSlow log: PATCH pin pad left t=365587: the resting patch stays away 1500 ms
+INFO  FL gmSlow log: PATCH fast open: the dialog's window event is 125 ms old, 225 ms after the first window event of the burst t=365897
+INFO  FL gmSlow log: PATCH fade start lag=127 ms t=365899 lead=10
+INFO  FL gmSlow log: PATCH fade end lock first=169 ms frames=5 slow=1 worst=92 ms scale=1.0 t=366097
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan took 207 ms t=366461
+INFO  FL gmSlow log: PATCH fast skip: already open (the normal path follows) t=366468
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan took 154 ms t=366622
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=true found=true overlayShown=true fading=false action=1
+INFO  FL gmSlow log: PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading=false action=0
+INFO  FL gmSlow log: PATCH menu closed t=368690
+INFO  FL gmSlow log: PATCH rest on top=9
+INFO  FL gmHalf: label=gmHalf mode=menu ref=last frames=498 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=158 shot=0 shot_ms=0 first_menu=5.60 worst=0 spans=none
+INFO  FL gmHalf tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:1/1/0 0.8:1/1/0 1.0:1/1/-1 1.2:1/1/-1 1.4:1/1/-1 1.6:1/1/-1 1.8:3/3/-2 2.0:3/3/-2 2.2:8/8/-7 2.4:8/8/-7 2.6:17/17/-15 2.8:17/17/-15 3.0:17/17/-15 3.2:17/17/-15 3.4:17/17/-15 3.6:17/17/-15 3.8:17/17/-15 4.0:17/17/-15 4.2:2/2/-2 4.4:1/1/-1 4.6:0/0/0 4.8:0/0
+INFO  FL gmHalf tl:/0 5.0:0/0/0 5.2:0/0/0 5.4:2/1/2 5.6:17/56/117 5.8:26/60/121 6.0:26/49/105 6.2:26/60/121 6.4:26/60/121 6.6:26/60/121 6.8:26/60/121 7.0:26/60/121 7.2:26/60/121 7.4:26/60/121 7.6:26/60/121 7.8:26/60/121 8.0:26/59/121 8.2:26/49/104
+INFO  FL gmHalf panes: 5.07 cct=0x0 txt=Phone_options; 5.87 cct=0x0 txt=Phone_options; 
+INFO  FL gmHalf seq:0.00 touch hide (a finger went; 0.51 pin hide (the PIN pad; 0.68 scan took 32 ms t=401637; 4.27 pin pad left t=405227: the; 4.45 scan took 16 ms t=405410; 5.06 pin pad cancelled t=406024: 797; 5.07 fast open age=70 ms old,; 5.07 fade start lag=71 ms t=406026; 5.31 fade end lock first=80 ms
+INFO  FL gmHalf seq:; 5.74 scan took 257 ms t=406695; 5.85 scan took 69 ms t=406811; 5.87 fast skip: already open (the; 5.88 scan took 17 ms t=406845; 7.91 menu closed t=408866  ; 
+INFO  FL gmHold: label=gmHold mode=menu ref=last frames=637 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=165 shot=0 shot_ms=0 first_menu=7.83 worst=0 spans=none
+INFO  FL gmHold tl: 0.0:1/1/0 0.2:1/1/0 0.4:0/1/0 0.6:0/1/0 0.8:0/1/0 1.0:1/1/-1 1.2:1/1/-1 1.4:1/1/-1 1.6:5/5/-5 1.8:22/23/-20 2.0:22/23/-20 2.2:56/56/-50 2.4:56/56/-50 2.6:82/76/-73 2.8:82/78/-73 3.0:82/78/-73 3.2:82/79/-73 3.4:82/79/-73 3.6:82/79/-73 3.8:82/79/-73 4.0:82/79/-73 4.2:82/79/-73 4.4:82/79/-73
+INFO  FL gmHold tl: 4.6:82/79/-73 4.8:82/79/-73 5.0:82/79/-73 5.2:82/79/-73 5.4:82/79/-73 5.6:82/79/-73 5.8:5/5/-5 6.0:0/0/0 6.2:0/0/0 6.4:0/0/0 6.6:0/0/0 6.8:0/0/0 7.0:0/0/0 7.2:0/0/0 7.4:0/0/0 7.6:0/0/0 7.8:0/7/13 8.0:26/60/121 8.2:26/60/121 8.4:26/61/112 8.6:26/60/121 8.8:26/60/121 9.0:26/60/121 9.2:26/60
+INFO  FL gmHold tl:/121 9.4:26/60/121 9.6:26/60/121 9.8:26/60/121 10.0:26/60/121 10.2:26/60/121 10.4:26/59/121 10.6:0/0/0
+INFO  FL gmHold panes: 7.32 cct=0x0 txt=Phone_options; 8.18 cct=0x0 txt=Phone_options; 
+INFO  FL gmHold seq:0.00 touch hide (a finger went; 0.52 pin hide (the PIN pad; 0.70 scan took 15 ms t=442575; 5.59 pin pad left t=447461: the; 5.64 pencil took 30 ms t=447506; 6.32 pin pad cancelled t=448186: 725; 7.32 fast open age=7 ms old,; 7.33 fade start lag=16 ms t=449199; 7.61 fade end lock first=52 m
+INFO  FL gmHold seq:s; 7.70 scan took 15 ms t=449574; 8.16 scan took 168 ms t=450033; 8.18 fast skip: already open (the; 10.24 menu closed t=452107  ; 
+INFO  FL gmFling: label=gmFling mode=menu ref=last frames=401 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=163 shot=0 shot_ms=0 first_menu=3.93 worst=0 spans=none
+INFO  FL gmFling tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:82/77/-73 0.8:82/79/-73 1.0:82/79/-73 1.2:82/79/-73 1.4:82/79/-73 1.6:82/79/-73 1.8:82/79/-73 2.0:82/79/-73 2.2:82/79/-73 2.4:82/79/-73 2.6:82/79/-73 2.8:82/79/-73 3.0:82/79/-73 3.2:82/79/-73 3.4:1/1/-1 3.6:0/0/0 3.8:1/0/1 4.0:22/53/109 4.2:26/60/121 4.4:
+INFO  FL gmFling tl:26/53/112 4.6:26/60/121 4.8:26/60/121 5.0:26/60/121 5.2:26/60/121 5.4:26/60/121 5.6:26/60/121 5.8:26/60/121 6.0:26/60/121 6.2:26/60/121 6.4:26/59/121 6.6:26/47/98
+INFO  FL gmFling panes: 4.27 cct=0x0 txt=Phone_options; 
+INFO  FL gmFling seq:0.03 touch hide (a finger went; 0.10 pin hide (the PIN pad; 0.24 scan took 25 ms t=485853; 0.31 scan took 32 ms t=485918; 0.38 scan took 33 ms t=485985; 3.27 pin pad left t=488885: the; 3.42 fast open age=1 ms old,; 3.43 fade start lag=14 ms t=489042; 3.73 fade end lock first=22 ms; 3.95 s
+INFO  FL gmFling seq:can took 56 ms t=489562; 4.25 scan took 289 ms t=489856; 4.27 fast skip: already open (the; 6.31 menu closed t=491924  ; 
+INFO  FL gmShadeHalf: label=gmShadeHalf mode=menu ref=last frames=553 flashA=0 flashA_ms=0 flashB=381 flashB_ms=6350 menu=171 shot=0 shot_ms=0 first_menu=6.35 worst=0 spans=B0.00-6.35
+INFO  FL gmShadeHalf tl: 0.0:26/1/0 0.2:26/1/0 0.4:26/1/0 0.6:26/0/0 0.8:26/0/0 1.0:26/0/0 1.2:26/0/0 1.4:26/0/0 1.6:26/0/0 1.8:26/0/0 2.0:26/0/0 2.2:26/0/0 2.4:26/0/0 2.6:26/0/0 2.8:26/0/0 3.0:26/0/0 3.2:26/0/0 3.4:26/0/0 3.6:26/0/0 3.8:26/0/0 4.0:26/0/0 4.2:26/0/0 4.4:26/0/0 4.6:26/0/0 4.8:26/0/0 5.0:26/0/0 5.2
+INFO  FL gmShadeHalf tl::26/0/0 5.4:26/0/0 5.6:26/0/0 5.8:26/0/0 6.0:26/0/0 6.2:26/0/0 6.4:3/41/90 6.6:0/60/121 6.8:0/57/116 7.0:0/58/111 7.2:0/60/121 7.4:0/60/121 7.6:0/60/121 7.8:0/60/121 8.0:0/60/121 8.2:0/60/121 8.4:0/60/121 8.6:0/60/121 8.8:0/60/121 9.0:0/58/119 9.2:0/0/0
+INFO  FL gmShadeHalf panes: 2.33 cct=0x8 txt=Quick_settings.; 5.87 cct=0x0 txt=Phone_options; 6.74 cct=0x0 txt=Phone_options; 
+INFO  FL gmShadeHalf seq:0.01 touch hide (a finger went; 2.33 shade open (event) t=526001 ; 4.23 shade closed (event) t=527898 ; 5.87 fast open age=3 ms old,; 5.87 fade start lag=7 ms t=529540; 6.17 fade end lock first=15 ms; 6.71 scan took 193 ms t=530377; 6.74 fast skip: already open (the; 8.84 menu closed t=532
+INFO  FL gmShadeHalf seq:510  ; 
+INFO  FL gmQS: label=gmQS mode=menu ref=last frames=594 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=163 shot=0 shot_ms=0 first_menu=7.15 worst=0 spans=none
+INFO  FL gmQS tl: 0.0:1/1/0 0.2:1/1/0 0.4:0/1/0 0.6:0/0/0 0.8:0/0/0 1.0:0/0/0 1.2:0/0/0 1.4:0/0/0 1.6:0/0/0 1.8:0/0/0 2.0:0/0/0 2.2:0/0/0 2.4:0/0/0 2.6:0/0/0 2.8:0/0/0 3.0:0/0/0 3.2:0/0/0 3.4:0/0/0 3.6:0/0/0 3.8:0/0/0 4.0:0/0/0 4.2:0/0/0 4.4:0/0/0 4.6:0/0/0 4.8:0/0/0 5.0:0/0/0 5.2:0/0/0 5.4:0/0/0 5.6:0/0/0
+INFO  FL gmQS tl: 5.8:0/0/0 6.0:0/0/0 6.2:0/0/0 6.4:0/0/0 6.6:0/0/0 6.8:0/0/0 7.0:3/1/2 7.2:15/55/113 7.4:26/60/121 7.6:26/55/116 7.8:26/60/121 8.0:26/60/121 8.2:26/60/121 8.4:26/60/121 8.6:26/60/121 8.8:26/60/121 9.0:26/60/121 9.2:26/60/121 9.4:26/60/121 9.6:26/59/121 9.8:26/49/104
+INFO  FL gmQS panes: 0.26 cct=0x8 txt=Quick_settings.; 6.58 cct=0x0 txt=Phone_options; 7.46 cct=0x0 txt=Phone_options; 20.67 cct=0x0 txt=Lock_screen.; 
+INFO  FL gmQS seq:0.01 touch hide (a finger went; 0.26 pencil took 15 ms t=565056; 0.26 shade open (event) t=565060 ; 4.97 pencil took 60 ms t=569772; 4.97 shade closed (event) t=569772 ; 6.58 fast open age=0 ms old,; 6.58 fade start lag=0 ms t=571383; 6.89 fade end lock first=18 ms; 7.43 scan took 140 ms t
+INFO  FL gmQS seq:=572228; 7.46 fast skip: already open (the; 9.52 menu closed t=574319  ; 
+INFO  FL gmPadOff: label=gmPadOff mode=menu ref=last frames=597 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=165 shot=0 shot_ms=0 first_menu=7.17 worst=0 spans=none
+INFO  FL gmPadOff tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:46/46/-41 0.8:82/78/-73 1.0:82/79/-73 1.2:82/79/-73 1.4:82/79/-73 1.6:82/79/-73 1.8:82/79/-73 2.0:82/79/-73 2.2:82/79/-73 2.4:82/79/-73 2.6:82/79/-73 2.8:129/130/-115 3.0:129/130/-115 3.2:129/130/-115 3.4:129/130/-115 3.6:129/130/-115 3.8:129/130/-115 4.0
+INFO  FL gmPadOff tl::129/130/-115 4.2:129/130/-115 4.4:129/130/-115 4.6:129/130/-115 4.8:129/130/-115 5.0:129/130/-115 5.2:129/130/-115 5.4:129/130/-115 5.6:0/0/0 5.8:0/0/0 6.0:0/0/0 6.2:0/0/0 6.4:0/0/0 6.6:0/0/0 6.8:0/0/0 7.0:1/0/0 7.2:3/50/104 7.4:26/60/121 7.6:26/51/109 7.8:26/61/112 8.0:26/60/121 8.2:26/6
+INFO  FL gmPadOff tl:0/121 8.4:26/60/121 8.6:26/60/121 8.8:26/60/121 9.0:26/60/121 9.2:26/60/121 9.4:26/60/121 9.6:26/60/121 9.8:26/49/104
+INFO  FL gmPadOff panes: 6.63 cct=0x0 txt=Phone_options; 7.50 cct=0x0 txt=Phone_options; 
+INFO  FL gmPadOff seq:0.02 touch hide (a finger went; 0.12 pin hide (the PIN pad; 0.27 pencil took 31 ms t=608270; 0.31 scan took 35 ms t=608306; 0.37 scan took 29 ms t=608368; 2.62 pin pad left t=610618: the; 2.65 pencil took 30 ms t=610649; 6.63 fast open age=2 ms old,; 6.64 fade start lag=6 ms t=614638; 6.94
+INFO  FL gmPadOff seq: fade end lock first=16 ms; 7.27 scan took 148 ms t=615268; 7.48 scan took 212 ms t=615482; 7.50 fast skip: already open (the; 9.56 menu closed t=617561  ; 
+INFO  FL gmTap: label=gmTap mode=menu ref=last frames=567 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=314 shot=0 shot_ms=0 first_menu=1.43 worst=0 spans=none
+INFO  FL gmTap tl: 0.0:1/0/0 0.2:1/0/0 0.4:0/0/0 0.6:1/1/-1 0.8:1/1/-1 1.0:0/0/0 1.2:0/0/0 1.4:11/7/12 1.6:26/60/121 1.8:26/60/121 2.0:26/49/105 2.2:26/60/121 2.4:26/60/121 2.6:26/60/121 2.8:26/60/121 3.0:26/60/121 3.2:26/60/121 3.4:26/60/121 3.6:26/60/121 3.8:26/55/115 4.0:0/0/0 4.2:0/0/0 4.4:0/0/0 4.6:0/0
+INFO  FL gmTap tl:/0 4.8:1/1/-1 5.0:1/1/-1 5.2:1/1/-1 5.4:0/0/0 5.6:0/0/0 5.8:0/0/0 6.0:0/0/0 6.2:0/0/0 6.4:0/0/0 6.6:0/0/0 6.8:17/46/98 7.0:26/60/121 7.2:26/55/108 7.4:26/60/121 7.6:26/60/121 7.8:26/60/121 8.0:26/60/121 8.2:26/60/121 8.4:26/60/121 8.6:26/60/121 8.8:26/60/121 9.0:26/60/121 9.2:26/59/121 9.4
+INFO  FL gmTap tl::26/33/69
+INFO  FL gmTap panes: 0.98 cct=0x0 txt=Phone_options; 1.82 cct=0x0 txt=Phone_options; 4.42 cct=0x0 txt=Lock_screen.; 6.16 cct=0x0 txt=Phone_options; 7.02 cct=0x0 txt=Phone_options; 
+INFO  FL gmTap seq:0.01 touch hide (a finger went; 0.41 pencil took 35 ms t=650693; 0.67 pencil took 41 ms t=650948; 0.98 fast open age=62 ms old,; 0.98 fade start lag=64 ms t=651263; 1.23 fade end lock first=87 ms; 1.60 scan took 169 ms t=651879; 1.81 scan took 208 ms t=652088; 1.82 fast skip: already open 
+INFO  FL gmTap seq:(the; 3.41 scan took 77 ms t=653689; 3.58 menu closed t=653863  ; 4.38 touch hide (a finger went; 4.42 scan took 26 ms t=654704; 4.53 scan took 22 ms t=654809; 6.16 fast open age=1 ms old,; 6.17 fade start lag=9 ms t=656450; 6.47 fade end lock first=53 ms; 6.86 scan took 210 ms t=657142; 7
+INFO  FL gmTap seq:.01 scan took 139 ms t=657292; 7.02 fast skip: already open (the; 9.05 menu closed t=659334  ; 
+INFO  FL gmTwice: label=gmTwice mode=menu ref=last frames=376 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=310 shot=0 shot_ms=0 first_menu=0.65 worst=0 spans=none
+INFO  FL gmTwice tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:14/23/32 0.8:26/57/107 1.0:26/55/103 1.2:26/53/89 1.4:26/57/107 1.6:26/57/107 1.8:26/57/107 2.0:26/57/107 2.2:26/57/107 2.4:26/57/107 2.6:26/57/107 2.8:26/56/106 3.0:26/47/90 3.2:0/0/0 3.4:1/9/7 3.6:6/48/91 3.8:26/57/107 4.0:26/48/81 4.2:26/57/107 4.4:26/
+INFO  FL gmTwice tl:57/107 4.6:26/57/107 4.8:26/57/107 5.0:26/57/107 5.2:26/57/107 5.4:26/57/107 5.6:26/57/107 5.8:26/57/107 6.0:26/55/105 6.2:26/33/58
+INFO  FL gmTwice panes: 0.06 cct=0x0 txt=Phone_options; 0.96 cct=0x0 txt=Phone_options; 2.94 cct=0x0 txt=Phone_options; 3.83 cct=0x0 txt=Phone_options; 
+INFO  FL gmTwice seq:0.06 fast open age=2 ms old,; 0.07 fade start lag=11 ms t=691045; 0.37 fade end lock first=30 ms; 0.92 scan took 174 ms t=691901; 0.96 scan took 15 ms t=691943; 0.96 fast skip: already open (the; 2.63 scan took 123 ms t=693608; 2.71 menu closed t=693688  ; 2.94 fast open age=2 ms old,; 2.9
+INFO  FL gmTwice seq:4 fade start lag=2 ms t=693919; 3.28 fade end lock first=11 ms; 3.82 scan took 189 ms t=694800; 3.83 fast skip: already open (the; 5.88 menu closed t=696857  ; 
+INFO  FL gmMarathon: label=gmMarathon mode=menu ref=last frames=2278 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=169 shot=0 shot_ms=0 first_menu=28.80 worst=0 spans=none
+INFO  FL gmMarathon tl: 0.0:1/1/0 0.2:1/1/0 0.4:0/1/0 0.6:82/77/-73 0.8:82/79/-73 1.0:82/79/-73 1.2:82/79/-73 1.4:82/79/-73 1.6:82/79/-73 1.8:82/79/-73 2.0:82/79/-73 2.2:82/79/-73 2.4:82/79/-73 2.6:82/79/-73 2.8:82/79/-73 3.0:82/79/-73 3.2:82/79/-73 3.4:32/33/-29 3.6:1/1/-1 3.8:0/0/0 4.0:0/0/0 4.2:0/0/0 4.4:0/0/
+INFO  FL gmMarathon tl:0 4.6:0/0/0 4.8:0/0/0 5.0:0/0/0 5.2:0/0/0 5.4:0/0/0 5.6:0/0/0 5.8:0/0/0 6.0:0/0/0 6.2:0/0/0 6.4:0/0/0 6.6:0/0/0 6.8:0/0/0 7.0:0/0/0 7.2:0/0/0 7.4:0/0/0 7.6:0/0/0 7.8:0/0/0 8.0:0/0/0 8.2:0/0/0 8.4:0/0/0 8.6:0/0/0 8.8:0/0/0 9.0:0/0/0 9.2:0/0/0 9.4:0/0/0 9.6:0/0/0 9.8:0/0/0 10.0:1/1/-1 10.2:1
+INFO  FL gmMarathon tl:/1/-1 10.4:0/0/0 10.6:0/0/0 10.8:0/0/0 11.0:0/0/0 11.2:1/1/-1 11.4:1/1/-1 11.6:1/1/-1 11.8:1/1/-1 12.0:1/1/-1 12.2:3/3/-2 12.4:3/3/-2 12.6:8/8/-7 12.8:8/8/-7 13.0:17/17/-15 13.2:17/17/-15 13.4:17/17/-15 13.6:17/17/-15 13.8:17/17/-15 14.0:17/17/-15 14.2:17/17/-15 14.4:17/17/-15 14.6:3/3/-2 
+INFO  FL gmMarathon panes: 5.75 cct=0x8 txt=Quick_settings.; 22.13 cct=0x10 txt=Pin_unlock.; 29.20 cct=0x0 txt=Phone_options; 37.59 cct=0x0 txt=Lock_screen.; 
+INFO  FL gmMarathon seq:0.03 touch hide (a finger went; 0.08 pin hide (the PIN pad; 0.13 pencil took 46 ms t=727974; 0.22 scan took 17 ms t=728061; 3.29 pin pad left t=731134: the; 3.47 touch hide (a finger went; 4.02 pin pad cancelled t=731859: 725; 5.75 shade open (event) t=733588 ; 7.69 shade closed (event) t=
+INFO  FL gmMarathon seq:735530 ; 9.42 touch hide (a finger went; 9.94 pencil took 16 ms t=737778; 10.80 pin hide (the PIN pad; 14.69 pin pad left t=742531: the; 15.39 touch hide (a finger went; 15.60 pin pad cancelled t=743444: 913; 15.62 shade open (event) t=743458 ; 20.38 pencil took 16 ms t=748219; 20.38 shade
+INFO  FL gmMarathon seq: closed (event) t=748219 ; 22.02 touch hide (a finger went; 22.28 pin hide (the PIN pad; 27.24 pin pad left t=755079: the; 27.40 touch hide (a finger went; 27.55 scan took 62 ms t=755390; 27.59 scan took 16 ms t=755427; 28.00 pencil took 31 ms t=755840; 28.20 pin pad cancelled t=756036: 95
+INFO  FL gmMarathon seq:7; 28.37 fast open age=38 ms old,; 28.37 fade start lag=38 ms t=756207; 28.64 fade end lock first=58 ms; 28.96 scan took 150 ms t=756805; 29.17 scan took 205 ms t=757011; 29.20 fast skip: already open (the; 31.25 menu closed t=759085  ; 
+INFO  FL gmCtl: label=gmCtl mode=menu ref=last frames=205 flashA=0 flashA_ms=0 flashB=0 flashB_ms=0 menu=168 shot=168 shot_ms=2800 first_menu=0.55 worst=0 spans=S0.55-3.35
+INFO  FL gmCtl tl: 0.0:1/1/0 0.2:1/1/0 0.4:1/1/0 0.6:42/30/50 0.8:92/57/107 1.0:88/55/103 1.2:76/55/91 1.4:92/57/107 1.6:92/57/107 1.8:92/57/107 2.0:92/57/107 2.2:92/57/107 2.4:92/57/107 2.6:92/57/107 2.8:92/57/107 3.0:92/57/107 3.2:87/53/100 3.4:0/0/0
+INFO  FL gmCtl panes: 
+INFO  FL gmCtl seq:0.21 fast skip: no patch window; 0.71 fast skip: no patch window; 
+INFO  FL gmCtl log: PATCH fast skip: no patch window yet (the normal path follows) t=810991
+INFO  FL gmCtl log: PATCH fast skip: no patch window yet (the normal path follows) t=811490
+INFO  GM1 gpSlow path:  1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM1 gpHalf path:  1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM1 gpHold path:  1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM1 gpFling path:  1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM1 gsHalf path:  1 PATCH rest off; 1 PATCH rest on; 1 PATCH shade closed; 1 PATCH shade open; 1 PATCH touch hide;
+INFO  GM1 gsQS path:  1 PATCH rest off; 1 PATCH rest on; 1 PATCH shade closed; 1 PATCH shade open; 1 PATCH touch hide;
+INFO  GM2 gmSlow path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 1 PATCH pin hide; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM2 gmHalf path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 2 PATCH rest off; 2 PATCH rest on; 1 PATCH touch hide;
+INFO  GM2 gmHold path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 1 PATCH pin hide; 1 PATCH pin pad cancelled; 1 PATCH pin pad left; 2 PATCH rest off; 2 PATCH rest on; 1 PATCH touch hide;
+INFO  GM2 gmFling path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 1 PATCH pin hide; 1 PATCH pin pad left; 1 PATCH rest off; 1 PATCH rest on; 1 PATCH touch hide;
+INFO  GM2 gmShadeHalf path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 2 PATCH rest off; 2 PATCH rest on; 1 PATCH shade closed; 1 PATCH shade open; 1 PATCH touch hide;
+INFO  GM2 gmQS path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 2 PATCH rest off; 2 PATCH rest on; 1 PATCH shade closed; 1 PATCH shade open; 1 PATCH touch hide;
+INFO  GM2 gmPadOff path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 1 PATCH pin hide; 1 PATCH pin pad left; 2 PATCH rest off; 2 PATCH rest on; 1 PATCH touch hide;
+INFO  GM2 gmTap path:  2 PATCH fast open; 2 PATCH fast skip: already open ; 2 PATCH rest off; 2 PATCH rest on; 2 PATCH touch hide;
+INFO  GM2 gmTwice path:  2 PATCH fast open; 2 PATCH fast skip: already open ; 2 PATCH rest off; 2 PATCH rest on;
+INFO  GM2 gmMarathon path:  1 PATCH fast open; 1 PATCH fast skip: already open ; 3 PATCH pin hide; 3 PATCH pin pad cancelled; 3 PATCH pin pad left; 4 PATCH rest off; 4 PATCH rest on; 2 PATCH shade closed; 2 PATCH shade open; 6 PATCH touch hide;
+INFO  TIME gm 799 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/62b5d8b8-1098-4e37-b8d2-002bf36e3c2a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3572) (java)
+Terminate orphan process: pid (4299) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

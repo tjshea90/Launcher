@@ -1,0 +1,106 @@
+===== RESULTS: 120 PASS, 3 FAIL, 82 INFO =====
+FAIL  N3: the lock screen (screen off, or the wake) put the custom stack in front behind the keyguard
+FAIL  N2: tap-and-erase x3 before the PIN unlocks into Quickstep
+FAIL  N2: and the stock launcher is on screen
+INFO  sections: n,ac,ss,sf
+INFO  N4/N5: hardware key events seen by the helper after one console Volume Up: 0 ()
+INFO  N4/N5: console key events never reached the helper (the emulator's virtual keyboard bypasses the accessibility key filter: 0 seen, console said: OK
+ ); the key sequences are proven by KeySeq JVM tests, the hardware path only on the tablet
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  DM1e key filter lines: nothing stored [12-23 22:02:29.238  3755  3755 I TjA11y  : key filter want=false has=true custom=true] ends [12-23 22:02:29.240  3755  3755 I TjA11y  : key filter OFF] stored ON [12-23 22:03:04.448  3946  3946 I TjA11y  : key filter want=true has=false custom=true]
+INFO  N2 detail: mode=custom resumed=ActivityRecord{6c9ca90 u0 com.tj.launcher/com.android.launcher3.Launcher t12} keyguard=showing=false a11y_bound=0 log: 12-23 22:03:58.255  4346  4346 I TjA11y  : UNLOCKCLICK class=DIGIT|12-23 22:03:58.791  4346  4346 I TjA11y  : UNLOCKCLICK class=DIGIT|12-23 22:03:59.324  4346  4346 I TjA11y  : UNLOCKCLICK class=DIGIT|12-23 22:03:59.829  434
+INFO  N2 lock log (newest 8): 22:03:58.040 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|22:03:58.094 PAD shown|22:03:58.135 SERVICE connected, mode custom|22:03:59.829 ENTER lag=29ms lead=NN handshake=none|22:04:00.246 PAD hidden|22:04:00.305 USER_PRESENT locked=false mode=custom|22:04:00.305 UNLOCKSUM custom home on screen 478 ms after the Enter tap [keyg
+INFO  N3: 1.5 s after the Enter tap of a plain PIN (a Quickstep session ended):     mResumedActivity: ActivityRecord{6c9ca90 u0 com.tj.launcher/com.android.launcher3.Launcher t12}
+INFO  TIME n 160 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-23 22:04:58.980  4875  4875 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 22:04:58.964 ROUTER home press, mode quickstep|22:04:58.965 MODE quickstep -> custom by ProfileSession.beginReturn:196|22:04:58.980 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|22:04:59.303 RESET plan: tracked=true, Recen
+INFO  AC3 log: 22:04:39.330 LAUNCHER created (mode=custom, locked=false, process up 93 ms)
+INFO  AC3 log: 22:04:39.371 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 22:04:45.855 SERVICE connected, mode quickstep
+INFO  AC3 log: 22:04:49.279 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:04:55.288 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:04:55.289 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:04:58.789 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:04:58.964 ROUTER home press, mode quickstep
+INFO  AC3 log: 22:04:58.965 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 22:04:58.980 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 22:04:59.303 RESET plan: tracked=true, Recents step=false, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 22:04:59.318 COVER 22:04:59  black cover: switch off
+INFO  AC3 log: 22:04:59.359 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:04:59.360 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 22:04:59.561 LAUNCHER created (mode=custom, locked=false, process up 13773 ms)
+INFO  AC3 log: 22:04:59.621 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x8 in tid 5163 (Jit thread pool), pid 5154 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000742f7  libc.so (extent_deregister_impl+327);#01 pc 0006fd78  libc.so (extent_recycle+584);#02 pc 0006fb17  libc.so (je_extents_alloc+71);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0005667f  libc.so (je_arena_extent_alloc_large+143);#04 pc 000755a0  libc.so (je_large_palloc+320);#05 pc 0007544d  libc.so (je_large_malloc+45);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 0004b4a8  libc.so (je_malloc+2760);#07 pc 00046489  libc.so (malloc+41);#08 pc 00257df0  /apex/com.android.runtime/lib/libart-compiler.so (_ZZN3art12XzDecom;
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 0005e5cb  /apex/com.android.runtime/lib/libartbase.so (LzmaDec_Allocate+187);#10 pc 00059dbe  /apex/com.android.runtime/lib/libartbase.so (Lzma2Dec_Allocate+126);#11 pc 0006cf51  /apex/com.android.runtime/lib/libartbase.so (Lzma2State_SetProps+81;
+INFO  AN1: tap after device epoch 1798063578 (log cleared at 22:06:14, count taken at 22:06:21): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-23 22:07:01.848  5928  5928 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-23 22:09:56.891  6922  6922 I TjA11y  : ROUTER start stock|12-23 22:09:56.903  6922  6922 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{f69c6b1 u0 com.android.launcher3/.Launcher t5}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 8x for "05:01" (now running, started at )|      keyguard-shown: 8x for "01:34"|      keyguard-hidden: 8x for "05:01" (now running, started at )|
+INFO  AC log: 210 lines; last: 22:10:32.064 LAUNCHER created (mode=custom, locked=false, process up 1720 ms)|22:10:32.126 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 371 s
+INFO  SS1g (CI1 G1): the model check after the alias flip: 12-23 22:11:02.695  7779  7828 I TjSettingsSpoof: G1 drawer model already right: NO full reload (loaded=true real=false alias=true; process start)
+INFO  SS3: resumed =  mResumedActivity: ActivityRecord{f071b52 u0 com.tj.launcher/.SettingsAlias t52} 
+INFO  SS5e: home summaries complete after up to 0 extra dump(s) of the page
+INFO  SS5c: home summaries = text="100% - Charging" text="24% used - 6.05 GB free" 
+INFO  SS13h: pm grant PACKAGE_USAGE_STATS -> 
+INFO  SS13e: shell dumpsys = Statistics since last charge:|  Start clock time: 2026-12-23-22-04-43|  Screen on: 1m 38s 141ms (100.0%) 0x, Interactive: 1m 38s 141ms (100.0%)|
+INFO  SS13f: app dumpsys = Statistics since last charge:|  System starts: 0, currently on battery: false|  Estimated battery capacity: 10.0 mAh|
+INFO  SS13g: DUMP grant =  android.permission.DUMP| android.permission.DUMP: granted=true|
+INFO  SS13c: battery header texts = text="Battery" text="100 %" text="Charging" text="Last full charge" text="7 minutes ago" text="Screen usage since full charge" text="2 min" text="Battery usage data is approximate and can change based on usage" 
+INFO  SS13d: string name="ss_battery_status">22:11:26  ok  start=true screen=true drain=false charge=false
+INFO  SS15c: display page texts = text="Display" text="Brightness level" text="82%" text="Screen timeout" text="After 30 minutes of inactivity" text="Auto-rotate screen" text="ON" text="Font size" text="Default" text="Display size" text="Default" 
+INFO  SS18: brightness tap ->  mResumedActivity: ActivityRecord{95b4b9 u0 com.android.systemui/.settings.BrightnessDialog t53} 
+INFO  SS20c: accessibility texts = text="Accessibility" text="SCREEN READERS" text="Text-to-speech output" text="DISPLAY" text="Font size" text="Default" text="Display size" text="Default" text="Magnification" text="Off" text="INTERACTION CONTROLS" text="Touch &amp; hold delay" text="Short" text="AUDIO &amp; ON-SCREEN TEXT" text="Mono audio" text="Combine channels when playing 
+INFO  SS22c: no refusal toast any more (look only): 0
+INFO  SS24: font / display size summaries = text="Default" text="Default" text="Off" 
+INFO  SS25b: magnification texts = text="Magnification" text="Magnify with triple-tap" text="Off" text="Magnify with shortcut" text="Off" 
+INFO  SS26b: tts engines on this image =0; page texts = text="Text-to-speech output" text="Preferred engine" text="Pico TTS" text="Language" text="Use system language" text="Speech rate" text="Pitch" text="PLAY" text="RESET" 
+INFO  SS28b: display size page texts = text="Display size" text="Hi Pete!" text="Tue 6:00PM" text="A" text="P" text="Hey, want to grab coffee and catch up today?" text="Tue 6:01PM" text="Sounds great. I know of a good place not too far from here." text="Tue 6:02PM" text="A" text="P" text="Perfect!" text="Tue 6:03PM" text="Preview" 
+INFO  SS28c: wm density as the app = cmd: Can't find service: window|
+INFO  SS28d: same-value write as the app (wm density 170) -> cmd: Can't find service: window|
+INFO  SS28e: Display size at the stable density = text="Default" 
+INFO  SS29d: sound texts = text="Sound" text="Media volume" text="Call volume" text="Alarm volume" text="Notification volume" text="Default notification sound" text="Pixie Dust" text="Default alarm sound" text="Cesium" text="OTHER SOUNDS" text="Screen locking sounds" text="ON" text="Charging sounds and vibration" text="ON" text="Touch sounds" text="ON" ; seekbars = 4
+INFO  SS29f: media volume after a drag to the right end = '15', after a drag to the left end = '0' (key volume_music=5 volume_music_speaker=0 )
+INFO  SS30f: storage texts = text="Storage" text="1.95 GB" text="Used of 8.0 GB" text="Photos &amp; videos" text="0.00 GB" text="Music &amp; audio" text="0.00 GB" text="Games" text="0.00 GB" text="Movie &amp; TV apps" text="0.00 GB" text="Other apps" text="0.03 GB" text="Files" text="0.00 GB" text="System" text="1.9 GB" ; status = ss_storage_status">22:14:36  total=8000000000 f
+INFO  SS7: the real Settings was in front after 2 s (drawer entry bounds: 15 333 129 453; resumed =  mResumedActivity: ActivityRecord{b82e738 u0 com.android.settings/.Settings t60} )
+INFO  TIME ss 357 s
+INFO  SF control: stock pid before 2534, after the return 2534, 15 s later 2534; start lines: 0
+INFO  SF drive: stock pid before 2534, after 11517; start lines 1; status: 12-23 22:18  (after a Quickstep session) restarted the stock launcher through Settings in 1097 ms (debt was 5)
+INFO  SF lock log: 22:18:23.903 SF restarting the stock launcher through Settings (after a Quickstep session, debt 5)|22:18:24.521 SF start (after a Quickstep session) after 601 ms: cover black, App info asked, started=true|22:18:25.039 SF +333 ms: Force stop pressed, accepted=true|22:18:25.175 SF +654 ms: OK pressed, accepted=true|22:18:25.321 SF +791 ms: the dialog closed aft
+INFO  SF resumed after the drive: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SF Settings leftovers: Recents lines before the drive 8, after 7; App info activity records 0
+INFO  SF Recents key after the drive: resumed com.android.launcher3/com.android.quickstep.RecentsActivity; stock pid now 11517; dump nodes 10, nodes naming Settings 1; Recents lines:   * Recent #0: TaskRecord{5cfe70b #78 I=com.android.launcher3/com.android.quickstep.RecentsActivity U=0 StackI|  * Recent #1: TaskRecord{ae5be17 #76 I=com.tj.launcher/com.android.launcher3.Launcher
+INFO  SF Recents UI: the dump has 10 nodes (the AOSP Recents exposes almost none, so no verdict from it); Settings task HEADERS in the list: 2 (the task is EXCLUDE_FROM_RECENTS: never shown to Tj)
+INFO  SF cooldown: start lines 1; status: 12-23 22:18  (after a Quickstep session) restarted the stock launcher through Settings in 1097 ms (debt was 5)
+INFO  SF end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME sf 173 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/fe8d1a61-894f-402a-a80c-1641629e7825' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2729) (java)
+Terminate orphan process: pid (3478) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

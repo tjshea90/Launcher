@@ -1,0 +1,68 @@
+===== RESULTS: 75 PASS, 0 FAIL, 48 INFO =====
+INFO  sections: y2,b4,n6,cs,pf,vo
+INFO  Y2: 12-23 22:02:36.226  3598  3598 I TjA11y  : RESET notifications result=1 +650ms;12-23 22:02:36.510  3598  3598 I TjA11y  : RESET recents result=2 +934ms;
+INFO  TIME y2 29 s
+INFO  TIME b4 26 s
+INFO  N6: the helper's own output: tj-shell: unix socket up for uid 10116 tj-shell: tcp up on 127.0.0.1:47631 
+INFO  N6: Recents entries of the three apps: before 22, after 0
+INFO  TIME n6 49 s
+INFO  CS progress: part A, hidden app left the screen, +142s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{e9cd68c #34 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Ta
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 22:05:14.673 LOCKPREP screen off, locked: locked=true armed=false mode=custom|22:05:17.902 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 3 protected|22:05:20.474 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +197s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{f0c5e51 #5 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher}|  * Recent #1: TaskRecord{9287c0a #52 A=android.task.calendar U=0 StackId=1
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:com.android.quickstep.RecentsActivity CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +150 ms|HOME custom home in front +0 ms after the c
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 870 ms after the Enter tap [keyguard 373 ms; relative to the keyguard going away: Launcher resumed -299, first frame -17, black cover gone +497 (up 799) ms
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+72 ms)&#10;recents: closed 2 card(s), none left (+460 ms)&#10;took 476 ms&#10;clean start: the custom home is on screen (+0 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{37bcce9 u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 22:06:10.151 RESET cover shown|22:06:10.950 RESET cover removed|; every resume with its time: 22:06:10.123 CUSTOM|22:06:10.591 STOCK:com.android.quickstep.RecentsActivity|22:06:10.799 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +251s
+INFO  TIME cs 147 s
+INFO  PF custom account before Quickstep: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A in front right after the handshake:     mResumedActivity: ActivityRecord{d6e0fee u0 com.android.launcher3/.Launcher t5}
+INFO  PF A in Quickstep: notifications [ 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A tj_origin.xml BEFORE the lock (pending = marked Quickstep-opened):     <boolean name="tracked" value="true" /     <set name="quickstep"         <string com.tj.testnotifier</string 
+INFO  PF A timeline (UTC, same clock as the lock log): lockpad began 22:06:56, PIN pad up 22:07:03, Enter typed by 22:07:07, Quickstep app opened 22:07:14, Home pressed 22:07:17, lock pressed 22:07:19
+INFO  PF A after the lock: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-23 22:07:19.573  6130  6592 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 35 ms; tasks: 1 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its own ; the unlock has nothing left to 
+INFO  PF A lock log DIRTY lines: 22:07:14.158 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window android.widget.FrameLayout)|
+INFO  PF A lock log after the handshake (1-5): 22:07:06.626 HANDSHAKE erase2 accepted, mode now quickstep|22:07:06.626 ENTER lag=61ms lead=DD handshake=erase2|22:07:06.663 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in |22:07:06.663 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, |22:07:06.704 ROUTER prepare stock, mode quickstep|
+INFO  PF A lock log after the handshake (6-10): 22:07:06.780 WINDOW com.tj.testnotifier.ctl appeared under the lock screen / during |22:07:06.787 PAD hidden|22:07:06.805 USER_PRESENT locked=false mode=quickstep|22:07:06.805 UNLOCKSUM custom home on screen -83 ms after the keyguard went away [re|22:07:06.822 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unl
+INFO  PF A lock log after the handshake (11-15): 22:07:07.426 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do|22:07:14.158 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window and|22:07:14.312 NOTIF com.tj.testnotifier posted a notification (quickstep, NOT in the |22:07:17.255 ROUTER home press, mode quickstep|22:07:18.807 SCREEN_OFF locke
+INFO  PF A tj_origin.xml (after the lock):     <boolean name="tracked" value="true" /     <set name="quickstep" / 
+INFO  PF custom: tile setting 'rotation', SystemUI tiles: RotationLockTile: mShowDndTile: 
+INFO  PF B in Quickstep: notifications [ 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; pid of the shared app: 6822
+INFO  PF B after the lock: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-23 22:08:20.687  6130  7074 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 62 ms; tasks: 0 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its own, 1 shared app(s) closed because t
+INFO  TIME pf 133 s
+INFO  VO premise probes: dumpsys VPN CONNECTED=1 ip=1; connectivity lines:   NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: connected, extra: epc.tmobile.com, failover: false, available|      NetworkRequest [ REQUEST id=1, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]|      NetworkRequest [ BACKGROUND_REQUEST id=2, [ Transports: CELLUL
+INFO  VO premise: up=1; test app says: 12-23 22:09:00.663  7525  7525 I TJVPN   : prepared, starting|12-23 22:09:00.670  7525  7525 I TJVPN   : established|
+INFO  VO B: up=1; launcher says: 12-23 22:09:19.469  7670  7704 I TjVpnOff: world word: quiet:custom launcher|12-23 22:09:19.469  7670  7704 I TjVpnOff: VPN Android has not allowed the launcher to turn a VPN off yet (Launcher control: Allow) (process start)|
+INFO  VO: launcher ACTIVATE_VPN = ACTIVATE_VPN: allow
+INFO  VO C: up=0 in the custom launcher after the switch went on; log: 12-23 22:10:18.441  8070  8105 I TjVpnOff: world word: quiet:custom launcher|12-23 22:10:18.451  7525  7543 I TJVPN   : revoked|12-23 22:10:18.453  8070  8105 I TjVpnOff: VPN off: prepare result=0 trigger=process start|12-23 22:10:18.453  8070  8105 I TjVpnOff: VPN turned the VPN off (process start)|
+INFO  VO D: up=0 after a reconnect while dark; log: 12-23 22:10:37.073  7525  7525 I TJVPN   : established|12-23 22:10:37.134  7525  7544 I TJVPN   : revoked|12-23 22:10:37.135  8070  8105 I TjVpnOff: VPN off: prepare result=0 trigger=a VPN connected|12-23 22:10:37.135  8070  8105 I TjVpnOff: VPN turned the VPN off (a VPN connected)|
+INFO  VO E: the VPN stayed up after reconnect #2 of phase E (0 = it never did within 5); log: 12-23 22:10:48.892  8070  8105 I TjVpnOff: VPN the VPN reconnected 3 times within 10 minutes: left alone for now (next unlock, or when the 10 minutes are over) |
+INFO  VO F: custom launcher, unlocked, up=0, keyguard showing=false, word 'quiet:custom launcher'; launcher lines: 12-23 22:11:05.177  8070  8105 I TjVpnOff: VPN off: prepare result=0 trigger=a VPN connected|12-23 22:11:05.177  8070  8105 I TjVpnOff: VPN turned the VPN off (a VPN connected)|
+INFO  VO H (Quickstep): unlocked up=1 word 'quickstep', after the screen went off up=0 word 'quiet:screen off', mode custom; log: 12-23 22:11:31.738  8521  8557 I TjVpnOff: VPN off: prepare result=0 trigger=screen off|12-23 22:11:31.738  8521  8557 I TjVpnOff: VPN turned the VPN off (screen off)|
+INFO  VO H: SystemUI ids in the lock-screen panel dump: com.android.systemui:id/qs_carrier_text com.android.systemui:id/qs_footer com.android.systemui:id/qs_footer_actions_container com.android.systemui:id/qs_footer_actions_edit_container com.android.systemui:id/qs_frame com.android.systemui:id/qs_navbar_scrim 
+INFO  VO end: tun0 up=0, keyguard showing=false, world word 'null'
+INFO  TIME vo 199 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/0a374c8f-24c9-4695-9ec9-c6cabca8249e' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2905) (java)
+Terminate orphan process: pid (3648) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
