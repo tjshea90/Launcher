@@ -55,3 +55,9 @@
 51505690775	Emulator [unified,so] exp=	9c23cde2
 51505669086	Emulator [unified,so] exp=	9c23cde2
 51505645547	Emulator [unified,so] exp=	9c23cde2
+51507193791	Emulator [uf,rb] exp=	b032faeb
+51507191208	Emulator [uf] exp=	b032faeb
+51507831177	Emulator [ul,ul2] exp=	b032faeb
+51507826091	Emulator [ul2] exp=	b032faeb
+51507820971	Emulator [cu,ss] exp=	b032faeb
+51507814971	Emulator [cu] exp=	b032faeb

@@ -1,0 +1,47 @@
+===== RESULTS: 52 PASS, 1 FAIL, 44 INFO =====
+FAIL  UL14: the Recents key still opens Android's own Recents (the stock launcher process)
+INFO  sections: cs2,ul,ul2,pm
+INFO  CS2 progress: Quickstep session open, +59s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 04:07:48.264 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|04:07:48.468 CLEANLOCK complete clear: tasks: complete clear (clean start): 4 of 7 task(s) removed by id, 3 protected (us, the stock launcher, the keyboard, the system), |04:07:54.067 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +70s
+INFO  CS2 progress: unlocked again, +82s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: CUSTOM 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=2; raw:   * Recent #0: TaskRecord{aca33a8 #19 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{fc55ec1 #20 A=android.task.contacts U=0 
+INFO  CS-D: after the first unlock: Recents contacts=0; flag now: clean_pending_boot_at" value="1798085289" ; helper process: []
+INFO  CS-D: the reset report: notifications: cleared (+206 ms)&#10;recents: closed 1 card(s), none left (+828 ms)&#10;took 868 ms&#10;clean start: the custom home is on screen (+277 ms)&#10;    |
+INFO  CS-D: lock log (RESET / HOME / UNLOCK): UNLOCKSUM custom home on screen 102 ms after the Enter tap [keyguard 142 ms; relative to the keyguard going away: Launcher resumed -64, first frame -40, no cover ms]; stored mode when the|UNLOCK plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock 145 ms|RESET plan: clean start, tracke
+INFO  CS-D: logcat (RESET / cover / reset):  4392  4392 I TjA11y  : UNLOCKSUM custom home on screen 102 ms after the Enter tap [keyguard 142 ms; relative to the keyguard going away: Launcher resumed -64, first frame| 4392  4392 I TjA11y  : RESET cover shown| 4392  4392 I TjA11y  : RESET start notifications=true recents=true| 4392  4392 I TjA11y  : RESET notifications result=1 +
+INFO  TIME cs2 121 s
+INFO  PM A (switch OFF): mode custom; PRIME lines: 
+INFO  PM B (switch ON): mode custom; PRIME lines: 04:09:33.656 PRIME start (tile) after 1200 ms: cover black, menu asked, accepted=true|04:09:33.883 PRIME +234 ms: the menu is up|04:09:34.588 PRIME +938 ms: closing it|04:09:34.697 PRIME end: 04:09:34 opened and closed the stock menu in 1047 ms|
+INFO  PM B: the run took 1047 ms from the cover going up to the menu closed (the cover's own failsafe is 4500 ms)
+INFO  PM C (second return within a minute): PRIME start lines in the log: 1; PRIME lines: 04:09:33.656 PRIME start (tile) after 1200 ms: cover black, menu asked, accepted=true|04:09:33.883 PRIME +234 ms: the menu is up|04:09:34.588 PRIME +938 ms: closing it|04:09:34.697 PRIME end: 04:09:34 opened and closed the stock menu in 1047 ms|
+INFO  PM D: menu windows with the real side key: open 3, after Back 0
+INFO  PM end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME pm 78 s
+INFO  UL seed rows injected into the custom layout: 6 (components: com.android.gallery3d/.app.GalleryActivity com.android.camera2/com.android.camera.CameraLauncher com.android.deskclock/.DeskClock)
+INFO  UL seed log (provider): 12-24 04:10:38.942  5529  5593 I LauncherProvider: unlocked layout seeded with 4 rows of the custom layout|
+INFO  UL the unlocked layout after the seed: rows=4 min=1000000001 folders=1 inFolder=2 lowIds=0 widgetOrShortcut=0 orphanLinks=0
+INFO  UL drawer in the unlocked profile: ||||||||  Search apps||Back to custom|Calendar|Camera|Clock|Contacts|Email|Files|Gallery|Launcher control|Messaging|Phone|Search|Settings|WebView Browser Tester|||
+INFO  UL a new app installed in the unlocked profile: home shortcut rows mentioning it in launcher_unlocked.db: 0 (0 = the image did not send the session-commit broadcast; nothing to compare then)
+INFO  UL drawer in the custom profile: ||||||||  Search apps||Camera|Clock|Files|Gallery|Messaging|Phone|Search|Settings|||
+INFO  UL24: double Home FROM AN APP: Contacts in front 3 of 3, custom afterwards 3 of 3, ms between the two routed presses (window 900): 220 192 167
+INFO  UL C: variant a: mode quickstep, router lines: 04:12:15.859 ROUTER home press, mode custom|04:12:23.937 ROUTER home press, mode custom|04:12:24.072 ROUTER home press, mode custom|04:12:24.240 ROUTER home press, mode custom|
+INFO  UL C: the failsafe worked with variant a
+INFO  UL16: STRAYCUSTOM lines written since the section started (04:10:17): 0; 
+INFO  UL log: 04:11:43.984 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 04:11:52.284 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 04:11:52.290 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 04:11:52.290 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:12:00.019 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 04:12:08.299 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 04:12:08.302 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 04:12:08.303 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:12:15.940 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:12:24.240 MODE custom -> quickstep by RouterActivity.route:69
+INFO  UL log: 04:12:24.244 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)
+INFO  UL log: 04:12:24.258 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  TIME ul 168 s
+INFO  TIME ul2 62 s
+===== END RESULTS =====

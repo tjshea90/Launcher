@@ -1,0 +1,32 @@
+===== RESULTS: 35 PASS, 1 FAIL, 29 INFO =====
+FAIL  CU5: while the curtain is up the screen equals the bare home screen (worst MAE over the whole display < 0.01)
+INFO  sections: cu,sf,sp
+INFO  CU B: the whole wallpaper picture was kept after 1 s, the curtain was saved after 2 s; log:   4022 I TjA11y  : CURTAIN wallpaper picture kept (600x1024, wallpaper position 0)|  3904 I TjA11y  : CURTAIN picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)|
+INFO  CU B: touch indicators: show_touches=null pointer_location=null
+INFO  CU B: the capture line in the report: 04:07:46  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+INFO  CU C: the cover went up at 1798085301931 and was removed at 1798085305381 (device ms); screenshots inside its life: 5; MAE vs the bare home: 1:0.202439 2:0.000879935 3:0.000879935 4:0.000879935 5:0.000879935; worst 0.202439
+INFO  CU C: where the differing pixels sit (bounding box of |diff| > 4 %, WxH+X+Y): 1:600x938+0+38 2:582x16+9+5 3:582x16+9+5 4:582x16+9+5 5:582x16+9+5; the metric's own noise floor (two bare screenshots 1 s apart): MAE 9.57414e-08; screenshot end times: 1798085302467 1798085303450 1798085303812 1798085304110 1798085304403 ; taps: tap2@1798085302542 at 302,402 tap3@1798085303495
+INFO  CU C: negative control, the Quickstep screen against the bare home: MAE 0.378604
+INFO  CU C: the top band (600x24+0+0): MAE bare vs a capture inside the life: 0.0200129 0.0200129 0.0200129 0.0200129 ; mean colour bare 65,24,103,255 vs capture-3 59,18,98,255; the middle (600x900+0+60) bare 65,126,124,255 vs capture-3 64,125,124,255
+INFO  CU C: 'swallows touches now' lines 1; swallowed taps 4; the cover lines:          1798085301.931  4086  4086 I TjA11y  : RESET cover shown (curtain)|         1798085302.519  4086  4086 I TjA11y  : RESET curtain swallows touches now (the un|         1798085302.915  4086  4086 I TjA11y  : RESET curtain swallowed a tap at 302,402|         1798085303.678  4086  4086 I TjA11y 
+INFO  CU C: resumed at the end:     mResumedActivity: ActivityRecord{421684a u0 com.tj.launcher/com.android.launcher3.Launcher t15}; mode custom; the 'COVER' lock-log lines: 04:08:21.931 COVER 04:08:21  the curtain was shown (touches pass through until the unlock is confirmed)|
+INFO  TIME cu 117 s
+INFO  SF control: stock pid before 2555, after the return 2555, 15 s later 2555; start lines: 0
+INFO  SF drive: stock pid before 2555, after 5255; start lines 1; status: 12-24 04:10  (after a Quickstep session) restarted the stock launcher through Settings in 1765 ms (debt was 5)
+INFO  SF lock log: 04:10:15.193 SF restarting the stock launcher through Settings (after a Quickstep session, debt 5)|04:10:15.818 SF start (after a Quickstep session) after 600 ms: cover black, App info asked, started=true|04:10:16.771 SF +529 ms: Force stop pressed, accepted=true|04:10:17.068 SF +1103 ms: OK pressed, accepted=true|04:10:17.265 SF +1440 ms: the dialog closed a
+INFO  SF resumed after the drive: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SF Settings leftovers: Recents lines before the drive 2, after 5; App info activity records 0
+INFO  SF Recents key after the drive: resumed com.android.launcher3/com.android.quickstep.RecentsActivity; stock pid now 5255; dump nodes 8, nodes naming Settings 0; Recents lines:   * Recent #0: TaskRecord{7d580ef #37 I=com.android.launcher3/com.android.quickstep.RecentsActivity U=0 StackI|  * Recent #1: TaskRecord{e35f658 #34 I=com.tj.launcher/com.android.launcher3.Launcher U
+INFO  SF Recents UI: the dump has 8 nodes (the AOSP Recents exposes almost none, so no verdict from it); Settings task HEADERS in the list: 1 (the task is EXCLUDE_FROM_RECENTS: never shown to Tj)
+INFO  SF cooldown: start lines 1; status: 12-24 04:10  (after a Quickstep session) restarted the stock launcher through Settings in 1765 ms (debt was 5)
+INFO  SF end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME sf 172 s
+INFO  SP B: calibration ended after 0 s; in front:     mResumedActivity: ActivityRecord{8d59155 u0 com.android.calendar/.AllInOneActivity t51}; patch windows: 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   5855 I TjA11y  : SOLPATCH calibration starts, window [474,538][600,674]|  5855 I TjA11y  : SOLPATCH asking the system for a screenshot of So
+INFO  SP C: menu open over the stand-in: patch windows 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   5855 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 19 ms after the first window event of the burst t=3|  5855 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  5855 I TjA11y  : PA
+INFO  SP D1: 1 s after Home (menu was open): patch windows 0; log:   5855 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  5855 I TjA11y  : PATCH removed|  5855 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=342072|
+INFO  SP D2: stand-in in front (menu closed): patch windows 1; 1 s after Recents: 0; log:   5855 I TjA11y  : PATCH removed|  5855 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=351313|
+INFO  SP D3: 1 s after Recents with the menu open: patch windows 0; CARD lines without stock=true: 0; log:   5855 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  5855 I TjA11y  : PATCH removed|  5855 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=363543|
+INFO  SP E: home patch on: menu over the stand-in: patch windows 1; 1 s after Home: 1; status: away: Solitaire is not in front [in front: com.tj.launcher]; CARD lines without stock=true: 1; log:   6259 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  6259 I TjA11y  : HOMEPATCH draw burst (draw 2, patch restable)|  6259 I TjA11y  : FG 
+INFO  SP E app:   6259 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 17 ms after the first window event of the burst t=3|  6259 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  6259 I TjA11y  : PATCH fast skip: already open (the normal path follows) t=394185|
+INFO  TIME sp 109 s
+===== END RESULTS =====

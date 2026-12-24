@@ -1,0 +1,27 @@
+===== RESULTS: 7 PASS, 0 FAIL, 7 INFO =====
+INFO  sections: rg
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{9b0d59a u0 com.android.calendar/.AllInOneActivity t8}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard OFF): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{ac08b0 #7 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{805915c
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{564d6a3 u0 com.android.calendar/.AllInOneActivity t15}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard ON): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{8bd54af #14 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{e043cc
+INFO  AP1 (guard ON): after opening Recents: calendar=0 contacts=2; log: 12-24 04:07:24.629  3866  3866 I TjA11y  : FG com.android.launcher3 (com.android.quickstep.RecentsActivity) t=73661|; crash prefs: ; resumed:     mResumedActivity: ActivityRecord{6bc19e1 u0 com.android.launcher3/com.android.quickstep.RecentsActivity t1
+INFO  TIME rg 63 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/f2da39f1-c61d-4f64-ba70-365be40d0c68' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2727) (java)
+Terminate orphan process: pid (3419) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
