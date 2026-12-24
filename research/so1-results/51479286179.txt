@@ -1,0 +1,47 @@
+===== RESULTS: 31 PASS, 0 FAIL, 27 INFO =====
+INFO  sections: uf,cs,cs2,an
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM CUSTOM ; span 2613 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 01:10:31.209 RESET cover shown|01:10:33.760 RESET cover removed|; every resume with its time: 01:10:31.170 CUSTOM|01:10:33.783 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 77 ms; mode now: quickstep
+INFO  TIME uf 96 s
+INFO  CS progress: part A, hidden app left the screen, +134s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{2f4c0d2 #23 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Ta
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 01:12:21.136 LOCKPREP screen off, locked: locked=true armed=false mode=custom|01:12:21.215 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 3 protected|01:12:26.937 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +189s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{234b459 #5 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher}|  * Recent #1: TaskRecord{937a97e #39 A=android.task.calendar U=0 StackId=7
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:com.android.quickstep.RecentsActivity CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +178 ms|HOME custom home in front +0 ms after the c
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 942 ms after the Enter tap [keyguard 352 ms; relative to the keyguard going away: Launcher resumed -272, first frame -12, black cover gone +590 (up 865) ms
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+72 ms)&#10;recents: closed 2 card(s), none left (+527 ms)&#10;took 570 ms&#10;clean start: the custom home is on screen (+0 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{f6a5c1c u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 01:13:16.689 RESET cover shown|01:13:17.553 RESET cover removed|; every resume with its time: 01:13:16.654 CUSTOM|01:13:17.147 STOCK:com.android.quickstep.RecentsActivity|01:13:17.384 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +243s
+INFO  TIME cs 145 s
+INFO  CS2 progress: Quickstep session open, +300s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 01:14:36.096 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|01:14:36.254 CLEANLOCK complete clear: tasks: complete clear (clean start): 4 of 8 task(s) removed by id, 4 protected (us, the stock launcher, the keyboard, the system), |01:16:26.705 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +594s
+INFO  CS2 progress: unlocked again, +1026s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=0; raw: 
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/52acddce-f261-4d6d-a443-285f0ad6f61b' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2909) (java)
+Terminate orphan process: pid (3729) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
