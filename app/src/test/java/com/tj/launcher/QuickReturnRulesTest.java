@@ -46,7 +46,7 @@ public class QuickReturnRulesTest {
 
     @Test public void anAppThatMayComeLateIsWaitedFor() {
         assertEquals(900, QuickReturnRules.waitMs(QuickReturnRules.LATE));
-        assertEquals(450, QuickReturnRules.waitMs(QuickReturnRules.UNKNOWN));
+        assertEquals(900, QuickReturnRules.waitMs(QuickReturnRules.UNKNOWN));
         assertEquals(0, QuickReturnRules.waitMs(QuickReturnRules.QUICK));
         assertEquals(QuickReturnRules.UNKNOWN, QuickReturnRules.learned(null, 7, true));
         assertEquals("cannot hold a service: no wait", QuickReturnRules.QUICK, QuickReturnRules.learned(null, 7, false));

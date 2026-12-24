@@ -42,10 +42,11 @@ public final class QuickReturnRules {
 
     static final String LATE = "late", QUICK = "quick", UNKNOWN = "";
     /**
-     * An app can start a foreground service, and show its notification, as an ANSWER to being left (Kestrel's "keep your page ready"). The return must see it, so it waits: for an app seen doing it until its notification is there
-     * (at most 0.9 s), for one that could and was never watched as long as the clean-up on screen needs before it looks (0.45 s), else not at all.
+     * An app can start a foreground service, and show its notification, as an ANSWER to being left (Kestrel's "keep your page ready"). The return must see it, so it waits until its notification is there, at
+     * most 0.9 s: for an app seen doing it, and for one that could and was not watched since its last update (0.45 s was too short at the tablet's speed: run 51484592632, the notification came after about 0.75 s and stayed; v0.9.45
+     * looked after 0.94 s there). Every other app: not at all.
      */
-    static long waitMs(String how) { return LATE.equals(how) ? 900L : UNKNOWN.equals(how) ? 450L : 0L; }
+    static long waitMs(String how) { return QUICK.equals(how) ? 0L : 900L; }
     /** {@code stored} = "late:<last update>" / "quick:<last update>"; what was learned is forgotten when the app is updated. */
     static String learned(String stored, long lastUpdate, boolean asksForeground) {
         if (stored != null && stored.endsWith(":" + lastUpdate)) return stored.startsWith(LATE + ":") ? LATE : QUICK;

@@ -62,7 +62,8 @@ sohelper(){ adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk 
 soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
 sobusy(){ adb shell "head -1 /proc/stat; grep MemAvailable /proc/meminfo" 2>/dev/null | tr -d '\r' | awk '/^cpu/{b=$2+$3+$4+$7+$8} /Mem/{m=int($2/1024)} END{print b+0, m+0}'; }   # ticks (10 ms) all processors worked since the start, and the free memory in MB
 so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
-  local way="$1" sc="$2" ko="$3" v="$4" r="$5" f="$OUT/so-raw-$1-$2-$3-$(echo "$4" | tr ',' '+')-$5.txt"
+  local q way="$1" sc="$2" ko="$3" v="$4" r="$5" f="$OUT/so-raw-$1-$2-$3-$(echo "$4" | tr ',' '+')-$5.txt"
+  [ "$sc" = fresh ] && adb install -r -g testnotifier/build/outputs/apk/quick/debug/testnotifier-quick-debug.apk >/dev/null 2>&1   # an app that was just updated: nothing is known of it, so this return must wait long enough by itself
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp "$v" >/dev/null 2>&1; sleep 2.5
   if [ "$sc" != idle ]; then
     soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; soopen com.android.settings/.Settings
@@ -70,7 +71,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = twice ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3; }   # fifth review: the same app, left once before in this session (its notification was heard then)
-    [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
+    { [ "$sc" = hold ] || [ "$sc" = fresh ]; } && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
   fi
   if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
@@ -168,6 +169,11 @@ case "$SO_PLAN" in
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock qs user helper "old new" 5 slow; soraw so-slow/so-raw-qs-user-helper-new-3.txt 130; soblock qs hold helper "old new" 4 slow; soblock home2 user helper "old new" 4 slow
       adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin user helper "old new" 5 slow; soraw so-slow/so-raw-pin-user-helper-new-3.txt 130; soblock pin link helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  n7)      # n5s, only the apps that show a notification when they are left: freshly updated, known, left twice
+    SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
+    soblock qs fresh helper "old new" 4 fast
+    if SO_WAIT=8 socal 811; then SO_WAIT=10; soblock qs fresh helper "old new" 6 slow; soraw so-slow/so-raw-qs-fresh-helper-new-2.txt 130; soblock qs hold helper "old new" 4 slow; soblock qs twice helper "old new" 5 slow; soraw so-slow/so-raw-qs-twice-helper-new-3.txt 130; SO_WAIT=6; sothrottle off; fi
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1
