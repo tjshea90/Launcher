@@ -1,0 +1,39 @@
+===== RESULTS: 31 PASS, 0 FAIL, 37 INFO =====
+INFO  sections: ac
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-24 04:25:00.572  3590  3590 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 04:25:00.572 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|04:25:00.849 RESET plan: tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to clo|04:25:00.860 COVER 04:
+INFO  AC3 log: 04:24:46.467 SERVICE connected, mode quickstep
+INFO  AC3 log: 04:24:50.385 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:24:56.413 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:24:56.416 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:25:00.343 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:25:00.525 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:25:00.551 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 04:25:00.572 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 04:25:00.849 RESET plan: tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 04:25:00.860 COVER 04:25:00  black cover: switch off
+INFO  AC3 log: 04:25:00.898 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:25:00.900 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:25:00.905 ROUTER home press, mode custom
+INFO  AC3 log: 04:25:01.745 LAUNCHER created (mode=custom, locked=false, process up 15511 ms)
+INFO  AC3 log: 04:25:02.016 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 04:25:02.185 RESET recents: Clear all found the list empty; cold start +214 ms
+INFO  AN1: tap after device epoch 1798086376 (log cleared at 04:26:12, count taken at 04:26:19): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-24 04:27:00.902  4610  4610 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x93369e0 in tid 5093 (GrallocUploadTh), pid 4941 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 00046489  libc.so (malloc+41);#05 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 000becab  libc++.so (std::__1::basic_string<char, std::__1::char_traits<char>;#07 pc 000bed90  libc++.so (std::__1::basic_string<char, std::__1::char_traits<char>;#08 pc 0012b4e2  libandroid_runtime.so (std::__1::basic_stringbuf<char, std::__1::ch;
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 00079bd2  libc++.so (std::__1::basic_streambuf<char, std::__1::char_traits<ch;#10 pc 000176c6  libEGL.so (_ZNSt3__116__pad_and_outputIcNS_11char_traitsIcEEEENS_19;#11 pc 000174f6  libEGL.so (_ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcE;
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-24 04:30:01.837  5671  5671 I TjA11y  : ROUTER start stock|12-24 04:30:01.850  5671  5671 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{297ce80 u0 com.android.launcher3/.Launcher t5}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 5x for "02:25" (now running, started at )|      keyguard-shown: 5x for "01:02"|      keyguard-hidden: 5x for "02:25" (now running, started at )|
+INFO  AC log: 154 lines; last: 04:30:37.403 LAUNCHER created (mode=custom, locked=false, process up 1703 ms)|04:30:37.537 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 377 s
+===== END RESULTS =====

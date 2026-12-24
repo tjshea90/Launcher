@@ -1,0 +1,25 @@
+===== RESULTS: 46 PASS, 0 FAIL, 23 INFO =====
+INFO  sections: base,x1,e1,y2,b4,last
+INFO  AE7 long-press menu texts: text="Wallpapers" 
+INFO  hidden: the reinstalled app was forgotten after 0 extra second(s) of polling (0 = at the first look, 16 = never)
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x1133f5e0 in tid 4956 (com.tj.launcher), pid 4956 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 00046489  libc.so (malloc+41);#05 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 002403b7  libhwui.so (android::Canvas::create_recording_canvas(int, int, andr;#07 pc 00100e36  libandroid_runtime.so (android::android_view_DisplayListCanvas_crea;#08 pc 002b88ab  /system/framework/x86/boot-framework.oat (art_jni_trampoline+59);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_st;#10 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art;#11 pc 00332542  /apex/com.android.runtime/lib/libart.so (art::interpreter::ArtInter;
+INFO  breaker diag log: 5171  5171 E AndroidRuntime: android.app.RemoteServiceException: shell-induced crash|1755  2136 I am_crash: [5171,0,com.tj.launcher,549994054,android.app.RemoteServiceExceptio|5244  5244 E AndroidRuntime: FATAL EXCEPTION: main|5244  5244 E AndroidRuntime: Process: com.tj.launcher, PID: 5244|5244  5244 E AndroidRuntime: android.app.RemoteServiceException:
+INFO  breaker diag: mode=quickstep | round1=1try/0s/procs=5072:com.tj.launcher, round2=1try/0s/procs=5171:com.tj.launcher, round3=1try/0s/procs=5244:com.tj.launcher, | the breaker's file after crash 1 [    t1=1798086356314     t2=0     t3=0 ] 2 [    t1=1798086365508     t2=1798086356314     t3=0 ] 3 [    trip_version=85     t1=1798086374697     tripped=true     t2=1798086365508
+INFO  AR1: group headers missing from the page: none; texts seen: "&gt;" "0 of 1 switches on" "0 of 5 switches on" "1 of 1 switches on" "1 of 8 switches on" "2 of 7 switches on" "2 of 9 switches on" "3 of 7 switches on" "4 of 6 switches on" "9 of 16 switches on" "Accessibility helper settings" "Accessibility helper" "Active launcher" "Advanced &amp; diagnostics" "Animations off
+INFO  TIME base 238 s
+INFO  Y3: lock-screen number white-pixel box on the emulator (WxH+x+y of the crop): 104x17+158+35
+INFO  TIME x1 38 s
+INFO  TIME e1 55 s
+INFO  Y2: 12-24 04:28:56.619  6664  6664 I TjA11y  : RESET notifications result=1 +172ms;12-24 04:28:58.802  6664  6664 I TjA11y  : RESET recents result=3 +2355ms;
+INFO  TIME y2 31 s
+INFO  TIME b4 28 s
+INFO  LAST state: keyguard showing=false; display Physical size: 320x640 Override size: 600x1024 Physical density: 160 Override density: 170 ; a11y services bound: 1; stock menu windows: 3; TjA11y log lines this boot: 68; resumed:     mResumedActivity: ActivityRecord{b564f81 u0 com.tj.launcher/com.android.launcher3.Laun
+INFO  LAST what was found: card rect: 485 339 596 642  -> tap Restart at 540,566|  Window #1 Window{183271a u0 com.tj.launcher}:|--|  Window #2 Window{551fad4 u0 ActionsDialog}:|--|  Window #6 Window{d0da261 u0 com.tj.launcher/com.android.launcher3.Launcher}:|04:30:01.109  7241  7241 I TjA11y  : press 'Restart' -> true|    displayId=0, name='AppWindowToke
+INFO  LAST card log tail: 12-24 04:30:01.099  7241  7241 I TjA11y  : card click Restart|12-24 04:30:01.109  7241  7241 I TjA11y  : press 'Restart' -> true|12-24 04:30:01.133  7241  7241 I TjA11y  : PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading|12-24 04:30:01.133  7241  7241 I TjA11y  : PATCH menu closed t=425271|
+INFO  TIME last 19 s
+===== END RESULTS =====

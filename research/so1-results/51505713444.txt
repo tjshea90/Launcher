@@ -1,0 +1,97 @@
+===== RESULTS: 4 PASS, 0 FAIL, 95 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 324 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 5255 (com.tj.launcher), pid 5255 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 00070196  libc.so (extent_recycle+1638);#01 pc 0006fb17  libc.so (je_extents_alloc+71);#02 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#04 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);#05 pc 0004aeb2  libc.so (je_malloc+1234);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 0004e0cc  libc.so (je_realloc+780);#07 pc 00046661  libc.so (realloc+49);#08 pc 0062742f  libhwui.so (android::uirenderer::RecordingCanvas::onDrawDrawable(Sk;
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 001b2ef9  libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas:;#10 pc 00100eeb  libandroid_runtime.so (android::android_view_DisplayListCanvas_inse;#11 pc 002aa983  /system/framework/x86/boot-framework.oat (art_jni_trampoline+51);
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO throttle: threads of the emulator:  65 RenderThread; 45 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 52 (vcpu threads 4); 5200 10000; threads in v0: 1; type threaded
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO quiet before tile/apps/old #33: eventTypes=
+INFO  SO quiet before tile/apps/old #333: eventTypes=
+INFO  SO calibration 3: at 52 percent the Recents clear took 805 ms (wanted 811), fixed work 395 ms (full speed 210)
+INFO  SO quiet before qs/user/old #1: eventTypes=
+INFO  SO quiet before qs/user/new #1: eventTypes=
+INFO  SO quiet before qs/user/old #2: eventTypes=
+INFO  SO quiet before qs/user/new #2: eventTypes=
+INFO  SO quiet before qs/user/old #3: eventTypes=
+INFO  SO quiet before qs/user/new #3: eventTypes=
+INFO  SO quiet before qs/user/old #4: eventTypes=
+INFO  SO quiet before qs/user/new #4: eventTypes=
+INFO  SO quiet before qs/user/old #5: eventTypes=
+INFO  SO quiet before qs/user/new #5: eventTypes=
+INFO  SO slow qs/user/keepout=helper old            SEEN 1956 ms (n=4 of 4; 2049 1930 1980 1861) | cover up 182, cards cleared 1179, Solitaire created 1661 resumed 1712 frame 1838 focus 1839, cover gone 1956 | starts 1 cold 0/4 pauses 1 | processor 3190 ms, free 1224 MB
+INFO  SO slow    old            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    old            clear: the list was empty +822ms | shade - 
+INFO  SO slow qs/user/keepout=helper new            SEEN 1264 ms (n=4 of 4; 1154 1210 1381 1316) | cover up 107, cards cleared -, Solitaire created 514 resumed 530 frame 726 focus 1054, cover gone 1264 | starts 1 cold 0/4 pauses - | processor 2540 ms, free 1224 MB
+INFO  SO slow    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok at 483 took 357 ms, processes closed 979, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +426 ms 
+INFO  SO quiet before qs/hold/old #1: eventTypes=
+INFO  SO quiet before qs/hold/new #1: eventTypes=
+INFO  SO quiet before qs/hold/old #2: eventTypes=
+INFO  SO quiet before qs/hold/new #2: eventTypes=
+INFO  SO quiet before qs/hold/old #3: eventTypes=
+INFO  SO quiet before qs/hold/new #3: eventTypes=
+INFO  SO quiet before qs/hold/old #4: eventTypes=
+INFO  SO quiet before qs/hold/new #4: eventTypes=
+INFO  SO slow qs/hold/keepout=helper old            SEEN 6278 ms (n=3 of 3; 6568 5697 6277) | cover up 120, cards cleared 949, Solitaire created 6038 resumed 6048 frame 6136 focus 6137, cover gone 6278 | starts 1 cold 0/3 pauses - | processor 7350 ms, free 1188 MB
+INFO  SO slow    old            left behind: 4x cards 0, alive settings, notes 0
+INFO  SO slow    old            clear: the list was empty +801ms | shade - 
+INFO  SO slow qs/hold/keepout=helper new            SEEN 3201 ms (n=3 of 3; 3373 3200 3120) | cover up 72, cards cleared -, Solitaire created 536 resumed 3170 frame 667 focus 3140, cover gone 3201 | starts 1 cold 0/3 pauses 2 | processor 4510 ms, free 1184 MB
+INFO  SO slow    new            left behind: 4x cards 0, alive settings, notes 0
+INFO  SO slow    new            push ok/ok/ok at 3186 took 174 ms, processes closed 1051, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [late] +771 ms, its notification came, stopped for -1 
+INFO  SO quiet before home2/user/old #1: eventTypes=
+INFO  SO quiet before home2/user/new #1: eventTypes=
+INFO  SO quiet before home2/user/old #2: eventTypes=
+INFO  SO quiet before home2/user/new #2: eventTypes=
+INFO  SO quiet before home2/user/old #3: eventTypes=
+INFO  SO quiet before home2/user/new #3: eventTypes=
+INFO  SO quiet before home2/user/old #4: eventTypes=
+INFO  SO quiet before home2/user/new #4: eventTypes=
+INFO  SO slow home2/user/keepout=helper old            SEEN 1625 ms (n=3 of 3; 1667 1576 1625) | cover up 139, cards cleared 845, Solitaire created 1449 resumed 1470 frame 1560 focus 1560, cover gone 1625 | starts 1 cold 0/3 pauses - | processor 2930 ms, free 1207 MB
+INFO  SO slow    old            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO slow    old            clear: the list was empty +701ms | shade - 
+INFO  SO slow home2/user/keepout=helper new            SEEN 1139 ms (n=3 of 3; 1190 973 1138) | cover up 51, cards cleared -, Solitaire created 575 resumed 608 frame 831 focus 999, cover gone 1139 | starts 1 cold 0/3 pauses - | processor 2840 ms, free 1206 MB
+INFO  SO slow    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok at 458 took 373 ms, processes closed 607, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +452 ms 
+INFO  SO quiet before pin/user/old #1: eventTypes=
+INFO  SO quiet before pin/user/new #1: eventTypes=
+INFO  SO quiet before pin/user/old #2: eventTypes=
+INFO  SO quiet before pin/user/new #2: eventTypes=
+INFO  SO quiet before pin/user/old #3: eventTypes=
+INFO  SO quiet before pin/user/new #3: eventTypes=
+INFO  SO quiet before pin/user/old #4: eventTypes=
+INFO  SO quiet before pin/user/new #4: eventTypes=
+INFO  SO quiet before pin/user/old #5: eventTypes=
+INFO  SO quiet before pin/user/new #5: eventTypes=
+INFO  SO slow pin/user/keepout=helper old            SEEN 2814 ms (n=4 of 4; 2964 2776 2782 2845) | cover up 35, cards cleared 1806, Solitaire created 2229 resumed 2252 frame 2361 focus 2362, cover gone 2814 | starts 1 cold 0/4 pauses 2 | processor 5160 ms, free 1197 MB
+INFO  SO slow    old            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    old            clear: the list was empty +1481ms | shade - 
+INFO  SO slow pin/user/keepout=helper new            SEEN 1095 ms (n=4 of 4; 1138 1024 1160 1051) | cover up 60, cards cleared -, Solitaire created - resumed 726 frame 181 focus 1003, cover gone 1095 | starts - cold 0/4 pauses 1 | processor 2820 ms, free 1195 MB
+INFO  SO slow    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok at 765 took 362 ms, processes closed 919, blank cards launched 0 | shade shade=true cards=true left=null [quick] +421 ms 
+INFO  SO quiet before pin/link/old #1: eventTypes=
+INFO  SO quiet before pin/link/new #1: eventTypes=
+INFO  SO quiet before pin/link/old #2: eventTypes=
+INFO  SO quiet before pin/link/new #2: eventTypes=
+INFO  SO quiet before pin/link/old #3: eventTypes=
+INFO  SO quiet before pin/link/new #3: eventTypes=
+INFO  SO quiet before pin/link/old #4: eventTypes=
+INFO  SO quiet before pin/link/new #4: eventTypes=
+INFO  SO slow pin/link/keepout=helper old            SEEN 2377 ms (n=3 of 3; 2049 2564 2377) | cover up 28, cards cleared 1511, Solitaire created 1937 resumed 1948 frame 2036 focus 2036, cover gone 2377 | starts 1 cold 0/3 pauses 2 | processor 4340 ms, free 1161 MB
+INFO  SO slow    old            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO slow    old            clear: the list was empty +996ms | shade - 
+INFO  SO slow pin/link/keepout=helper new            SEEN 1165 ms (n=3 of 3; 1164 1034 1192) | cover up 91, cards cleared -, Solitaire created - resumed 750 frame 147 focus 1044, cover gone 1165 | starts - cold 0/3 pauses 1 | processor 3050 ms, free 1157 MB
+INFO  SO slow    new            left behind: 4x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok at 835 took 335 ms, processes closed 907, blank cards launched 0 | shade shade=true cards=true left=null [quick] +355 ms 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 6; type threaded
+INFO  TIME so 1645 s
+===== END RESULTS =====
