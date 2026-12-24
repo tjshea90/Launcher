@@ -1,0 +1,39 @@
+===== RESULTS: 4 PASS, 0 FAIL, 19 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 546 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO fast pin/user/keepout=helper new            SEEN 541 ms (n=15 of 15; 565 561 552 507 483 422 542 530 575 615 662 540 446 481 529) | cover up 52, cards cleared -, Solitaire created - resumed 490 frame 58 focus 137, cover gone 541 | starts - cold 0/15 pauses 1 | processor 3220 ms, free 1239 MB
+INFO  SO fast    new            left behind: 16x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok/ok/ok/ok/ok/ok/ok/ok/ok at 515 took 247 ms, processes closed 586, blank cards launched 0 | shade shade=false cards=true left=null [quick] +280 ms 
+INFO  SO fast pin/note/keepout=helper new            SEEN 742 ms (n=4 of 4; 687 754 732 750) | cover up 49, cards cleared -, Solitaire created - resumed 417 frame 51 focus 620, cover gone 742 | starts - cold 0/4 pauses 1 | processor 3550 ms, free 1232 MB
+INFO  SO fast    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok at 439 took 234 ms, processes closed 517, blank cards launched 0 | shade shade=true cards=true left=null [quick] +254 ms 
+INFO  SO fast pin/idle/keepout=helper new            SEEN 335 ms (n=5 of 5; 332 406 226 392 334) | cover up 41, cards cleared -, Solitaire created - resumed 65 frame 78 focus 139, cover gone 335 | starts - cold 0/5 pauses - | processor 2740 ms, free 1233 MB
+INFO  SO fast    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO fast    new            clear: - | shade shade=false cards=false left=null [quick] +15 ms 
+INFO  SO fast qs/user/keepout=helper new            SEEN 611 ms (n=7 of 7; 624 611 578 513 636 610 605) | cover up 60, cards cleared -, Solitaire created 461 resumed 490 frame 556 focus 558, cover gone 611 | starts 1 cold 0/7 pauses - | processor 2340 ms, free 1226 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 383 took 298 ms, processes closed 717, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +477 ms 
+INFO  TIME so 932 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/ae747e42-e16a-4410-8299-458c80f72953' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2948) (java)
+Terminate orphan process: pid (3652) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
