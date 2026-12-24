@@ -42,11 +42,23 @@ public final class QuickReturnRules {
 
     static final String LATE = "late", QUICK = "quick", UNKNOWN = "";
     /**
-     * An app can start a foreground service, and show its notification, as an ANSWER to being left (Kestrel's "keep your page ready"). The return must see it, so it waits until its notification is there, at
-     * most 0.9 s: for an app seen doing it, and for one that could and was not watched since its last update (0.45 s was too short at the tablet's speed: run 51484592632, the notification came after about 0.75 s and stayed; v0.9.45
-     * looked after 0.94 s there). Every other app: not at all.
+     * An app can start a foreground service, and show its notification, as an ANSWER to being left (Kestrel's "keep your page ready"). The return must see it, so it waits until its notification is there: for an app seen doing it,
+     * and for one that could and was not watched since its last update. Every other app: not at all. This is the time it always gets (0.45 s was too short at the tablet's speed: run 51484592632); {@link #waitsOn} says when it gets more.
      */
     static long waitMs(String how) { return QUICK.equals(how) ? 0L : 900L; }
+    /** {@code stoppedFor} of {@link #waitsOn}: Android has not stopped the app's screen yet / nobody can say (no usage access). */
+    static final long NOT_STOPPED = -1L, STOP_UNKNOWN = -2L;
+    /** After its screen was stopped an app gets this long to show its notification; and no return waits longer than this in all (an app that is never stopped, in a small window for example). */
+    static final long AFTER_STOP_MS = 600L, MAX_WAIT_MS = 2500L;
+    /**
+     * Wait on for the notification of the app that was left {@code leftFor} ms ago and whose screen Android stopped {@code stoppedFor} ms ago? The app answers in its {@code onStop}, and Android calls that only when a screen that came
+     * after it has come to rest: in the quick return that is the GAME, later than any fixed time on a slow device (run 51491659098, slower than the tablet: over 0.9 s in 10 of 10 returns, the app and its notification stayed).
+     */
+    static boolean waitsOn(String how, long leftFor, long stoppedFor) {
+        if (leftFor < waitMs(how)) return true;
+        if (QUICK.equals(how) || stoppedFor == STOP_UNKNOWN || leftFor >= MAX_WAIT_MS) return false;
+        return stoppedFor < AFTER_STOP_MS;   // NOT_STOPPED is below it
+    }
     /** {@code stored} = "late:<last update>" / "quick:<last update>"; what was learned is forgotten when the app is updated. */
     static String learned(String stored, long lastUpdate, boolean asksForeground) {
         if (stored != null && stored.endsWith(":" + lastUpdate)) return stored.startsWith(LATE + ":") ? LATE : QUICK;

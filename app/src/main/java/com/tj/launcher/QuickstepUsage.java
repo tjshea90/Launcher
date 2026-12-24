@@ -21,13 +21,16 @@ public final class QuickstepUsage {
     /** UsageEvents.Event.ACTIVITY_RESUMED (= the old MOVE_TO_FOREGROUND). */
     public static final int RESUMED = 1;
     public static final int KEYGUARD_SHOWN = 17, KEYGUARD_HIDDEN = 18;
+    /** UsageEvents.Event.ACTIVITY_STOPPED: Android has the app's word that its screen's onStop is done. */
+    public static final int STOPPED = 23;
 
     private QuickstepUsage() {}
 
     /** One usage event, reduced to what the rule needs. */
     public static final class Ev {
-        public final long t; public final int type; public final String pkg;
-        public Ev(long t, int type, String pkg) { this.t = t; this.type = type; this.pkg = pkg; }
+        public final long t; public final int type; public final String pkg, cls;
+        public Ev(long t, int type, String pkg) { this(t, type, pkg, null); }
+        public Ev(long t, int type, String pkg, String cls) { this.t = t; this.type = type; this.pkg = pkg; this.cls = cls; }
     }
 
     /**
@@ -71,6 +74,38 @@ public final class QuickstepUsage {
             }
             return packages(list);
         } catch (Throwable t) { return new LinkedHashSet<>(); }
+    }
+
+    // ------------------------------------------------------------ SO1: has the app that is being left really been stopped?
+
+    /** Pure: when the screen of {@code pkg} that was in front last was stopped (wall clock), 0 = not yet. {@code events} in time order. A screen that came in front again starts anew; the stop of another, older screen of the app does not count. */
+    static long stoppedAt(List<Ev> events, String pkg) {
+        long at = 0;
+        String front = null;
+        for (Ev e : events) {
+            if (!pkg.equals(e.pkg)) continue;
+            if (e.type == RESUMED) { front = e.cls; at = 0; }
+            else if (e.type == STOPPED && at == 0 && (front == null || front.equals(e.cls))) at = e.t;
+        }
+        return at;
+    }
+
+    /** Android side of it, for the events since {@code fromMs}; -1 = cannot be read (no usage access, or any failure). Never throws. */
+    static long stoppedAt(Context c, String pkg, long fromMs) {
+        try {
+            if (!usageAllowed(c)) return -1;
+            UsageStatsManager um = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
+            UsageEvents ev = um == null ? null : um.queryEvents(fromMs, System.currentTimeMillis() + 1);
+            if (ev == null) return -1;
+            List<Ev> list = new ArrayList<>();
+            UsageEvents.Event e = new UsageEvents.Event();
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                int ty = e.getEventType();
+                if ((ty == RESUMED || ty == STOPPED) && pkg.equals(e.getPackageName())) list.add(new Ev(e.getTimeStamp(), ty, pkg, e.getClassName()));
+            }
+            return stoppedAt(list, pkg);
+        } catch (Throwable t) { return -1; }
     }
 
     // ------------------------------------------------------------ DL1: what quiet while unlocked needs from the usage record

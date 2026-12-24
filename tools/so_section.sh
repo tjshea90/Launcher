@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | mem | cost | boost | u1, u2 (with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | mem | cost | boost | u1, u2 (n5 to n8, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -88,7 +88,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   esac
   [ -n "${SO_HOME:-}" ] && { sleep "$SO_HOME"; adb shell input keyevent KEYCODE_HOME; }
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
-  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |am_(resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |notification_enqueue|am_(stop_activity|on_stop_called|resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
   { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'BlankCard' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
 }
 SOCAL="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.calendar 2>/dev/null | tr -d '\r' | tail -1)"; case "$SOCAL" in */*) ;; *) SOCAL="com.android.deskclock/.DeskClock";; esac
@@ -173,7 +173,11 @@ case "$SO_PLAN" in
   n7)      # n5s, only the apps that show a notification when they are left: freshly updated, known, left twice
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     soblock home2 twice helper "old new" 6 fast; soraw so-fast/so-raw-home2-twice-helper-new-4.txt 130; soblock qs hold helper "old new" 5 fast; soblock qs fresh helper "old new" 4 fast
-    if SO_WAIT=8 socal 811; then SO_WAIT=10; soblock qs fresh helper "old new" 6 slow; soraw so-slow/so-raw-qs-fresh-helper-new-2.txt 130; soblock qs hold helper "old new" 4 slow; soblock home2 twice helper "old new" 5 slow; soraw so-slow/so-raw-home2-twice-helper-new-3.txt 130; soblock qs user helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    if SO_WAIT=8 socal 811; then SO_WAIT=10; soblock qs fresh helper "old new" 6 slow; soraw so-slow/so-raw-qs-fresh-helper-new-2.txt 160; soblock qs hold helper "old new" 5 slow; soraw so-slow/so-raw-qs-hold-helper-new-3.txt 160; soblock home2 twice helper "old new" 5 slow; soraw so-slow/so-raw-home2-twice-helper-new-3.txt 130; soblock qs user helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  n8)      # n7's case on a much slower device than the tablet (Recents clear 1300 ms instead of 811): does the wait for a late notification still see it?
+    SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
+    if SO_WAIT=10 socal 1300; then SO_WAIT=13; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-2.txt 160; soblock qs fresh helper "new" 4 slow; soraw so-slow/so-raw-qs-fresh-helper-new-3.txt 160; soblock tile hold helper "new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1

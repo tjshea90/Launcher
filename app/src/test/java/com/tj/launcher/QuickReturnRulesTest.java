@@ -55,6 +55,38 @@ public class QuickReturnRulesTest {
         assertEquals("updated since: watched again", QuickReturnRules.UNKNOWN, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.QUICK, 7), 8, true));
     }
 
+    /** Run 51491659098: at (and below) the tablet's speed Android stopped the app that was left more than 0.9 s after it was left, so its notification came after the wait and stayed. */
+    @Test public void theWaitLastsUntilTheAppWasReallyStopped() {
+        String l = QuickReturnRules.LATE, u = QuickReturnRules.UNKNOWN, q = QuickReturnRules.QUICK;
+        long no = QuickReturnRules.NOT_STOPPED, blind = QuickReturnRules.STOP_UNKNOWN;
+        for (String how : new String[] { l, u }) {
+            assertTrue("the first 0.9 s always", QuickReturnRules.waitsOn(how, 899, 800) && QuickReturnRules.waitsOn(how, 0, blind));
+            assertTrue("not stopped yet: wait on", QuickReturnRules.waitsOn(how, 1500, no));
+            assertTrue("stopped a moment ago: its answer is on the way", QuickReturnRules.waitsOn(how, 1500, 599));
+            assertFalse("it had its time", QuickReturnRules.waitsOn(how, 1500, 600));
+            assertFalse("never longer than this, whatever Android says", QuickReturnRules.waitsOn(how, 2500, no));
+            assertFalse("without usage access as before: 0.9 s", QuickReturnRules.waitsOn(how, 900, blind));
+        }
+        assertFalse("an app that never answers costs nothing", QuickReturnRules.waitsOn(q, 0, no) || QuickReturnRules.waitsOn(q, 100, 0));
+        assertFalse("left minutes ago", QuickReturnRules.waitsOn(l, 60000, no));
+    }
+
+    @Test public void theStopOfTheScreenThatWasInFrontCounts() {
+        int on = QuickstepUsage.RESUMED, off = QuickstepUsage.STOPPED;
+        java.util.List<QuickstepUsage.Ev> e = new java.util.ArrayList<>();
+        assertEquals(0, QuickstepUsage.stoppedAt(e, "k"));
+        e.add(new QuickstepUsage.Ev(5, off, "other", "O"));
+        assertEquals("another app", 0, QuickstepUsage.stoppedAt(e, "k"));
+        e.add(new QuickstepUsage.Ev(10, on, "k", "Page"));
+        e.add(new QuickstepUsage.Ev(12, off, "k", "Start"));
+        assertEquals("its own older screen, stopped because the newer one came", 0, QuickstepUsage.stoppedAt(e, "k"));
+        e.add(new QuickstepUsage.Ev(20, off, "k", "Page"));
+        assertEquals(20, QuickstepUsage.stoppedAt(e, "k"));
+        e.add(new QuickstepUsage.Ev(25, on, "k", "Page"));
+        assertEquals("in front again", 0, QuickstepUsage.stoppedAt(e, "k"));
+        assertEquals("it came in front before the events that were read", 30, QuickstepUsage.stoppedAt(java.util.Collections.singletonList(new QuickstepUsage.Ev(30, off, "k", "Page")), "k"));
+    }
+
     @Test public void anAppIsClearedOnlyWhenItsIconWasThereAndIsGone() {
         List<String> pk = Arrays.asList("a", "b");
         Map<String, String> l = new HashMap<>(); l.put("a", "Mail"); l.put("b", "Kestrel");

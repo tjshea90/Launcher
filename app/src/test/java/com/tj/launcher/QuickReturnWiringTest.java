@@ -50,7 +50,8 @@ public class QuickReturnWiringTest {
     /** Fourth review H1: "Quiet while unlocked" marks the shade as dirty in nearly every Quickstep session, so the shade step is wanted at the first look; Kestrel's notification comes only 0.3 to 0.9 s after it was left. */
     @Test public void theWaitForALateNotificationAlsoRunsWhenTheShadeIsOpenedAnyway() throws Exception {
         String w = method(java("ReturnReset.java"), "private static void quickWorker(");
-        at(w, "while ((!shade || !heard) && android.os.SystemClock.uptimeMillis() - t0 < until)");
+        at(w, "while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor))");
+        assertTrue("a fixed time is not enough on a slow device: the wait asks Android whether the app was stopped yet, about every 0.12 s", w.contains("if (waits++ % 3 == 2) {") && w.contains("QuickstepUsage.stoppedAt(app, left, leftWall - 1000)"));
         assertTrue("after a quiet stretch the app being left comes from Android's own list", at(w, "if (quietFrom > 0) {") < at(w, "final String how ="));
         assertTrue("fifth review: only a notification since the app was LEFT is its answer; one from earlier in the session must not end the wait", w.contains("leftAt = t0 - leftFor - 100;") && w.split("NotifSightings.heardSince\\(left, leftAt\\)", -1).length == 4 && !w.contains("sincePackages"));
         assertTrue("a plain PIN never waits: its app was left when the screen went off", at(w, "if (!tidy) left = null;") < at(w, "final String how ="));

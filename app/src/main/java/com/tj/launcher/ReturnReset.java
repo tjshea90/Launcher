@@ -555,13 +555,19 @@ public final class ReturnReset {
             if (i >= 0) { left = r.pkgs[i]; leftFor = i + 1 < r.times.length ? Math.max(0, now - r.times[i + 1] - (android.os.SystemClock.uptimeMillis() - t0)) : 0; }
         }
         final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
-        final long until = QuickReturnRules.waitMs(how) - leftFor, leftAt = t0 - leftFor - 100;
+        final long leftWall = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - t0) - leftFor, leftAt = t0 - leftFor - 100;
         Boolean icons = svc.iconsToRead();
         while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
         boolean shade = shadeWanted(app, icons, notif, tidy);
         boolean heard = left == null || NotifSightings.heardSince(left, leftAt);   // did it answer to being left? A notification from before that says nothing (it may have been left before in the same session)
-        while ((!shade || !heard) && android.os.SystemClock.uptimeMillis() - t0 < until) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
+        long stoppedFor = QuickReturnRules.NOT_STOPPED;
+        int waits = 0;
+        while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor)) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
             android.os.SystemClock.sleep(40);
+            if (waits++ % 3 == 2) {   // about every 0.12 s: has Android stopped its screen? The app answers only then
+                long at = QuickstepUsage.stoppedAt(app, left, leftWall - 1000);
+                stoppedFor = at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);
+            }
             Boolean now = svc.iconsToRead();
             if (now != null) icons = now;   // a game that hides the status bar is in front by now: the last answer counts
             heard = left == null || NotifSightings.heardSince(left, leftAt);
@@ -569,8 +575,8 @@ public final class ReturnReset {
         }
         boolean came = left != null && heard;   // the next return from this app waits for it
         if (came) setLateState(app, left, QuickReturnRules.LATE);
-        Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
-        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (until > 0 ? " (waited for " + left + ")" : ""));
+        Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms" + (waits == 0 ? "" : ", its notification " + (came ? "came" : "did NOT come") + ", stopped for " + stoppedFor));
+        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (waits > 0 ? " (waited for " + left + ")" : ""));
         if (!shade) {
             onMain("look for the game", new Runnable() { @Override public void run() { if (there && !cards) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, front); } });
             front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
