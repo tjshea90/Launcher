@@ -70,9 +70,28 @@ Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of
 **F6 measured (51447188088, `atrace hal`): fixed.** The calls to the power HAL after the LAST blank card: tile 3 of 3 rounds: host start, game start, and the last one 227 to 288 ms later, when the game reports idle (= OFF); double Home 3 of 3 (194 to 262 ms);
 PIN 3 of 3: the tick's start, then OFF 66 to 95 ms after the last card; after a visit to Settings 2 of 2 (52 to 54 ms). Android sends OFF only once per ON, so the last call of each row is the OFF. The ten cards take 36 to 113 ms.
 
-**Runs of the changed order (2796157f; the gate and the rest run on 2db2198c, ids in `research/so1-results/gate-runs.txt`).** 51447188088 `boost` (done), 51447221042 `n2`, 51447253016 `u1` with `unified`, 51447282832 `n2s`; to start after them: `n1`, `n3`, `mem`, `cost`, `sofirst,td,cs,pk,uf`, `sofirst,sk,sp,pm,ac,e1`.
+**The release candidate measured (commits 2796157f / 2db2198c; medians in ms, v0.9.45 -> switch OFF -> new; blocks in `research/so1-results/`). These are the numbers for Tj.**
+| Way | full speed | slowed to about the tablet's speed |
+| --- | --- | --- |
+| real tile, keep-out with helper, ordinary app (51447221042 / 51447282832) | 671 -> 457 -> 202 | 953 -> 810 -> 493 |
+| the same with a notification | 2087 -> 663 -> 368 | 4846 -> 1189 -> 915 |
+| double Home | 605 -> 412 -> 172 | 979 -> 833 -> 489 |
+| plain PIN | 6141 -> 637 -> 200 (nothing cleared in 5 of 7 rounds of v0.9.45) | 1324, in 2 of 6 rounds 6300 -> 1107 -> 458 (3 of 7) |
+| plain PIN, nothing opened | 119 -> 133 -> 100 | |
+| plain PIN with a notification | 810 -> 763 -> 322 | 1553 -> 1423 -> 695 |
+| tile, keep-out OFF: nothing / app / notification / late service / LinkMeter (51448126876) | 841 / 985 / 3146 / 3102 / 1185 -> 781 / 964 / 1262 / 3238 / 1157 -> 318 / 344 / 630 / 2934 / 374 | app 1628 -> 1743 -> 447; notification 5637 -> 1819 -> 935; service 5767 -> 5982 -> 5011 |
+| icon; helper away at the unlock; tile without the helper app (51448160166) | 882 -> . -> 308; 898 -> 900 -> 363; 951 -> 742 -> 528 | |
+| memory filled up (51448196350; Android itself keeps about 570 MB free by closing background apps) | 632 -> . -> 187; notification 2179 -> . -> 332 | |
+| one launcher for both worlds ON (51447253016, 51469378116) | tile 881 -> . -> 405; double Home 805 -> . -> 382; PIN 6253 -> . -> 417, 15 of 15 rounds of `u2` quick | |
+"Left behind": nothing in every round of `new`, except the service app after a plain PIN (v0.9.45 leaves it too). `failpush`: two rounds clean up on screen and leave nothing, then the old way is used at once.
+Ordinary checks with the switch ON (0b30ed82): 93 of 93 (51448269683), 76 of 77 (51448261721: TD5d, fails in v0.9.45 too, 51469210616).
 
-**Next:** read them; a second, short look by a fresh reviewer at `git diff 305aa1e7`; `bash tools/gate.sh 07a4e416`; version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`, tablet steps for Tj.
+**The gate (head 2db2198c, nine runs, ids in `gate-runs.txt`; repeats and controls on tag v0.9.45 in `gate-control-runs.txt`).** Green: rg; uf,cu,wf,sp; pm,ul,ul2,sk; y2,b4,n6,cs,pf,vo. Red and explained: AR1 = mine (the settings page is one switch longer than the test scrolled; text
+shortened, two more swipes); AA3 passes on the repeat (51469226162); TD5d fails in v0.9.45 too; N2/N3, W3b, RB4/RB9 and "Messaging in Recents" stand within seconds of a native crash of the emulator (libc / libhwui, known since November; it happens on v0.9.45 too: 51469206659).
+
+**Fourth review (narrow, the edits after the third one; cut off by a usage limit, its notes: `research/SO1_REVIEW4_2026-12-23.md`).** G1 first unlock after a restart: the game may stand in front already: that caller says so now. G2 blank cards are taken away however a return ends. G3 a shade step that does not end in 45 s ends the return.
+
+**Open:** 51472428477 (`u1` again, `unified`): two of six PIN rounds took 2.0 s there (51447253016) when they alternated with v0.9.45 rounds; the script now prints such a round. Then a fresh reviewer finishes the fourth review, and the release: version 0.9.46 / 85, `ship.sh`, `android.yml`, `record-release.sh`.
 
 **How to build, run and read.** No Android build works in this container (Maven is blocked): every compile and test runs on GitHub (`emulator.yml`, `ci.yml`, `android.yml`), about 5 minutes to the first answer. The source pins run here in seconds with plain
 `javac` (stand-ins for `org.junit.Test` / `Assert`). Start: `bash tools/so1/run.sh <plan>` (plans: the `case` in `tools/so_section.sh`) or `bash tools/so1/run.sh n1 "<sections>"` for the ordinary checks, e.g. `sofirst,td,cs,pk`. Read:
