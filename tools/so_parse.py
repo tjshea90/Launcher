@@ -81,6 +81,7 @@ def main():
         if early: print('   %-14s Solitaire was in front before the launcher heard of the Enter key in round(s) %s: no time to take' % (v, ','.join(map(str, early))))
         print('   %-14s left behind: %s' % (v, ' | '.join('%dx %s' % (ends.count(e), e) for e in sorted(set(ends), key=ends.count, reverse=True))))
         nogame = [i for i, d in enumerate(ds, 1) if 'front=' in d['after'] and 'soli' not in d['after'].split('front=')[1]]
+        if nogame: print('   %-14s SLOWROUND %s' % (v, ' '.join(map(str, nogame[:2]))))   # their order of events too: was a return started at all, or did the script's tap get lost?
         if nogame: print('   %-14s Solitaire was NOT in front at the end of round(s) %s (warm-up included)' % (v, ','.join(map(str, nogame))))
         if bad: print('   %-14s Recents was NOT cleared in round(s) %s' % (v, ','.join(map(str, bad))))
         last = use[-1] if use else {}

@@ -553,6 +553,7 @@ public final class ReturnReset {
             QuickstepUsage.Resumed r = QuickstepUsage.resumedEvents(app, quietFrom, now);
             int i = r == null ? -1 : QuickReturnRules.lastApp(r.pkgs, java.util.Arrays.asList(app.getPackageName(), stock == null ? "" : stock.getPackageName(), StockForceStop.SETTINGS_PKG, pkg, SolHost.HELPER_PKG));
             if (i >= 0) { left = r.pkgs[i]; leftFor = i + 1 < r.times.length ? Math.max(0, now - r.times[i + 1] - (android.os.SystemClock.uptimeMillis() - t0)) : 0; }
+            else if (left != null && r != null && r.times.length > 0) leftFor = Math.max(leftFor, now - r.times[0] - (android.os.SystemClock.uptimeMillis() - t0));   // opened before the quiet stretch: the first screen of the stretch replaced it (sixth review 1: counted as left just now, the wait ran to its limit for nothing)
         }
         final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
         final long leftWall = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - t0) - leftFor, leftAt = t0 - leftFor - 100;
@@ -562,10 +563,10 @@ public final class ReturnReset {
         boolean heard = left == null || NotifSightings.heardSince(left, leftAt);   // did it answer to being left? A notification from before that says nothing (it may have been left before in the same session)
         long stoppedFor = QuickReturnRules.NOT_STOPPED;
         int waits = 0;
-        while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor)) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
+        while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor) && me == quickRun.get() && Mode.isCustom(app)) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
             android.os.SystemClock.sleep(40);
             if (waits++ % 3 == 2) {   // about every 0.12 s: has Android stopped its screen? The app answers only then
-                long at = QuickstepUsage.stoppedAt(app, left, leftWall - 1000);
+                long at = QuickstepUsage.stoppedAt(app, left, leftWall - 10_000);
                 stoppedFor = at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);
             }
             Boolean now = svc.iconsToRead();
@@ -612,7 +613,7 @@ public final class ReturnReset {
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
             }
         }
-        if (!came && left != null && QuickReturnRules.UNKNOWN.equals(how)) setLateState(app, left, QuickReturnRules.QUICK);
+        if (!came && left != null && QuickReturnRules.UNKNOWN.equals(how) && leftFor < QuickReturnRules.MAX_WAIT_MS) setLateState(app, left, QuickReturnRules.QUICK);   // left longer ago, maybe while nobody listened for notifications: nothing was learned
         report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
                 + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
         onMain("front check", new Runnable() { @Override public void run() { svc.checkFrontSoon(pkg); } });

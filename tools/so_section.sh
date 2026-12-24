@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | mem | cost | boost | u1, u2 (n5 to n8, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -71,9 +71,11 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = twice ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3; }   # fifth review: the same app, left once before in this session (its notification was heard then)
-    { [ "$sc" = hold ] || [ "$sc" = fresh ]; } && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
+    { [ "$sc" = hold ] || [ "$sc" = fresh ] || [ "$sc" = under ]; } && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
   fi
   if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
+  [ "$sc" = under ] && soopen com.android.settings/.Settings 3   # sixth review 1: the app that is known to answer late was replaced during the quiet stretch: nothing is left to wait for
+  [ "${SO_COLD:-false}" = true ] && adb shell am kill "$SOSP" >/dev/null 2>&1   # sixth review 2: Android had closed the game's process meanwhile, so the game starts cold
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
   command adb logcat -c; command adb logcat -b events -c
   local c0 c1; c0="$(sobusy)"
@@ -178,6 +180,11 @@ case "$SO_PLAN" in
   n8)      # n7's case on a much slower device than the tablet (Recents clear 1300 ms instead of 811): does the wait for a late notification still see it?
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     if SO_WAIT=10 socal 1300; then SO_WAIT=13; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-2.txt 160; soblock qs fresh helper "new" 4 slow; soraw so-slow/so-raw-qs-fresh-helper-new-3.txt 160; soblock tile hold helper "new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  n9)      # sixth review: the game starts cold (Android had closed its process), at the tablet's speed and much slower; and an app that was replaced by Settings during the quiet stretch (scenario under)
+    SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
+    soblock qs under helper "old new" 5 fast; soraw so-fast/so-raw-qs-under-helper-new-3.txt 160
+    if SO_WAIT=8 socal 811; then SO_WAIT=12; SO_COLD=true; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-3.txt 170; soblock qs user helper "old new" 4 slow; SO_COLD=false; soblock qs under helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1

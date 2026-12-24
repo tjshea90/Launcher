@@ -1,0 +1,68 @@
+===== RESULTS: 4 PASS, 0 FAIL, 48 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 220 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO throttle: threads of the emulator:  65 RenderThread; 44 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 27 (vcpu threads 4); 2700 10000; threads in v0: 1; type threaded
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO quiet before tile/apps/old #33: eventTypes=
+INFO  SO quiet before tile/apps/old #333: eventTypes=
+INFO  SO calibration 3: at 27 percent the Recents clear took 1311 ms (wanted 1300), fixed work 419 ms (full speed 110)
+INFO  SO quiet before qs/hold/old #1: eventTypes=
+INFO  SO quiet before qs/hold/new #1: eventTypes=[TYPE_VIEW_CLICKED
+INFO  SO quiet before qs/hold/old #2: eventTypes=
+INFO  SO quiet before qs/hold/new #2: eventTypes=
+INFO  SO quiet before qs/hold/old #3: eventTypes=
+INFO  SO quiet before qs/hold/new #3: eventTypes=
+INFO  SO quiet before qs/hold/old #4: eventTypes=
+INFO  SO quiet before qs/hold/new #4: eventTypes=
+INFO  SO quiet before qs/hold/old #5: eventTypes=
+INFO  SO quiet before qs/hold/new #5: eventTypes=
+INFO  SO quiet before qs/hold/old #6: eventTypes=
+INFO  SO quiet before qs/hold/new #6: eventTypes=
+INFO  SO slow qs/hold/keepout=helper old            SEEN 10778 ms (n=5 of 5; 5849 11437 11609 10368 10778) | cover up 281, cards cleared 1566, Solitaire created 10512 resumed 10531 frame 10685 focus 10685, cover gone 10778 | starts 1 cold 0/5 pauses 2 | processor 4770 ms, free 1211 MB
+INFO  SO slow    old            left behind: 5x cards 0, alive settings, notes 0 | 1x cards a.settings, alive settings,testnotifier, notes 1
+INFO  SO slow    old            push ok/-/-/-/- at 5832 took 364 ms, processes closed 1768, blank cards launched 0 | shade - 
+INFO  SO slow qs/hold/keepout=helper new            SEEN 5253 ms (n=5 of 5; 5812 6116 5253 5212 4855) | cover up 138, cards cleared -, Solitaire created 918 resumed 5201 frame 1197 focus 5160, cover gone 5253 | starts 1 cold 0/5 pauses 2 | processor 2990 ms, free 1210 MB
+INFO  SO slow    new            left behind: 5x cards 0, alive settings, notes 0 | 1x cards a.settings+android.task.calendar+android.task.contacts+t.testnotifier, alive contacts,calendar,settings,testnotifier, notes 0
+INFO  SO slow    new            Solitaire was NOT in front at the end of round(s) 1 (warm-up included)
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 5241 took 311 ms, processes closed 1532, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [late] +1189 ms, its notification came, stopped for -1 
+INFO  SO quiet before qs/fresh/new #1: eventTypes=
+INFO  SO quiet before qs/fresh/new #2: eventTypes=
+INFO  SO quiet before qs/fresh/new #3: eventTypes=
+INFO  SO quiet before qs/fresh/new #4: eventTypes=
+INFO  SO slow qs/fresh/keepout=helper new            SEEN 5392 ms (n=3 of 3; 5907 5391 4657) | cover up 130, cards cleared -, Solitaire created 1002 resumed 5308 frame 1218 focus 5269, cover gone 5392 | starts 1 cold 0/3 pauses 2 | processor 2960 ms, free 1200 MB
+INFO  SO slow    new            left behind: 4x cards 0, alive settings, notes 0
+INFO  SO slow    new            push ok/ok/ok at 5284 took 316 ms, processes closed 1475, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [] +881 ms 
+INFO  SO quiet before tile/hold/new #1: eventTypes=
+INFO  SO quiet before tile/hold/new #2: eventTypes=
+INFO  SO quiet before tile/hold/new #3: eventTypes=
+INFO  SO quiet before tile/hold/new #4: eventTypes=
+INFO  SO slow tile/hold/keepout=helper new            SEEN 5294 ms (n=3 of 3; 5316 5294 4754) | cover up 87, cards cleared -, Solitaire created 890 resumed 5232 frame 1049 focus 5183, cover gone 5294 | starts 1 cold 0/3 pauses 2 | processor 2850 ms, free 1195 MB
+INFO  SO slow    new            left behind: 4x cards 0, alive settings, notes 0
+INFO  SO slow    new            push ok/ok/ok at 5222 took 300 ms, processes closed 1493, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [late] +1298 ms, its notification came, stopped for -1 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 22; type threaded
+INFO  TIME so 878 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/e8b9c1ac-fd5c-4b3e-b321-8243d3063909' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2738) (java)
+Terminate orphan process: pid (3464) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

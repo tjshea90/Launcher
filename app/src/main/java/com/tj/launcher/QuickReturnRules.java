@@ -48,8 +48,9 @@ public final class QuickReturnRules {
     static long waitMs(String how) { return QUICK.equals(how) ? 0L : 900L; }
     /** {@code stoppedFor} of {@link #waitsOn}: Android has not stopped the app's screen yet / nobody can say (no usage access). */
     static final long NOT_STOPPED = -1L, STOP_UNKNOWN = -2L;
-    /** After its screen was stopped an app gets this long to show its notification; and no return waits longer than this in all (an app that is never stopped, in a small window for example). */
-    static final long AFTER_STOP_MS = 600L, MAX_WAIT_MS = 2500L;
+    /** After its screen was stopped an app gets this long to show its notification (0.12 s was the most in the raw rounds); and no return waits longer than this in all. The limit is far above what was seen (1.4 s) because the game may
+     *  have to start cold on the tablet; reaching it costs nothing that shows: the game is not at rest before, and the cover's own limit is 11 s. */
+    static final long AFTER_STOP_MS = 600L, MAX_WAIT_MS = 4000L;
     /**
      * Wait on for the notification of the app that was left {@code leftFor} ms ago and whose screen Android stopped {@code stoppedFor} ms ago? The app answers in its {@code onStop}, and Android calls that only when a screen that came
      * after it has come to rest: in the quick return that is the GAME, later than any fixed time on a slow device (run 51491659098, slower than the tablet: over 0.9 s in 10 of 10 returns, the app and its notification stayed).
