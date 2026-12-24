@@ -12,6 +12,13 @@ now so there is no progress or data loss". So: build v0.9.46 (code 85), release 
 Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of 77 each (only TD5d, a check of log wording that also fails without any switch, control run 51399532132), `sopin,sk,sp,uf,ac,e1` 83 of 83 (51429038948),
 `sofast,sk,sp,pm,uf,ac` 94 of 95 (SP1 once; alone it passes, 51424545015).
 
+**Newest state, 2026-12-24 02:00Z.** The code is in the app (table below), reviewed five times (`research/SO1_REVIEW3`, `4`, `5`); the last findings are fixed in c1921ff7. What is left: read the runs of c1921ff7 in
+`research/so1-results/final-runs.txt` (n5 / n5s = Tj's exact settings: one launcher for both worlds and "Quiet while unlocked" ON; n3; the ordinary checks), then release v0.9.46 (code 85) and give Tj `research/SO1_TABLET_STEPS.md`.
+**What to promise Tj (fourth review H2):** with "Quiet while unlocked" ON nearly every return looks into the notification shade, because nobody listened for notifications meanwhile. So the rows measured WITHOUT quiet (0.2 s) are not what
+they will see; the n5 / n5s rows are. First n5 run (51478783097, full speed, v0.9.45 -> new, ms): real tile 1100 -> 609, tile with a late service 2920 -> 2805, LinkMeter's row 1029 -> 618, double Home 961 -> 631, plain PIN 1238 -> 535,
+PIN with a late service 1134 -> 519, PIN with LinkMeter's row 1195 -> 561. Nothing left behind that v0.9.45 closes; the new version even closed Settings where v0.9.45 left it alive.
+**Cost of 80 returns the new way (51479130003):** opening an app 56 -> 60 ms and 59 -> 60 ms after the same number of returns the OLD way, Home 19 -> 14 to 17 ms, launcher memory 47 -> 51 MB (old way too), records, stacks and layers unchanged.
+
 **The decision so far.**
 - **Part A (small, ships unless the runs below say otherwise):** (1) the home is started directly, not through the router, on a plain PIN that ends a Quickstep session and when the helper comes back (`reconcileAfterGap`): ends the 6 s
   fault of v0.9.45. For the tile / icon the same change is only a rare-fault fix (2 of 209 rounds) and brings no speed. (2) `icons`: a notification that "Clear all" removed no longer sends the return through Settings. (3) `look`: the

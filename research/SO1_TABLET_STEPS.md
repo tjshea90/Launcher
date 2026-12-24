@@ -2,11 +2,13 @@
 
 Before you start: Launcher control, Solitaire mode ON. The new switch "Solitaire first (the clean-up runs behind it)" is right below it and is ON.
 
-1. **Tile.** In Quickstep open two or three apps, pull down the panel, tap the return tile. Solitaire should be there clearly sooner than before.
-2. **PIN.** In Quickstep open an app, lock the tablet with the side key, unlock with the plain PIN. Solitaire should come at once. (Up to v0.9.45 this one sometimes stayed black for about 6 seconds and closed nothing.)
+What to expect: the screen still goes black for a moment on every return, but for about half as long as before. It is not "at once": with "Quiet while unlocked" ON the launcher looks into the notification panel on nearly every return.
+
+1. **Tile.** In Quickstep open two or three apps, stay there for ten seconds, pull down the panel, tap the return tile. Solitaire should be there clearly sooner than before.
+2. **PIN.** In Quickstep open an app, lock the tablet with the side key, unlock with the plain PIN. Solitaire should come after a short black moment. (Up to v0.9.45 this one could stay black for about 6 seconds and close nothing.)
 3. **Double Home.** The same from an app with two quick Home presses.
-4. **With a notification waiting** (for example after Kestrel): the screen stays black a little longer, then Solitaire; the notification is gone.
+4. **After Kestrel.** The return from an app that keeps running in the background still takes a few seconds, because that app has to be stopped in Settings, as before. Its notification should be gone afterwards.
 5. **Is everything closed?** Go to Quickstep with the handshake and open Recents: it should be empty.
 6. **Warm tablet or battery?** Play for ten minutes. The tablet should not get warmer than before.
 
-If anything is wrong: Launcher control, switch "Solitaire first" OFF. Then everything runs as in v0.9.45, but without the 6 second fault. Please send the tablet report then: the line `reset_last` says how the last return went.
+If anything is wrong: Launcher control, switch "Solitaire first" OFF. Then the return works as in v0.9.45, but without the 6 second fault. Please send the tablet report then: the line `reset_last` says how the last return went.

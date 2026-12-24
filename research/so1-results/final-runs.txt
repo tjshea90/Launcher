@@ -16,3 +16,10 @@
 51479279737 Emulator [se,lq,rg,rb,pk,td] exp=
 51479273321 Emulator [n,n6,qu,o,ac] exp=
 51479267075 Emulator [base,legacy,x1,e1,y2,b4,last] exp=
+51484616659	Emulator [so] exp=	queued	c1921ff7
+51484610592	Emulator [sofirst,td,cs,ac,qu] exp=	queued	c1921ff7
+51484605017	Emulator [ac,qu,e1,n] exp=	in_progress	c1921ff7
+51484598788	Emulator [ul,ul2,pm] exp=	in_progress	c1921ff7
+51484592632	Emulator [unified,so] exp=	in_progress	c1921ff7
+51484586553	Emulator [unified,so] exp=	in_progress	c1921ff7
+51484583307	CI	in_progress	c1921ff7
