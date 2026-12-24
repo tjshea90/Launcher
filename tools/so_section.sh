@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | mem | cost | boost | u1 (with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | mem | cost | boost | u1, u2 (with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -93,7 +93,8 @@ soraw(){ echo "RAW $1"; sed -E 's/^ *[0-9]{6}([0-9.]+) +([0-9]+) +[0-9]+ [A-Z] /
 soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rounds> <tag>
   local way="$1" sc="$2" ko="$3" vs="$4" n="$5" tag="$6" r v
   for r in $(seq 1 "$n"); do for v in $vs; do so1 "$way" "$sc" "$ko" "$v" "$r"; done; done
-  python3 -I tools/so_parse.py "$OUT" "$way" "$sc" "$ko" $vs 2>&1 | while IFS= read -r l; do info "SO $tag $l"; done
+  python3 -I tools/so_parse.py "$OUT" "$way" "$sc" "$ko" $vs > "$OUT/so-parsed.txt" 2>&1; while IFS= read -r l; do info "SO $tag $l"; done < "$OUT/so-parsed.txt"
+  grep SLOWROUND "$OUT/so-parsed.txt" | while read -r v x rs; do for r in $rs; do soraw "so-raw-$way-$sc-$ko-$(echo "$v" | tr ',' '+')-$r.txt" 150 | grep -vE 'BlankCard|wm_task'; done; done   # much slower than its neighbours: its order of events into the job log
   for r in $(grep -lE 'nothing was cleared|NOT verified empty|no Clear all button' "$OUT"/so-raw-"$way-$sc-$ko"-*.txt 2>/dev/null | head -2); do soraw "$(basename "$r")" 80; done   # a clear that failed: its whole order of events into the job log
   mkdir -p "$OUT/so-$tag"; mv "$OUT"/so-raw-* "$OUT/so-$tag/" 2>/dev/null
 }
@@ -151,6 +152,10 @@ case "$SO_PLAN" in
     adb shell locksettings set-pin 1234 >/dev/null 2>&1; soblock pin user helper "old new" 6 fast; soblock pin idle helper "old new" 4 fast
     for h in 0.3 0.7; do SO_HOME=$h so1 pin user helper new "$h"; soraw "so-raw-pin-user-helper-new-$h.txt" 130 | grep -vE 'Blank|wm_task|am_kill|finish_activity'; done
     info "SO unified: the launcher's own log: $(adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | grep PROFILE | tail -14 | cut -c1-150 | tr '\n' '|')"
+    ;;
+  u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
+    sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1
+    soblock pin user helper "new" 16 fast; soblock pin note helper "new" 5 fast; soblock pin idle helper "new" 6 fast; soblock qs user helper "new" 8 fast
     ;;
   mem)     # little free memory: a RAM disk is filled until about 250 MB are free
     sofeat true; sohelper
