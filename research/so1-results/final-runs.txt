@@ -26,3 +26,5 @@
 51486822368	Emulator [cs,cs2] exp=	queued		4ec5d5e5
 51486819025	Emulator [cs2,an] exp=	queued		4ec5d5e5
 51485799474	CI	completed	success	4ec5d5e5
+51489392538	Emulator [unified,so] exp=	queued	30733946
+51489388599	CI	queued	30733946
