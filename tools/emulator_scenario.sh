@@ -294,7 +294,7 @@ check "after the breaker, Home shows the stock launcher" bash -c "grep -q 'com.a
 adb shell am start -n "$PKG/com.tj.launcher.ControlActivity" >/dev/null 2>&1; sleep 3; shot 06-control
 # ---- AR1 (Tj, 2026-11-06: "improve the ui and organization for ease of use and intuitive design"): Launcher control is a list of collapsible GROUPS; the page is read from top to bottom through three screens
 adb shell uiautomator dump /sdcard/ctl1.xml >/dev/null 2>&1; adb shell cat /sdcard/ctl1.xml 2>/dev/null | tr '>' '\n' > "$OUT/control-dump.txt"
-for AR1I in 2 3 4 5 6; do   # slow, short swipes (a fast fling skipped whole groups in run 211): every part of the page is dumped
+for AR1I in 2 3 4 5 6 7 8; do   # slow, short swipes (a fast fling skipped whole groups in run 211): every part of the page is dumped (SO1: two more, the group Everyday has one more switch)
   adb shell input swipe 300 800 300 400 800; sleep 1
   adb shell uiautomator dump /sdcard/ctl$AR1I.xml >/dev/null 2>&1; adb shell cat /sdcard/ctl$AR1I.xml 2>/dev/null | tr '>' '\n' >> "$OUT/control-dump.txt"
 done
