@@ -1,0 +1,13 @@
+===== RESULTS: 14 PASS, 0 FAIL, 11 INFO =====
+INFO  sections: cu
+INFO  CU B: the whole wallpaper picture was kept after 1 s, the curtain was saved after 3 s; log:   4003 I TjA11y  : CURTAIN wallpaper picture kept (600x1024, wallpaper position 0)|  3890 I TjA11y  : CURTAIN picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)|
+INFO  CU B: touch indicators: show_touches=null pointer_location=null
+INFO  CU B: the capture line in the report: 04:21:39  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+INFO  CU C: the cover went up at 1798086134352 and was removed at 1798086137636 (device ms); screenshots inside its life: 4; MAE vs the bare home: 2:0.000874845 3:0.000874845 4:0.000874845 5:0.000874845; worst 0.000874845
+INFO  CU C: where the differing pixels sit (bounding box of |diff| > 4 %, WxH+X+Y): 2:582x16+9+5 3:582x16+9+5 4:582x16+9+5 5:582x16+9+5; the metric's own noise floor (two bare screenshots 1 s apart): MAE 9.57414e-08; screenshot end times: 1798086134639 1798086135448 1798086136216 1798086136540 1798086136874 ; taps: tap2@1798086134661 at 302,402 tap3@1798086135479 at 303,403 tap
+INFO  CU C: negative control, the Quickstep screen against the bare home: MAE 0.378601
+INFO  CU C: the top band (600x24+0+0): MAE bare vs a capture inside the life: 0.0197958 0.0197958 0.0197958 0.0197958 ; mean colour bare 65,24,103,255 vs capture-3 59,18,98,255; the middle (600x900+0+60) bare 65,126,124,255 vs capture-3 64,125,124,255
+INFO  CU C: 'swallows touches now' lines 1; swallowed taps 3; the cover lines:          1798086134.352  4074  4074 I TjA11y  : RESET cover shown (curtain)|         1798086134.951  4074  4074 I TjA11y  : RESET curtain swallows touches now (the un|         1798086136.043  4074  4074 I TjA11y  : RESET curtain swallowed a tap at 303,403|         1798086136.387  4074  4074 I TjA11y 
+INFO  CU C: resumed at the end:     mResumedActivity: ActivityRecord{320ec7f u0 com.tj.launcher/com.android.launcher3.Launcher t15}; mode custom; the 'COVER' lock-log lines: 04:22:14.352 COVER 04:22:14  the curtain was shown (touches pass through until the unlock is confirmed)|
+INFO  TIME cu 117 s
+===== END RESULTS =====

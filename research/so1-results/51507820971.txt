@@ -1,0 +1,39 @@
+===== RESULTS: 84 PASS, 0 FAIL, 37 INFO =====
+INFO  sections: cu,ss
+INFO  CU B: the whole wallpaper picture was kept after 1 s, the curtain was saved after 2 s; log:   4003 I TjA11y  : CURTAIN wallpaper picture kept (600x1024, wallpaper position 0)|  3868 I TjA11y  : CURTAIN picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)|
+INFO  CU B: touch indicators: show_touches=null pointer_location=null
+INFO  CU B: the capture line in the report: 04:21:31  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+INFO  CU C: the cover went up at 1798086125105 and was removed at 1798086127961 (device ms); screenshots inside its life: 4; MAE vs the bare home: 2:0.000874845 3:0.000874845 4:0.000874845 5:0.000874845; worst 0.000874845
+INFO  CU C: where the differing pixels sit (bounding box of |diff| > 4 %, WxH+X+Y): 2:582x16+9+5 3:582x16+9+5 4:582x16+9+5 5:582x16+9+5; the metric's own noise floor (two bare screenshots 1 s apart): MAE 9.57414e-08; screenshot end times: 1798086125293 1798086125922 1798086126421 1798086126663 1798086126884 ; taps: tap2@1798086125309 at 302,402 tap3@1798086125939 at 303,403 tap
+INFO  CU C: negative control, the Quickstep screen against the bare home: MAE 0.378564
+INFO  CU C: the top band (600x24+0+0): MAE bare vs a capture inside the life: 0.0197958 0.0197958 0.0197958 0.0197958 ; mean colour bare 65,24,103,255 vs capture-3 59,18,98,255; the middle (600x900+0+60) bare 65,126,124,255 vs capture-3 64,125,124,255
+INFO  CU C: 'swallows touches now' lines 1; swallowed taps 3; the cover lines:          1798086125.105  4075  4075 I TjA11y  : RESET cover shown (curtain)|         1798086125.519  4075  4075 I TjA11y  : RESET curtain swallows touches now (the un|         1798086126.281  4075  4075 I TjA11y  : RESET curtain swallowed a tap at 303,403|         1798086126.548  4075  4075 I TjA11y 
+INFO  CU C: resumed at the end:     mResumedActivity: ActivityRecord{7a23418 u0 com.tj.launcher/com.android.launcher3.Launcher t15}; mode custom; the 'COVER' lock-log lines: 04:22:05.105 COVER 04:22:05  the curtain was shown (touches pass through until the unlock is confirmed)|
+INFO  TIME cu 106 s
+INFO  SS1g (CI1 G1): the model check after the alias flip: 12-24 04:22:31.220  4652  4699 I TjSettingsSpoof: G1 drawer model already right: NO full reload (loaded=true real=false alias=true; process start)
+INFO  SS3: resumed =  mResumedActivity: ActivityRecord{c568185 u0 com.tj.launcher/.SettingsAlias t23} 
+INFO  SS5e: home summaries complete after up to 0 extra dump(s) of the page
+INFO  SS5c: home summaries = text="100% - Charging" text="24% used - 6.05 GB free" 
+INFO  SS13h: pm grant PACKAGE_USAGE_STATS -> 
+INFO  SS13e: shell dumpsys = Statistics since last charge:|  Start clock time: 2026-12-24-04-20-26|  Screen on: 0ms (--%) 0x, Interactive: 0ms (--%)|
+INFO  SS13f: app dumpsys = Statistics since last charge:|  System starts: 0, currently on battery: false|  Estimated battery capacity: 1000 mAh|
+INFO  SS13g: DUMP grant =  android.permission.DUMP| android.permission.DUMP: granted=true|
+INFO  SS13c: battery header texts = text="Battery" text="100 %" text="Charging" text="Last full charge" text="2 minutes ago" text="Screen usage since full charge" text="0 min" text="Battery usage data is approximate and can change based on usage" 
+INFO  SS13d: string name="ss_battery_status">04:22:54  ok  start=true screen=true drain=false charge=false
+INFO  SS15c: display page texts = text="Display" text="Brightness level" text="82%" text="Screen timeout" text="After 30 minutes of inactivity" text="Auto-rotate screen" text="ON" text="Font size" text="Default" text="Display size" text="Default" 
+INFO  SS18: brightness tap ->  mResumedActivity: ActivityRecord{e25d4eb u0 com.android.systemui/.settings.BrightnessDialog t24} 
+INFO  SS20c: accessibility texts = text="Accessibility" text="SCREEN READERS" text="Text-to-speech output" text="DISPLAY" text="Font size" text="Default" text="Display size" text="Default" text="Magnification" text="Off" text="INTERACTION CONTROLS" text="Touch &amp; hold delay" text="Short" text="AUDIO &amp; ON-SCREEN TEXT" text="Mono audio" text="Combine channels when playing 
+INFO  SS22c: no refusal toast any more (look only): 0
+INFO  SS24: font / display size summaries = text="Default" text="Default" text="Off" 
+INFO  SS25b: magnification texts = text="Magnification" text="Magnify with triple-tap" text="Off" text="Magnify with shortcut" text="Off" 
+INFO  SS26b: tts engines on this image =0; page texts = text="Text-to-speech output" text="Preferred engine" text="Pico TTS" text="Language" text="Use system language" text="Speech rate" text="Pitch" text="PLAY" text="RESET" 
+INFO  SS28b: display size page texts = text="Display size" text="Hi Pete!" text="Tue 6:00PM" text="A" text="P" text="Hey, want to grab coffee and catch up today?" text="Tue 6:01PM" text="Sounds great. I know of a good place not too far from here." text="Tue 6:02PM" text="A" text="P" text="Perfect!" text="Tue 6:03PM" text="Preview" 
+INFO  SS28c: wm density as the app = cmd: Can't find service: window|
+INFO  SS28d: same-value write as the app (wm density 170) -> cmd: Can't find service: window|
+INFO  SS28e: Display size at the stable density = text="Default" 
+INFO  SS29d: sound texts = text="Sound" text="Media volume" text="Call volume" text="Alarm volume" text="Notification volume" text="Default notification sound" text="Pixie Dust" text="Default alarm sound" text="Cesium" text="OTHER SOUNDS" text="Screen locking sounds" text="ON" text="Charging sounds and vibration" text="ON" text="Touch sounds" text="ON" ; seekbars = 4
+INFO  SS29f: media volume after a drag to the right end = '15', after a drag to the left end = '0' (key volume_music=5 volume_music_speaker=0 )
+INFO  SS30f: storage texts = text="Storage" text="1.95 GB" text="Used of 8.0 GB" text="Photos &amp; videos" text="0.00 GB" text="Music &amp; audio" text="0.00 GB" text="Games" text="0.00 GB" text="Movie &amp; TV apps" text="0.00 GB" text="Other apps" text="0.03 GB" text="Files" text="0.00 GB" text="System" text="1.9 GB" ; status = ss_storage_status">04:26:02  total=8000000000 f
+INFO  SS7: the real Settings was in front after 2 s (drawer entry bounds: 15 333 129 453; resumed =  mResumedActivity: ActivityRecord{a7bbadb u0 com.android.settings/.Settings t31} )
+INFO  TIME ss 344 s
+===== END RESULTS =====

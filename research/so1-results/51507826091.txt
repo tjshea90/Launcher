@@ -1,0 +1,4 @@
+===== RESULTS: 8 PASS, 0 FAIL, 2 INFO =====
+INFO  sections: ul2
+INFO  TIME ul2 69 s
+===== END RESULTS =====

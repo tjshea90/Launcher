@@ -1,0 +1,6 @@
+===== RESULTS: 11 PASS, 0 FAIL, 4 INFO =====
+INFO  sections: y2,b4
+INFO  Y2: 12-24 04:23:30.491  3595  3595 I TjA11y  : RESET notifications result=1 +650ms;12-24 04:23:30.823  3595  3595 I TjA11y  : RESET recents result=2 +982ms;
+INFO  TIME y2 32 s
+INFO  TIME b4 26 s
+===== END RESULTS =====

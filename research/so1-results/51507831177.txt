@@ -1,0 +1,27 @@
+===== RESULTS: 29 PASS, 0 FAIL, 25 INFO =====
+INFO  sections: ul,ul2
+INFO  UL seed rows injected into the custom layout: 6 (components: com.android.gallery3d/.app.GalleryActivity com.android.camera2/com.android.camera.CameraLauncher com.android.deskclock/.DeskClock)
+INFO  UL seed log (provider): 12-24 04:21:07.313  3739  3804 I LauncherProvider: unlocked layout seeded with 4 rows of the custom layout|
+INFO  UL the unlocked layout after the seed: rows=4 min=1000000001 folders=1 inFolder=2 lowIds=0 widgetOrShortcut=0 orphanLinks=0
+INFO  UL drawer in the unlocked profile: ||||||||  Search apps||Back to custom|Calendar|Camera|Clock|Contacts|Email|Files|Gallery|Launcher control|Messaging|Phone|Search|Settings|WebView Browser Tester|||
+INFO  UL a new app installed in the unlocked profile: home shortcut rows mentioning it in launcher_unlocked.db: 0 (0 = the image did not send the session-commit broadcast; nothing to compare then)
+INFO  UL drawer in the custom profile: ||||||||  Search apps||Camera|Clock|Files|Gallery|Messaging|Phone|Search|Settings|||
+INFO  UL24: double Home FROM AN APP: Contacts in front 3 of 3, custom afterwards 3 of 3, ms between the two routed presses (window 900): 332 221 227
+INFO  UL C: variant a: mode quickstep, router lines: 04:22:54.694 ROUTER home press, mode custom|04:23:02.800 ROUTER home press, mode custom|04:23:03.003 ROUTER home press, mode custom|04:23:03.195 ROUTER home press, mode custom|
+INFO  UL C: the failsafe worked with variant a
+INFO  UL16: STRAYCUSTOM lines written since the section started (04:20:41): 0; 
+INFO  UL log: 04:22:17.466 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 04:22:25.855 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 04:22:25.861 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 04:22:25.862 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:22:36.434 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 04:22:44.817 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 04:22:44.830 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 04:22:44.830 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:22:54.815 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 04:23:03.196 MODE custom -> quickstep by RouterActivity.route:69
+INFO  UL log: 04:23:03.199 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)
+INFO  UL log: 04:23:03.256 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  TIME ul 196 s
+INFO  TIME ul2 74 s
+===== END RESULTS =====
