@@ -1,12 +1,12 @@
 # CHECKPOINT (SO1, written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-24T01:02:41Z · **Branch:** `claude/solitaire-return-speed` (mirrored to `main`) · **builds on:** `db600930` (this checkpoint is the commit after it)
+**Written:** 2026-12-24T01:07:06Z · **Branch:** `claude/solitaire-return-speed` (mirrored to `main`) · **builds on:** `ef3f4421` (this checkpoint is the commit after it)
 
 ## Just done
-Fourth review's H1, H3, H4 and H2's second part fixed, with pins (local pin tests green)
+Full gate + timing runs of the fixed version started; run numbers in research/so1-results/final-runs.txt; a fresh reviewer reads the fixes (brief: diff db600930..0f0450d2)
 
 ## Do this next
-ci.yml on this head; then plan n5 (quiet while unlocked) in so_section.sh, run with unified; then gate leftovers, release v0.9.46/85
+Read the runs in research/so1-results/final-runs.txt (tools/so1/results.sh <id>), save the reviewer's report as research/SO1_REVIEW5_2026-12-24.md, fix what is proven, correct H2's wording in SO1_TABLET_STEPS.md and release-note.txt, release v0.9.46/85
 
 Everything else a new session needs (Tj's words, runs under way, switches, how to build / run / read the tests): `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`, section "State". Boxes: TASKS.md, SO1f to SO1i.
 
@@ -14,6 +14,8 @@ Everything else a new session needs (Tj's words, runs under way, switches, how t
 
 ## Last ten commits
 ```
+  ef3f4421 Plans n5 / n5s (Tj's exact settings: one launcher for both worlds AND quiet while unlocked, sessions over 8 s) in so_section.sh; leftover gate runs r
+  0f0450d2 Fourth review's H1, H3, H4 and H2's second part fixed, with pins (local pin tests green)
   db600930 SO1i: final narrow review done (research/SO1_REVIEW4_2026-12-23.md): ship after fixing H1 (late notification missed when 'quiet while unlocked' marks
   ae5d7ab6 SO1h: final table of the release candidate and the gate's red checks explained in the study
   e777bf8b SO1h: u2 read: 15 of 15 PIN rounds quick with the one launcher (51469378116), the same without (51469407074); u1 started again to catch a 2 s round i
@@ -22,6 +24,4 @@ Everything else a new session needs (Tj's words, runs under way, switches, how t
   393f4fe8 so: a round much slower than its neighbours prints its order of events; plan u2 = many PIN rounds with the one launcher ON
   69246498 SO1i: the gate's native crashes are the known emulator flake family (jemalloc / libhwui), but 5 in one gate: the same five groups run again on v0.9.4
   c4d6d665 SO1h/i: gate and timing runs read and saved (research/so1-results): times hold with the new order, nothing left behind; to explain: gate failures N2/
-  b5b87b9b SO1: notes of the fourth reviewer (cut off by a usage limit) saved; run list refreshed
-  955345d8 SO1h: the boost trace proves the F6 fix (OFF comes after the last card in 11 of 11 rounds)
 ```

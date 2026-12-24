@@ -1,0 +1,18 @@
+51478783097 unified,so n5
+51479115062 unified,so n5s
+51479118711 so n1
+51479122324 so n2
+51479126201 so n3
+51479130003 so cost
+51479335666 Emulator [sofirst,sk,sp,pm,ac,e1,qu] exp=
+51479329391 Emulator [sofirst,td,cs,pk,uf] exp=
+51479323330 Emulator [pm,ul,ul2] exp=
+51479317304 Emulator [bt,sf] exp=
+51479311030 Emulator [gm,vo] exp=
+51479304678 Emulator [pf,wf,sk] exp=
+51479298542 Emulator [cu,ss,sp] exp=
+51479292148 Emulator [nq,hp,rt] exp=
+51479286179 Emulator [uf,cs,cs2,an] exp=
+51479279737 Emulator [se,lq,rg,rb,pk,td] exp=
+51479273321 Emulator [n,n6,qu,o,ac] exp=
+51479267075 Emulator [base,legacy,x1,e1,y2,b4,last] exp=
