@@ -1,0 +1,8 @@
+===== RESULTS: 11 PASS, 0 FAIL, 6 INFO =====
+INFO  sections: uf
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM CUSTOM ; span 2882 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 04:16:40.209 RESET cover shown|04:16:43.012 RESET cover removed|; every resume with its time: 04:16:40.174 CUSTOM|04:16:43.056 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 91 ms; mode now: quickstep
+INFO  TIME uf 101 s
+===== END RESULTS =====

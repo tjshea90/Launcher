@@ -1,0 +1,44 @@
+===== RESULTS: 69 PASS, 2 FAIL, 40 INFO =====
+FAIL  D3: the card latency was measured and stored
+FAIL  W3b: the menu rectangle was learned
+INFO  sections: base,legacy,x1,e1,y2,b4,rb,last
+INFO  AE7 long-press menu texts: text="Wallpapers" 
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 4666 (com.tj.launcher), pid 4666 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 00070196  libc.so (extent_recycle+1638);#01 pc 0006fb17  libc.so (je_extents_alloc+71);#02 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#04 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);#05 pc 0004aeb2  libc.so (je_malloc+1234);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 0004e0cc  libc.so (je_realloc+780);#07 pc 00046661  libc.so (realloc+49);#08 pc 0062742f  libhwui.so (android::uirenderer::RecordingCanvas::onDrawDrawable(Sk;
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 001b2ef9  libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas:;#10 pc 00100eeb  libandroid_runtime.so (android::android_view_DisplayListCanvas_inse;#11 pc 002aa983  /system/framework/x86/boot-framework.oat (art_jni_trampoline+51);
+INFO  hidden: the reinstalled app was forgotten after 0 extra second(s) of polling (0 = at the first look, 16 = never)
+INFO  breaker diag log: 5262  5262 E AndroidRuntime: android.app.RemoteServiceException: shell-induced crash|1767  4998 I am_crash: [5262,0,com.tj.launcher,549994054,android.app.RemoteServiceExceptio|5335  5335 E AndroidRuntime: FATAL EXCEPTION: main|5335  5335 E AndroidRuntime: Process: com.tj.launcher, PID: 5335|5335  5335 E AndroidRuntime: android.app.RemoteServiceException:
+INFO  breaker diag: mode=quickstep | round1=1try/0s/procs=5171:com.tj.launcher, round2=1try/0s/procs=5262:com.tj.launcher, round3=1try/0s/procs=5335:com.tj.launcher, | the breaker's file after crash 1 [    t1=1798085362160     t2=0     t3=0 ] 2 [    t1=1798085371355     t2=1798085362160     t3=0 ] 3 [    trip_version=85     t1=1798085380559     tripped=true     t2=1798085371355
+INFO  AR1: group headers missing from the page: none; texts seen: "&gt;" "0 of 1 switches on" "0 of 5 switches on" "1 of 1 switches on" "1 of 8 switches on" "2 of 7 switches on" "2 of 9 switches on" "3 of 7 switches on" "4 of 6 switches on" "9 of 16 switches on" "Accessibility helper settings" "Accessibility helper" "Active launcher" "Advanced &amp; diagnostics" "Animations off
+INFO  TIME base 215 s
+INFO  W3/W4: accessibility-overlay windows still attached after the power menu closed (pre-built card): 0
+INFO  recents entries before=9 after=9; apps still running: com.android.contacts ;com.android.gallery3d 4912;
+INFO  reset2: test notification count before=3 after=0 (after 0 extra 2 s poll(s)); the helper's RESET lines: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=true recents=true;I TjA11y  : RESET notifications result=1 +435ms;I TjA11y  : RESET recents result=3 +2490ms;I TjA11y  : RESET cover removed;
+INFO  keyboard: before=com.android.inputmethod.latin/.LatinIME afterCustom=com.android.inputmethod.latin/.LatinIME; 12-24 04:13:23.926  7550  7550 I TjKeyboard: custom: already com.android.inputmethod.latin/.LatinIME
+INFO  W5 before: resets and guard lines in the log so far (newest last): RESET cover shown|RESET start notifications=true recents=true|RESET notifications result=1 +435ms|RESET recents result=3 +2490ms|RESET cover removed|
+INFO  W5 after: resumed: ActivityRecord{a9ca8c3 u0 com.tj.launcher/com.android.launcher3.Launcher t88}; log in the 5 s: STRAY stock home shown in custom mode -> pre|
+INFO  D3 latency: 
+INFO  W3b: the menu rectangle was not learned (no bounds in the log); patch not compared
+INFO  TIME legacy 271 s
+INFO  Y3: lock-screen number white-pixel box on the emulator (WxH+x+y of the crop): 104x17+158+35
+INFO  TIME x1 33 s
+INFO  TIME e1 51 s
+INFO  Y2: 12-24 04:16:40.571  9190  9190 I TjA11y  : RESET notifications result=1 +159ms;12-24 04:16:42.651  9190  9190 I TjA11y  : RESET recents result=3 +2239ms;
+INFO  TIME y2 29 s
+INFO  TIME b4 26 s
+INFO  RB before the restart: tiles 'rotation', policy_control 'immersive.status=*', users: 1, mode: custom
+INFO  RB the tablet came back after the restart: yes (about 16 s after the old system was gone)
+INFO  RB right after the restart: user0 State: RUNNING_LOCKED, ce_available=, keyguard: mDreamingLockscreen=true 
+INFO  RB the screen right after the restart shows: 
+INFO  RB unlock after the restart: done on try 1 (keys); resumed:     mResumedActivity: ActivityRecord{955365a u0 com.tj.launcher/com.android.launcher3.Launcher t129}
+INFO  RB display after the restart: Physical size: 320x640 | Physical density: 160 Override density: 170 | overscan: mOverscan=[0,0][320,640] | font_scale=1.2
+INFO  RB after the restart: tiles 'rotation', policy_control 'immersive.status=*', mode: custom, resumed:     mResumedActivity: ActivityRecord{955365a u0 com.tj.launcher/com.android.launcher3.Launcher t129}
+INFO  TIME rb 98 s
+INFO  LAST state: keyguard showing=false; display Physical size: 320x640 Override size: 600x1024 Physical density: 160 Override density: 170 ; a11y services bound: 1; stock menu windows: 3; TjA11y log lines this boot: 41; resumed:     mResumedActivity: ActivityRecord{aa59e13 u0 com.tj.launcher/com.android.launcher3.Laun
+INFO  LAST what was found: card rect: 485 339 596 642  -> tap Restart at 540,566|  Window #0 Window{b5da514 u0 com.tj.launcher}:|--|  Window #1 Window{bfa4a68 u0 ActionsDialog}:|--|  Window #5 Window{5d7e212 u0 com.tj.launcher/com.android.launcher3.Launcher}:|04:19:19.420  3522  3522 I TjA11y  : press 'Restart' -> true|    displayId=0, name='AppWindowToke
+INFO  LAST card log tail: 12-24 04:19:19.411  3522  3522 I TjA11y  : card click Restart|12-24 04:19:19.420  3522  3522 I TjA11y  : press 'Restart' -> true|12-24 04:19:19.439  3522  3522 I TjA11y  : PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading|12-24 04:19:19.439  3522  3522 I TjA11y  : PATCH menu closed t=71027|
+INFO  TIME last 17 s
+===== END RESULTS =====

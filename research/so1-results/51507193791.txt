@@ -1,0 +1,16 @@
+===== RESULTS: 22 PASS, 0 FAIL, 14 INFO =====
+INFO  sections: uf,rb
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM CUSTOM ; span 2767 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 04:16:51.648 RESET cover shown|04:16:54.343 RESET cover removed|; every resume with its time: 04:16:51.604 CUSTOM|04:16:54.371 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 72 ms; mode now: quickstep
+INFO  TIME uf 101 s
+INFO  RB before the restart: tiles 'rotation', policy_control 'immersive.status=*', users: 1, mode: custom
+INFO  RB the tablet came back after the restart: yes (about 12 s after the old system was gone)
+INFO  RB right after the restart: user0 State: RUNNING_LOCKED, ce_available=, keyguard: mDreamingLockscreen=true 
+INFO  RB the screen right after the restart shows: 
+INFO  RB unlock after the restart: done on try 1 (keys); resumed:     mResumedActivity: ActivityRecord{4ca0a2d u0 com.tj.launcher/com.android.launcher3.Launcher t29}
+INFO  RB display after the restart: Physical size: 320x640 | Physical density: 160 Override density: 170 | overscan: mOverscan=[0,0][320,640] | font_scale=1.2
+INFO  RB after the restart: tiles 'rotation', policy_control 'immersive.status=*', mode: custom, resumed:     mResumedActivity: ActivityRecord{4ca0a2d u0 com.tj.launcher/com.android.launcher3.Launcher t29}
+INFO  TIME rb 95 s
+===== END RESULTS =====

@@ -61,3 +61,9 @@
 51507826091	Emulator [ul2] exp=	b032faeb
 51507820971	Emulator [cu,ss] exp=	b032faeb
 51507814971	Emulator [cu] exp=	b032faeb
+51508247044	Emulator [base,x1,e1,y2,b4,last] exp=	999915a5
+51508241657	Emulator [y2,b4] exp=	999915a5
+51508384903	Emulator [base,legacy,last] exp=	999915a5
+51508380172	Emulator [base,legacy] exp=	999915a5
+51508431787	Emulator [n,ac] exp=	999915a5
+51508426499	Emulator [ac] exp=	999915a5

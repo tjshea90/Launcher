@@ -1,0 +1,67 @@
+===== RESULTS: 72 PASS, 1 FAIL, 63 INFO =====
+FAIL  AC8: the custom home WAS still prepared behind the lock screen
+INFO  sections: n,n6,qu,o,ac
+INFO  N4/N5: hardware key events seen by the helper after one console Volume Up: 0 ()
+INFO  N4/N5: console key events never reached the helper (the emulator's virtual keyboard bypasses the accessibility key filter: 0 seen, console said: OK
+ ); the key sequences are proven by KeySeq JVM tests, the hardware path only on the tablet
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  DM1e key filter lines: nothing stored [12-24 04:07:40.550  3773  3773 I TjA11y  : key filter want=false has=true custom=true] ends [12-24 04:07:40.552  3773  3773 I TjA11y  : key filter OFF] stored ON [12-24 04:08:15.010  3963  3963 I TjA11y  : key filter want=true has=false custom=true]
+INFO  N2 detail: mode=quickstep resumed=ActivityRecord{3356ba u0 com.android.launcher3/.Launcher t5} keyguard=showing=false a11y_bound=0 log: 12-24 04:09:08.013  4117  4117 I TjA11y  : UNLOCKCLICK class=DIGIT|12-24 04:09:08.543  4117  4117 I TjA11y  : UNLOCKCLICK class=DIGIT|12-24 04:09:09.111  4117  4117 I TjA11y  : UNLOCKCLICK class=ENTER|12-24 04:09:09.141  4117  4117 I TjA1
+INFO  N2 lock log (newest 8): 04:09:09.148 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in front in a Quickstep session; the ST|04:09:09.148 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, unlock=none, mode=0s, before=?|04:09:09.195 ROUTER prepare stock, mode quickstep|04:09:09.351 PAD hidden|04:09:09.396 USER_PRESENT locked=false m
+INFO  N3: 1.5 s after the Enter tap of a plain PIN (a Quickstep session ended):     mResumedActivity: ActivityRecord{2addf48 u0 com.android.calendar/.AllInOneActivity t17}
+INFO  TIME n 158 s
+INFO  N6: the helper's own output: tj-shell: unix socket up for uid 10116 tj-shell: tcp up on 127.0.0.1:47631 
+INFO  N6: Recents entries of the three apps: before 22, after 0
+INFO  TIME n6 50 s
+INFO  QU: what Android holds for the helper after the settle time:      Bound services:{Service[label=Launcher power-menu he…, feedbackType[], capabilities=9, eventTypes=, notificationTimeout=0]}
+INFO  QU: the helper's own lines: 12-24 04:10:59.109  5430  5430 I TjA11y  : QUIET entered (look again)|
+INFO  QU: the screen before the key was mWakefulness=Awake (device clock 04:11:53), 2 s after it mWakefulness=Asleep; the lock log, newest 6 lines: 04:11:18.888 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|04:11:34.728 SERVICE connected, mode quickstep|04:11:40.772 QUIET entered (look again)|04:11:57.550 QUIET left (screen off), quiet for 16 s|04:11:57.551
+INFO  QU: after the screen off:      Bound services:{Service[label=Launcher power-menu he…, feedbackType[FEEDBACK_GENERIC], capabilities=9, eventTypes=[TYPE_VIEW_CLICKED, TYPE_WINDOW_STATE_CHANGED, TYPE_NOTIFICATION_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TY
+INFO  QU: the helper's own lines since the screen off key: 12-24 04:11:40.772  5652  5652 I TjA11y  : QUIET entered (look again)|12-24 04:11:57.550  5652  5652 I TjA11y  : QUIET left (screen off)|
+INFO  TIME qu 84 s
+INFO  O4 detail (CV1 triage): mode=custom recents=0 breaker=[paused" value="false" / tripped" value="false" / ] helper_log=[tj-shell: unix socket up for uid 10116 tj-shell: tcp up on 127.0.0.1:47631 ] lock log: 04:13:33.627 LOCKPREP no shell helper: Quickstep's apps stay until the unlock, which then cleans on screen behind the cover (start the helper with the|04:13:41.482 MODE 
+INFO  O3: 1.5 s after the Enter tap:     mResumedActivity: ActivityRecord{9dd3263 u0 com.android.calendar/.AllInOneActivity t38}
+INFO  TIME o 168 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-24 04:15:12.851  7418  7418 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 04:15:12.794 ROUTER home press, mode quickstep|04:15:12.797 MODE quickstep -> custom by ProfileSession.beginReturn:196|04:15:12.851 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|04:15:13.434 RESET plan: tracked=true, Recen
+INFO  AC3 log: 04:14:52.137 LAUNCHER created (mode=custom, locked=false, process up 138 ms)
+INFO  AC3 log: 04:14:52.187 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 04:14:58.942 SERVICE connected, mode quickstep
+INFO  AC3 log: 04:15:02.616 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:15:08.608 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:15:08.609 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:15:12.614 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:15:12.794 ROUTER home press, mode quickstep
+INFO  AC3 log: 04:15:12.797 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 04:15:12.851 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 04:15:13.434 RESET plan: tracked=true, Recents step=false, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 04:15:13.450 COVER 04:15:13  black cover: switch off
+INFO  AC3 log: 04:15:13.514 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:15:13.515 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 04:15:13.546 LAUNCHER created (mode=custom, locked=false, process up 14677 ms)
+INFO  AC3 log: 04:15:13.646 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AN1: tap after device epoch 1798085787 (log cleared at 04:16:27, count taken at 04:16:30): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 
+INFO  AC8 detail (DB1 triage): a11y_bound=0 services=com.tj.launcher/com.tj.launcher.TjAccessibilityService keyguard=showing=true mode=custom last rebindwait=25 s
+INFO  AC8 log: g of system
+INFO  AC8 log: g of main
+INFO  AC8 lock log: 04:16:28.082 LAUNCHER created (mode=custom, locked=false, process up 28319 ms)
+INFO  AC8 lock log: 04:16:31.071 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=false, power=no
+INFO  AC8 lock log: 04:16:31.073 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=false, power=no
+INFO  AC8 lock log: 04:16:31.156 LAUNCHER created (mode=custom, locked=false, process up 31393 ms)
+INFO  AC8 lock log: 04:16:34.412 SERVICE connected, mode custom
+INFO  AC8 lock log: 04:17:03.680 ROUTER home press, mode custom
+INFO  AC8 lock log: 04:17:03.746 LAUNCHER created (mode=custom, locked=false, process up 29397 ms)
+INFO  AC8 lock log: 04:17:03.833 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-24 04:20:10.978  9363  9363 I TjA11y  : ROUTER start stock|12-24 04:20:10.985  9363  9363 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{3356ba u0 com.android.launcher3/.Launcher t5}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 12x for "08:29" (now running, started at )|      keyguard-shown: 12x for "03:12"|      keyguard-hidden: 12x for "08:29" (now running, started at )|
+INFO  AC log: 391 lines; last: 04:20:46.737 LAUNCHER created (mode=custom, locked=false, process up 1800 ms)|04:20:46.903 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 374 s
+===== END RESULTS =====
