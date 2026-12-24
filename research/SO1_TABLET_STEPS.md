@@ -7,7 +7,7 @@ What to expect: the screen still goes black for a moment on every return, but fo
 1. **Tile.** In Quickstep open two or three apps, stay there for ten seconds, pull down the panel, tap the return tile. Solitaire should be there clearly sooner than before.
 2. **PIN.** In Quickstep open an app, lock the tablet with the side key, unlock with the plain PIN. Solitaire should come after a short black moment. (Up to v0.9.45 this one could stay black for about 6 seconds and close nothing.)
 3. **Double Home.** The same from an app with two quick Home presses.
-4. **After Kestrel.** The return from an app that keeps running in the background still takes a few seconds, because that app has to be stopped in Settings, as before. Its notification should be gone afterwards.
+4. **After Kestrel.** The return from an app that keeps running in the background still takes a few seconds, because that app has to be stopped in Settings, as before; it should take about half as long as before. Kestrel's notification must be gone afterwards: please look at the top of the screen once.
 5. **Is everything closed?** Go to Quickstep with the handshake and open Recents: it should be empty.
 6. **Warm tablet or battery?** Play for ten minutes. The tablet should not get warmer than before.
 

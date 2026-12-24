@@ -12,7 +12,16 @@ now so there is no progress or data loss". So: build v0.9.46 (code 85), release 
 Ordinary checks with the prototypes: `sofast` and `sopin` with td,cs,pk,uf 76 of 77 each (only TD5d, a check of log wording that also fails without any switch, control run 51399532132), `sopin,sk,sp,uf,ac,e1` 83 of 83 (51429038948),
 `sofast,sk,sp,pm,uf,ac` 94 of 95 (SP1 once; alone it passes, 51424545015).
 
-**Newest state, 2026-12-24 02:00Z.** The code is in the app (table below), reviewed five times (`research/SO1_REVIEW3`, `4`, `5`); the last findings are fixed in c1921ff7. What is left: read the runs of c1921ff7 in
+**Newest state, 2026-12-24 04:10Z (another Claude account took over at 03:10Z on Tj's word; nothing of the first session was lost: its last commit was 763b59db, and the four runs it had started on that head were read).**
+- Run n7 on 763b59db (51491659098): Settings that stays until the visit is over brings an app like Kestrel from 2.8 s down to 1.6 s (v0.9.45: 2.5 s). But in the slowed rounds that app STAYED with its notification in all 10 returns by tile (warm-up included): the release was held back for it.
+- Cause: the app starts its service in `onStop`, and Android calls that only when a later screen has come to rest, here mostly the game: 1.3 to 1.4 s after the tap on a slow device. The fixed 0.9 s was over by then.
+- Cure (08909dd3): `QuickReturnRules.waitsOn`: wait until Android reports the app's screen as stopped (`QuickstepUsage.stoppedAt`, usage event ACTIVITY_STOPPED) plus 0.6 s; never less than 0.9 s, never more than the limit. Without usage access: 0.9 s as before.
+- Runs n7 and n8 (51498567325, 51498591711; n8 = far slower than the tablet): not left behind in any counted round. Medians v0.9.45 -> new: full speed double Home 2756 -> 1721, tile 2832 -> 1839; slowed double Home 8865 -> 4772, tile 9574 -> 5371, freshly updated app 9832 -> 5176; n8 tile 10778 -> 5253. In the slowed
+  rounds v0.9.45 itself sometimes left cards or the app behind, or did not end in Solitaire (7 of 20 slowed rounds of n7, warm-up included).
+- Sixth review (`research/SO1_REVIEW6_2026-12-24.md`), every finding checked in the code, all fixed in 9c23cde2: (1) an app that was opened before the quiet stretch and replaced during it counted as "left just now", so the return waited up to the limit for nothing; (2) limit 2.5 -> 4 s, for a cold start of the game; (3) pins for the wiring; (5) look-back 10 s, and the wait ends
+  when the return was overtaken or the session went back to Quickstep. Plan n9 = the cold game and the app replaced during the quiet stretch.
+
+**State before that, 2026-12-24 02:00Z.** The code is in the app (table below), reviewed five times (`research/SO1_REVIEW3`, `4`, `5`); the last findings are fixed in c1921ff7. What is left: read the runs of c1921ff7 in
 `research/so1-results/final-runs.txt` (n5 / n5s = Tj's exact settings: one launcher for both worlds and "Quiet while unlocked" ON; n3; the ordinary checks), then release v0.9.46 (code 85) and give Tj `research/SO1_TABLET_STEPS.md`.
 **What to promise Tj (fourth review H2):** with "Quiet while unlocked" ON nearly every return looks into the notification shade, because nobody listened for notifications meanwhile. So the rows measured WITHOUT quiet (0.2 s) are not what
 they will see; the n5 / n5s rows are. First n5 run (51478783097, full speed, v0.9.45 -> new, ms): real tile 1100 -> 609, tile with a late service 2920 -> 2805, LinkMeter's row 1029 -> 618, double Home 961 -> 631, plain PIN 1238 -> 535,
