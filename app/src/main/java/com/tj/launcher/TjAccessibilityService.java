@@ -2666,7 +2666,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 Features.setStringAsync(this, UnlockPick.LAST_KEY, now() + "  custom launcher (first unlock after a boot: Recents cleared)");
                 Log.i(TAG, "UNLOCKPICK custom (boot clean)");
                 LockLog.add(app, "UNLOCK", "plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock " + sinceEnter + " ms");
-                ReturnReset.run(app);
+                ReturnReset.run(app, false, null, isForeground(String.valueOf(ReturnReset.targetPackage(app))));   // SO1 (fourth review G1): no home is started here, so Solitaire (opened at the start) may really stand in front already
                 handler.postDelayed(new Runnable() { @Override public void run() { ReturnReset.clearBootClean(getApplicationContext()); } }, 10_000);   // whatever run() decided, the flag never repeats the clean-up at every later unlock
             } else {
                 boolean sol = !CrashGuard.automationOff(app) && ReturnReset.openSolitaireAfterUnlock(app);   // HS5: Solitaire mode: a plain PIN unlock also ends in Solitaire (it hides the cover once Solitaire is confirmed in front)

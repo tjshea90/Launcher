@@ -238,7 +238,7 @@ public final class ReturnReset {
      */
     public static void run(final Context c, final boolean pocket, final String tidyVia) { run(c, pocket, tidyVia, false); }
 
-    /** {@code gameStands}: the plain PIN found Solitaire in front behind the lock screen and did not start the home over it. Only that caller may say so: every other way has just started the home, so Solitaire lies behind it. */
+    /** {@code gameStands}: Solitaire is in front already and no home was started over it (a plain PIN after the lock preparation; the first unlock after a restart). Only these two callers may say so: every other way has just started the home, so Solitaire lies behind it. */
     static void run(final Context c, final boolean pocket, final String tidyVia, final boolean gameStands) {
         if (!enabled(c)) return;
         final Context app = c.getApplicationContext();
@@ -495,6 +495,8 @@ public final class ReturnReset {
                 LockLog.add(app, "RESET", "the quick return failed (" + t.getClass().getSimpleName() + "): the clean-up runs on screen");
                 gameUnderneath = false;
                 fallBack(app, pocket, via, me);
+            } finally {
+                if (me == quickRun.get()) RecentsPush.tidy(app);   // whatever way this return ended, no blank card stays in Recents (fourth review G2); a newer return takes all of them away itself
             }
         } }, "tj-quick").start();
     }
@@ -565,7 +567,8 @@ public final class ReturnReset {
         if (shade) {
             boolean ended = shadeDone.await(45_000, java.util.concurrent.TimeUnit.MILLISECONDS);   // a visit to Settings takes 1.5 to 4 s for each app; all of it has its own caps
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
-            boolean again = ended && cards && settingsVisited;   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
+            if (!ended) { gameUnderneath = false; LockLog.add(app, "RESET", "the shade step did not end in 45 s: this return stops here"); return; }   // the cover went by its own limit long ago, and whatever is on screen now is what the person wants (fourth review G3)
+            boolean again = cards && settingsVisited;   // a visit to Settings leaves its empty record in the list; the clean-up on screen ends without one
             if (again) { RecentsPush.tidy(app); again = RecentsPush.cards(app); }
             if (settingsVisited && !svc.isForeground(pkg)) startTarget(app); else if (again) RecentsPush.tick(app);
             if (again) RecentsPush.worked(app);
