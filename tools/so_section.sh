@@ -69,6 +69,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     [ "$sc" = user ] && { adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2; }   # an ordinary installed app is the one that is left
     [ "$sc" = note ] && { soopen com.tj.testnotifier/.MainActivity 2; }
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
+    [ "$sc" = twice ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3; }   # fifth review: the same app, left once before in this session (its notification was heard then)
     [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
   fi
   if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
@@ -157,6 +158,7 @@ case "$SO_PLAN" in
   n5)      # Tj's exact settings, with the token `unified`: one launcher for both worlds AND "Quiet while unlocked" (no window events in Quickstep, every session ends with the shade marked as dirty), sessions longer than 8 s
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     soblock qs user helper "old new" 5 fast; soraw so-fast/so-raw-qs-user-helper-new-3.txt 130; soblock qs hold helper "old new" 5 fast; soraw so-fast/so-raw-qs-hold-helper-new-2.txt 130; soraw so-fast/so-raw-qs-hold-helper-new-5.txt 130
+    soblock qs twice helper "old new" 5 fast; soraw so-fast/so-raw-qs-twice-helper-new-4.txt 130; soblock home2 twice helper "old new" 4 fast
     soblock qs link helper "old new" 4 fast; soblock home2 user helper "old new" 4 fast
     adb shell locksettings set-pin 1234 >/dev/null 2>&1
     soblock pin user helper "old new" 6 fast; soraw so-fast/so-raw-pin-user-helper-new-3.txt 130; soblock pin hold helper "old new" 4 fast; soraw so-fast/so-raw-pin-hold-helper-new-3.txt 130; soblock pin link helper "old new" 4 fast

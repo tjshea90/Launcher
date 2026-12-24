@@ -74,9 +74,8 @@ public final class QuickReturnRules {
         }
         return out;
     }
-    /** Does one of the icon texts name this app? Unknown texts or label = no. */
-    static boolean names(List<String> texts, String label) {
-        if (texts != null && label != null && !label.isEmpty()) for (String t : texts) if (t != null && t.contains(label)) return true;
+    private static boolean names(List<String> texts, String label) {
+        for (String t : texts) if (t != null && t.contains(label)) return true;
         return false;
     }
 

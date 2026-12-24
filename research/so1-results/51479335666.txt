@@ -1,0 +1,135 @@
+===== RESULTS: 103 PASS, 2 FAIL, 113 INFO =====
+FAIL  AC9: with 'switch behind the lock screen' OFF the handshake still started Quickstep behind the lock screen at once
+FAIL  AC7: a wrong PIN after the gesture, then the right PIN plain: Quickstep (the gesture is not lost)
+INFO  SOPUSH: this whole run has the research switch rel ON; low_ram=true
+INFO  sections: sofirst,sk,sp,pm,ac,e1,qu
+INFO  TIME e1 52 s
+INFO  QU: what Android holds for the helper after the settle time:      Bound services:{Service[label=Launcher power-menu he…, feedbackType[], capabilities=9, eventTypes=, notificationTimeout=0]}
+INFO  QU: the helper's own lines: 12-24 01:11:16.110  5414  5414 I TjA11y  : QUIET entered (look again)|
+INFO  QU: the screen before the key was mWakefulness=Awake (device clock 01:12:10), 2 s after it mWakefulness=Asleep; the lock log, newest 6 lines: 01:11:35.843 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|01:11:50.998 SERVICE connected, mode quickstep|01:11:57.045 QUIET entered (look again)|01:12:13.499 QUIET left (screen off), quiet for 16 s|01:12:13.499
+INFO  QU: after the screen off:      Bound services:{Service[label=Launcher power-menu he…, feedbackType[FEEDBACK_GENERIC], capabilities=9, eventTypes=[TYPE_VIEW_CLICKED, TYPE_WINDOW_STATE_CHANGED, TYPE_NOTIFICATION_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TY
+INFO  QU: the helper's own lines since the screen off key: 12-24 01:12:13.499  5615  5615 I TjA11y  : QUIET left (screen off)|
+INFO  TIME qu 81 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-24 01:12:38.719  5880  5880 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 01:12:38.689 ROUTER home press, mode quickstep|01:12:38.695 MODE quickstep -> custom by ProfileSession.beginReturn:196|01:12:38.719 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|01:12:39.082 RESET plan: tracked=true, Recen
+INFO  AC3 log: 01:12:19.436 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 01:12:25.719 SERVICE connected, mode quickstep
+INFO  AC3 log: 01:12:29.011 ROUTER home press, mode quickstep
+INFO  AC3 log: 01:12:35.094 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 01:12:35.095 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 01:12:38.500 ROUTER home press, mode quickstep
+INFO  AC3 log: 01:12:38.689 ROUTER home press, mode quickstep
+INFO  AC3 log: 01:12:38.695 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 01:12:38.719 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 01:12:39.082 RESET plan: tracked=true, Recents step=false, shade step=false (icons=false, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 01:12:39.099 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 01:12:39.099 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 01:12:39.117 ROUTER home press, mode custom
+INFO  AC3 log: 01:12:39.348 LAUNCHER created (mode=custom, locked=false, process up 13687 ms)
+INFO  AC3 log: 01:12:39.407 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC3 log: 01:12:40.887 SERVICE connected, mode custom
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 5880 (com.tj.launcher), pid 5880 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 0059456f  /apex/com.android.runtime/lib/libart.so (art::CodeInfo::CodeInfo(ar;#01 pc 004edc43  /apex/com.android.runtime/lib/libart.so (art::OatQuickMethodHeader:;#02 pc 00213584  /apex/com.android.runtime/lib/libart.so (art::FaultManager::IsInGen;
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 00212e7e  /apex/com.android.runtime/lib/libart.so (art::FaultManager::HandleF;#04 pc 00212cca  /apex/com.android.runtime/lib/libart.so (_ZN3artL17art_fault_handle;#05 pc 00004fe0  /system/bin/app_process32 (art::SignalChain::Handler(int, siginfo*,;
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 00092180  libc.so (__restore_rt);#07 pc 00070195  libc.so (extent_recycle+1637);#08 pc 0006fb17  libc.so (je_extents_alloc+71);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);#10 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#11 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  AN1: tap after device epoch 1798074833 (log cleared at 01:13:53, count taken at 01:13:56): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  NATIVE CRASH #2 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #2 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x873eb60 in tid 6555 (com.tj.launcher), pid 6555 (com.tj.launcher)
+INFO  NATIVE CRASH #2 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #2 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 0004e0cc  libc.so (je_realloc+780);#05 pc 00046661  libc.so (realloc+49);
+INFO  NATIVE CRASH #2 frames up to #8: #06 pc 0062742f  libhwui.so (android::uirenderer::RecordingCanvas::onDrawDrawable(Sk;#07 pc 001b2ef9  libhwui.so (android::uirenderer::skiapipeline::SkiaRecordingCanvas:;#08 pc 00100eeb  libandroid_runtime.so (android::android_view_DisplayListCanvas_inse;
+INFO  NATIVE CRASH #2 frames up to #11: #09 pc 002aa983  /system/framework/x86/boot-framework.oat (art_jni_trampoline+51);#10 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_st;#11 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art;
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  NATIVE CRASH #3 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #3 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x873d460 in tid 7004 (com.tj.launcher), pid 7004 (com.tj.launcher)
+INFO  NATIVE CRASH #3 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #3 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 00046489  libc.so (malloc+41);#05 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #3 frames up to #8: #06 pc 002403b7  libhwui.so (android::Canvas::create_recording_canvas(int, int, andr;#07 pc 00100e36  libandroid_runtime.so (android::android_view_DisplayListCanvas_crea;#08 pc 002b88ab  /system/framework/x86/boot-framework.oat (art_jni_trampoline+59);
+INFO  NATIVE CRASH #3 frames up to #11: #09 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_st;#10 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art;#11 pc 00332542  /apex/com.android.runtime/lib/libart.so (art::interpreter::ArtInter;
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-24 01:14:45.431  7177  7177 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 
+INFO  AC9 detail (DB1 triage): lockpad + gesture took 16 s; clicks the service saw: 0 of 10; TjA11y lines in the window: 3; mode=custom; keyguard=showing=true; a11y_bound=0; services=com.tj.launcher/com.tj.launcher.TjAccessibilityService
+INFO  AC9 lock log: 01:16:41.115 MODE quickstep -> custom by TjAccessibilityService.applyUnlockChoiceBody:2677
+INFO  AC9 lock log: 01:16:41.120 ROUTER custom home started directly (plain PIN), mode custom
+INFO  AC9 lock log: 01:16:41.160 RESET plan: tracked=true, Recents step=false, shade step=false (icons=false, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC9 lock log: 01:16:41.164 UNLOCK plain -> custom (a Quickstep session ended), Enter to unlock -1 ms
+INFO  AC9 lock log: 01:16:41.219 LAUNCHER created (mode=custom, locked=false, process up 45007 ms)
+INFO  AC9 lock log: 01:16:41.281 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC9 lock log: 01:16:50.865 SERVICE connected, mode custom
+INFO  AC9 lock log: 01:17:18.699 ROUTER home press, mode custom
+INFO  AC9 lock log: 01:17:18.805 LAUNCHER created (mode=custom, locked=false, process up 27985 ms)
+INFO  AC9 lock log: 01:17:18.869 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 5 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=custom resumed=ActivityRecord{1e428f3 u0 com.android.launcher3/.Launcher t29}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 7x for "06:19" (now running, started at )|      keyguard-shown: 7x for "01:25"|      keyguard-hidden: 7x for "06:19" (now running, started at )|
+INFO  AC log: 220 lines; last: 01:18:14.686 LAUNCHER created (mode=custom, locked=false, process up 1706 ms)|01:18:14.771 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  NATIVE CRASH #4 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #4 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 8105 (Signal Catcher), pid 8092 (com.tj.launcher)
+INFO  NATIVE CRASH #4 frames up to #2: #00 pc 00070196  libc.so (extent_recycle+1638);#01 pc 0007121f  libc.so (je_extent_alloc_wrapper+223);#02 pc 00057cfb  libc.so (arena_bin_malloc_hard+475);
+INFO  NATIVE CRASH #4 frames up to #5: #03 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#04 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);#05 pc 0004aeb2  libc.so (je_malloc+1234);
+INFO  NATIVE CRASH #4 frames up to #8: #06 pc 00046489  libc.so (malloc+41);#07 pc 00069af9  libc++.so (operator new(unsigned int)+57);#08 pc 000be069  libc++.so (std::__1::basic_string<char, std::__1::char_traits<char>;
+INFO  NATIVE CRASH #4 frames up to #11: #09 pc 0000d66a  libbacktrace.so (UnwindStackMap::Build()+1002);#10 pc 0000deb0  libbacktrace.so (BacktraceMap::Create(int, bool)+176);#11 pc 005c96bc  /apex/com.android.runtime/lib/libart.so (art::ThreadList::Dump(std:;
+INFO  TIME ac 377 s
+INFO  PM A (switch OFF): mode custom; PRIME lines: 
+INFO  PM B (switch ON): mode custom; PRIME lines: 01:19:21.362 PRIME start (tile) after 2589 ms: cover black, menu asked, accepted=true|01:19:21.480 PRIME +132 ms: the menu is up|01:19:22.199 PRIME +850 ms: closing it|01:19:22.310 PRIME end: 01:19:22 opened and closed the stock menu in 960 ms|
+INFO  PM B: the run took 960 ms from the cover going up to the menu closed (the cover's own failsafe is 4500 ms)
+INFO  PM C (second return within a minute): PRIME start lines in the log: 1; PRIME lines: 01:19:21.362 PRIME start (tile) after 2589 ms: cover black, menu asked, accepted=true|01:19:21.480 PRIME +132 ms: the menu is up|01:19:22.199 PRIME +850 ms: closing it|01:19:22.310 PRIME end: 01:19:22 opened and closed the stock menu in 960 ms|
+INFO  PM D: menu windows with the real side key: open 3, after Back 0
+INFO  PM end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME pm 82 s
+INFO  SP B: calibration ended after 1 s; in front:     mResumedActivity: ActivityRecord{e1e4de u0 com.android.calendar/.AllInOneActivity t70}; patch windows: 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9575 I TjA11y  : SOLPATCH calibration starts, window [474,538][600,674]|  9575 I TjA11y  : SOLPATCH asking the system for a screenshot of Sol
+INFO  SP C: menu open over the stand-in: patch windows 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9575 I TjA11y  : PATCH fast open: the dialog's window event is 0 ms old, 11 ms after the first window event of the burst t=6|  9575 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9575 I TjA11y  : PA
+INFO  SP D1: 1 s after Home (menu was open): patch windows 0; log:   9575 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9575 I TjA11y  : PATCH removed|  9575 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=669618|
+INFO  SP D2: stand-in in front (menu closed): patch windows 1; 1 s after Recents: 0; log:   9575 I TjA11y  : PATCH removed|  9575 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=678607|
+INFO  SP D3: 1 s after Recents with the menu open: patch windows 0; CARD lines without stock=true: 0; log:   9575 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9575 I TjA11y  : PATCH removed|  9575 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=690649|
+INFO  SP E: home patch on: menu over the stand-in: patch windows 1; 1 s after Home: 1; status: away: Solitaire is not in front [in front: com.tj.launcher]; CARD lines without stock=true: 1; log:  10036 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true| 10036 I TjA11y  : HOMEPATCH draw burst (draw 2, patch restable)| 10036 I TjA11y  : FG 
+INFO  SP E app:  10036 I TjA11y  : PATCH fast open: the dialog's window event is 2 ms old, 12 ms after the first window event of the burst t=7| 10036 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true| 10036 I TjA11y  : PATCH fast skip: already open (the normal path follows) t=720675|
+INFO  TIME sp 106 s
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag A0: com.android.calendar pid='10624' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Calendar name="sol_keep_out" value="false" ; log:  10441 10441 I TjA11y  : ROUTER start custom| 10441 10441 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Calendar put in front behind the keyg
+INFO  SK A (switch OFF): after the handshake: mode quickstep; stand-in screens 1; host tasks 0; in front:     mResumedActivity: ActivityRecord{1e428f3 u0 com.android.launcher3/.Launcher t29}; log: 
+INFO  SK A2 (switch OFF): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{caeddb6 u0 com.android.calendar/.AllInOneActivity t82}
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag B1: com.android.contacts pid='11135' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Contacts name="sol_keep_out" value="true" ; log:  10977 10977 I TjA11y  : ROUTER start custom| 10977 10977 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Contacts put in front behind the keygu
+INFO  SK B1 (switch ON, Contacts): locked, pad showing: stand-in screens 1 (inside the host: 1); host tasks 1; log:  10977 10977 I TjReset : start app attempt 1 (through the Solitaire host)|
+INFO  SK B2 (switch ON): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{de8e435 u0 com.android.contacts/.activities.PeopleActivity t87}; resumed in order: com.android.contacts/.activities.PeopleActivity 
+INFO  SK B3 (switch ON): 4 s after Home: stand-in screens inside the host 1; host tasks 1; recents:   * Recent #0: TaskRecord{941b9aa #86 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{fb5a47f #87 A=co
+INFO  SK C (switch ON): after the handshake: mode quickstep; stand-in screens 0; host tasks 0; in front:     mResumedActivity: ActivityRecord{1e428f3 u0 com.android.launcher3/.Launcher t29}; status: 01:24:26  Solitaire was closed and taken out of Recents (Quickstep began); log:  10977 10977 I TjReset : start app attempt 1 (through the Solitaire host)| 10977 10977 I TjSolHost: S
+INFO  SK D (switch ON): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{f92ad9 u0 com.android.contacts/.activities.PeopleActivity t94}; inside the host: 1
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK E1 (switch ON, Calendar): locked: calendar pid='11857'; host tasks 0; status: 01:25:34  Solitaire always opens in its own task, so it starts the normal way; at the handshake its app is closed instead
+INFO  SK E2 (switch ON, Calendar): after the handshake: mode quickstep; calendar pid=''; in front:     mResumedActivity: ActivityRecord{1e428f3 u0 com.android.launcher3/.Launcher t29}; status: 01:25:48  Solitaire opens in its own task, so its app was closed instead (handshake accepted); its card is closed when Recents opens; log:  11704 11704 I TjSolHost: remove (after the hand
+INFO  SK F (switch ON, Calendar): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{98e4699 u0 com.android.calendar/.AllInOneActivity t101}
+INFO  SK G0: helper install: Performing Streamed Install Success ; signatures: ours signatures=PackageSignatures{6774e70 helper signatures=PackageSignatures{a623921
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK G1 (helper): locked: stand-in screens inside the helper task 1; helper tasks 1; our own host tasks 0; log:  12292 12292 I TjSolHost: Solitaire is opened inside the Solitaire helper's task (its Recents card reads Solitaire)| 12292 12292 I TjReset : start app attempt 1 (through the Solitaire host)|; helper log: g of system|g of main|
+INFO  SK G2 (helper): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{f1014e5 u0 com.android.contacts/.activities.PeopleActivity t104}
+INFO  SK G3 (helper): task descriptions on the device:  1 taskDescription: label="Contacts"| 1 taskDescription: label="Solitaire"| 3 taskDescription: label="null"|
+INFO  SK G4 (helper): Recents open: stand-in screens inside the helper task 1; screen text: Calendar|Solitaire|
+INFO  SK H (helper): after the handshake: mode quickstep; stand-in screens 0; helper tasks 0; in front:     mResumedActivity: ActivityRecord{1e428f3 u0 com.android.launcher3/.Launcher t29}; status: 01:27:36  the Solitaire helper says: Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake); log:  12292 12292 I TjSolHost: the Solitaire helper
+INFO  SK I (helper): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{b8e8595 u0 com.android.contacts/.activities.PeopleActivity t112}; inside the helper: 1
+INFO  TIME sk 384 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/19ad2d2a-8f9a-43ca-9a58-f44505e0e360' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2946) (java)
+Terminate orphan process: pid (3726) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

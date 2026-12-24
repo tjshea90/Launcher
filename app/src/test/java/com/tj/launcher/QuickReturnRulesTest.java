@@ -92,13 +92,4 @@ public class QuickReturnRulesTest {
         assertEquals(-1, QuickReturnRules.lastApp(new String[] { "own", null, "settings" }, not));
         assertEquals(-1, QuickReturnRules.lastApp(new String[0], not));
     }
-
-    @Test public void anIconNamesAnAppOnlyWhenBothAreKnown() {
-        java.util.List<String> texts = java.util.Arrays.asList("Kestrel notification: page kept", null);
-        assertTrue(QuickReturnRules.names(texts, "Kestrel"));
-        assertFalse(QuickReturnRules.names(texts, "LinkMeter"));
-        assertFalse(QuickReturnRules.names(texts, ""));
-        assertFalse(QuickReturnRules.names(texts, null));
-        assertFalse(QuickReturnRules.names(null, "Kestrel"));
-    }
 }

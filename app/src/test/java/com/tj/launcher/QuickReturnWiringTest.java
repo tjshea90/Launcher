@@ -51,7 +51,11 @@ public class QuickReturnWiringTest {
         String w = method(java("ReturnReset.java"), "private static void quickWorker(");
         at(w, "while ((!shade || !heard) && android.os.SystemClock.uptimeMillis() - t0 < until)");
         assertTrue("after a quiet stretch the app being left comes from Android's own list", at(w, "if (quietFrom > 0) {") < at(w, "final String how ="));
-        assertTrue("what came while the shade was read is learned too", at(w, "inStep.contains(left)") > 0);
+        assertTrue("fifth review: only a notification since the app was LEFT is its answer; one from earlier in the session must not end the wait", w.contains("leftAt = t0 - leftFor - 100;") && w.split("NotifSightings.heardSince\\(left, leftAt\\)", -1).length == 4 && !w.contains("sincePackages"));
+        assertTrue("a plain PIN never waits: its app was left when the screen went off", at(w, "if (!tidy) left = null;") < at(w, "final String how ="));
+        String n = java("NotifSightings.java");
+        assertTrue("whoever sees the time of a sighting sees the flag and the list too", n.contains("record(app, pkg, now); HEARD.put(pkg, up);"));
+        assertTrue("an app opened while quiet is known after the quiet stretch", method(java("TjAccessibilityService.java"), "private void quietFold(").contains("lastApp = isApp(f.lastPkg) ? f.lastPkg : null; lastAppLeftAt = 0;"));
     }
 
     /** Fourth review H4, G1, G2, G3. */
@@ -62,8 +66,10 @@ public class QuickReturnWiringTest {
         assertTrue(method(r, "private static void fallBack(").contains("if (!Mode.isCustom(app)) { coverOff(app); return; }"));
         assertTrue("a shade step without an end ends the return", w.indexOf("if (!ended) { gameUnderneath = false;", step) > step);
         assertTrue("no blank card stays, however the return ended", method(r, "private static void runQuick(").contains("if (me == quickRun.get()) RecentsPush.tidy(app);"));
+        assertTrue(method(r, "private static void coverOff(").contains("svc.hideResetCover()"));
         String t = java("TjAccessibilityService.java");
-        assertTrue("the game counts as standing there only after the lock preparation", t.contains("final boolean gameStands = prepared && "));
+        int prep = at(t, "final boolean prepared = preArmedThisLock;");
+        assertTrue("the game counts as standing there only after the lock preparation, asked before the flag is reset", prep < t.indexOf("preArmedThisLock = false; preCleanedThisLock = false;", prep) && t.indexOf("final boolean gameStands = prepared && ", prep) > prep);
         assertTrue("... and at the first unlock after a restart, where no home is started", t.contains("ReturnReset.run(app, false, null, standsInFront(ReturnReset.targetPackage(app)));"));
         assertTrue("the resume call raises the cover only over the home (H3)", method(t, "void coverOldLayout(").contains("if (TjHooks.launcherInFront() && !keyguardLocked()) waitForProfile(why, 0);"));
     }

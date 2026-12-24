@@ -123,6 +123,10 @@ public final class NotifSightings {
     private static SharedPreferences p(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     private static final Map<String, Long> LAST_LOGGED = new HashMap<>();
+    /** SO1 (fifth review): when each app's newest notification was heard (uptime, this process only); written after the list and the flag, so whoever sees the time sees them too. */
+    private static final Map<String, Long> HEARD = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Was a notification of this app heard at or after that moment (uptime)? */
+    static boolean heardSince(String pkg, long uptime) { Long at = HEARD.get(pkg); return at != null && at >= uptime; }
 
     /** One worker, in order: the drawer lookup can query the package manager and commit a preference the first time, which the main thread (the Launcher's first frame) must never wait for. */
     private static final java.util.concurrent.ExecutorService BG = IdleExecutor.single("tj-notif-seen");   // C6 (CW1): the thread ends after 10 s idle
@@ -136,8 +140,8 @@ public final class NotifSightings {
             final Context app = c.getApplicationContext();
             final String pkg = packageName == null ? null : packageName.toString();
             if (!counts(pkg, app.getPackageName())) return;
-            final long now = System.currentTimeMillis();
-            BG.execute(new Runnable() { @Override public void run() { record(app, pkg, now); } });
+            final long now = System.currentTimeMillis(), up = android.os.SystemClock.uptimeMillis();
+            BG.execute(new Runnable() { @Override public void run() { record(app, pkg, now); HEARD.put(pkg, up); } });
         } catch (Throwable t) { Log.e(TAG, "sighting failed", t); }
     }
 

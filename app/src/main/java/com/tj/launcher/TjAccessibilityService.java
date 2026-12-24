@@ -2366,6 +2366,7 @@ public class TjAccessibilityService extends AccessibilityService {
         ResumeTarget.Folded f = ResumeTarget.foldQuiet(r.overflow ? null : qsApp, r.overflow ? 0 : qsAppAt, r.times, r.pkgs, r.classes, getPackageName(), com.android.launcher3.Launcher.class.getName(), stockPkg(),
                 new ResumeTarget.Launchable() { @Override public boolean is(String pkg) { return isLaunchable(pkg); } });
         qsApp = f.pkg; qsAppAt = f.at;
+        if (f.lastPkg != null) { lastApp = isApp(f.lastPkg) ? f.lastPkg : null; lastAppLeftAt = 0; }   // SO1 (fifth review): trackForeground passes over the next window of that package, so the app is noted here
         if (f.lastPkg != null) fgPkg = f.lastPkg;   // what the window events would have left in fgPkg (trackForeground skips a window of the package it already holds); refreshedAt() at the screen off then starts the remembered app's 6 h clock, as with events
     }
 
@@ -4002,7 +4003,7 @@ public class TjAccessibilityService extends AccessibilityService {
         stayingIcons = set;
     }
     /** SO1: TRUE = the status bar shows an icon the shade must be opened for, FALSE = none, null = it cannot be read (then the shade step runs, as before). */
-    Boolean iconsToRead(java.util.List<String> now) { return now == null ? null : QuickReturnRules.news(now, stayingIcons); }
+    Boolean iconsToRead() { java.util.List<String> now = iconTexts(); return now == null ? null : QuickReturnRules.news(now, stayingIcons); }
 
     // ---------------------------------------------------------------- U1 (Tj: "significant delay when loading either launcher from the lock screen"): measure it on the tablet itself
     public static final String UNLOCK_SPEED_KEY = "unlock_speed";
@@ -4093,6 +4094,13 @@ public class TjAccessibilityService extends AccessibilityService {
         return b;
     }
 
+    /** SO1: an app, or a home / Settings? (names compared, nothing is looked up) */
+    private boolean isApp(String pk) {
+        if (pk.equals(getPackageName()) || StockForceStop.SETTINGS_PKG.equals(pk)) return false;
+        ComponentName st = stockCached();
+        return st == null || !pk.equals(st.getPackageName());
+    }
+
     private void trackForeground(AccessibilityEvent e) {
         if (e == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null || e.getClassName() == null) return;
         String pk = e.getPackageName().toString();
@@ -4104,9 +4112,7 @@ public class TjAccessibilityService extends AccessibilityService {
         if (pk.equals(fgPkg)) return;
         Log.i(TAG, "FG " + pk + " (" + e.getClassName() + ") t=" + android.os.SystemClock.uptimeMillis());   // HS7: one line per change of the app in front (the Solitaire patch follows it)
         fgPkg = pk; fgChangedAt = android.os.SystemClock.uptimeMillis();
-        boolean app = false;   // SO1: an app, or a home / Settings? (names compared, nothing is looked up)
-        if (!pk.equals(getPackageName()) && !StockForceStop.SETTINGS_PKG.equals(pk)) { ComponentName st = stockCached(); app = st == null || !pk.equals(st.getPackageName()); }
-        if (app) { lastApp = pk; lastAppLeftAt = 0; } else if (lastAppLeftAt == 0) lastAppLeftAt = fgChangedAt;
+        if (isApp(pk)) { lastApp = pk; lastAppLeftAt = 0; } else if (lastAppLeftAt == 0) lastAppLeftAt = fgChangedAt;
         noteHiddenForSweep(pk);   // BE2
         try { rememberQuickstepApp(pk); } catch (Throwable t) { Log.e(TAG, "remember app failed", t); }
         updateHotspot();

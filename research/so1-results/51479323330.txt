@@ -1,0 +1,53 @@
+===== RESULTS: 45 PASS, 1 FAIL, 32 INFO =====
+FAIL  UL24: a double Home pressed from an app (Contacts in front each time) returns to the custom mode, 3 of 3
+INFO  sections: pm,ul,ul2
+INFO  PM A (switch OFF): mode custom; PRIME lines: 
+INFO  PM B (switch ON): mode custom; PRIME lines: 01:09:51.422 PRIME start (tile) after 1200 ms: cover black, menu asked, accepted=true|01:09:51.543 PRIME +131 ms: the menu is up|01:09:52.251 PRIME +837 ms: closing it|01:09:52.454 PRIME end: 01:09:52 opened and closed the stock menu in 1039 ms|
+INFO  PM B: the run took 1039 ms from the cover going up to the menu closed (the cover's own failsafe is 4500 ms)
+INFO  PM C (second return within a minute): PRIME start lines in the log: 1; PRIME lines: 01:09:51.422 PRIME start (tile) after 1200 ms: cover black, menu asked, accepted=true|01:09:51.543 PRIME +131 ms: the menu is up|01:09:52.251 PRIME +837 ms: closing it|01:09:52.454 PRIME end: 01:09:52 opened and closed the stock menu in 1039 ms|
+INFO  PM D: menu windows with the real side key: open 3, after Back 0
+INFO  PM end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME pm 83 s
+INFO  UL seed rows injected into the custom layout: 6 (components: com.android.gallery3d/.app.GalleryActivity com.android.camera2/com.android.camera.CameraLauncher com.android.deskclock/.DeskClock)
+INFO  UL seed log (provider): 12-24 01:10:58.820  4350  4414 I LauncherProvider: unlocked layout seeded with 4 rows of the custom layout|
+INFO  UL the unlocked layout after the seed: rows=4 min=1000000001 folders=1 inFolder=2 lowIds=0 widgetOrShortcut=0 orphanLinks=0
+INFO  UL drawer in the unlocked profile: ||||||||  Search apps||Back to custom|Calendar|Camera|Clock|Contacts|Email|Files|Gallery|Launcher control|Messaging|Phone|Search|Settings|WebView Browser Tester|||
+INFO  UL a new app installed in the unlocked profile: home shortcut rows mentioning it in launcher_unlocked.db: 0 (0 = the image did not send the session-commit broadcast; nothing to compare then)
+INFO  UL drawer in the custom profile: ||||||||  Search apps||Camera|Clock|Files|Gallery|Messaging|Phone|Search|Settings|||
+INFO  UL24: double Home FROM AN APP: Contacts in front 3 of 3, custom afterwards 2 of 3, ms between the two routed presses (window 900): 20591 164 157
+INFO  UL C: variant a: mode quickstep, router lines: 01:12:37.164 ROUTER home press, mode custom|01:12:45.261 ROUTER home press, mode custom|01:12:45.400 ROUTER home press, mode custom|01:12:45.560 ROUTER home press, mode custom|
+INFO  UL C: the failsafe worked with variant a
+INFO  UL16: STRAYCUSTOM lines written since the section started (01:10:36): 0; 
+INFO  UL log: 01:12:03.921 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 01:12:12.224 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 01:12:12.230 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 01:12:12.230 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 01:12:20.454 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  UL log: 01:12:28.698 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  UL log: 01:12:28.706 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+INFO  UL log: 01:12:28.706 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 01:12:37.263 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  UL log: 01:12:45.560 MODE custom -> quickstep by RouterActivity.route:69
+INFO  UL log: 01:12:45.564 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)
+INFO  UL log: 01:12:45.647 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+INFO  TIME ul 172 s
+INFO  TIME ul2 65 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/d0495d04-d824-4ce5-ac35-6fd62a29d410' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2731) (java)
+Terminate orphan process: pid (3427) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
