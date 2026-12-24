@@ -1,0 +1,28 @@
+===== RESULTS: 9 PASS, 0 FAIL, 8 INFO =====
+INFO  sections: cs2,an
+INFO  CS2 progress: Quickstep session open, +59s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 01:59:28.180 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|01:59:28.311 CLEANLOCK complete clear: tasks: complete clear (clean start): 4 of 7 task(s) removed by id, 3 protected (us, the stock launcher, the keyboard, the system), |02:01:21.702 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +355s
+INFO  CS2 progress: unlocked again, +846s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=0; raw: 
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/732b8aa6-a3fb-4259-8b5f-897910228e2f' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2927) (java)
+Terminate orphan process: pid (3616) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

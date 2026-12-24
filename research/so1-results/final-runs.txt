@@ -30,3 +30,8 @@
 51489388599	CI	queued	30733946
 51490705902	Emulator [sofirst,sk,sp,pm,ac,e1] exp=	queued	1410a1c7
 51490702679	Emulator [sofirst,td,rt,rg] exp=	queued	1410a1c7
+51491659098	Emulator [unified,so] n7	success, READ	763b59db	NOT clean at the tablet's speed: the app with the late notification stays (qs/fresh 6 of 6, qs/hold 4 of 4)
+51491665578	Emulator [sofirst,sk,sp,pm,ac,e1]	93 of 93	763b59db
+51491662260	Emulator [sofirst,td,rt,rg]	54 of 55 (AP1)	763b59db
+51491655423	CI	success	763b59db
+51486819025	Emulator [cs2,an]	9 of 9 (the run itself was cut off by the time limit)	4ec5d5e5

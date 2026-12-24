@@ -1,0 +1,75 @@
+===== RESULTS: 54 PASS, 1 FAIL, 54 INFO =====
+FAIL  AP1: with the guard ON opening Recents closes the card of the hidden app (Calendar is gone from Recents)
+INFO  SOPUSH: this whole run has the research switch rel ON; low_ram=true
+INFO  sections: sofirst,td,rt,rg
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{eeff1be u0 com.android.calendar/.AllInOneActivity t5}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard OFF): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{7201806 #4 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{75a9dc
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{72b7f7b u0 com.android.calendar/.AllInOneActivity t13}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard ON): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{f9866c6 #12 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{e089d6
+INFO  AP1 (guard ON): after opening Recents: calendar=2 contacts=2; log: 12-24 02:32:00.349  5084  5315 I TjRecentsFilter: labels built in 85 ms on tj-recents-labels, 4 blocked|; crash prefs: ; resumed:     mResumedActivity: ActivityRecord{9203ef0 u0 com.tj.launcher/com.android.launcher3.Launcher t12}
+INFO  TIME rg 60 s
+INFO  RT what Android prints for Recents (first lines): ACTIVITY MANAGER RECENT TASKS (dumpsys activity recents)|mRecentsUid=10101|mRecentsComponent=ComponentInfo{com.android.launcher3/com.android.quickstep.RecentsActivity}|mFreezeTaskListReordering=false|mFreezeTaskListReorderingPendingTimeout=false|Recent tasks:|* Recent #0: TaskRecord{170529d #19 I=com.tj.launcher/com.androi
+INFO  RT custom account before Quickstep:  2 com.android.calendar| 2 com.android.contacts| 2 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 2 com.tj.testnotifier.ctl|
+INFO  RT task ids before Quickstep: 19:com.tj.launcher/launcher3.Launcher 24:com.tj.testnotifier.ctl 22:android.task.calendar 20:android.task.contacts 8:launcher3/.Launcher 1:settings.FallbackHome  (test app task: 24)
+INFO  RT session start: 12-24 02:32:49.694  5419  5894 I TjTasks : session start: 7 task(s) belong to the custom account 8:com.android.launcher3,28:com.tj.launcher,19:com.tj.launcher,24:com.tj.testnotifier.ctl,22:com.android.calendar,20:com.android.contacts,1:com.android.settings
+INFO  RT task ids after opening gallery3d in Quickstep: 8:launcher3/.Launcher 29:gallery3d 19:com.tj.launcher/launcher3.Launcher 24:com.tj.testnotifier.ctl 22:android.task.calendar 20:android.task.contacts 1:settings.FallbackHome 
+INFO  RT task ids after opening email in Quickstep: 8:launcher3/.Launcher 31:email 29:gallery3d 19:com.tj.launcher/launcher3.Launcher 24:com.tj.testnotifier.ctl 22:android.task.calendar 20:android.task.contacts 1:settings.FallbackHome 
+INFO  RT task ids after opening contacts in Quickstep: 8:launcher3/.Launcher 20:android.task.contacts 31:email 29:gallery3d 19:com.tj.launcher/launcher3.Launcher 24:com.tj.testnotifier.ctl 22:android.task.calendar 1:settings.FallbackHome 
+INFO  RT during Quickstep:  2 com.android.calendar| 2 com.android.contacts| 2 com.android.email| 2 com.android.gallery3d| 2 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 4 com.tj.testnotifier.ctl|
+INFO  RT task ids during Quickstep (just before the lock): 8:launcher3/.Launcher 34:com.tj.testnotifier.ctl.two 20:android.task.contacts 31:email 29:gallery3d 19:com.tj.launcher/launcher3.Launcher 24:com.tj.testnotifier.ctl 22:android.task.calendar 1:settings.FallbackHome  (test app: custom task 24, Quickstep's second task 34)
+INFO  RT progress: about to lock, +150s (Contacts task 20, processes: test app 5673, Contacts 5559)
+INFO  RT the OLD any-line matcher would have picked these tasks for email + gallery3d (task id: first matching line): 31:   * Recent #3: TaskRecord{734d713 #31 A=com.android.email U=0 StackId=|31:     affinity=com.android.email|31:     intent={act=android.intent.action.MAIN cat=[android.intent.categor|29:   * Recent #4: TaskRecord{7f615c5 #29 A=com.android.gallery3d U=0 Stac|29
+INFO  RT the Recents dump has 143 lines; the last 5:  * RecentTaskInfo #5: | id=22 stackId=7 userId=0 hasTask=true lastActiveTime=125648| baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAU| isExcluded=false activityType=standard windowingMode=standard supportsSplitScreenMu| taskDescription { colorBackground=#fff3f3f3 colorPrimary=#ffe6e6e6 iconR
+INFO  RT after the lock:  2 com.android.calendar| 2 com.android.contacts| 2 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 2 com.tj.testnotifier.ctl|
+INFO  RT the clean-up said: 12-24 02:33:12.187  5419  6136 I TjReset : AT LOCK: force-stopped 9 of 9 apps (first run: every non-custom app) in 105 ms; tasks: 3 new since the session began, 9 app(s) closed, 1 task(s) removed by id, 3 app(s) spared because the custom account has a task of its own [com.android.contacts, com.android.settings, com.tj.testnotifier.ctl] [task removal 
+INFO  RT the plan: stop [email, gallery3d, camera2, deskclock, dialer, messaging, documentsui, quicksearchbox, org.chromium.webview_shell] | remove by id [34] | spared [contacts, settings, com.tj.testnotifier.ctl]
+INFO  RT task ids after the lock: 19:com.tj.launcher/launcher3.Launcher 8:launcher3/.Launcher 20:android.task.contacts 24:com.tj.testnotifier.ctl 22:android.task.calendar 1:settings.FallbackHome 
+INFO  RT processes before -> after the lock: test app 5673 -> 5673, Contacts 5559 -> 5559
+INFO  RT progress: locked and read, +161s
+INFO  RT newest task removals/kills (events buffer, oldest of the 24 first, 1-6): 02:33:02.516 WMREM: [32,removeTask]|02:33:05.753 WMREM: [33,lasttoken]|02:33:05.753 AMREM: [33,0]|02:33:05.753 WMREM: [33,removeTask]|02:33:08.921 WMREM: [35,lasttoken]|02:33:08.921 AMREM: [35,0]|
+INFO  RT newest task removals/kills (7-12): 02:33:08.921 WMREM: [35,removeTask]|02:33:12.116 WMREM: [36,lasttoken]|02:33:12.116 AMREM: [36,0]|02:33:12.116 WMREM: [36,removeTask]|02:33:12.128 KILL: [0,5985,email,910,stop com.android.email]|02:33:12.133 WMREM: [31,lasttoken]|
+INFO  RT newest task removals/kills (13-18): 02:33:12.133 AMREM: [31,10]|02:33:12.133 WMREM: [31,removeTask]|02:33:12.136 KILL: [0,5927,gallery3d,910,stop com.android.gallery3d]|02:33:12.138 WMREM: [29,lasttoken]|02:33:12.138 AMREM: [29,9]|02:33:12.138 WMREM: [29,removeTask]|
+INFO  RT newest task removals/kills (19-24): 02:33:12.162 KILL: [0,3911,dialer,250,stop com.android.dialer]|02:33:12.166 KILL: [0,4380,messaging,965,stop com.android.messaging]|02:33:12.168 KILL: [0,4985,quicksearchbox,925,stop com.android.quicksear|02:33:12.192 WMREM: [34,lasttoken]|02:33:12.192 AMREM: [34,11]|02:33:12.192 WMREM: [34,removeTask]|
+INFO  RT calendar left anywhere? activities: [taskDescription: label="Calendar" icon=null iconResource=0 iconFilename=/data/system_ce/0/recent_ima|* TaskRecord{905154f #22 A=android.task.calendar U=0 StackId=7 sz=1}|affinity=android.task.calendar|] helper processes: [] features file: [name="bs_unstick_done" value="true" name="mode_flips" name="profile_last" name="bs_qs_on" name
+INFO  RT lock log, lines naming a reconcile or a dirty mark: 02:32:57.119 DIRTY com.android.gallery3d was marked as opened in Quickstep (window android.widget.FrameLayout)|02:33:00.335 DIRTY com.android.email was marked as opened in Quickstep (window android.widget.FrameLayout)|02:33:03.618 DIRTY com.android.contacts was marked as opened in Quickstep (window com.android.contact
+INFO  RT lock log from the handshake on (1-6): 02:32:49.621 HANDSHAKE erase2 accepted, mode now quickstep|02:32:49.621 ENTER lag=77ms lead=DD handshake=erase2|02:32:49.622 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home|02:32:49.622 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=|02:32:49.653 ROUTER prepare stock, mode quickstep|02:32:49.
+INFO  RT lock log from the handshake on (7-12): 02:32:49.783 PAD hidden|02:32:49.796 USER_PRESENT locked=false mode=quickstep|02:32:49.796 UNLOCKSUM custom home on screen -126 ms after the keyguard went awa|02:32:49.833 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to|02:32:50.444 VERIFY attempt 1: Quickstep (or another app) is in front, nothing t|02:32:57.11
+INFO  RT appop GET_USAGE_STATS: GET_USAGE_STATS: default; rejectTime=+12s694ms ago; battery:  AC powered: true, USB powered: false, level: 100,
+INFO  RT helper log tail: tj-shell: unix socket up for uid 10116|tj-shell: tcp up on 127.0.0.1:47631|
+INFO  RT progress: checks done, +161s
+INFO  RT progress: unlocked again, +172s
+INFO  TIME rt 89 s
+INFO  TD A (switch OFF): before: notifications 1, process '6656', tasks 1; after: notifications 1, process '6656', tasks 1
+INFO  TD B (switch ON, helper): before: notifications 1, process '6899', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 5, notifying 1, running 19); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD C (app in front when the tile is pressed): before: notifications 0, process '7169', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 3, notifying 1, running 17); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD D1 (no helper, a hold like Kestrel's today): before: notifications 1, process '7655', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY debug: the shade showed 15 texts [Android System, Configure physical keyboard, Tap to select language and layout, Notifier ctl, HOLD com.tj.testnotifier.ctl, keeping the page ready (|TIDY via tile (no helper): shad
+INFO  TD D1: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +114 ms|
+INFO  TD D1: reset log: I TjReset : asked Android to close 1 apps;I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjA11y  : RESET recents (complete) closed 2 card(s), none left +375ms;I TjA11y  : RESET cover removed;
+INFO  TD D1: Recents tasks now: 63:com.tj.launcher/com.android.launcher3.Launcher 8:com.android.launcher3/.Launcher 
+INFO  TD D1 SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +254 ms: Force stop pressed, accepted=true|SF +668 ms: OK pressed, accepted=true|SF +856 ms: com.tj.testnotifier.ctl: the dialog closed after OK|SF +856 ms: the dialog closed after OK|SF queue over after 3315 ms: [com.tj.testnotifier.ctl=stopped]|
+INFO  TD D2 (no helper, a hold that stops with its task): before: notifications 1, process '7941', tasks 1; after: notifications 0, process '', tasks 0
+INFO  TD D2: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +178 ms|
+INFO  TD D2: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 1 apps;I TjA11y  : RESET recents (complete) closed 2 card(s), none left +418ms;I TjA11y  : RESET cover removed;
+INFO  TD D2: Recents tasks now: 70:com.tj.launcher/com.android.launcher3.Launcher 8:com.android.launcher3/.Launcher 
+INFO  TD F (two holds, no helper): notifications 0+0, processes '' ''; SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +136 ms: Force stop pressed, accepted=true|SF +304 ms: OK pressed, accepted=true|SF +430 ms: com.tj.testnotifier: the dialog closed after OK|SF +564 ms: Force stop pressed, accepted=true|SF +703 ms: OK pressed, accepted=t
+INFO  TD end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME td 235 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/058088e1-0786-4afd-8274-dbf730e26ff7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2899) (java)
+Terminate orphan process: pid (3639) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
