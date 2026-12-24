@@ -4,6 +4,8 @@ Tj (2026-12-23 16:35Z, verbatim): "Do a deep study on ways to improve the speed 
 
 ## State (rewritten at every step; read this first when you take over)
 
+**DONE: v0.9.46 (code 85) RELEASED 2026-12-24 04:51Z: https://github.com/tjshea90/Launcher/releases/tag/v0.9.46 (android.yml 51512183821 on 0b7cee68; its app code = 9c23cde2, the commit every last run tested). Emulator only; open: Tj's look on the tablet (`SO1_TABLET_STEPS.md`).**
+
 **What Tj asked.** 2026-12-23 16:35Z: the sentence at the top (a study). The question put to them at 16:37Z: "Should it also build and release whatever proves faster and safe?" Their answer, 20:36Z, verbatim: "Yes, build it too".
 20:39Z, verbatim: "Urgent message for the worker or workers. Save all findings and progress frequently. Assume claude usage may run out at any time and interrupt claude. A different claude may need to resume without context, so prepare
 now so there is no progress or data loss". So: build v0.9.46 (code 85), release it only if it is faster AND as clean as v0.9.45; commit and push after every finding, not only after finished steps.
