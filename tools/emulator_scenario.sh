@@ -1191,6 +1191,10 @@ adb shell ls -la "$SHARE" "$SHARE/apk" > "$OUT/x-share-ls.txt" 2>&1
 adb shell "head -c 3000 $SHARE/tablet-report.txt" > "$OUT/x-report-head.txt" 2>&1
 adb pull "$SHARE/tablet-report.txt" "$OUT/x-report.txt" >/dev/null 2>&1
 shot 76-setup-screen
+grep -q 'state ' "$OUT/x-autorun-done.txt" || { info "S2: the autorun did not end in 3 minutes: launcher process $(adb shell pidof $PKG | tr -d '\r'), in front $(adb shell dumpsys activity activities | grep -m1 mResumedActivity | tr -d '\r' | cut -c1-120), files $(adb shell ls -l $SHARE | tr -d '\r' | tr '\n' '|' | cut -c1-500)"   # SO2: it happened in 2 of 7 runs on 2026-12-26 and nothing said why
+  adb shell run-as "$PKG" ls -l files 2>/dev/null | tr -d '\r' | tail -6 | while IFS= read -r l; do info "S2 files: $l"; done
+  adb logcat -d -b main,system,crash,events 2>/dev/null | tr -d '\r' | grep -E "am_crash|am_anr|am_kill.*tj.launcher|am_proc_(start|died).*tj.launcher|FATAL|TjShell|ShellHelper|ShellServer|TjSetup|TabletReport|TjPanel" | tail -40 | cut -c1-230 | while IFS= read -r l; do info "S2 log: $l"; done
+  p="$(adb shell pidof $PKG | tr -d '\r' | cut -d' ' -f1)"; [ -n "$p" ] && { adb shell run-as "$PKG" kill -3 "$p" >/dev/null 2>&1; adb shell kill -3 "$p" >/dev/null 2>&1; sleep 3; adb logcat -d 2>/dev/null | tail -5 >/dev/null; adb root >/dev/null 2>&1; sleep 3; command adb wait-for-device; adb shell 'cat $(ls -t /data/anr/* | head -1)' 2>/dev/null | tr -d '\r' | grep -A24 'tj-setup-autorun' | head -26 | while IFS= read -r l; do info "S2 stack: $l"; done; }; }
 info "S2: autorun summary: $(tr '\n' '|' < $OUT/x-autorun-done.txt | head -c 700)"
 check "S2: the in-app Do-everything put the permissions back through the helper (DUMP + CHANGE_CONFIGURATION states: done)" bash -c "grep -q 'state Permission: read what is running (DUMP): done' $OUT/x-autorun-done.txt && grep -q 'state Permission: change configuration: done' $OUT/x-autorun-done.txt"
 check "S2: the background app-op was put back too" grep -q 'state Allowed to run in the background: done' "$OUT/x-autorun-done.txt"
