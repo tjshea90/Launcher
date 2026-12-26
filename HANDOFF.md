@@ -251,6 +251,7 @@ Tj tried v0.8.1: "The power menu is 99% perfect. The timing is perfect, but the 
 - **Rung 1 (automatic):** hooks commit + push after every tool call (`tools/autosave.sh`). Every Tj message is captured verbatim to `INBOX.md`.
 - **Rung 2 (you):** `bash tools/ckpt.sh "what I just did" "the specific next step (file/function/command)"` after EVERY step. "next" is the one thing
   no diff can reconstruct. Autosave commits everything, so **do not leave half-written code lying around if a release is about to be cut**.
+- **Release check first, every time (Tj, 2026-12-26; rule 3 of "Standing rules for all work" in `CLAUDE.md`):** before rung 3, compare with the last released version. Nothing that worked may be broken, slower or gone, and no more battery, CPU or RAM than needed (look for battery leaks and races). Write what was tested, and what was not, into the handoff.
 - **Rung 3:** `bash ship.sh "note"` — gate (handoff self-test, full unit suite, lint, versionCode must exceed every previous ship), pushes.
 - **Rung 4:** trigger **`android.yml` on `main` with `full_build=true`** (`mcp__github__actions_run_trigger`, method `run_workflow`, inputs `{"full_build":"true"}`).
   GitHub builds, signs with the pinned key, verifies the certificate, creates the tag and Release. Then confirm with `get_release_by_tag`, and only then

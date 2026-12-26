@@ -116,6 +116,10 @@ Added on top of every other rule in this file; it changes and removes none of th
 
 **5. Big Java jobs** (Tj, 2026-12-20): for a large job in Java code (many files, or a big round of changes), install the Java language server (jdtls) at the start of the session, so that the jdtls-lsp plugin catches errors while editing. Small jobs skip it, because the GitHub Actions build still catches compile errors.
 
+**6. Review findings** (Tj, 2026-12-12): "Do not assume correctness". Check every finding in the code before you fix it.
+
+**A new repository** gets all of these rules in its `CLAUDE.md`, and a `HANDOFF.md`, with its first commit.
+
 ## Auto-resume after a cut-off (Tj, 2026-11-09 17:14, permanent; TASKS BO1)
 
 **Why:** 2026-11-09 07:20 UTC the 5-hour usage cap killed the session mid-step; nothing woke it until Tj typed again at 17:14 (about 10 h lost; the stated reset was 08:20). The save ladder keeps the WORK; this keeps the TIME.
@@ -159,6 +163,7 @@ updates monthly. **Minutes are the scarce resource** — never add a `push:` bra
 - Check the setup for ~1 min: dispatch `android.yml` with `full_build=false` (gates only).
 - No keystore secret yet → a full build makes a **PREVIEW** (debug-signed APK as a 14-day workflow artifact, not
   a Release). With `SIGNING_KEYSTORE_BASE64` set → signed release, certificate verified, Release published.
+- **Release check first, every time (Tj, 2026-12-26; rule 3 of "Standing rules for all work" in `CLAUDE.md`):** before the release order below, compare with the last released version. Nothing that worked may be broken, slower or gone, and no more battery, CPU or RAM than needed (look for battery leaks and races). Write what was tested, and what was not, into the handoff.
 - Release order: `bash ship.sh "note"` → trigger `android.yml` on the branch with `full_build=true`
   (`mcp__github__actions_run_trigger`, `run_workflow`) → confirm the Release (`get_release_by_tag`) →
   `bash tools/record-release.sh vX.Y.Z "note"` **only after the run is green** → give Tj the Release link as plain
