@@ -1,0 +1,380 @@
+===== RESULTS: 4 PASS, 0 FAIL, 360 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 299 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO quiet before home2/sw/new,unheard #1: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#1 02:27:59.139 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [android], holding on [com.tj.swell]) (waited for com.tj.testnotifier.ctl)
+INFO  SO LOG home2/sw/new,unheard#1 02:28:00.019 TIDY via home2 (no helper): list found 1, Force stop 0, 1658 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (176 ms)
+INFO  SO LOG home2/sw/new,unheard#1 02:28:00.482 RESET times (ms): Recents 254, looked 778, Solitaire in front 1668; com.tj.testnotifier.ctl left 157 ms before, not known yet
+INFO  SO LEFT home2/sw/new,unheard#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #2: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#2 02:28:27.830 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#2 02:28:28.065 TIDY via home2 (no helper): list found 1, Force stop 0, 551 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#2 02:28:29.334 RESET times (ms): Recents 308, looked 315, Solitaire in front 595; com.tj.testnotifier.ctl left 231 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #3: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#3 02:28:56.985 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#3 02:28:57.186 TIDY via home2 (no helper): list found 1, Force stop 0, 538 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#3 02:28:58.472 RESET times (ms): Recents 312, looked 338, Solitaire in front 547; com.tj.testnotifier.ctl left 195 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO fast home2/sw/keepout=helper new,unheard    SEEN 586 ms (n=2 of 2; 608 562) | cover up 30, cards cleared -, Solitaire created 302 resumed 319 frame 382 focus 535, cover gone 586 | starts 1 cold 0/2 pauses - | processor 2420 ms, free 1248 MB
+INFO  SO fast    new,unheard    left behind: 3x cards 0, alive 0, notes 0
+INFO  SO fast    new,unheard    push ok/ok at 312 took 255 ms, processes closed 418, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +338 ms, list to clear [], holding on [com.tj.swell] 
+INFO  SO quiet before home2/sw/new,unheard #1: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#1 02:28:57.186 TIDY via home2 (no helper): list found 1, Force stop 0, 538 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#1 02:28:58.472 RESET times (ms): Recents 312, looked 338, Solitaire in front 547; com.tj.testnotifier.ctl left 195 ms before, quick
+INFO  SO LOG home2/sw/new,unheard#1 02:29:28.060 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#1 02:29:28.505 TIDY via home2 (no helper): list found 1, Force stop 0, 669 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (104 ms)
+INFO  SO LOG home2/sw/new,unheard#1 02:29:29.661 RESET times (ms): Recents 206, looked 225, Solitaire in front 691; com.tj.testnotifier.ctl left 183 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #2: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#2 02:30:02.194 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#2 02:30:02.625 TIDY via home2 (no helper): list found 1, Force stop 0, 742 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (100 ms)
+INFO  SO LOG home2/sw/new,unheard#2 02:30:03.700 RESET times (ms): Recents 285, looked 312, Solitaire in front 749; com.tj.testnotifier.ctl left 166 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #3: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#3 02:30:02.625 TIDY via home2 (no helper): list found 1, Force stop 0, 742 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (100 ms)
+INFO  SO LOG home2/sw/new,unheard#3 02:30:03.700 RESET times (ms): Recents 285, looked 312, Solitaire in front 749; com.tj.testnotifier.ctl left 166 ms before, quick
+INFO  SO LOG home2/sw/new,unheard#3 02:30:36.272 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#3 02:30:36.684 TIDY via home2 (no helper): list found 1, Force stop 0, 697 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (99 ms)
+INFO  SO LOG home2/sw/new,unheard#3 02:30:37.801 RESET times (ms): Recents 232, looked 281, Solitaire in front 711; com.tj.testnotifier.ctl left 180 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO both home2/sw/keepout=helper new,unheard    SEEN 737 ms (n=2 of 2; 753 720) | cover up 25, cards cleared -, Solitaire created 250 resumed 253 frame 314 focus 681, cover gone 737 | starts 1 cold 0/2 pauses - | processor 2530 ms, free 1224 MB
+INFO  SO both    new,unheard    left behind: 3x cards 0, alive mail, notes 0
+INFO  SO both    new,unheard    push ok/ok at 249 took 206 ms, processes closed 396, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +281 ms, list to clear [com.tj.testnotifier.mail], holding on 
+INFO  SO throttle: threads of the emulator:  68 RenderThread; 35 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 29 (vcpu threads 4); 2900 10000; threads in v0: 1; type threaded
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO LOG tile/apps/old#3 02:30:36.272 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG tile/apps/old#3 02:30:36.684 TIDY via home2 (no helper): list found 1, Force stop 0, 697 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (99 ms)
+INFO  SO LOG tile/apps/old#3 02:30:37.801 RESET times (ms): Recents 232, looked 281, Solitaire in front 711; com.tj.testnotifier.ctl left 180 ms before, quick
+INFO  SO LOG tile/apps/old#3 02:31:02.659 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#3 02:31:08.151 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +4574 ms
+INFO  SO LOG tile/apps/old#3 02:31:09.565 TIDY debug: the shade showed 5 texts [2:31, 2:31 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#3 02:31:09.581 TIDY via tile (no helper): none found 0, Force stop 0, 7124 ms; Clear all pressed, list NOT found, whole SystemUI read (+1005 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #3: eventTypes=
+INFO  SO LOG tile/apps/old#3 02:31:02.659 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#3 02:31:08.151 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +4574 ms
+INFO  SO LOG tile/apps/old#3 02:31:09.565 TIDY debug: the shade showed 5 texts [2:31, 2:31 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#3 02:31:09.581 TIDY via tile (no helper): none found 0, Force stop 0, 7124 ms; Clear all pressed, list NOT found, whole SystemUI read (+1005 ms, 5 texts)
+INFO  SO LOG tile/apps/old#3 02:31:27.111 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#3 02:31:28.329 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +496 ms
+INFO  SO LOG tile/apps/old#3 02:31:29.035 TIDY debug: the shade showed 5 texts [2:31, 2:31 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#3 02:31:29.038 TIDY via tile (no helper): none found 0, Force stop 0, 2086 ms; Clear all pressed, list NOT found, whole SystemUI read (+626 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #33: eventTypes=
+INFO  SO LOG tile/apps/old#33 02:31:29.035 TIDY debug: the shade showed 5 texts [2:31, 2:31 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#33 02:31:29.038 TIDY via tile (no helper): none found 0, Force stop 0, 2086 ms; Clear all pressed, list NOT found, whole SystemUI read (+626 ms, 5 texts)
+INFO  SO LOG tile/apps/old#33 02:31:51.962 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#33 02:31:53.203 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +526 ms
+INFO  SO LOG tile/apps/old#33 02:31:53.937 TIDY debug: the shade showed 5 texts [2:31, 2:31 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#33 02:31:53.980 TIDY via tile (no helper): none found 0, Force stop 0, 2371 ms; Clear all pressed, list NOT found, whole SystemUI read (+590 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#33: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #333: eventTypes=
+INFO  SO LOG tile/apps/old#333 02:32:15.956 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#333 02:32:17.098 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +592 ms
+INFO  SO LOG tile/apps/old#333 02:32:17.692 TIDY debug: the shade showed 5 texts [2:32, 2:32 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#333 02:32:17.694 TIDY via tile (no helper): none found 0, Force stop 0, 1810 ms; Clear all pressed, list NOT found, whole SystemUI read (+513 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#333: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO calibration 3: at 29 percent the Recents clear took 1217 ms (wanted 811), fixed work 396 ms (full speed 116)
+INFO  SO throttle: 39 (vcpu threads 4); 3900 10000; threads in v0: 2; type threaded
+INFO  SO quiet before tile/apps/old #2: eventTypes=
+INFO  SO LOG tile/apps/old#2 02:32:17.692 TIDY debug: the shade showed 5 texts [2:32, 2:32 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#2 02:32:17.694 TIDY via tile (no helper): none found 0, Force stop 0, 1810 ms; Clear all pressed, list NOT found, whole SystemUI read (+513 ms, 5 texts)
+INFO  SO LOG tile/apps/old#2 02:32:40.600 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#2 02:32:41.415 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +358 ms
+INFO  SO LOG tile/apps/old#2 02:32:41.851 TIDY debug: the shade showed 5 texts [2:32, 2:32 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#2 02:32:41.861 TIDY via tile (no helper): none found 0, Force stop 0, 1379 ms; Clear all pressed, list NOT found, whole SystemUI read (+379 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #2: eventTypes=
+INFO  SO LOG tile/apps/old#2 02:32:41.851 TIDY debug: the shade showed 5 texts [2:32, 2:32 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#2 02:32:41.861 TIDY via tile (no helper): none found 0, Force stop 0, 1379 ms; Clear all pressed, list NOT found, whole SystemUI read (+379 ms, 5 texts)
+INFO  SO LOG tile/apps/old#2 02:33:05.218 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#2 02:33:05.938 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +482 ms
+INFO  SO LOG tile/apps/old#2 02:33:06.291 TIDY debug: the shade showed 5 texts [2:33, 2:33 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#2 02:33:06.299 TIDY via tile (no helper): none found 0, Force stop 0, 1207 ms; Clear all pressed, list NOT found, whole SystemUI read (+265 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #22: eventTypes=
+INFO  SO LOG tile/apps/old#22 02:33:29.378 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#22 02:33:30.180 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +549 ms
+INFO  SO LOG tile/apps/old#22 02:33:30.586 TIDY debug: the shade showed 5 texts [2:33, 2:33 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#22 02:33:30.617 TIDY via tile (no helper): none found 0, Force stop 0, 1276 ms; Clear all pressed, list NOT found, whole SystemUI read (+318 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#22: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before tile/apps/old #222: eventTypes=
+INFO  SO LOG tile/apps/old#222 02:33:30.586 TIDY debug: the shade showed 5 texts [2:33, 2:33 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#222 02:33:30.617 TIDY via tile (no helper): none found 0, Force stop 0, 1276 ms; Clear all pressed, list NOT found, whole SystemUI read (+318 ms, 5 texts)
+INFO  SO LOG tile/apps/old#222 02:33:53.695 RESET plan: tidy without the helper, Recents step=true, the shade is read at the end
+INFO  SO LOG tile/apps/old#222 02:33:54.563 RESET recents (complete clear): the list was empty, 3 card(s) closed one by one; cold start +431 ms
+INFO  SO LOG tile/apps/old#222 02:33:54.969 TIDY debug: the shade showed 5 texts [2:33, 2:33 AM, Phone two bars., LTE, Battery charging, 100 percent.]; matched []
+INFO  SO LOG tile/apps/old#222 02:33:54.977 TIDY via tile (no helper): none found 0, Force stop 0, 1367 ms; Clear all pressed, list NOT found, whole SystemUI read (+349 ms, 5 texts)
+INFO  SO LEFT tile/apps/old#222: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO calibration 2: at 39 percent the Recents clear took 801 ms (wanted 811), fixed work 294 ms (full speed 116)
+INFO  SO quiet before home2/sw/v46 #1: eventTypes=
+INFO  SO LOG home2/sw/v46#1 02:34:27.718 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (waited for com.tj.testnotifier.ctl)
+INFO  SO LOG home2/sw/v46#1 02:34:28.428 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#1 02:34:28.448 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#1 02:34:30.829 SF +986 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#1 02:34:31.293 SF +2520 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#1 02:34:31.784 SF +3031 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#1 02:34:31.784 SF +3031 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#1 02:34:32.179 SF queue over after 3748 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#1 02:34:32.179 TIDY via home2 (no helper): sightings found 1, Force stop 1, 5283 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+367 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#1 02:34:33.060 RESET times (ms): Recents 505, looked 822, Solitaire in front 5665; Android's list was not readable; com.tj.testnotifier.ctl left 396 ms before, not known yet
+INFO  SO LEFT home2/sw/v46#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #1: eventTypes=
+INFO  SO LOG home2/sw/new#1 02:34:32.179 TIDY via home2 (no helper): sightings found 1, Force stop 1, 5283 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+367 ms, 6 texts)
+INFO  SO LOG home2/sw/new#1 02:34:33.060 RESET times (ms): Recents 505, looked 822, Solitaire in front 5665; Android's list was not readable; com.tj.testnotifier.ctl left 396 ms before, not known yet
+INFO  SO LOG home2/sw/new#1 02:35:04.288 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=false (to clear [], holding on [])
+INFO  SO LOG home2/sw/new#1 02:35:04.426 TIDY via home2 (no helper): list found 0, Force stop 0, 961 ms; nothing to clear, nothing holds on: to clear [], holding on []
+INFO  SO LOG home2/sw/new#1 02:35:05.349 RESET times (ms): Recents 649, looked 823, Solitaire in front 954; com.tj.testnotifier.ctl left 477 ms before, quick
+INFO  SO LEFT home2/sw/new#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #1: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#1 02:35:05.349 RESET times (ms): Recents 649, looked 823, Solitaire in front 954; com.tj.testnotifier.ctl left 477 ms before, quick
+INFO  SO LOG home2/sw/new,unheard#1 02:35:41.674 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#1 02:35:42.187 TIDY via home2 (no helper): list found 1, Force stop 0, 875 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#1 02:35:43.149 RESET times (ms): Recents 273, looked 362, Solitaire in front 1039; com.tj.testnotifier.ctl left 402 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #2: eventTypes=
+INFO  SO LOG home2/sw/v46#2 02:36:19.608 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#2 02:36:20.427 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#2 02:36:20.451 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#2 02:36:22.236 SF +998 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#2 02:36:22.459 SF +1926 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#2 02:36:22.829 SF +2194 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#2 02:36:22.829 SF +2194 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#2 02:36:23.387 SF queue over after 2957 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#2 02:36:23.387 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4405 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+429 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#2 02:36:24.169 RESET times (ms): Recents 484, looked 625, Solitaire in front 4704; Android's list was not readable; com.tj.testnotifier.ctl left 390 ms before, quick
+INFO  SO LEFT home2/sw/v46#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #2: eventTypes=
+INFO  SO LOG home2/sw/new#2 02:36:55.808 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=false (to clear [], holding on [])
+INFO  SO LOG home2/sw/new#2 02:36:55.922 TIDY via home2 (no helper): list found 0, Force stop 0, 755 ms; nothing to clear, nothing holds on: to clear [], holding on []
+INFO  SO LOG home2/sw/new#2 02:36:57.049 RESET times (ms): Recents 520, looked 640, Solitaire in front 754; com.tj.testnotifier.ctl left 358 ms before, quick
+INFO  SO LEFT home2/sw/new#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #2: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#2 02:37:33.336 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#2 02:37:33.903 TIDY via home2 (no helper): list found 1, Force stop 0, 1236 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#2 02:37:34.510 RESET times (ms): Recents 642, looked 669, Solitaire in front 1261; com.tj.testnotifier.ctl left 514 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #3: eventTypes=
+INFO  SO LOG home2/sw/v46#3 02:38:11.632 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#3 02:38:12.348 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#3 02:38:12.384 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#3 02:38:14.157 SF +907 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#3 02:38:14.614 SF +2242 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#3 02:38:15.178 SF +2406 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#3 02:38:15.178 SF +2406 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#3 02:38:15.538 SF queue over after 3187 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#3 02:38:15.539 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4576 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+488 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#3 02:38:16.335 RESET times (ms): Recents 563, looked 670, Solitaire in front 4880; Android's list was not readable; com.tj.testnotifier.ctl left 443 ms before, quick
+INFO  SO LEFT home2/sw/v46#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #3: eventTypes=
+INFO  SO LOG home2/sw/new#3 02:38:49.688 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=false (to clear [], holding on [])
+INFO  SO LOG home2/sw/new#3 02:38:50.017 TIDY via home2 (no helper): list found 0, Force stop 0, 830 ms; nothing to clear, nothing holds on: to clear [], holding on []
+INFO  SO LOG home2/sw/new#3 02:38:51.078 RESET times (ms): Recents 419, looked 501, Solitaire in front 829; com.tj.testnotifier.ctl left 355 ms before, quick
+INFO  SO LEFT home2/sw/new#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #3: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#3 02:39:27.183 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#3 02:39:27.642 TIDY via home2 (no helper): list found 1, Force stop 0, 1113 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#3 02:39:28.382 RESET times (ms): Recents 625, looked 654, Solitaire in front 1132; com.tj.testnotifier.ctl left 576 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #4: eventTypes=
+INFO  SO LOG home2/sw/v46#4 02:40:03.596 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#4 02:40:04.409 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#4 02:40:04.506 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#4 02:40:06.217 SF +906 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#4 02:40:06.510 SF +1934 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#4 02:40:07.204 SF +2365 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#4 02:40:07.205 SF +2365 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#4 02:40:07.578 SF queue over after 3166 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#4 02:40:07.579 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4546 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+504 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#4 02:40:08.387 RESET times (ms): Recents 529, looked 563, Solitaire in front 4867; Android's list was not readable; com.tj.testnotifier.ctl left 363 ms before, quick
+INFO  SO LEFT home2/sw/v46#4: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #4: eventTypes=
+INFO  SO LOG home2/sw/new#4 02:40:41.494 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=false (to clear [], holding on [])
+INFO  SO LOG home2/sw/new#4 02:40:41.597 TIDY via home2 (no helper): list found 0, Force stop 0, 745 ms; nothing to clear, nothing holds on: to clear [], holding on []
+INFO  SO LOG home2/sw/new#4 02:40:42.794 RESET times (ms): Recents 472, looked 641, Solitaire in front 745; com.tj.testnotifier.ctl left 397 ms before, quick
+INFO  SO LEFT home2/sw/new#4: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #4: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#4 02:41:19.202 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#4 02:41:19.768 TIDY via home2 (no helper): list found 1, Force stop 0, 1144 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#4 02:41:20.516 RESET times (ms): Recents 552, looked 577, Solitaire in front 1210; com.tj.testnotifier.ctl left 424 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#4: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #5: eventTypes=
+INFO  SO LOG home2/sw/v46#5 02:41:57.376 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#5 02:41:58.075 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#5 02:41:58.095 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#5 02:42:00.098 SF +911 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#5 02:42:00.494 SF +2375 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#5 02:42:00.904 SF +2535 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#5 02:42:00.904 SF +2535 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#5 02:42:01.220 SF queue over after 3140 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#5 02:42:01.220 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4585 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+353 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#5 02:42:02.008 RESET times (ms): Recents 630, looked 742, Solitaire in front 4878; Android's list was not readable; com.tj.testnotifier.ctl left 374 ms before, quick
+INFO  SO LEFT home2/sw/v46#5: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #5: eventTypes=
+INFO  SO LOG home2/sw/new#5 02:42:35.606 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=false (to clear [], holding on [])
+INFO  SO LOG home2/sw/new#5 02:42:35.701 TIDY via home2 (no helper): list found 0, Force stop 0, 757 ms; nothing to clear, nothing holds on: to clear [], holding on []
+INFO  SO LOG home2/sw/new#5 02:42:36.818 RESET times (ms): Recents 485, looked 661, Solitaire in front 757; com.tj.testnotifier.ctl left 461 ms before, quick
+INFO  SO LEFT home2/sw/new#5: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #5: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#5 02:43:12.157 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#5 02:43:12.603 TIDY via home2 (no helper): list found 1, Force stop 0, 1035 ms; com.tj.swell switched off in the panel
+INFO  SO LOG home2/sw/new,unheard#5 02:43:13.416 RESET times (ms): Recents 584, looked 589, Solitaire in front 1115; com.tj.testnotifier.ctl left 392 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#5: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO slow home2/sw/keepout=helper v46            SEEN 4884 ms (n=4 of 4; 4711 4897 4870 4907) | cover up 39, cards cleared -, Solitaire created 658 resumed 4845 frame 918 focus 4832, cover gone 4884 | starts 1 cold 0/4 pauses 2 | processor 5160 ms, free 1189 MB
+INFO  SO slow    v46            left behind: 5x cards 0, alive settings, notes 0
+INFO  SO slow    v46            push ok/ok/ok/ok at 4875 took 222 ms, processes closed 864, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +742 ms, no list 
+INFO  SO slow home2/sw/keepout=helper new            SEEN 780 ms (n=4 of 4; 763 847 777 782) | cover up 44, cards cleared -, Solitaire created 635 resumed 657 frame 754 focus 754, cover gone 780 | starts 1 cold 0/4 pauses - | processor 2160 ms, free 1213 MB
+INFO  SO slow    new            left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok at 473 took 383 ms, processes closed 901, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +661 ms, list to clear [], holding on [] 
+INFO  SO slow home2/sw/keepout=helper new,unheard    SEEN 1211 ms (n=4 of 4; 1312 1163 1259 1131) | cover up 75, cards cleared -, Solitaire created 674 resumed 706 frame 883 focus 1160, cover gone 1211 | starts 1 cold 0/4 pauses - | processor 2600 ms, free 1212 MB
+INFO  SO slow    new,unheard    left behind: 5x cards 0, alive 0, notes 0
+INFO  SO slow    new,unheard    push ok/ok/ok/ok at 616 took 504 ms, processes closed 812, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +589 ms, list to clear [], holding on [com.tj.swell] 
+INFO  SO quiet before home2/sw/v46 #1: eventTypes=
+INFO  SO LOG home2/sw/v46#1 02:43:51.947 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#1 02:43:52.945 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#1 02:43:52.999 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#1 02:43:55.138 SF +885 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#1 02:43:55.352 SF +2308 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#1 02:43:55.800 SF +2519 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#1 02:43:55.800 SF +2519 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#1 02:43:56.196 SF queue over after 3241 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#1 02:43:56.196 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4696 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+582 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#1 02:43:57.031 RESET times (ms): Recents 438, looked 447, Solitaire in front 5054; Android's list was not readable; com.tj.testnotifier.ctl left 403 ms before, quick
+INFO  SO LEFT home2/sw/v46#1: left=t.testnotifier.mail:500:i3:0x210,t.testnotifier.mail:501:i3:0x10,t.testnotifier.mail:502:i3:0x10, front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #1: eventTypes=
+INFO  SO LOG home2/sw/new#1 02:44:32.143 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [])
+INFO  SO LOG home2/sw/new#1 02:44:32.712 TIDY via home2 (no helper): list found 0, Force stop 0, 1346 ms; Clear all pressed, all cleared (502 ms)
+INFO  SO LOG home2/sw/new#1 02:44:33.474 RESET times (ms): Recents 652, looked 777, Solitaire in front 1422; com.tj.testnotifier.ctl left 460 ms before, quick
+INFO  SO LEFT home2/sw/new#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #1: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#1 02:44:33.474 RESET times (ms): Recents 652, looked 777, Solitaire in front 1422; com.tj.testnotifier.ctl left 460 ms before, quick
+INFO  SO LOG home2/sw/new,unheard#1 02:45:12.890 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#1 02:45:13.826 TIDY via home2 (no helper): list found 1, Force stop 0, 1552 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (176 ms)
+INFO  SO LOG home2/sw/new,unheard#1 02:45:14.386 RESET times (ms): Recents 505, looked 616, Solitaire in front 1583; com.tj.testnotifier.ctl left 616 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#1: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #2: eventTypes=
+INFO  SO LOG home2/sw/v46#2 02:45:52.129 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#2 02:45:53.061 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#2 02:45:53.078 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#2 02:45:55.245 SF +961 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#2 02:45:55.776 SF +2299 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#2 02:45:56.258 SF +3033 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#2 02:45:56.258 SF +3033 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#2 02:45:56.598 SF queue over after 3531 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#2 02:45:56.598 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4967 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+480 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#2 02:45:57.396 RESET times (ms): Recents 431, looked 498, Solitaire in front 5265; Android's list was not readable; com.tj.testnotifier.ctl left 423 ms before, quick
+INFO  SO LEFT home2/sw/v46#2: left=t.testnotifier.mail:500:i3:0x210,t.testnotifier.mail:501:i3:0x10,t.testnotifier.mail:502:i3:0x10, front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #2: eventTypes=
+INFO  SO LOG home2/sw/new#2 02:46:33.008 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [])
+INFO  SO LOG home2/sw/new#2 02:46:33.692 TIDY via home2 (no helper): list found 0, Force stop 0, 1311 ms; Clear all pressed, all cleared (545 ms)
+INFO  SO LOG home2/sw/new#2 02:46:34.418 RESET times (ms): Recents 468, looked 628, Solitaire in front 1427; com.tj.testnotifier.ctl left 437 ms before, quick
+INFO  SO LEFT home2/sw/new#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #2: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#2 02:47:13.249 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#2 02:47:14.359 TIDY via home2 (no helper): list found 1, Force stop 0, 1653 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (237 ms)
+INFO  SO LOG home2/sw/new,unheard#2 02:47:14.937 RESET times (ms): Recents 525, looked 543, Solitaire in front 1672; com.tj.testnotifier.ctl left 517 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#2: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #3: eventTypes=
+INFO  SO LOG home2/sw/v46#3 02:47:53.962 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#3 02:47:54.835 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#3 02:47:54.851 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#3 02:47:56.838 SF +968 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#3 02:47:57.126 SF +2121 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#3 02:47:57.583 SF +2418 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#3 02:47:57.583 SF +2418 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#3 02:47:57.958 SF queue over after 3119 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#3 02:47:57.958 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4780 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+641 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#3 02:47:58.818 RESET times (ms): Recents 514, looked 783, Solitaire in front 5102; Android's list was not readable; com.tj.testnotifier.ctl left 488 ms before, quick
+INFO  SO LEFT home2/sw/v46#3: left=t.testnotifier.mail:500:i3:0x210,t.testnotifier.mail:501:i3:0x10,t.testnotifier.mail:502:i3:0x10, front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #3: eventTypes=
+INFO  SO LOG home2/sw/new#3 02:48:32.684 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [])
+INFO  SO LOG home2/sw/new#3 02:48:33.208 TIDY via home2 (no helper): list found 0, Force stop 0, 1317 ms; Clear all pressed, all cleared (378 ms)
+INFO  SO LOG home2/sw/new#3 02:48:33.952 RESET times (ms): Recents 664, looked 793, Solitaire in front 1402; com.tj.testnotifier.ctl left 429 ms before, quick
+INFO  SO LEFT home2/sw/new#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #3: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#3 02:49:12.856 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#3 02:49:13.516 TIDY via home2 (no helper): list found 1, Force stop 0, 1371 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (162 ms)
+INFO  SO LOG home2/sw/new,unheard#3 02:49:14.046 RESET times (ms): Recents 684, looked 705, Solitaire in front 1387; com.tj.testnotifier.ctl left 420 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#3: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #4: eventTypes=
+INFO  SO LOG home2/sw/v46#4 02:49:53.122 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#4 02:49:53.967 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#4 02:49:54.004 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#4 02:49:55.735 SF +805 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#4 02:49:55.999 SF +1880 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#4 02:49:56.309 SF +2148 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#4 02:49:56.309 SF +2148 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#4 02:49:56.892 SF queue over after 2916 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#4 02:49:56.892 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4484 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+555 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#4 02:49:57.751 RESET times (ms): Recents 640, looked 713, Solitaire in front 4844; Android's list was not readable; com.tj.testnotifier.ctl left 487 ms before, quick
+INFO  SO LEFT home2/sw/v46#4: left=t.testnotifier.mail:500:i3:0x210,t.testnotifier.mail:501:i3:0x10,t.testnotifier.mail:502:i3:0x10, front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #4: eventTypes=
+INFO  SO LOG home2/sw/new#4 02:49:56.892 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4484 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+555 ms, 6 texts)
+INFO  SO LOG home2/sw/new#4 02:49:57.751 RESET times (ms): Recents 640, looked 713, Solitaire in front 4844; Android's list was not readable; com.tj.testnotifier.ctl left 487 ms before, quick
+INFO  SO LOG home2/sw/new#4 02:50:32.178 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [])
+INFO  SO LOG home2/sw/new#4 02:50:32.732 TIDY via home2 (no helper): list found 0, Force stop 0, 1176 ms; Clear all pressed, all cleared (462 ms)
+INFO  SO LOG home2/sw/new#4 02:50:33.407 RESET times (ms): Recents 352, looked 622, Solitaire in front 1200; com.tj.testnotifier.ctl left 425 ms before, quick
+INFO  SO LEFT home2/sw/new#4: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #4: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#4 02:51:11.324 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#4 02:51:12.315 TIDY via home2 (no helper): list found 1, Force stop 0, 1647 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (201 ms)
+INFO  SO LOG home2/sw/new,unheard#4 02:51:12.927 RESET times (ms): Recents 612, looked 655, Solitaire in front 1710; com.tj.testnotifier.ctl left 454 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#4: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/v46 #5: eventTypes=
+INFO  SO LOG home2/sw/v46#5 02:51:49.871 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+INFO  SO LOG home2/sw/v46#5 02:51:50.839 TIDY debug: the shade showed 0 texts []; matched []
+INFO  SO LOG home2/sw/v46#5 02:51:50.856 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+INFO  SO LOG home2/sw/v46#5 02:51:52.886 SF +944 ms: Force stop pressed, accepted=true
+INFO  SO LOG home2/sw/v46#5 02:51:53.148 SF +2164 ms: OK pressed, accepted=true
+INFO  SO LOG home2/sw/v46#5 02:51:53.645 SF +2427 ms: com.tj.swell: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#5 02:51:53.645 SF +2427 ms: the dialog closed after OK
+INFO  SO LOG home2/sw/v46#5 02:51:54.049 SF queue over after 3207 ms: [com.tj.swell=stopped]
+INFO  SO LOG home2/sw/v46#5 02:51:54.049 TIDY via home2 (no helper): sightings found 1, Force stop 1, 4821 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+634 ms, 6 texts)
+INFO  SO LOG home2/sw/v46#5 02:51:54.910 RESET times (ms): Recents 620, looked 643, Solitaire in front 5183; Android's list was not readable; com.tj.testnotifier.ctl left 496 ms before, quick
+INFO  SO LEFT home2/sw/v46#5: left=t.testnotifier.mail:500:i3:0x210,t.testnotifier.mail:501:i3:0x10,t.testnotifier.mail:502:i3:0x10, front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new #5: eventTypes=
+INFO  SO LOG home2/sw/new#5 02:52:28.429 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [])
+INFO  SO LOG home2/sw/new#5 02:52:29.029 TIDY via home2 (no helper): list found 0, Force stop 0, 1322 ms; Clear all pressed, all cleared (498 ms)
+INFO  SO LOG home2/sw/new#5 02:52:29.668 RESET times (ms): Recents 552, looked 722, Solitaire in front 1377; com.tj.testnotifier.ctl left 448 ms before, quick
+INFO  SO LEFT home2/sw/new#5: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO quiet before home2/sw/new,unheard #5: eventTypes=
+INFO  SO LOG home2/sw/new,unheard#5 02:53:07.150 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true (to clear [com.tj.testnotifier.mail], holding on [com.tj.swell])
+INFO  SO LOG home2/sw/new,unheard#5 02:53:08.082 TIDY via home2 (no helper): list found 1, Force stop 0, 1360 ms; com.tj.swell switched off in the panel; Clear all pressed, all cleared (251 ms)
+INFO  SO LOG home2/sw/new,unheard#5 02:53:08.617 RESET times (ms): Recents 409, looked 429, Solitaire in front 1395; com.tj.testnotifier.ctl left 378 ms before, quick
+INFO  SO LEFT home2/sw/new,unheard#5: left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO slowboth home2/sw/keepout=helper v46            SEEN 5159 ms (n=4 of 4; 5302 5114 4848 5203) | cover up 58, cards cleared -, Solitaire created 716 resumed 5130 frame 964 focus 5107, cover gone 5159 | starts 1 cold 0/4 pauses 2 | processor 5750 ms, free 1182 MB
+INFO  SO slowboth    v46            left behind: 5x cards 0, alive settings, notes t.testnotifier.mail
+INFO  SO slowboth    v46            push ok/ok/ok/ok at 5146 took 276 ms, processes closed 962, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +643 ms, no list 
+INFO  SO slowboth home2/sw/keepout=helper new            SEEN 1418 ms (n=4 of 4; 1437 1417 1210 1418) | cover up 45, cards cleared -, Solitaire created 684 resumed 695 frame 847 focus 1189, cover gone 1418 | starts 1 cold 0/4 pauses - | processor 2820 ms, free 1198 MB
+INFO  SO slowboth    new            left behind: 5x cards 0, alive mail, notes 0
+INFO  SO slowboth    new            push ok/ok/ok/ok at 515 took 430 ms, processes closed 947, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +722 ms, list to clear [com.tj.testnotifier.mail], holding on 
+INFO  SO slowboth home2/sw/keepout=helper new,unheard    SEEN 1553 ms (n=4 of 4; 1692 1392 1747 1414) | cover up 62, cards cleared -, Solitaire created 758 resumed 771 frame 947 focus 1437, cover gone 1553 | starts 1 cold 0/4 pauses - | processor 2840 ms, free 1196 MB
+INFO  SO slowboth    new,unheard    left behind: 5x cards 0, alive mail, notes 0
+INFO  SO slowboth    new,unheard    push ok/ok/ok/ok at 577 took 420 ms, processes closed 826, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier.ctl [quick] +429 ms, list to clear [com.tj.testnotifier.mail], holding on 
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 4; type threaded
+INFO  TIME so 1661 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/48b515d7-b9c9-48fa-9ba6-9d92bb1b63cb' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2726) (java)
+Terminate orphan process: pid (3457) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

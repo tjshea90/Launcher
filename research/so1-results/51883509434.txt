@@ -1,0 +1,69 @@
+===== RESULTS: 45 PASS, 1 FAIL, 48 INFO =====
+FAIL  CS-A1 (BE2): a hidden app that has left the screen is NOT in Recents (removed by id in the background, before any Recents screen)
+INFO  sections: uf,cs,cs2,an
+INFO  UF1 plain PIN, custom session: resumed in order: CUSTOM ; span 0 ms
+INFO  UF2 plain PIN after a Quickstep session (Contacts was open): resumed in order: CUSTOM STOCK:.Launcher CUSTOM ; span 2864 ms; mode now: custom
+INFO  UF2 (gate triage): the cover's life: 02:27:16.636 RESET cover shown|02:27:19.420 RESET cover removed|; every resume with its time: 02:27:16.594 CUSTOM|02:27:17.412 STOCK:.Launcher|02:27:19.458 CUSTOM|; stock / Contacts resumes OUTSIDE the cover: [|]
+INFO  UF3 Quickstep handshake: resumed in order: CUSTOM STOCK:.Launcher ; span 83 ms; mode now: quickstep
+INFO  TIME uf 98 s
+INFO  CS progress: part A, hidden app left the screen, +137s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{21f0c9e #24 I=android/com.android.internal.app.ResolverActivity U=0 StackId=3 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=android/com.android.internal.app.|  * Recent #1:
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x8 in tid 4607 (com.tj.launcher), pid 4607 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000742f7  libc.so (extent_deregister_impl+327);#01 pc 0006fd78  libc.so (extent_recycle+584);#02 pc 0006fb17  libc.so (je_extents_alloc+71);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 00057c6b  libc.so (arena_bin_malloc_hard+331);#04 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#05 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 0004aeb2  libc.so (je_malloc+1234);#07 pc 00046489  libc.so (malloc+41);#08 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 002403b7  libhwui.so (android::Canvas::create_recording_canvas(int, int, andr;#10 pc 00100e36  libandroid_runtime.so (android::android_view_DisplayListCanvas_crea;#11 pc 002b88ab  /system/framework/x86/boot-framework.oat (art_jni_trampoline+59);
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 02:29:14.150 LOCKPREP screen off, locked: locked=true armed=false mode=custom|02:29:14.238 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 3 protected|02:29:19.949 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +198s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{3fb089b #5 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher}|  * Recent #1: TaskRecord{fefae1f #36 A=android.task.calendar U=0 StackId=6
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:.Launcher CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +194 ms|HOME custom home in front +271 ms after the
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 1398 ms after the Enter tap [keyguard 454 ms; relative to the keyguard going away: Launcher resumed -372, first frame -11, black cover gone +944 (up 1318) 
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+117 ms)&#10;recents: closed 2 card(s), none left (+588 ms)&#10;took 628 ms&#10;clean start: the custom home is on screen (+271 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{1c4ae3a u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 02:30:10.815 RESET cover shown|02:30:12.133 RESET cover removed|; every resume with its time: 02:30:10.774 CUSTOM|02:30:11.441 STOCK:.Launcher|02:30:12.091 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +253s
+INFO  TIME cs 154 s
+INFO  CS2 progress: Quickstep session open, +311s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 02:31:28.399 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|02:31:28.547 CLEANLOCK complete clear: tasks: complete clear (clean start): 4 of 7 task(s) removed by id, 3 protected (us, the stock launcher, the keyboard, the system), |02:31:34.201 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +322s
+INFO  CS2 progress: unlocked again, +334s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: CUSTOM 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=2; raw:   * Recent #0: TaskRecord{72472ff #55 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{5c8d8cc #56 A=android.task.contacts U=0 
+INFO  CS-D: after the first unlock: Recents contacts=0; flag now: clean_pending_boot_at" value="1798252310" ; helper process: []
+INFO  CS-D: the reset report: notifications: cleared (+85 ms)&#10;recents: closed 1 card(s), none left (+447 ms)&#10;took 487 ms&#10;clean start: the custom home is on screen (+275 ms)&#10;    |
+INFO  CS-D: lock log (RESET / HOME / UNLOCK): UNLOCKSUM custom home on screen 103 ms after the Enter tap [keyguard 162 ms; relative to the keyguard going away: Launcher resumed -91, first frame -59, no cover ms]; stored mode when the|UNLOCK plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock 171 ms|RESET plan: clean start, tracke
+INFO  CS-D: logcat (RESET / cover / reset):  6679  6679 I TjA11y  : UNLOCKSUM custom home on screen 103 ms after the Enter tap [keyguard 162 ms; relative to the keyguard going away: Launcher resumed -91, first frame| 6679  6679 I TjA11y  : RESET cover shown| 6679  6679 I TjA11y  : RESET start notifications=true recents=true| 6679  6679 I TjA11y  : RESET notifications result=1 +
+INFO  TIME cs2 121 s
+INFO  AN2: Quickstep session on screen: scales 0 0 0 (first seen 44 ms after the poll began)
+INFO  AN2 facts: mWakefulness=Awake keyguard showing=false mode=quickstep crash prefs:  helper: 02:32:54.124 SERVICE connected, mode quickstep
+INFO  AN3: scales back 610 ms after the screen-off key returned
+INFO  AN4: lock screen: showing=true Showing=true scales 1.0 1.0 1.0 
+INFO  AN6: off after 45 ms of polling; lock log: 02:32:54.118 ANIM OFF in the Quickstep session (process start)|02:33:01.937 ANIM ON again: screen off (window change)|02:33:27.599 ANIM OFF in the Quickstep session (unlock decided)|
+INFO  AN7: the animations were stably real 2 s after the double Home (the return reset runs animation-free behind its cover first)
+INFO  AN9: right after the kill the scales are 0 0 0 (a dead process cannot give them back)
+INFO  AN9b: lock screen up, the launcher process is dead: scales 0 0 0 
+INFO  AN9b: restored after 603 ms of polling; lock log: 02:34:04.788 ANIM OFF in the Quickstep session (process start)|02:34:15.998 ANIM ON again: accessibility helper not running (process start + 2.5 s)|02:34:18.636 ANIM OFF in the Quickstep session (process start)|02:34:32.439 ANIM ON again: lock screen (process start)|
+INFO  TIME an 151 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/5cc1d5a9-2294-4e68-8c66-c94681e23017' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2951) (java)
+Terminate orphan process: pid (3722) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

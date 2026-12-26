@@ -1,0 +1,94 @@
+===== RESULTS: 107 PASS, 19 FAIL, 55 INFO =====
+FAIL  S2: the in-app Do-everything put the permissions back through the helper (DUMP + CHANGE_CONFIGURATION states: done)
+FAIL  S2: the background app-op was put back too
+FAIL  S2: the tablet report was written (app side + shell probe)
+FAIL  T1: everything was published to Downloads/launcher-probe (report)
+FAIL  T1: the Settings screenshots + screen dumps were taken (at least 10 png)
+FAIL  T1: the tablet's own Settings app was copied to Downloads/launcher-probe/apk
+FAIL  PG3: the SHORT summary (for pasting or sharing when the file cannot be attached) was written, is under 12 KB, and holds the state and the parser self-check
+FAIL  PG3: the short summary has the same section titles the intake tool reads
+FAIL  PG3: the intake tool reads the short summary too (exit 0, FACTS.md says it is the short one)
+FAIL  PG2: the report holds the launcher's own state (version, mode, helper, accessibility, crash breaker)
+FAIL  AD8: the report shows what the launcher costs here (process memory, start-up time, helper load)
+FAIL  BG1 / HLP1: the report shows how often the process started and the helper's flight recorder
+FAIL  PG2: the report ran the launcher's own readers on this system (PARSER SELF-CHECK: Recents tasks, apps with a notification)
+FAIL  PG2: the probe list added the samples (notification records, side-key device, policy_control, crash log, the launcher's log)
+FAIL  PG2: the side-key routine ran end to end in the emulator (KEYTEST markers, the 'no power menu' flag answered OK, then cleared)
+FAIL  PG2: getevent's output reached the helper through the pipe (KEYTEST-LINES n with n above 0: the shell can read the input devices here)
+FAIL  PG3: the report carries the key-test verdict on ONE line (it survives the report's length cut) and says getevent works
+FAIL  PG3: the intake tool read the REAL report (exit 0, FACTS.md and LATEST.md written)
+FAIL  PG3: FACTS.md answers from the real report (version, tablet, Recents check, notification check, side-key row)
+INFO  sections: cu,ss,sp,x
+INFO  S1: probe report 1440 lines; status table: 6 permission rows
+INFO  S2: autorun summary: cat: /sdcard/Android/data/com.tj.launcher/files/probe/autorun-done.txt: No such file or directory|
+INFO  PG2: setup screen scan: 6 page(s) to the end; numbered steps not found: none
+INFO  PG2: report  bytes,  lines; keytest: 
+INFO  BG1: 
+INFO  HLP1: 
+INFO  AD8: 
+INFO  PG3: intake of the real report: exit 2; not found: emulator-out/x-report.txt|
+INFO  PG3: notification records in the real report:  | the launcher's reader says:
+INFO  TIME x 241 s
+INFO  CU B: the whole wallpaper picture was kept after 1 s, the curtain was saved after 2 s; log:   5418 I TjA11y  : CURTAIN wallpaper picture kept (600x1024, wallpaper position 0)|  5300 I TjA11y  : CURTAIN picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)|
+INFO  CU B: touch indicators: show_touches=null pointer_location=null
+INFO  CU B: the capture line in the report: 02:31:06  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+INFO  CU C: the cover went up at 1798252300066 and was removed at 1798252302810 (device ms); screenshots inside its life: 4; MAE vs the bare home: 2:0.000874855 3:0.000874855 4:0.000874855 5:0.000874855; worst 0.000874855
+INFO  CU C: where the differing pixels sit (bounding box of |diff| > 4 %, WxH+X+Y): 2:582x16+9+5 3:582x16+9+5 4:582x16+9+5 5:582x16+9+5; the metric's own noise floor (two bare screenshots 1 s apart): MAE 0; screenshot end times: 1798252300266 1798252300998 1798252301252 1798252301466 1798252301703 ; taps: tap2@1798252300299 at 302,402 tap3@1798252301012 at 303,403 tap4@17982523
+INFO  CU C: negative control, the Quickstep screen against the bare home: MAE 0.378563
+INFO  CU C: the top band (600x24+0+0): MAE bare vs a capture inside the life: 0.0197962 0.0197962 0.0197962 0.0197962 ; mean colour bare 65,24,103,255 vs capture-3 59,18,98,255; the middle (600x900+0+60) bare 65,126,124,255 vs capture-3 64,125,124,255
+INFO  CU C: 'swallows touches now' lines 1; swallowed taps 4; the cover lines:          1798252300.066  5486  5486 I TjA11y  : RESET cover shown (curtain)|         1798252300.446  5486  5486 I TjA11y  : RESET curtain swallows touches now (the un|         1798252300.679  5486  5486 I TjA11y  : RESET curtain swallowed a tap at 302,402|         1798252301.135  5486  5486 I TjA11y 
+INFO  CU C: resumed at the end:     mResumedActivity: ActivityRecord{36dc700 u0 com.tj.launcher/com.android.launcher3.Launcher t20}; mode custom; the 'COVER' lock-log lines: 02:31:40.066 COVER 02:31:40  the curtain was shown (touches pass through until the unlock is confirmed)|
+INFO  TIME cu 108 s
+INFO  SS1g (CI1 G1): the model check after the alias flip: 12-26 02:32:05.987  6053  6101 I TjSettingsSpoof: G1 drawer model already right: NO full reload (loaded=true real=false alias=true; process start)
+INFO  SS3: resumed =  mResumedActivity: ActivityRecord{eb56164 u0 com.tj.launcher/.SettingsAlias t28} 
+INFO  SS5e: home summaries complete after up to 0 extra dump(s) of the page
+INFO  SS5c: home summaries = text="100% - Charging" text="24% used - 6.05 GB free" 
+INFO  SS13h: pm grant PACKAGE_USAGE_STATS -> 
+INFO  SS13e: shell dumpsys = Statistics since last charge:|  Start clock time: 2026-12-26-02-25-56|  Screen on: 0ms (--%) 0x, Interactive: 0ms (--%)|
+INFO  SS13f: app dumpsys = Statistics since last charge:|  System starts: 0, currently on battery: false|  Estimated battery capacity: 1000 mAh|
+INFO  SS13g: DUMP grant =  android.permission.DUMP| android.permission.DUMP: granted=true|
+INFO  SS13c: battery header texts = text="Battery" text="100 %" text="Charging" text="Last full charge" text="7 minutes ago" text="Screen usage since full charge" text="0 min" text="Battery usage data is approximate and can change based on usage" 
+INFO  SS13d: string name="ss_battery_status">02:32:29  ok  start=true screen=true drain=false charge=false
+INFO  SS15c: display page texts = text="Display" text="Brightness level" text="82%" text="Screen timeout" text="After 30 minutes of inactivity" text="Auto-rotate screen" text="ON" text="Font size" text="Default" text="Display size" text="Default" 
+INFO  SS18: brightness tap ->  mResumedActivity: ActivityRecord{3b3b085 u0 com.android.systemui/.settings.BrightnessDialog t29} 
+INFO  SS20c: accessibility texts = text="Accessibility" text="SCREEN READERS" text="Text-to-speech output" text="DISPLAY" text="Font size" text="Default" text="Display size" text="Default" text="Magnification" text="Off" text="INTERACTION CONTROLS" text="Touch &amp; hold delay" text="Short" text="AUDIO &amp; ON-SCREEN TEXT" text="Mono audio" text="Combine channels when playing 
+INFO  SS22c: no refusal toast any more (look only): 0
+INFO  SS24: font / display size summaries = text="Default" text="Default" text="Off" 
+INFO  SS25b: magnification texts = text="Magnification" text="Magnify with triple-tap" text="Off" text="Magnify with shortcut" text="Off" 
+INFO  SS26b: tts engines on this image =0; page texts = text="Text-to-speech output" text="Preferred engine" text="Pico TTS" text="Language" text="Use system language" text="Speech rate" text="Pitch" text="PLAY" text="RESET" 
+INFO  SS28b: display size page texts = text="Display size" text="Hi Pete!" text="Tue 6:00PM" text="A" text="P" text="Hey, want to grab coffee and catch up today?" text="Tue 6:01PM" text="Sounds great. I know of a good place not too far from here." text="Tue 6:02PM" text="A" text="P" text="Perfect!" text="Tue 6:03PM" text="Preview" 
+INFO  SS28c: wm density as the app = cmd: Can't find service: window|
+INFO  SS28d: same-value write as the app (wm density 170) -> cmd: Can't find service: window|
+INFO  SS28e: Display size at the stable density = text="Default" 
+INFO  SS29d: sound texts = text="Sound" text="Media volume" text="Call volume" text="Alarm volume" text="Notification volume" text="Default notification sound" text="Pixie Dust" text="Default alarm sound" text="Cesium" text="OTHER SOUNDS" text="Screen locking sounds" text="ON" text="Charging sounds and vibration" text="ON" text="Touch sounds" text="ON" ; seekbars = 4
+INFO  SS29f: media volume after a drag to the right end = '15', after a drag to the left end = '0' (key volume_music=5 volume_music_speaker=0 )
+INFO  SS30f: storage texts = text="Storage" text="1.95 GB" text="Used of 8.0 GB" text="Photos &amp; videos" text="0.00 GB" text="Music &amp; audio" text="0.00 GB" text="Games" text="0.00 GB" text="Movie &amp; TV apps" text="0.00 GB" text="Other apps" text="0.03 GB" text="Files" text="0.00 GB" text="System" text="1.9 GB" ; status = ss_storage_status">02:35:37  total=8000000000 f
+INFO  SS7: the real Settings was in front after 2 s (drawer entry bounds: 15 333 129 453; resumed =  mResumedActivity: ActivityRecord{29f42df u0 com.android.settings/.Settings t36} )
+INFO  TIME ss 343 s
+INFO  SP B: calibration ended after 0 s; in front:     mResumedActivity: ActivityRecord{832686c u0 com.android.calendar/.AllInOneActivity t41}; patch windows: 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9232 I TjA11y  : SOLPATCH calibration starts, window [474,538][600,674]|  9232 I TjA11y  : SOLPATCH asking the system for a screenshot of So
+INFO  SP C: menu open over the stand-in: patch windows 1; status: ready: Solitaire in front, the patch waits for the power menu; log:   9232 I TjA11y  : PATCH fast open: the dialog's window event is 0 ms old, 12 ms after the first window event of the burst t=7|  9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PA
+INFO  SP D1: 1 s after Home (menu was open): patch windows 0; log:   9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.tj.launcher in front, the window was removed t=739433|
+INFO  SP D2: stand-in in front (menu closed): patch windows 1; 1 s after Recents: 0; log:   9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=747731|
+INFO  SP D3: 1 s after Recents with the menu open: patch windows 0; CARD lines without stock=true: 0; log:   9232 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9232 I TjA11y  : PATCH removed|  9232 I TjA11y  : SOLPATCH gone: com.android.launcher3 in front, the window was removed t=762601|
+INFO  SP E: home patch on: menu over the stand-in: patch windows 1; 1 s after Home: 1; status: away: Solitaire is not in front [in front: com.tj.launcher]; CARD lines without stock=true: 1; log:   9636 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9636 I TjA11y  : HOMEPATCH draw burst (draw 2, patch restable)|  9636 I TjA11y  : FG 
+INFO  SP E app:   9636 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 15 ms after the first window event of the burst t=7|  9636 I TjA11y  : CARD area=[485,339][596,547] full=[485,339][596,642] lockPatch=true stock=true|  9636 I TjA11y  : PATCH fast skip: already open (the normal path follows) t=791787|
+INFO  TIME sp 105 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/c66ff9ed-9455-449d-8875-0b42da6463ee' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2907) (java)
+Terminate orphan process: pid (3605) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

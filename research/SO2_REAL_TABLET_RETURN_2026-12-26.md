@@ -4,10 +4,7 @@ Tj (2026-12-26 00:42Z and 00:45Z, verbatim): "it still took a long time to retur
 
 ## State (keep current: a new session reads this first)
 
-IN PROGRESS (2026-12-26 01:30Z). The tablet's own report says why (next section). Built, in tests: (1) the return clears and stops by Android's own list (`PanelList`); (2) an app with its own off button is switched off by it instead of
-through Settings (`OffSwitch`: Swell); (3) an app whose notification is being cleared is not closed in the same moment, and what is posted again within 20 s is cleared once more behind the cover (`ReturnReset.closeApps`, `clearLate`).
-Next: CI on the newest commit, emulator plan `k3` (`bash tools/so1/run.sh k3 unified,so`: the REAL Swell, a mail app that shows its unread mail again when it is started), plan `k2`, then the ordinary gate (`tools/gate.sh`), a fresh
-review, the release v0.9.47 (code 86).
+v0.9.47 (code 86) is built from the code of 394e1f58. Release: see BUILDLOG.md (the last line = released) or `android.yml`. Open after it: Tj's look on the tablet (`research/SO2_TABLET_STEPS.md`), and Tj's answer whether Swell should pause by itself.
 
 ## The tablet's own report (research/tablet/2026-12-26, the return Tj wrote about: 2026-12-25 19:30:15 New York time, v0.9.46)
 
@@ -52,6 +49,29 @@ Every mail notification gone in every round of the new version; a panel longer t
 - Mail that comes back 1.3 s after the return: cleared once more in 8 of 8 rounds, black for 0.18 to 0.31 s (`clearLate`). Mail app awake while it is cleared: nothing comes back.
 - **Swell's button was never found: 5.7 to 6.1 s through Settings, slower than v0.9.46 where Swell had not been heard (1.0 s, Swell stays on).** Cause: `findAccessibilityNodeInfosByText` on the panel does not look into a notification's
   content (SystemUI marks it as a root namespace). Repaired in e3daf1eb: the rows are walked node by node, and Swell is never sent through Settings (when its button cannot be pressed it stays on).
+
+## Runs 51881630876 (k4) and 51883491971 (k5, commit 394e1f58 = the code of v0.9.47), the REAL Swell 1.0, double Home, Tj's settings
+
+| about the tablet's speed, medians (ms until Solitaire is seen) | v0.9.46 | v0.9.47, Swell was heard | v0.9.47, not heard (button in the panel) |
+|---|---|---|---|
+| Swell on | 4884 | **780** | **1211** |
+| Swell on and Outlook-like mail waiting (the tablet's case) | 5159, **the mail stays in 5 of 5 rounds** | **1418**, nothing left | **1553**, nothing left |
+
+Full speed: 2543 / 455 / 586. Tj had said "about 5 seconds ... and it had an outlook notification": the emulator shows the same with v0.9.46. (Emulator times at a speed set by the time Recents takes to clear; never promised as tablet times.)
+
+## The gate (commit 394e1f58; ids in research/so2-results/gate-runs-final.txt)
+
+14 runs of the ordinary checks, three of them with the token `panel` (the grants the tablet has) and "Solitaire first" on. Red once and green when repeated (or green in the other runs of the same commit), each a different check, none in the changed
+code: CS-A1 (after a native crash of the emulator's own library), CS-D2 (cards that would not go in the on-screen clear, unchanged code), AC8 (red once in v0.9.46's gate too), DM1e (key filter), and in section x the setup screen's
+"Do everything" (2 of 7 runs; green alone, with cu, and on v0.9.46). TD5d was red since v0.9.45 for its wording only; the check is corrected and green.
+Review by a fresh reviewer: one must-fix and four smaller findings, all repaired in 5877b984.
+
+## What it does not do
+
+- Swell is OFF after a return (as before) and has to be switched on again by hand; before, opening it was enough. A Swell that pauses by itself in the custom launcher and goes on in Quickstep needs a change in Swell (Tj's word).
+- An app that keeps a service running and has no button known here still goes through Settings (3.0 s on the emulator, about 5 s on the tablet). Seen on the tablet so far: Termux, once.
+- Mail that comes later than 20 s after the return stays until the next unlock or return (the tablet's Wi-Fi is off by then).
+- What Outlook does inside is inferred from the tablet's times, not seen.
 
 ## Facts from the code (read, not measured)
 
