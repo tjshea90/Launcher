@@ -594,7 +594,7 @@ public final class ReturnReset {
             java.util.List<String> since = NotifSightings.sincePackages(app), hold = new ArrayList<>();
             for (String p : since) if (OffSwitch.known(p)) hold.add(p);
             if (tidy && !hold.isEmpty()) switchOff(TidyRules.stopList(null, null, hold, null, tidyFacts(app, guard(app))));
-            spare.addAll(since); spare.remove(left);
+            spare.addAll(since); spare.removeAll(hold); spare.remove(left);
         }
         Boolean icons = svc.iconsToRead();
         while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
