@@ -59,6 +59,14 @@ Every mail notification gone in every round of the new version; a panel longer t
 
 Full speed: 2543 / 455 / 586. Tj had said "about 5 seconds ... and it had an outlook notification": the emulator shows the same with v0.9.46. (Emulator times at a speed set by the time Recents takes to clear; never promised as tablet times.)
 
+## Run 51887134293 (plan k6, commit 37ceb24c): Swell 1.1, released 2026-12-26 02:18Z by another session of Tj's (swiping its card away switches it off and ends it), full speed, double Home, Tj's settings; ms until Solitaire is seen
+| Swell's screen was left | v0.9.46 | v0.9.47 | v0.9.47, its notification not heard |
+|---|---|---|---|
+| a moment ago (its card counts as swiped away: it ends itself) | 2487 | 426 | 466 |
+| more than a minute ago (Swell takes a trimmed card for Android's own tidying and stays on: the panel's button is needed) | 2337 | 451 | 866 |
+
+Nothing left behind in any round; v0.9.46 went through Settings every time with Swell 1.1 too. So Swell 1.1 needs no change for this, and after a return it is off, as Tj now wants it when its card goes. Lines: research/so2-results/k6-51887134293.txt.
+
 ## The gate (commit 394e1f58; ids in research/so2-results/gate-runs-final.txt)
 
 14 runs of the ordinary checks, three of them with the token `panel` (the grants the tablet has) and "Solitaire first" on. Red once and green when repeated (or green in the other runs of the same commit), each a different check, none in the changed
