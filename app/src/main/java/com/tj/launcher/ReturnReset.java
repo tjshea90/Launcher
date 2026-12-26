@@ -666,7 +666,7 @@ public final class ReturnReset {
             android.os.SystemClock.sleep(1000);
             if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
         }
-        if (known && notif) clearLate(app, svc, pkg, cover, me);
+        if (known && notif) clearLate(app, svc, pkg, cover, me, t0);
     }
 
     /** SO2: for this long after the game came in front, a notification that is posted is still cleared, once; what comes later goes with the next unlock or return, as before. */
@@ -678,8 +678,8 @@ public final class ReturnReset {
      * SO2 (Tj: "it had an outlook notification"): an app can show its notification again right after the clean-up, by itself ({@link #closeApps}: Outlook, 4 s later). The panel can only be opened over the game, behind the black
      * cover, for less than a second; so this happens at most once for each return, only soon after it, and only while the game is in front. Nothing is polled: the thread sleeps until something is posted.
      */
-    private static void clearLate(final Context app, final TjAccessibilityService svc, final String pkg, final boolean cover, final int me) throws InterruptedException {
-        final long front = frontSeenAt != 0 ? frontSeenAt : android.os.SystemClock.uptimeMillis(), end = front + LATE_MS;
+    private static void clearLate(final Context app, final TjAccessibilityService svc, final String pkg, final boolean cover, final int me, final long t0) throws InterruptedException {
+        final long front = frontSeenAt >= t0 ? frontSeenAt : android.os.SystemClock.uptimeMillis(), end = front + LATE_MS;
         for (long left = LATE_MS; left > 0; left = end - android.os.SystemClock.uptimeMillis()) {
             NotifSightings.awaitNews(app, left);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
@@ -816,8 +816,9 @@ public final class ReturnReset {
                 NotifSightings.clearDirty(app);
                 int found = plan.hold.size(), kept = 0;
                 java.util.List<String> results = null;
+                boolean open = false;
                 for (String p : new ArrayList<>(plan.hold)) if (OffSwitch.known(p) && me == quickRun.get() && Mode.isCustom(app)) {   // its button was not heard (or did not help): press the real one in the panel
-                    boolean pressed = svc.pressInPanel(app, String.valueOf(app.getPackageManager().getApplicationLabel(app.getPackageManager().getApplicationInfo(p, 0))), OffSwitch.words(app, p), !plan.clear.isEmpty());
+                    boolean pressed = svc.pressInPanel(app, String.valueOf(app.getPackageManager().getApplicationLabel(app.getPackageManager().getApplicationInfo(p, 0))), OffSwitch.words(app, p), open = !plan.clear.isEmpty());
                     said.append(said.length() == 0 ? "" : "; ").append(p).append(pressed ? " switched off in the panel" : ": no button found in the panel");
                     for (long from = android.os.SystemClock.uptimeMillis(); pressed && plan.hold.contains(p) && android.os.SystemClock.uptimeMillis() - from < OffSwitch.GONE_MS; ) {
                         android.os.SystemClock.sleep(40);
@@ -825,6 +826,7 @@ public final class ReturnReset {
                         if (now != null) plan.look(app, now, notif, tidy);
                     }
                 }
+                if (open && plan.clear.isEmpty()) app.sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));   // it stayed open for "Clear all", and there is nothing left to clear
                 for (int round = 0; round < 2 && me == quickRun.get() && Mode.isCustom(app); round++) {
                     java.util.Set<String> all = null;   // what was there before the first press and is still there after every press
                     for (int go = 0; go < 2 && !plan.clear.isEmpty() && me == quickRun.get() && Mode.isCustom(app); go++) {
