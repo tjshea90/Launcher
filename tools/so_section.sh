@@ -77,7 +77,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     # SO2: the REAL Kestrel's way (KestrelLike): kr = the app that is left, for the first time in this session; krt = it was left once before (its service ran then); lmk = LinkMeter is left, Kestrel was left before and holds its page
     case "$sc" in kr|krt|lmk) adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5;; esac
     # SO2, the tablet's report: sw = the REAL Swell (Tj's volume app, its published APK) is switched on right after a press of Home, so its notification is heard, and an ordinary app is left; swq = it was switched on while the launcher was quiet, so its notification was not heard
-    case "$sc" in sw|swq) adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -n com.tj.swell/.MainActivity >/dev/null 2>&1; sleep 2; [ "$sc" = swq ] && sleep 10; adb shell input keyevent KEYCODE_VOLUME_UP; sleep 1.5; adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2
+    case "$sc" in sw|swq|swl) adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -n com.tj.swell/.MainActivity >/dev/null 2>&1; sleep 2; [ "$sc" = swq ] && sleep 10; adb shell input keyevent KEYCODE_VOLUME_UP; sleep 1.5; [ "$sc" = swl ] && { soopen com.android.settings/.Settings; sleep 62; }; adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2
       adb shell dumpsys activity services com.tj.swell 2>/dev/null | grep -q SwellService || info "SO Swell is NOT on before $way/$sc/$v #$r";; esac
     [ "$sc" = krt ] && { adb shell input keyevent KEYCODE_HOME; sleep 4; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5; }
     [ "$sc" = lmk ] && { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez always true >/dev/null 2>&1; sleep 4; }
@@ -211,6 +211,14 @@ case "$SO_PLAN" in
     adb shell cmd statusbar collapse; sleep 1
     soblock home2 sw helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-sw-helper-new-3.txt 150; soblock home2 swq helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-swq-helper-new-3.txt 170
     SO_WAIT=9; SO_OUTLOOK=open; soblock home2 swq helper "v46 new" 3 both; soraw so-both/so-raw-home2-swq-helper-new-3.txt 170; SO_OUTLOOK=""; SO_LOG=false
+    ;;
+  k6)      # SO2: Swell 1.1 (released 2026-12-26, ends itself when its card is swiped away; a card that Android trims more than 60 s after its screen was left does not count as swiped): sw = left a moment ago, swl = more than a minute ago
+    SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    mkdir -p "$OUT/swell"; curl -fsSL -m 60 -o "$OUT/swell/Swell-1.1.apk" https://github.com/tjshea90/Swell/releases/download/v1.1/Swell-1.1.apk; adb install -r -g "$OUT"/swell/*.apk 2>&1 | tail -1; info "SO Swell: $(adb shell dumpsys package com.tj.swell | grep -m1 versionName | tr -d '\r ')"
+    sofeat true; sohelper
+    soblock home2 sw helper "v46 new new,unheard" 3 fast; soraw so-fast/so-raw-home2-sw-helper-new-3.txt 150
+    soblock home2 swl helper "v46 new new,unheard" 3 long; soraw so-long/so-raw-home2-swl-helper-new-3.txt 150; soraw "so-long/so-raw-home2-swl-helper-new+unheard-3.txt" 150
+    SO_LOG=false
     ;;
   k5)      # SO2: Swell's real button in the panel (token unheard: the launcher acts as if it had not heard Swell's notification), fast and at the tablet's speed, with and without mail
     SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
