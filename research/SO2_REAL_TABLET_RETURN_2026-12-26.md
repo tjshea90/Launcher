@@ -1,0 +1,16 @@
+# SO2: why the double Home was still slow on the tablet, and why Outlook's notification stayed (2026-12-26)
+
+Tj (2026-12-26 00:42Z and 00:45Z, verbatim): "it still took a long time to return to the custom launcher using the double home tap even though the last update was supposed to speed it up. It also left Microsoft outlook notifications in the notification panel" / "I was either in kestrel or linkmeter and it took about 5 seconds to get to solitaire and it had an outlook notification".
+
+## State (keep current: a new session reads this first)
+
+IN PROGRESS. Nothing changed in the app yet. Next: section `so`, new plan `k1` (stand-ins that behave like the REAL Kestrel, LinkMeter and a mail app), run on v0.9.46's code to see the slow return and the notification that stays.
+
+## Facts from the code (read, not measured)
+
+1. **The stand-in for Kestrel in SO1 was wrong.** Real Kestrel G (repo tjshea90/Browser, `KeepReadyService`, class comment KH1 / AUD1a) asks for its "keep the page ready" service **2.5 s after** it was left (`START_DELAY_MS` on Android 10), not in `onStop`; it drops that wish when its screen is destroyed first; and it **ends the service itself when its card is removed** (`onTaskRemoved`, `onDestroy` finishing) and the process 2 s later. The push of "Solitaire first" removes the card. So a Settings visit for Kestrel is never needed. The stand-in posted at once in `onStop` and stayed until it was force-stopped.
+2. What v0.9.46 does all the same: `quickWorker` waits for the notification of an app that asks for a foreground service and is not known yet (every update of Kestrel makes it unknown again), or that is known as LATE (0.9 s at least, then until its screen stopped + 0.6 s). And when Kestrel's notification was heard at any time in the session (it was left for more than 2.5 s once), Kestrel is on the "heard since the last return" list: after "Clear all" the shade closes itself, `iconsLeft` finds no icon of Kestrel BEFORE the press any more (the service ended with the card) and `QuickReturnRules.stillThere` counts "no icon before" as "still there": Kestrel is force-stopped through Settings, about 4 s on the tablet.
+3. **"Clear all" can press the wrong button.** `pressInRoots` takes the first node whose text or description STARTS with "clear all". Android 10's shade has a header "Silent notifications" with an X whose description is "Clear all silent notifications" (shown when a silent notification can be cleared). It stands above the real "Clear all". If it is pressed, only the silent ones go; a mail notification stays. To be proven on the emulator.
+4. `iconsLeft` looks only at apps that were HEARD. While "Quiet while unlocked" is on no notification is heard, so a mail that came in that time and was not cleared is not noticed at all.
+5. v0.9.45 force-stopped the apps that were heard (two at most) even when their notification was gone; v0.9.46 only closes them. A mail app that is only closed can post again (push).
+6. The tablet has both grants that let the launcher read Android's own list (`dumpsys notification`): DUMP and PACKAGE_USAGE_STATS (TASKS CC1c, 2026-11-13). Emulator probe `nh` (run 46180340517): 27 ms. `--dump-priority CRITICAL` prints the list alone. So the launcher can KNOW what is there instead of guessing from sounds and icons.
