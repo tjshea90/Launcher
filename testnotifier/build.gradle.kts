@@ -36,6 +36,11 @@ android {
             applicationIdSuffix = ".soli"
             manifestPlaceholders["appLabel"] = "Solitaire"
         }
+        create("mail") {   // SO2 (section so): an app like Outlook: its notifications arrive in the background (MailReceiver); nothing of Outlook is in it
+            dimension = "role"
+            applicationIdSuffix = ".mail"
+            manifestPlaceholders["appLabel"] = "Test mail"
+        }
         create("lm") {   // SO1 (section so): an app the clean-up always keeps, with a permanent notification (LinkMeter's place; nothing of LinkMeter is in it)
             dimension = "role"
             applicationId = "com.tj.linkmeter"

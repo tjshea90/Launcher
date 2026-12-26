@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): k1 (SO2: the real Kestrel's way, LinkMeter, mail) | n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -47,7 +47,7 @@ socal(){ # socal <ms>: slow the CPUs until a return as shipped presses "Clear al
   rm -f "$OUT"/so-raw-tile-apps-cal-*
 }
 # ---------------------------------------------------------------- the apps and the launcher
-for f in soli quick ctl lm; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
+for f in soli quick ctl lm mail; do adb install -r -g "testnotifier/build/outputs/apk/$f/debug/testnotifier-$f-debug.apk" > "$OUT/so-install-$f.txt" 2>&1; done
 adb install -r "$APK" > "$OUT/so-install-app.txt" 2>&1
 adb shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1
 adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1
@@ -59,6 +59,8 @@ sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solit
 }
 sohelper(){ adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home   # the helper app of "Keep Solitaire out"; then one switch to Quickstep, so its tile list holds our tile
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4; info "SO tiles in Quickstep: $(adb shell settings get secure sysui_qs_tiles | tr -d '\r' | cut -c1-200)"; }
+somail(){ adb shell "am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ei n 3; am broadcast -f 32 -n com.tj.testnotifier.ctl/com.tj.testnotifier.MailReceiver --ez silent true" >/dev/null 2>&1; }   # three messages of a mail app, and a silent notification of another app that can be cleared too
+soleft(){ adb shell dumpsys notification --dump-priority CRITICAL 2>/dev/null | tr -d '\r' | grep -oE 'NotificationRecord\(.*' | sed -E 's/.*pkg=([^ ]+) .* id=([0-9-]+) .*importance=([0-9]).*flags=(0x[0-9a-f]+).*/\1:\2:i\3:\4/' | grep -vE '^(android|com.android.systemui|com.tj.launcher):' | sed -E 's/com\.tj\./t./' | sort -u | tr '\n' ','; }   # SO2: every notification that is there: package:id:importance:flags
 soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
 sobusy(){ adb shell "head -1 /proc/stat; grep MemAvailable /proc/meminfo" 2>/dev/null | tr -d '\r' | awk '/^cpu/{b=$2+$3+$4+$7+$8} /Mem/{m=int($2/1024)} END{print b+0, m+0}'; }   # ticks (10 ms) all processors worked since the start, and the free memory in MB
 so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
@@ -72,8 +74,13 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     [ "$sc" = link ] && { [ -n "$(adb shell pidof com.tj.linkmeter 2>/dev/null)" ] || { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; soopen com.android.settings/.Settings; }; }   # an app that is always kept, with its permanent notification
     [ "$sc" = twice ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 3; }   # fifth review: the same app, left once before in this session (its notification was heard then)
     { [ "$sc" = hold ] || [ "$sc" = fresh ] || [ "$sc" = under ]; } && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
+    # SO2: the REAL Kestrel's way (KestrelLike): kr = the app that is left, for the first time in this session; krt = it was left once before (its service ran then); lmk = LinkMeter is left, Kestrel was left before and holds its page
+    case "$sc" in kr|krt|lmk) adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5;; esac
+    [ "$sc" = krt ] && { adb shell input keyevent KEYCODE_HOME; sleep 4; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5; }
+    [ "$sc" = lmk ] && { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez always true >/dev/null 2>&1; sleep 4; }
   fi
   if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
+  [ "${SO_MAIL:-false}" = true ] && { somail; sleep 1.5; }   # SO2: mail arrives in the background while the launcher is quiet
   [ "$sc" = under ] && soopen com.android.settings/.Settings 3   # sixth review 1: the app that is known to answer late was replaced during the quiet stretch: nothing is left to wait for
   [ "${SO_COLD:-false}" = true ] && adb shell am kill "$SOSP" >/dev/null 2>&1   # sixth review 2: Android had closed the game's process meanwhile, so the game starts cold
   if [ "$way" = pin ]; then adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5; fi
@@ -90,9 +97,14 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   esac
   [ -n "${SO_HOME:-}" ] && { sleep "$SO_HOME"; adb shell input keyevent KEYCODE_HOME; }
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
-  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|TjA11y|TjReset|TjRouter|TjSolHost) *: |notification_enqueue|am_(stop_activity|on_stop_called|resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
-  { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'BlankCard' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|KLIKE|TjA11y|TjReset|TjRouter|TjSolHost) *: |notification_enqueue|am_(stop_activity|on_stop_called|resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
+  { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'BlankCard' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier com.tj.testnotifier.mail; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') left=$(soleft) front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
+  if [ "${SO_LOG:-false}" = true ]; then adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | awk -v v="$way/$sc/$v#$r" '/ROUTER custom home started directly|ROUTER home press|QUIET left/{n=NR} {a[NR]=$0} END{for(i=NR-24;i<=NR;i++) if(i>0 && a[i] ~ /RESET|TIDY|SF /) print "LOG " v " " a[i]}' | cut -c1-330 | tail -14 | while IFS= read -r l; do info "SO $l"; done; info "SO LEFT $way/$sc/$v#$r: $(tail -1 "$f" | grep -oE 'left=.*')"; fi   # what the launcher itself says about this return
 }
+soshade(){ # SO2: the panel with three mails, one silent notification that can be cleared and one that cannot: every node that says "clear all", in the order an accessibility service sees them
+  somail; adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez always true >/dev/null 2>&1; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell cmd statusbar expand-notifications; sleep 2; adb shell uiautomator dump /sdcard/so-shade.xml >/dev/null 2>&1; adb shell cat /sdcard/so-shade.xml 2>/dev/null | tr -d '\r' | sed 's/<node /\n<node /g' | grep -iE 'clear all|silent' | sed -E 's/ (index|checkable|checked|focusable|focused|scrollable|long-clickable|password|selected|package)="[^"]*"//g' | cut -c1-300 | while IFS= read -r l; do info "SO panel: $l"; done
+  info "SO panel holds: $(soleft)"; adb shell cmd statusbar collapse; sleep 1; }
 SOCAL="$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.calendar 2>/dev/null | tr -d '\r' | tail -1)"; case "$SOCAL" in */*) ;; *) SOCAL="com.android.deskclock/.DeskClock";; esac
 soraw(){ echo "RAW $1"; sed -E 's/^ *[0-9]{6}([0-9.]+) +([0-9]+) +[0-9]+ [A-Z] /\1 \2 /' "$OUT/$1" | cut -c1-230 | head -${2:-120} | sed 's/^/RAW /'; }   # into the job log only (the artifact cannot be fetched by the session)
 soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rounds> <tag>
@@ -185,6 +197,15 @@ case "$SO_PLAN" in
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     soblock qs under helper "old new" 5 fast; soraw so-fast/so-raw-qs-under-helper-new-3.txt 160
     if SO_WAIT=8 socal 811; then SO_WAIT=12; SO_COLD=true; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-3.txt 170; soblock qs user helper "old new" 4 slow; SO_COLD=false; soblock qs under helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  k1)      # SO2 (Tj, 2026-12-26: "I was either in kestrel or linkmeter and it took about 5 seconds to get to solitaire and it had an outlook notification"): the double Home from an app that behaves like the REAL Kestrel and
+           # from LinkMeter with Kestrel left before, mail waiting in the panel; first a look at the panel itself: which "Clear all" buttons does Android 10 show?
+    SO_QUIET=true; SO_LOG=true; for g in GET_USAGE_STATS; do adb shell cmd appops set "$PKG" $g allow >/dev/null 2>&1; done; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    sofeat true; sohelper; soshade
+    SO_MAIL=true
+    soblock home2 kr helper "old new" 3 fast; soblock home2 krt helper "old new" 3 fast; soraw so-fast/so-raw-home2-krt-helper-new-3.txt 150; soblock home2 lmk helper "old new" 3 fast; soraw so-fast/so-raw-home2-lmk-helper-new-3.txt 150
+    if SO_MAIL=false SO_WAIT=8 socal 811; then SO_MAIL=true; SO_WAIT=11; soblock home2 kr helper "old new" 4 slow; soraw so-slow/so-raw-home2-kr-helper-new-3.txt 170; soblock home2 krt helper "old new" 5 slow; soraw so-slow/so-raw-home2-krt-helper-new-3.txt 170; soblock home2 lmk helper "old new" 5 slow; soraw so-slow/so-raw-home2-lmk-helper-new-3.txt 170; SO_WAIT=6; sothrottle off; fi
+    SO_MAIL=false; SO_LOG=false
     ;;
   u2)      # the plain PIN with the token `unified`, many rounds: is every one quick, and does Solitaire stay where the lock preparation put it ("starts -")?
     sofeat true; sohelper; adb shell locksettings set-pin 1234 >/dev/null 2>&1
