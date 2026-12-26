@@ -60,12 +60,20 @@ public final class QuickReturnRules {
         if (QUICK.equals(how) || stoppedFor == STOP_UNKNOWN || leftFor >= MAX_WAIT_MS) return false;
         return stoppedFor < AFTER_STOP_MS;   // NOT_STOPPED is below it
     }
-    /** {@code stored} = "late:<last update>" / "quick:<last update>"; what was learned is forgotten when the app is updated. */
-    static String learned(String stored, long lastUpdate, boolean asksForeground) {
-        if (stored != null && stored.endsWith(":" + lastUpdate)) return stored.startsWith(LATE + ":") ? LATE : QUICK;
+    /** {@code stored} = "late:<last update>" / "quick:<last update>"; what was learned is forgotten when the app is updated. SO2, {@code checked} (Android's own list is read after every return, {@link PanelList}): an app that never
+     *  answered late is not waited for again just because it was updated (Kestrel is, every few days); should an update change that, the first return sees it and the next one waits. */
+    static String learned(String stored, long lastUpdate, boolean asksForeground, boolean checked) {
+        if (stored != null && (stored.endsWith(":" + lastUpdate) || checked && stored.startsWith(QUICK + ":"))) return stored.startsWith(LATE + ":") ? LATE : QUICK;
         return asksForeground ? UNKNOWN : QUICK;
     }
     static String store(String how, long lastUpdate) { return how + ":" + lastUpdate; }
+
+    /**
+     * SO2: an app still holds on to its service {@code since} ms after the push took its card away. Give it time to end by itself (Kestrel does, on its own main thread, which has its tabs to close first), or go to Settings for it
+     * (about 4 s on the tablet)? {@code stays}: it was seen not to end by itself since its last update.
+     */
+    static final long CARD_GONE_MS = 2500L, CARD_GONE_KNOWN_MS = 500L;
+    static boolean waitsForCard(long since, boolean stays) { return since < (stays ? CARD_GONE_KNOWN_MS : CARD_GONE_MS); }
 
     /** Which of the screens that came in front, oldest first, was the last app? The index, or -1. {@code notApps}: our own package, the stock home, Settings, Solitaire. */
     static int lastApp(String[] pkgs, Collection<String> notApps) {
@@ -91,6 +99,15 @@ public final class QuickReturnRules {
     private static boolean names(List<String> texts, String label) {
         for (String t : texts) if (t != null && t.contains(label)) return true;
         return false;
+    }
+
+    /**
+     * SO2: does a node of the screen carry the button's words? 2 = exactly {@code label} (lower case), 1 = it only begins with them, 0 = no. "Clear all silent notifications" (Android 10: the X of the panel's silent part) is another
+     * button: 0 for "clear all". Pressed instead of the real one it took the silent notifications and left every other (a mail) where it was.
+     */
+    static int buttonFits(String text, String label) {
+        String t = text == null ? "" : text.trim().toLowerCase(java.util.Locale.ROOT);
+        return t.equals(label) ? 2 : t.startsWith(label) && !t.startsWith(label + " silent") ? 1 : 0;
     }
 
     /** Is an icon a reason to open the shade? Not our own, and not one an app that is always kept (LinkMeter) showed, word for word, after the last clean-up. */

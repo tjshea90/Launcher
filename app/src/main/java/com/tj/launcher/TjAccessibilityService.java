@@ -5063,13 +5063,48 @@ public class TjAccessibilityService extends AccessibilityService {
             if (!ok) continue;
             List<AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByText(label);
             if (hit == null) continue;
-            for (AccessibilityNodeInfo n : hit) {
+            for (int pass = 0; pass < 2; pass++) for (AccessibilityNodeInfo n : hit) {   // SO2: the exact words first. Android 10's panel also has "Clear all silent notifications" (the X of the silent part), which stands ABOVE the real "Clear all"
                 CharSequence t = n.getText() != null ? n.getText() : n.getContentDescription();
-                if (t == null || !t.toString().trim().toLowerCase(java.util.Locale.ROOT).startsWith(label)) continue;
+                if (t == null || (Exp.has("old") || Exp.has("v46") ? !t.toString().trim().toLowerCase(java.util.Locale.ROOT).startsWith(label) : QuickReturnRules.buttonFits(t.toString(), label) != 2 - pass)) continue;
                 if (clickableAncestor(n).performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
             }
         }
         return false;
+    }
+
+    static final String CLEAR_PRESSED = "Clear all pressed";   // how clearPanel's answer begins when a button was pressed
+    /**
+     * SO2, any thread but the main one (blocking): opens the notification panel, presses its real "Clear all" (scrolls to it when the list is longer than the screen) and waits until ANDROID'S OWN LIST ({@link PanelList}) holds nothing
+     * more that can be cleared; then the panel is closed. The black cover is the caller's. Returns what happened, in a few words without any text of the panel. {@code stubborn}: see {@link PanelList#clearable}.
+     */
+    String clearPanel(android.content.Context app, java.util.Set<String> stubborn) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        long listAt = 0, pressedAt = 0, scrolledAt = 0;
+        int scrolls = 0, presses = 0, left = -1;
+        try {
+            performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+            for (;;) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (pressedAt != 0) {
+                    List<PanelList.Note> l = PanelList.read(app);
+                    left = l == null ? -1 : PanelList.clearable(l, app.getPackageName(), stubborn).size();
+                    if (left == 0) break;
+                    if (now - pressedAt >= (left < 0 ? 400L : 1200L)) break;
+                } else {
+                    List<AccessibilityNodeInfo> roots = recentsRoots();
+                    try {
+                        AccessibilityNodeInfo list = shadeList(roots);
+                        if (list != null && listAt == 0) listAt = now;
+                        if (pressInRoots(roots, "clear all", "com.android.systemui")) { pressedAt = now; presses++; }
+                        else if (list != null && now - listAt >= 250L && now - scrolledAt >= 120L && scrolls < 8) { scrolledAt = now; scrolls++; list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); }
+                    } finally { for (AccessibilityNodeInfo r : roots) { try { r.recycle(); } catch (Throwable ignored) { } } }
+                    if (pressedAt == 0 && now - t0 >= (listAt == 0 ? 2500L : 3000L)) break;
+                }
+                android.os.SystemClock.sleep(40);
+            }
+        } catch (Throwable t) { Log.e(TAG, "clear panel failed", t); }
+        try { app.sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { }   // no Back press: the game may lie under the panel
+        return (presses == 0 ? listAt == 0 ? "panel NOT seen" : "no Clear all button" : CLEAR_PRESSED) + (scrolls > 0 ? " after " + scrolls + " scrolls" : "") + (presses == 0 ? "" : left == 0 ? ", all cleared" : left < 0 ? ", result unknown" : ", " + left + " stayed") + " (" + (android.os.SystemClock.uptimeMillis() - t0) + " ms)";
     }
 
     private boolean anyTextInRoots(List<AccessibilityNodeInfo> roots, String[] texts, String[] packages) {

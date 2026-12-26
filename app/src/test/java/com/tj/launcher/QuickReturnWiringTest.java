@@ -52,8 +52,10 @@ public class QuickReturnWiringTest {
     @Test public void theWaitForALateNotificationAlsoRunsWhenTheShadeIsOpenedAnyway() throws Exception {
         String w = method(java("ReturnReset.java"), "private static void quickWorker(");
         at(w, "while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor) && me == quickRun.get() && Mode.isCustom(app))");
-        assertTrue("a fixed time is not enough on a slow device: the wait asks Android whether the app was stopped yet, about every 0.12 s", w.contains("if (waits++ % 3 == 2) {") && w.contains("QuickstepUsage.stoppedAt(app, left, leftWall - 10_000)"));
-        at(w, "stoppedFor = at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);");
+        assertTrue("a fixed time is not enough on a slow device: the wait asks Android whether the app was stopped yet, about every 0.12 s", w.contains("if (waits++ % 3 == 2) stoppedFor = stoppedFor(app, left, leftWall);") && w.contains("if (waits++ % 2 == 1) stoppedFor = stoppedFor(app, left, leftWall);"));
+        String sf = method(java("ReturnReset.java"), "private static long stoppedFor(Context app, String left, long leftWall) {");
+        at(sf, "QuickstepUsage.stoppedAt(app, left, leftWall - 10_000)");
+        at(sf, "return at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);");
         at(w, "leftWall = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - t0) - leftFor,");
         String us = method(java("QuickstepUsage.java"), "static long stoppedAt(Context c, String pkg, long fromMs) {");
         assertTrue("no usage access is not the same as 'not stopped yet'", us.contains("if (!usageAllowed(c)) return -1;") && us.contains("ty == RESUMED || ty == STOPPED"));
@@ -64,6 +66,21 @@ public class QuickReturnWiringTest {
         String n = java("NotifSightings.java");
         assertTrue("whoever sees the time of a sighting sees the flag and the list too", n.contains("record(app, pkg, now); HEARD.put(pkg, up);"));
         assertTrue("an app opened while quiet is known after the quiet stretch", method(java("TjAccessibilityService.java"), "private void quietFold(").contains("lastApp = isApp(f.lastPkg) ? f.lastPkg : null; lastAppLeftAt = 0;"));
+    }
+
+    /** SO2 (Tj, 2026-12-26: about 5 seconds from Kestrel or LinkMeter, and Outlook's notification stayed): what is done in the panel and in Settings follows Android's own list, not what was heard. */
+    @Test public void whatIsClearedAndStoppedFollowsAndroidsOwnList() throws Exception {
+        String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker("), p = method(r, "private static void panelStep(");
+        assertTrue("the list is read after the push took the cards away", at(w, "if (!RecentsPush.worked(app)) {") < at(w, "PanelList.read(app);"));
+        assertTrue("a list that cannot be read is not an empty one: the return then works as before", w.contains("final boolean known = notes != null;") && w.contains("if (shade && known) panelStep(") && w.contains("else if (shade) quickShade("));
+        assertTrue("an app whose card went gets time to end by itself before Settings is opened for it", at(p, "QuickReturnRules.waitsForCard(") < at(p, "svc.forceStopApps("));
+        assertTrue("only what still holds on is stopped, by the keep rules, a few at most", p.contains("new ArrayList<>(plan.hold); stop.removeAll(stoppedAmong(app, plan.hold));") && p.contains("ShadeStopRules.MAX_APPS") && r.contains("TidyRules.stopList(null, null, notif ? PanelList.holding(notes) : PanelList.packages(notes), null, facts)"));
+        assertTrue("the step always ends, whatever happens in it", p.contains("finally { done.countDown(); }") && at(p, "} catch (Throwable t) {") < at(p, "onMain(\"panel step end\""));
+        assertTrue("an app that ended by itself with its card is never learned as one to wait for", w.contains("(plan.stopped.contains(left) || PanelList.holding(now).contains(left))"));
+        String c = method(java("TjAccessibilityService.java"), "String clearPanel(");
+        assertTrue("cleared is what Android's list says, not that a button was pressed; and no Back press reaches the game", c.contains("PanelList.clearable(l, app.getPackageName(), stubborn).size()") && c.contains("ACTION_CLOSE_SYSTEM_DIALOGS") && !c.contains("GLOBAL_ACTION_BACK"));
+        assertTrue("the X of the silent notifications is not the button", method(java("TjAccessibilityService.java"), "private boolean pressInRoots(").contains("QuickReturnRules.buttonFits(t.toString(), label)"));
+        assertTrue("the times of every return stand in the tablet report, in the release build too", w.contains("LockLog.add(app, \"RESET\", \"times (ms): Recents \""));
     }
 
     /** Fourth review H4, G1, G2, G3. */

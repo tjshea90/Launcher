@@ -466,6 +466,8 @@ public final class ReturnReset {
     /** SO1: true while the shade is read or Settings visited OVER the game. A Back press at the end of that would reach the game (it would close, or take a move back), so the shade is closed and the visit ended without one. */
     static volatile boolean gameUnderneath = false;
 
+    /** SO2: when the game was last seen in front and the cover went (uptime). */
+    private static volatile long frontSeenAt = 0;
     /** SO1: this return went through Settings (an app had to be force-stopped there). */
     private static volatile boolean settingsVisited = false;
 
@@ -557,36 +559,53 @@ public final class ReturnReset {
         }
         final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
         final long leftWall = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - t0) - leftFor, leftAt = t0 - leftFor - 100;
-        Boolean icons = svc.iconsToRead();
-        while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
-        boolean shade = shadeWanted(app, icons, notif, tidy);
-        boolean heard = left == null || NotifSightings.heardSince(left, leftAt);   // did it answer to being left? A notification from before that says nothing (it may have been left before in the same session)
+        final long pushedAt = cards ? android.os.SystemClock.uptimeMillis() : 0;
+        java.util.List<PanelList.Note> notes = PanelList.read(app);   // SO2: what is REALLY in the panel; null = it cannot be read here, and the return guesses as v0.9.46 did
+        final boolean known = notes != null;
+        final PanelPlan plan = new PanelPlan();
         long stoppedFor = QuickReturnRules.NOT_STOPPED;
         int waits = 0;
+        boolean shade, heard;
+        if (known) {
+            heard = left == null || PanelList.holding(notes).contains(left);
+            while (!heard && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor) && me == quickRun.get() && Mode.isCustom(app)) {
+                android.os.SystemClock.sleep(60);
+                if (waits++ % 2 == 1) stoppedFor = stoppedFor(app, left, leftWall);
+                java.util.List<PanelList.Note> now = PanelList.read(app);
+                if (now != null) notes = now;
+                heard = PanelList.holding(notes).contains(left);
+            }
+            plan.look(app, notes, notif, tidy);
+            shade = plan.wanted();
+        } else {
+        Boolean icons = svc.iconsToRead();
+        while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
+        shade = shadeWanted(app, icons, notif, tidy);
+        heard = left == null || NotifSightings.heardSince(left, leftAt);   // did it answer to being left? A notification from before that says nothing (it may have been left before in the same session)
         while ((!shade || !heard) && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor) && me == quickRun.get() && Mode.isCustom(app)) {   // also when the shade is opened anyway: opened too early it would not show what this app is about to post
             android.os.SystemClock.sleep(40);
-            if (waits++ % 3 == 2) {   // about every 0.12 s: has Android stopped its screen? The app answers only then
-                long at = QuickstepUsage.stoppedAt(app, left, leftWall - 10_000);
-                stoppedFor = at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);
-            }
+            if (waits++ % 3 == 2) stoppedFor = stoppedFor(app, left, leftWall);   // about every 0.12 s: has Android stopped its screen? The app answers only then
             Boolean now = svc.iconsToRead();
             if (now != null) icons = now;   // a game that hides the status bar is in front by now: the last answer counts
             heard = left == null || NotifSightings.heardSince(left, leftAt);
             shade = shadeWanted(app, icons, notif, tidy);
         }
-        boolean came = left != null && heard;   // the next return from this app waits for it
+        }
+        final long lookedAt = android.os.SystemClock.uptimeMillis() - t0;
+        boolean came = left != null && heard && !known;   // the next return from this app waits for it (with the list: decided below, by what stayed)
         if (came) setLateState(app, left, QuickReturnRules.LATE);
-        Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms" + (waits == 0 ? "" : ", its notification " + (came ? "came" : "did NOT come") + ", stopped for " + stoppedFor));
-        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (waits > 0 ? " (waited for " + left + ")" : ""));
+        Exp.log("shade=" + shade + " cards=" + cards + " left=" + left + " [" + how + "] +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms" + (known ? ", list " + plan : ", no list") + (waits == 0 ? "" : ", its notification " + (heard ? "came" : "did NOT come") + ", stopped for " + stoppedFor));
+        LockLog.add(app, "RESET", "plan: Solitaire first" + (tidy ? ", tidy" : "") + ", Recents " + (cards ? "emptied without its screen" : "not needed") + ", shade step=" + shade + (known ? " (" + plan + ")" : "") + (waits > 0 ? " (waited for " + left + ")" : ""));
         if (!shade) {
-            onMain("look for the game", new Runnable() { @Override public void run() { if (there && !cards) { svc.hideResetCover(); front.countDown(); } else confirmTarget(app, front); } });
+            onMain("look for the game", new Runnable() { @Override public void run() { if (there && !cards) { svc.hideResetCover(); frontSeenAt = android.os.SystemClock.uptimeMillis(); front.countDown(); } else confirmTarget(app, front); } });
             front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         final long shownAt = android.os.SystemClock.uptimeMillis() - t0;
         if (me != quickRun.get()) return;
         if (!Mode.isCustom(app)) { coverOff(app); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
-        if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
+        if (shade && known) panelStep(app, svc, via, cover, plan, notif, pushedAt, t0, me, shadeDone); else if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
+        else if (known) { NotifSightings.clearDirty(app); if (tidy) { NotifSightings.takeSince(app); tidyLine(app, ShadeStopRules.line(via, "list", 0, 0, null, shownAt, "nothing to clear, nothing holds on: " + plan)); } }   // the list says so, whatever was heard
         closeApps(app, cards, pocket, shade);
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
@@ -608,11 +627,19 @@ public final class ReturnReset {
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
             if (look == 1) closeApps(app, cards, pocket, settingsVisited);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
-            if (!came && left != null && NotifSightings.heardSince(left, leftAt)) {
+            if (known) {   // SO2: is the app that was left still holding on? Then it answers late, and the next return waits for it. (An app that ended by itself with its card, like Kestrel, never costs a wait.)
+                java.util.List<PanelList.Note> now = left == null ? null : PanelList.read(app);
+                if (!came && now != null && (plan.stopped.contains(left) || PanelList.holding(now).contains(left))) {
+                    came = true; setLateState(app, left, QuickReturnRules.LATE);
+                    if (!plan.stopped.contains(left)) LockLog.add(app, "RESET", left + " shows a notification that stays, after the return: the next return waits for it");
+                }
+            } else if (!came && left != null && NotifSightings.heardSince(left, leftAt)) {
                 came = true; setLateState(app, left, QuickReturnRules.LATE);
                 LockLog.add(app, "RESET", "a notification came after the return (" + left + "): the next return waits for it");
             }
         }
+        LockLog.add(app, "RESET", "times (ms): Recents " + (cards ? String.valueOf(pushedAt - t0) : "-") + ", looked " + lookedAt + ", Solitaire in front " + (frontSeenAt < t0 ? "not seen" : String.valueOf(frontSeenAt - t0)) + (known ? "" : "; Android's list was not readable")
+                + (left == null ? "" : "; " + left + " left " + leftFor + " ms before" + (QuickReturnRules.UNKNOWN.equals(how) ? ", not known yet" : ", " + how)));   // SO2: one line for each return, in the release build too, so a slow one on the tablet can be read in its report
         if (!came && left != null && QuickReturnRules.UNKNOWN.equals(how) && leftFor < QuickReturnRules.MAX_WAIT_MS) setLateState(app, left, QuickReturnRules.QUICK);   // left longer ago, maybe while nobody listened for notifications: nothing was learned
         report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
                 + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
@@ -674,6 +701,102 @@ public final class ReturnReset {
         } });
     }
 
+    /** For how long has Android had that app's screen stopped ({@link QuickReturnRules#waitsOn})? */
+    private static long stoppedFor(Context app, String left, long leftWall) {
+        long at = QuickstepUsage.stoppedAt(app, left, leftWall - 10_000);
+        return at < 0 ? QuickReturnRules.STOP_UNKNOWN : at == 0 ? QuickReturnRules.NOT_STOPPED : Math.max(0, System.currentTimeMillis() - at);
+    }
+
+    private static void tidyLine(Context app, String l) { LockLog.add(app, "TIDY", l); Features.setStringAsync(app, TIDY_LAST_KEY, l); }
+
+    /** SO2: what "Clear all" could not take away although Android says it can be cleared ({@link PanelList.Note#key}): no reason to open the panel again. In memory only. */
+    private static final java.util.Set<String> STUBBORN = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    /** SO2: what Android's own list says there is to do in this return. */
+    private static final class PanelPlan {
+        java.util.List<String> clear = new ArrayList<>(), hold = new ArrayList<>();   // apps with something "Clear all" takes; apps that hold on to something and may be stopped
+        volatile java.util.List<String> stopped = new ArrayList<>();                  // force-stopped in this return
+        private TidyRules.Facts facts;
+        /** {@code notif}: Tj's switch "Clear notifications"; {@code tidy}: only such a return stops apps. */
+        void look(Context app, java.util.List<PanelList.Note> notes, boolean notif, boolean tidy) {
+            java.util.Set<String> there = new java.util.HashSet<>();
+            for (PanelList.Note n : notes) there.add(n.key());
+            STUBBORN.retainAll(there);   // gone after all: the next one with this id is news again
+            clear = notif ? PanelList.packages(PanelList.clearable(notes, app.getPackageName(), STUBBORN)) : new ArrayList<String>();
+            if (tidy && facts == null) facts = tidyFacts(app, guard(app));
+            hold = tidy ? TidyRules.stopList(null, null, notif ? PanelList.holding(notes) : PanelList.packages(notes), null, facts) : new ArrayList<String>();
+        }
+        boolean wanted() { return !clear.isEmpty() || !hold.isEmpty(); }
+        @Override public String toString() { return "to clear " + clear + ", holding on " + hold; }
+    }
+
+    /**
+     * SO2: the shade step when Android's own list can be read ({@link PanelList}). Its own thread, behind the cover, over the game:
+     * 1. something can be cleared: the panel is opened, its real "Clear all" pressed, and the list says whether it is gone (a second try if not);
+     * 2. apps that hold on: an app whose card the push has just removed is given time to end by itself, as Kestrel does ({@link QuickReturnRules#CARD_GONE_MS}); only what is still there then is force-stopped through Settings.
+     * Mail that comes in between is cleared in a second round. Every wait has an end; {@code done} always comes.
+     */
+    private static void panelStep(final Context app, final TjAccessibilityService svc, final String via, final boolean cover, final PanelPlan plan, final boolean notif, final long pushedAt, final long t0, final int me, final java.util.concurrent.CountDownLatch done) {
+        final boolean tidy = via != null;
+        final java.util.concurrent.CountDownLatch up = new java.util.concurrent.CountDownLatch(1);
+        onMain("panel step", new Runnable() { @Override public void run() {
+            try { gameUnderneath = true; fastActive = AnimationSpeedup.begin(app); if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); } } finally { up.countDown(); }
+        } });
+        new Thread(new Runnable() { @Override public void run() {
+            StringBuilder said = new StringBuilder();
+            try {
+                up.await(1000, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (tidy) NotifSightings.takeSince(app);
+                NotifSightings.clearDirty(app);
+                int found = plan.hold.size(), kept = 0;
+                java.util.List<String> results = null;
+                for (int round = 0; round < 2 && me == quickRun.get() && Mode.isCustom(app); round++) {
+                    java.util.Set<String> all = null;   // what was there before the first press and is still there after every press
+                    for (int go = 0; go < 2 && !plan.clear.isEmpty() && me == quickRun.get() && Mode.isCustom(app); go++) {
+                        if (all == null) { all = new java.util.HashSet<>(); java.util.List<PanelList.Note> l = PanelList.read(app); if (l != null) for (PanelList.Note n : PanelList.clearable(l, app.getPackageName(), STUBBORN)) all.add(n.key()); }
+                        String what = svc.clearPanel(app, STUBBORN);
+                        said.append(said.length() == 0 ? "" : "; ").append(what);
+                        java.util.List<PanelList.Note> now = PanelList.read(app);
+                        if (now == null || !what.startsWith(TjAccessibilityService.CLEAR_PRESSED)) { plan.clear = new ArrayList<>(); break; }   // nothing could be pressed: another try would only cost its time
+                        java.util.Set<String> still = new java.util.HashSet<>();
+                        for (PanelList.Note n : PanelList.clearable(now, app.getPackageName(), STUBBORN)) still.add(n.key());
+                        all.retainAll(still);
+                        if (go == 1) STUBBORN.addAll(all);   // pressed twice and still there: no reason to open the panel again
+                        plan.look(app, now, notif, tidy);
+                    }
+                    long at = android.os.SystemClock.uptimeMillis();
+                    while (!plan.hold.isEmpty() && QuickReturnRules.waitsForCard(pushedAt == 0 ? Long.MAX_VALUE : at - pushedAt, allStay(app, plan.hold)) && me == quickRun.get() && Mode.isCustom(app)) {
+                        android.os.SystemClock.sleep(60);
+                        java.util.List<PanelList.Note> now = PanelList.read(app);
+                        if (now != null) plan.look(app, now, notif, tidy);
+                        at = android.os.SystemClock.uptimeMillis();
+                    }
+                    if (!plan.hold.isEmpty() && results == null && me == quickRun.get() && Mode.isCustom(app)) {
+                        if (pushedAt != 0) for (String p : plan.hold) markStays(app, p);
+                        java.util.List<String> stop = new ArrayList<>(plan.hold); stop.removeAll(stoppedAmong(app, plan.hold));
+                        while (stop.size() > ShadeStopRules.MAX_APPS) stop.remove(stop.size() - 1);
+                        kept = plan.hold.size() - stop.size();
+                        if (!stop.isEmpty()) {
+                            final java.util.concurrent.CountDownLatch over = new java.util.concurrent.CountDownLatch(1);
+                            settingsVisited = true;
+                            svc.forceStopApps(stop, "tidy " + via, new Runnable() { @Override public void run() { over.countDown(); } });
+                            over.await(ShadeStopRules.queueCapMs(stop.size()) + 8_000L, java.util.concurrent.TimeUnit.MILLISECONDS);
+                            results = svc.lastForceStopResults(); plan.stopped = stop;
+                        }
+                    }
+                    java.util.List<PanelList.Note> now = PanelList.read(app);   // mail that came meanwhile: one more round
+                    if (now == null) break;
+                    plan.look(app, now, notif, tidy);
+                    if (plan.clear.isEmpty()) break;
+                }
+                String l = tidy ? ShadeStopRules.line(via, "list", found, kept, results, android.os.SystemClock.uptimeMillis() - t0, said.toString()) : "notifications: " + said;
+                if (tidy) tidyLine(app, l); else LockLog.add(app, "RESET", l);
+                report(app, tidy ? "TIDY " + l : l);
+            } catch (Throwable t) { Log.e(TAG, "panel step failed", t); LockLog.add(app, "RESET", "the panel step failed (" + t.getClass().getSimpleName() + ")"); }
+            onMain("panel step end", new Runnable() { @Override public void run() { try { gameUnderneath = false; AnimationSpeedup.restoreLater(app, 700); } finally { done.countDown(); } } });
+        } }, "tj-panel").start();
+    }
+
     /** What is known of the app that is being left ({@link QuickReturnRules#learned}); an app that is never force-stopped anyway needs no waiting. */
     private static String lateState(Context c, String pkg) {
         try {
@@ -681,11 +804,18 @@ public final class ReturnReset {
             android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(pkg, PackageManager.GET_PERMISSIONS);
             boolean fgs = pi.requestedPermissions != null && java.util.Arrays.asList(pi.requestedPermissions).contains("android.permission.FOREGROUND_SERVICE")
                     || pi.applicationInfo != null && pi.applicationInfo.targetSdkVersion < 28;   // before API 28 a foreground service needed no permission
-            return QuickReturnRules.learned(c.getSharedPreferences("tj_late_apps", Context.MODE_PRIVATE).getString(pkg, null), pi.lastUpdateTime, fgs);
+            return QuickReturnRules.learned(lateApps(c).getString(pkg, null), pi.lastUpdateTime, fgs, PanelList.usable(c));
         } catch (Throwable t) { return QuickReturnRules.UNKNOWN; }
     }
+    /** What was learned by hearing and what was learned from Android's own list are kept apart: up to v0.9.46 an app that was heard long after it was left (Kestrel, 2.5 s) counted as one to wait for. */
+    private static android.content.SharedPreferences lateApps(Context c) { return c.getSharedPreferences(PanelList.usable(c) ? "tj_left_apps" : "tj_late_apps", Context.MODE_PRIVATE); }
+    /** SO2: this app keeps its service although its card is gone (seen since its last update): the next return does not wait for it to end by itself. */
+    private static void markStays(Context c, String pkg) { try { lateApps(c).edit().putLong("stays:" + pkg, c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime).apply(); } catch (Throwable ignored) { } }
+    private static boolean allStay(Context c, java.util.List<String> pkgs) {
+        try { for (String p : pkgs) if (lateApps(c).getLong("stays:" + p, -1) != c.getPackageManager().getPackageInfo(p, 0).lastUpdateTime) return false; return true; } catch (Throwable t) { return false; }
+    }
     private static void setLateState(Context c, String pkg, String how) {
-        try { c.getSharedPreferences("tj_late_apps", Context.MODE_PRIVATE).edit().putString(pkg, QuickReturnRules.store(how, c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime)).apply(); } catch (Throwable ignored) { }
+        try { lateApps(c).edit().putString(pkg, QuickReturnRules.store(how, c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime)).apply(); } catch (Throwable ignored) { }
     }
 
     private static void tidyTail(final Context app, final TjAccessibilityService svc, final String via, final java.util.concurrent.FutureTask<java.util.Map<String, java.util.List<String>>> labelsTask, final long t0, final Runnable finish) {
@@ -1077,6 +1207,7 @@ public final class ReturnReset {
                 long dt = android.os.SystemClock.uptimeMillis() - t0;
                 if (svc != null && svc.isForeground(ri.activityInfo.packageName)) {
                     svc.hideResetCover();
+                    frontSeenAt = android.os.SystemClock.uptimeMillis();
                     if (front != null) front.countDown();
                     Exp.log("in front +" + dt + " ms, starts=" + starts[0]);
                     report(c, "app: " + label + " is on screen" + (starts[0] > 1 ? " (needed " + starts[0] + " starts)" : ""));

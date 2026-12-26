@@ -48,11 +48,40 @@ public class QuickReturnRulesTest {
         assertEquals(900, QuickReturnRules.waitMs(QuickReturnRules.LATE));
         assertEquals(900, QuickReturnRules.waitMs(QuickReturnRules.UNKNOWN));
         assertEquals(0, QuickReturnRules.waitMs(QuickReturnRules.QUICK));
-        assertEquals(QuickReturnRules.UNKNOWN, QuickReturnRules.learned(null, 7, true));
-        assertEquals("cannot hold a service: no wait", QuickReturnRules.QUICK, QuickReturnRules.learned(null, 7, false));
-        assertEquals(QuickReturnRules.LATE, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.LATE, 7), 7, true));
-        assertEquals(QuickReturnRules.QUICK, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.QUICK, 7), 7, true));
-        assertEquals("updated since: watched again", QuickReturnRules.UNKNOWN, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.QUICK, 7), 8, true));
+        assertEquals(QuickReturnRules.UNKNOWN, QuickReturnRules.learned(null, 7, true, false));
+        assertEquals("cannot hold a service: no wait", QuickReturnRules.QUICK, QuickReturnRules.learned(null, 7, false, false));
+        assertEquals(QuickReturnRules.LATE, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.LATE, 7), 7, true, false));
+        assertEquals(QuickReturnRules.QUICK, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.QUICK, 7), 7, true, false));
+        assertEquals("updated since: watched again", QuickReturnRules.UNKNOWN, QuickReturnRules.learned(QuickReturnRules.store(QuickReturnRules.QUICK, 7), 8, true, false));
+    }
+
+    /** SO2: Kestrel is updated every few days; an app that never answered late is not waited for again just because it is new. */
+    @Test public void anUpdateDoesNotMakeAQuickAppUnknownWhenAndroidsListIsRead() {
+        String q = QuickReturnRules.store(QuickReturnRules.QUICK, 7), l = QuickReturnRules.store(QuickReturnRules.LATE, 7);
+        assertEquals(QuickReturnRules.QUICK, QuickReturnRules.learned(q, 8, true, true));
+        assertEquals("one that did answer late is looked at again", QuickReturnRules.UNKNOWN, QuickReturnRules.learned(l, 8, true, true));
+        assertEquals(QuickReturnRules.LATE, QuickReturnRules.learned(l, 7, true, true));
+        assertEquals("never seen", QuickReturnRules.UNKNOWN, QuickReturnRules.learned(null, 8, true, true));
+    }
+
+    /** SO2: Android 10's panel has two buttons that begin with the same words; the X of the silent part stands above the real one. */
+    @Test public void clearAllIsNotTheXOfTheSilentNotifications() {
+        assertEquals(2, QuickReturnRules.buttonFits("Clear all", "clear all"));
+        assertEquals(2, QuickReturnRules.buttonFits(" CLEAR ALL ", "clear all"));
+        assertEquals("the same button by its description", 1, QuickReturnRules.buttonFits("Clear all notifications.", "clear all"));
+        assertEquals(0, QuickReturnRules.buttonFits("Clear all silent notifications", "clear all"));
+        assertEquals(0, QuickReturnRules.buttonFits("Do not clear all", "clear all"));
+        assertEquals(0, QuickReturnRules.buttonFits(null, "clear all"));
+    }
+
+    /** SO2: Kestrel ends its service by itself when its card is taken away; a visit to Settings costs about 4 s on the tablet. */
+    @Test public void anAppGetsTimeToEndWithItsCard() {
+        assertTrue(QuickReturnRules.waitsForCard(0, false));
+        assertTrue(QuickReturnRules.waitsForCard(2_499, false));
+        assertFalse(QuickReturnRules.waitsForCard(2_500, false));
+        assertTrue("known to stay: a short look, should an update have changed it", QuickReturnRules.waitsForCard(499, true));
+        assertFalse(QuickReturnRules.waitsForCard(500, true));
+        assertFalse("no card was taken away", QuickReturnRules.waitsForCard(Long.MAX_VALUE, false));
     }
 
     /** Run 51491659098: at (and below) the tablet's speed Android stopped the app that was left more than 0.9 s after it was left, so its notification came after the wait and stayed. */

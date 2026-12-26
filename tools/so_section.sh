@@ -59,7 +59,7 @@ sofeat(){ # sofeat <sol_keep_out true|false>: what Tj's release build has: Solit
 }
 sohelper(){ adb install -r -g solhost/build/outputs/apk/debug/solhost-debug.apk > "$OUT/so-install-host.txt" 2>&1; adb shell am force-stop "$PKG"; rebindwait; home   # the helper app of "Keep Solitaire out"; then one switch to Quickstep, so its tile list holds our tile
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true >/dev/null 2>&1; sleep 4; info "SO tiles in Quickstep: $(adb shell settings get secure sysui_qs_tiles | tr -d '\r' | cut -c1-200)"; }
-somail(){ adb shell "am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ei n 3; am broadcast -f 32 -n com.tj.testnotifier.ctl/com.tj.testnotifier.MailReceiver --ez silent true" >/dev/null 2>&1; }   # three messages of a mail app, and a silent notification of another app that can be cleared too
+somail(){ [ -n "${SO_ROWS:-}" ] && adb shell am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ei n "$SO_ROWS" --ei first 300 --ez rows true >/dev/null 2>&1; adb shell "am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ei n 3; am broadcast -f 32 -n com.tj.testnotifier.ctl/com.tj.testnotifier.MailReceiver --ez silent true" >/dev/null 2>&1; }   # three messages of a mail app, and a silent notification of another app that can be cleared too
 soleft(){ adb shell dumpsys notification --dump-priority CRITICAL 2>/dev/null | tr -d '\r' | grep -oE 'NotificationRecord\(.*' | sed -E 's/.*pkg=([^ ]+) .* id=([0-9-]+) .*importance=([0-9]).*flags=(0x[0-9a-f]+).*/\1:\2:i\3:\4/' | grep -vE '^(android|com.android.systemui|com.tj.launcher):' | sed -E 's/com\.tj\./t./' | sort -u | tr '\n' ','; }   # SO2: every notification that is there: package:id:importance:flags
 soopen(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep "${2:-1.6}"; }
 sobusy(){ adb shell "head -1 /proc/stat; grep MemAvailable /proc/meminfo" 2>/dev/null | tr -d '\r' | awk '/^cpu/{b=$2+$3+$4+$7+$8} /Mem/{m=int($2/1024)} END{print b+0, m+0}'; }   # ticks (10 ms) all processors worked since the start, and the free memory in MB
@@ -197,6 +197,18 @@ case "$SO_PLAN" in
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     soblock qs under helper "old new" 5 fast; soraw so-fast/so-raw-qs-under-helper-new-3.txt 160
     if SO_WAIT=8 socal 811; then SO_WAIT=12; SO_COLD=true; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-3.txt 170; soblock qs user helper "old new" 4 slow; SO_COLD=false; soblock qs under helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  k2)      # SO2: k1's cases, v0.9.46 (v46) against the new version (new); a panel longer than the screen; an app whose service stays although its card is gone (hold); nothing in the panel but LinkMeter
+    SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    sofeat true; sohelper
+    SO_MAIL=true
+    soblock home2 kr helper "v46 new" 3 fast; soblock home2 krt helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-krt-helper-new-3.txt 150; soblock home2 lmk helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-lmk-helper-new-3.txt 150
+    SO_ROWS=12; soblock home2 lmk helper "v46 new" 3 rows; soraw so-rows/so-raw-home2-lmk-helper-new-3.txt 150; SO_ROWS=""
+    if SO_MAIL=false SO_WAIT=8 socal 811; then SO_WAIT=11
+      SO_MAIL=true; for x in kr krt lmk; do soblock home2 $x helper "v46 new" 5 slow; soraw so-slow/so-raw-home2-$x-helper-new-3.txt 170; done
+      SO_MAIL=false; for x in kr krt lmk; do soblock home2 $x helper "v46 new" 4 quiet; soraw so-quiet/so-raw-home2-$x-helper-new-3.txt 120; done; soblock home2 hold helper "v46 new" 4 quiet; soblock home2 user helper "v46 new" 4 quiet
+      SO_WAIT=6; sothrottle off; fi
+    SO_MAIL=false; SO_LOG=false
     ;;
   k1)      # SO2 (Tj, 2026-12-26: "I was either in kestrel or linkmeter and it took about 5 seconds to get to solitaire and it had an outlook notification"): the double Home from an app that behaves like the REAL Kestrel and
            # from LinkMeter with Kestrel left before, mail waiting in the panel; first a look at the panel itself: which "Clear all" buttons does Android 10 show?
