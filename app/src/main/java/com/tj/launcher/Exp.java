@@ -6,7 +6,7 @@ import android.content.Context;
  * HS9 (Tj, 2026-12-15: return-path A/B on the CI emulator), SO1 (2026-12-23): DEBUG-BUILD-ONLY experiment switches. {@link #cur} is set only by {@code BackToCustomActivity} and {@link #init} in a debuggable build. In a release build
  * it stays empty, so every {@link #has} is false and every {@link #log} silent. For measuring in ONE build and one boot (tools/so_section.sh):
  * "old" = every way back behaves as in v0.9.45; "v46" = as in v0.9.46 (Android's own notification list is not read, the first button that begins with "Clear all" is pressed); "fix" = the clean-up on screen with the SO1 repairs (= the switch "Solitaire first" OFF); "rel" = the release default of that switch in a debug build; "base" = none of them, only
- * the timing lines (tag RA); nopre, modeasync: HS9.
+ * the timing lines (tag RA); "unheard" (SO2) = an app's own off button is not known from its notification ({@link OffSwitch}), so it is pressed in the panel; nopre, modeasync: HS9.
  */
 final class Exp {
     private Exp() {}

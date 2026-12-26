@@ -212,6 +212,14 @@ case "$SO_PLAN" in
     soblock home2 sw helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-sw-helper-new-3.txt 150; soblock home2 swq helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-swq-helper-new-3.txt 170
     SO_WAIT=9; SO_OUTLOOK=open; soblock home2 swq helper "v46 new" 3 both; soraw so-both/so-raw-home2-swq-helper-new-3.txt 170; SO_OUTLOOK=""; SO_LOG=false
     ;;
+  k5)      # SO2: Swell's real button in the panel (token unheard: the launcher acts as if it had not heard Swell's notification), fast and at the tablet's speed, with and without mail
+    SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    mkdir -p "$OUT/swell"; curl -fsSL -m 60 -o "$OUT/swell/Swell-1.0.apk" https://github.com/tjshea90/Swell/releases/download/v1.0/Swell-1.0.apk; adb install -r -g "$OUT"/swell/*.apk 2>&1 | tail -1
+    sofeat true; sohelper
+    soblock home2 sw helper "new,unheard" 3 fast; soraw "so-fast/so-raw-home2-sw-helper-new+unheard-2.txt" 170; SO_WAIT=9; SO_OUTLOOK=open; soblock home2 sw helper "new,unheard" 3 both; soraw "so-both/so-raw-home2-sw-helper-new+unheard-2.txt" 170; SO_OUTLOOK=""
+    if SO_WAIT=8 socal 811; then SO_WAIT=12; soblock home2 sw helper "v46 new new,unheard" 5 slow; soraw "so-slow/so-raw-home2-sw-helper-new+unheard-3.txt" 170; SO_OUTLOOK=open; soblock home2 sw helper "v46 new new,unheard" 5 slowboth; SO_OUTLOOK=""; SO_WAIT=6; sothrottle off; fi
+    SO_LOG=false
+    ;;
   k3)      # SO2, what the tablet's report shows (2026-12-25 19:30): Swell switched on, Outlook's mail in the panel; v0.9.46 (v46) against the new version (new), at the tablet's speed. sw: Swell's notification was heard; swq: it was not
     SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     mkdir -p "$OUT/swell"; curl -fsSL -m 60 -o "$OUT/swell/Swell-1.0.apk" https://github.com/tjshea90/Swell/releases/download/v1.0/Swell-1.0.apk; adb install -r -g "$OUT"/swell/*.apk 2>&1 | tail -1; info "SO Swell: $(ls "$OUT/swell" | tr '\n' ' ') $(adb shell dumpsys package com.tj.swell | grep -m1 versionName | tr -d '\r ')"

@@ -35,6 +35,24 @@ review, the release v0.9.47 (code 86).
   notification that stays; it can be what happened on the tablet too whenever a silent notification that can be cleared is there.
 - Seen after (ms, medians): Kestrel's way 1969 old, 3360 new; left twice 1897 / 3340; LinkMeter 1943 / 3327: with mail and a silent notification v0.9.46 was SLOWER than v0.9.45.
 
+## Run 51876197064 (plan k2, commit f0be469d: v0.9.46 = "v46" against the new way of reading Android's own list), about the tablet's speed, double Home, Tj's settings; ms until Solitaire is seen, medians
+
+| left app | mail in the panel: v46 / new | nothing but LinkMeter's line: v46 / new |
+|---|---|---|
+| like Kestrel, left for the first time | 4363 / **1092** | - / 677 |
+| like Kestrel, left once before | 4391 / **1140** | 4335 / **673** |
+| LinkMeter, Kestrel left before | 4349 / **1104** | 1061 / 699 |
+| an ordinary app | - | 1070 / 734 |
+| an app whose service stays (no button of its own) | - | 3072 / 2857 |
+
+Every mail notification gone in every round of the new version; a panel longer than the screen (12 rows) 850 / 717 at full speed. The 4.4 s are a visit to Settings for an app that only showed mail, or whose service had ended with its card.
+
+## Run 51875710874 (plan k3, commit 73b9798b), the REAL Swell 1.0 and a mail app that shows its unread mail again when it is started
+
+- Mail that comes back 1.3 s after the return: cleared once more in 8 of 8 rounds, black for 0.18 to 0.31 s (`clearLate`). Mail app awake while it is cleared: nothing comes back.
+- **Swell's button was never found: 5.7 to 6.1 s through Settings, slower than v0.9.46 where Swell had not been heard (1.0 s, Swell stays on).** Cause: `findAccessibilityNodeInfosByText` on the panel does not look into a notification's
+  content (SystemUI marks it as a root namespace). Repaired in e3daf1eb: the rows are walked node by node, and Swell is never sent through Settings (when its button cannot be pressed it stays on).
+
 ## Facts from the code (read, not measured)
 
 1. **The stand-in for Kestrel in SO1 was wrong.** Real Kestrel G (repo tjshea90/Browser, `KeepReadyService`, class comment KH1 / AUD1a) asks for its "keep the page ready" service **2.5 s after** it was left (`START_DELAY_MS` on Android 10), not in `onStop`; it drops that wish when its screen is destroyed first; and it **ends the service itself when its card is removed** (`onTaskRemoved`, `onDestroy` finishing) and the process 2 s later. The push of "Solitaire first" removes the card. So a Settings visit for Kestrel is never needed. The stand-in posted at once in `onStop` and stayed until it was force-stopped.

@@ -77,7 +77,7 @@ final class OffSwitch {
 
     /** Presses the button without its notification; false = it was not heard, or it is the button of a notification from before the app was stopped. */
     static boolean press(String pkg) {
-        PendingIntent pi = known(pkg) ? HEARD.get(pkg) : null;
+        PendingIntent pi = known(pkg) && !Exp.has("unheard") ? HEARD.get(pkg) : null;
         if (pi == null || !pkg.equals(pi.getCreatorPackage())) return false;
         try { pi.send(); return true; }
         catch (PendingIntent.CanceledException e) { HEARD.remove(pkg); return false; }

@@ -1,0 +1,86 @@
+===== RESULTS: 60 PASS, 2 FAIL, 64 INFO =====
+FAIL  AA3: Contacts (open in the custom account, only RESUMED by Quickstep) is left alone: the same task is still in Recents
+FAIL  AA3-S2: the custom account's OWN task of the shared test app is still there (same id)
+INFO  sections: nq,hp,rt
+INFO  NQ: the emulator's own heads_up_notifications_enabled before the section: [1]
+INFO  NQ1: custom launcher: banner setting [0] (first 0 after 24 ms of polling); lock log: 01:42:25.017 QUIET banners OFF (custom launcher, process start)|
+INFO  NQ2: custom launcher: the high-importance test notification showed 0 banner(s) (SystemUI HeadsUpEntry lines)
+INFO  NQ2b: sightings prefs right after the post: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <boolean name="dirty" value="true" />     <long name="total" value="1" />     <string name="recent">12-26 01:42:34 com.tj.testnotifier.ctl custom drawer&#10;    </string>     <string name="since">com.tj.testnotifier.ctl&#10;    </str
+INFO  NQ3: Quickstep session: banner setting [1] (first 1 after 25 ms of polling); mode=quickstep
+INFO  NQ3b: Quickstep session: the same notification showed 1 banner(s)
+INFO  NQ4: banners quiet 582 ms after the screen-off key returned
+INFO  NQ4b: lock screen of a Quickstep session: banner setting [0]; showing=true
+INFO  NQ6: back after 24 ms of polling; lock log: 01:42:41.071 QUIET banners ON again: Quickstep session (process start)|01:42:53.387 QUIET banners OFF (screen off, window change)|01:43:18.735 QUIET banners ON again: Quickstep session (unlock decided)|
+INFO  NQ8: right after the kill the setting is [0] (a dead process cannot give it back)
+INFO  NQ9: sightings prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <boolean name="dirty" value="false" />     <long name="total" value="2" />     <string name="recent">12-26 01:42:34 com.tj.testnotifier.ctl custom drawer&#10;    &#10;12-26 01:42:48 com.tj.testnotifier.ctl quickstep drawer&#10;    </string> </map> 
+INFO  NQ8b: held in custom (23 ms), all preference files deleted, then a Quickstep session: back after 24 ms
+INFO  NQ10: held in custom (23 ms), then the switch OFF: back after 24 ms; the remembered value is [null]
+INFO  TIME nq 136 s
+INFO  HP A: the stock menu on the home screen sits at [485,339][596,642]; its Screenshot spot starts at y=642; log:   5383 I TjA11y  : CARD area=[485,339][596,642] full=[485,339][596,642] lockPatch=false
+INFO  HP B: calibration ended after 0 s, resting after 3 s; status: 01:45:23  home screen: patch window wanted; log:   5534 I TjA11y  : HOMEPATCH draw burst (draw 1, patch none)|  5534 I TjA11y  : HOMEPATCH calibration starts (timer) window [474,538][600,674] step 0|  5534 I TjA11y  : HOMEPATCH draw burst (draw 12, patch none)|  5534 I TjA11y  : HOMEPATCH asking the system for 
+INFO  HP3: the resting patch vs the bare home screen in the slot 135x12+473+642: MAE 0
+INFO  HP B: waited 6 s for a quiet home (no foreign window, no reset step for 6 s) before the menu; events newest first: REST|AWAY(com.android.systemui android.widget.FrameLayout|REST|WINDOW+|
+INFO  HP4: log with the menu open:   5534 I TjA11y  : HOMEPATCH away: another window (com.android.systemui android.widget.FrameLayout)|  5534 I TjA11y  : PATCH fast open: the dialog's window event is 1 ms old, 22 ms after the first window event of the burst t=2|  5534 I TjA11y  : PATCH fade start lag=2 ms t=220811 lead=10|  5534 I TjA11y  : CARD area=[485,339][596,547] full=[48
+INFO  HP4: the open slot vs the dimmed home (pb_probe): PBMETRIC label=hp kind=patch scale=0.800/0.800/0.799 offset=-0.0/0.0/0.1 lift=-0.0/-0.0/0.0 line_max=122.75 line_at=32 core_mean=+0.00 reach=28 edge_max=+0.08
+INFO  HP C: after the restart the patch rested after 0 s (never = it did not); status: 01:45:53  not calibrating yet: already calibrated for this wallpaper and page; log:   5773 I TjA11y  : HOMEPATCH draw burst (draw 1, patch none)|  5773 I TjA11y  : HOMEPATCH patch built, fresh=false step 0|  5773 I TjA11y  : HOMEPATCH patch built, fresh=true step 0|  5773 I TjA11y  : PATCH re
+INFO  HP5: the patch shifted by 6 px on purpose vs the bare home screen: MAE 0.140725 (resting after 0 s)
+INFO  HP6: 3.5 s after the tap the (shifted) patch vs the bare home screen: MAE 0.140725
+INFO  HP7: stale lines 0 -> 1, built lines 2 -> 3, draw bursts seen: 3
+INFO  HP7 log (last lines):   5773 I TjA11y  : PATCH window created: resting=false [always=false switch=true wanted=false |  5773 I TjA11y  : HOMEPATCH patch built, fresh=false step 0|  5773 I TjA11y  : HOMEPATCH patch built, fresh=true step 0|  5773 I TjA11y  : PATCH rest on top=9|  5773 I TjA11y  : HOMEPATCH away: a finger went down|  5773 I TjA11y  : HOMEPATCH away: a finger
+INFO  HP11: 'away: another window' lines 0 -> 1 with the shade down; log:   5773 I TjA11y  : HOMEPATCH away: a finger went down|  5773 I TjA11y  : PATCH rest on top=9|  5773 I TjA11y  : HOMEPATCH away: another window (com.android.systemui android.widget.FrameLayout)|  5773 I TjA11y  : PATCH rest on top=9|
+INFO  HP11: 6 s after the shade closed the (shifted) patch vs the bare home screen: MAE 0.140725
+INFO  HP12 (data only): the volume panel: 'away: another window' lines 1 -> 2
+INFO  HP D: the new wallpaper was calibrated after 0 s; crops stored: 1; log:   6138 I TjA11y  : HOMEPATCH draw burst (draw 1, patch none)|  6138 I TjA11y  : HOMEPATCH calibration starts (timer) window [474,538][600,674] step 0|  6138 I TjA11y  : HOMEPATCH draw burst (draw 5, patch none)|  6138 I TjA11y  : HOMEPATCH asking the system for a screenshot of the plain wallpaper|  61
+INFO  HP F: after a lock cycle the home patch rested again after 1 s (never = it did not); status: 01:47:18  home screen: patch window wanted; log:   6138 I TjA11y  : PATCH rest off top=9|  6138 I TjA11y  : PATCH removed|  6138 I TjA11y  : HOMEPATCH draw burst (draw 7, patch none)|  6138 I TjA11y  : PATCH window created: resting=false [always=false switch=true wanted=fal|  6138
+INFO  HP14: lines after the unlock's home window:   6138 I TjA11y  : PATCH window created: resting=false [always=false switch=true wanted=false calibra|  6138 I TjA11y  : HOMEPATCH patch built, fresh=true step 0|  6138 I TjA11y  : PATCH rest on top=9|  6138 I TjA11y  : PATCH rest on top=9|; 'unlock window ignored' count: 0
+INFO  TIME hp 216 s
+INFO  RT what Android prints for Recents (first lines): ACTIVITY MANAGER RECENT TASKS (dumpsys activity recents)|mRecentsUid=10100|mRecentsComponent=ComponentInfo{com.android.launcher3/com.android.quickstep.RecentsActivity}|mFreezeTaskListReordering=false|mFreezeTaskListReorderingPendingTimeout=false|Recent tasks:|* Recent #0: TaskRecord{ea5a02d #52 I=com.tj.launcher/com.androi
+INFO  RT custom account before Quickstep:  2 com.android.calendar| 2 com.android.contacts| 4 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 2 com.tj.testnotifier.ctl|
+INFO  RT task ids before Quickstep: 52:com.tj.launcher/launcher3.Launcher 57:com.tj.testnotifier.ctl 55:android.task.calendar 53:android.task.contacts 5:launcher3/.Launcher 16:launcher3/com.android.quickstep.RecentsActivity 2:settings.FallbackHome  (test app task: 57)
+INFO  RT session start: 12-26 01:48:49.923  6712  7181 I TjTasks : session start: 8 task(s) belong to the custom account 60:com.tj.launcher,52:com.tj.launcher,57:com.tj.testnotifier.ctl,55:com.android.calendar,53:com.android.contacts,5:com.android.launcher3,16:com.android.launcher3,2:com.android.settings
+INFO  RT task ids after opening gallery3d in Quickstep: 5:launcher3/.Launcher 61:gallery3d 52:com.tj.launcher/launcher3.Launcher 57:com.tj.testnotifier.ctl 55:android.task.calendar 53:android.task.contacts 16:launcher3/com.android.quickstep.RecentsActivity 2:settings.FallbackHome 
+INFO  RT task ids after opening email in Quickstep: 5:launcher3/.Launcher 63:email 61:gallery3d 52:com.tj.launcher/launcher3.Launcher 57:com.tj.testnotifier.ctl 55:android.task.calendar 53:android.task.contacts 16:launcher3/com.android.quickstep.RecentsActivity 2:settings.FallbackHome 
+INFO  RT task ids after opening contacts in Quickstep: 5:launcher3/.Launcher 53:android.task.contacts 63:email 61:gallery3d 52:com.tj.launcher/launcher3.Launcher 57:com.tj.testnotifier.ctl 55:android.task.calendar 16:launcher3/com.android.quickstep.RecentsActivity 2:settings.FallbackHome 
+INFO  RT during Quickstep:  2 com.android.calendar| 2 com.android.contacts| 2 com.android.email| 2 com.android.gallery3d| 4 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 4 com.tj.testnotifier.ctl|
+INFO  RT task ids during Quickstep (just before the lock): 5:launcher3/.Launcher 66:com.tj.testnotifier.ctl.two 53:android.task.contacts 63:email 61:gallery3d 52:com.tj.launcher/launcher3.Launcher 57:com.tj.testnotifier.ctl 55:android.task.calendar 16:launcher3/com.android.quickstep.RecentsActivity 2:settings.FallbackHome  (test app: custom task 57, Quickstep's second task 66)
+INFO  RT progress: about to lock, +420s (Contacts task 53, processes: test app 6972, Contacts 6855)
+INFO  RT the OLD any-line matcher would have picked these tasks for email + gallery3d (task id: first matching line): 63:   * Recent #3: TaskRecord{9bdc12f #63 A=com.android.email U=0 StackId=|63:     affinity=com.android.email|63:     intent={act=android.intent.action.MAIN cat=[android.intent.categor|61:   * Recent #4: TaskRecord{3c265ef #61 A=com.android.gallery3d U=0 Stac|61
+INFO  RT the Recents dump has 153 lines; the last 5:  * RecentTaskInfo #5: | id=55 stackId=7 userId=0 hasTask=true lastActiveTime=396489| baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAU| isExcluded=false activityType=standard windowingMode=standard supportsSplitScreenMu| taskDescription { colorBackground=#fff3f3f3 colorPrimary=#ffe6e6e6 iconR
+INFO  RT after the lock:  2 com.android.calendar| 2 com.android.contacts| 4 com.android.launcher3| 1 com.android.settings| 2 com.tj.launcher| 2 com.tj.testnotifier.ctl|
+INFO  RT the clean-up said: 12-26 01:49:11.897  6712  7422 I TjReset : AT LOCK: force-stopped 9 of 9 apps (first run: every non-custom app) in 136 ms; tasks: 3 new since the session began, 9 app(s) closed, 1 task(s) removed by id, 3 app(s) spared because the custom account has a task of its own [com.android.contacts, com.android.settings, com.tj.testnotifier.ctl] [task removal 
+INFO  RT the plan: stop [email, gallery3d, camera2, deskclock, dialer, messaging, documentsui, quicksearchbox, org.chromium.webview_shell] | remove by id [66] | spared [contacts, settings, com.tj.testnotifier.ctl]
+INFO  RT task ids after the lock: 
+INFO  RT processes before -> after the lock: test app 6972 -> 6972, Contacts 6855 -> 6855
+INFO  RT progress: locked and read, +653s
+INFO  RT newest task removals/kills (events buffer, oldest of the 24 first, 1-6): 
+INFO  RT newest task removals/kills (7-12): 
+INFO  RT newest task removals/kills (13-18): 
+INFO  RT newest task removals/kills (19-24): 
+INFO  RT calendar left anywhere? activities: [taskDescription: label="Calendar" icon=null iconResource=0 iconFilename=/data/system_ce/0/recent_ima|* TaskRecord{72b8ec4 #55 A=android.task.calendar U=0 StackId=7 sz=1}|affinity=android.task.calendar|] helper processes: [] features file: []
+INFO  RT lock log, lines naming a reconcile or a dirty mark: 01:48:57.419 DIRTY com.android.gallery3d was marked as opened in Quickstep (window android.widget.FrameLayout)|01:49:00.757 DIRTY com.android.email was marked as opened in Quickstep (window android.widget.FrameLayout)|01:49:04.132 DIRTY com.android.contacts was marked as opened in Quickstep (window com.android.contact
+INFO  RT lock log from the handshake on (1-6): 01:48:49.887 HANDSHAKE erase2 accepted, mode now quickstep|01:48:49.887 ENTER lag=75ms lead=DD handshake=erase2|01:48:49.890 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home|01:48:49.891 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=|01:48:49.924 ROUTER prepare stock, mode quickstep|01:48:49.
+INFO  RT lock log from the handshake on (7-12): 01:48:50.067 PAD hidden|01:48:50.075 USER_PRESENT locked=false mode=quickstep|01:48:50.075 UNLOCKSUM custom home on screen -133 ms after the keyguard went awa|01:48:50.092 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to|01:48:50.700 VERIFY attempt 1: Quickstep (or another app) is in front, nothing t|01:48:57.41
+INFO  RT appop GET_USAGE_STATS: GET_USAGE_STATS: default; rejectTime=+9m53s271ms ago; battery: 
+INFO  RT helper log tail: tj-shell: unix socket up for uid 10116|tj-shell: tcp up on 127.0.0.1:47631|
+INFO  RT progress: checks done, +1313s
+INFO  RT progress: unlocked again, +1803s
+INFO  TIME rt 1929 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/52541b0e-b377-441f-9a20-c7aa1f5266d7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2734) (java)
+Terminate orphan process: pid (3430) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
