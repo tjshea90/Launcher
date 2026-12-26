@@ -1,0 +1,939 @@
+===== TABLET REPORT (app side) Fri Dec 25 19:57:43 EST 2026
+model: alps 711 / tb8168p1_bsp
+android: 10 (API 29), patch 2021-07-05
+fingerprint: alps/vnd_tb8168p1_bsp/tb8168p1_bsp:10/QP1A.190711.020/1719850017:user/release-keys
+display id: sys_mssi_t_32_ago-user.2024070111 release-keys
+ro.lineage.version: 
+ro.modversion: 
+ro.crypto.state: unencrypted
+ro.crypto.type: 
+ro.boot.flash.locked: 1
+ro.boot.verifiedbootstate: green
+ro.config.low_ram: true
+fw.max_users: 
+fw.show_multiuserui: 
+persist.adb.tcp.port: 
+service.adb.tcp.port: 
+ro.sf.lcd_density: 170
+UserManager.getMaxSupportedUsers (hidden API): 1
+UserManager.supportsMultipleUsers: false
+low-RAM (Go) device: true
+memory class MB: 128
+screen: 600x973 @170 dpi, font scale 1.2
+
+===== system features that matter
+android.hardware.sensor.proximity
+android.hardware.sensor.accelerometer
+android.hardware.sensor.gyroscope
+android.software.device_admin
+
+===== the system apps this project depends on
+com.android.settings  v10 (29)  apk /product/priv-app/MtkSettings/MtkSettings.apk  system=true  uid=1000
+com.android.systemui  v10 (29)  apk /product/priv-app/MtkSystemUI/MtkSystemUI.apk  system=true  uid=10088
+com.android.launcher3  v10 (29)  apk /product/priv-app/MtkLauncher3GoIconRecents/MtkLauncher3GoIconRecents.apk  system=true  uid=10083
+android  v10 (29)  apk /system/framework/framework-res.apk  system=true  uid=1000
+com.android.browser  v10 (29)  apk /product/app/MtkBrowser/MtkBrowser.apk  system=true  uid=10097
+com.android.inputmethod.latin  v10 (28)  apk /product/app/LatinIME/LatinIME.apk  system=true  uid=10100
+com.google.android.inputmethod.latin  v18.6.3.1002251336-release-armeabi-v7a (176071765)  apk /data/app/com.google.android.inputmethod.latin-HUGQYizwDpWw6vlUI58zhg==/base.apk  system=false  uid=10266
+com.touchtype.swiftkey  (not installed)
+com.tj.launcher  v0.9.46 (85)  apk /data/app/com.tj.launcher-mBTFGNWAXGgJEIC7RjeT0g==/base.apk  system=false  uid=10243
+
+===== which Settings pages answer the public 'android.settings.*' actions (the front-door targets)
+android.settings.SETTINGS -> com.android.settings/com.android.settings.homepage.SettingsHomepageActivity 
+android.settings.WIFI_SETTINGS -> com.android.settings/com.android.settings.Settings$WifiSettingsActivity 
+android.settings.BLUETOOTH_SETTINGS -> com.android.settings/com.android.settings.Settings$ConnectedDeviceDashboardActivity 
+android.settings.DISPLAY_SETTINGS -> com.android.settings/com.android.settings.Settings$DisplaySettingsActivity 
+android.settings.SOUND_SETTINGS -> com.android.settings/com.android.settings.Settings$SoundSettingsActivity 
+android.settings.APPLICATION_SETTINGS -> com.android.settings/com.android.settings.Settings$ManageApplicationsActivity 
+android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS -> com.android.settings/com.android.settings.Settings$ManageApplicationsActivity 
+android.settings.INTERNAL_STORAGE_SETTINGS -> com.android.settings/com.android.settings.Settings$StorageDashboardActivity 
+android.settings.BATTERY_SAVER_SETTINGS -> com.android.settings/com.android.settings.Settings$BatterySaverSettingsActivity 
+android.settings.DATE_SETTINGS -> com.android.settings/com.android.settings.Settings$DateTimeSettingsActivity 
+android.settings.LOCALE_SETTINGS -> com.android.settings/com.android.settings.Settings$LocalePickerActivity 
+android.settings.ACCESSIBILITY_SETTINGS -> com.android.settings/com.android.settings.Settings$AccessibilitySettingsActivity 
+android.settings.SECURITY_SETTINGS -> com.android.settings/com.android.settings.Settings$SecurityDashboardActivity 
+android.settings.PRIVACY_SETTINGS -> com.android.settings/com.android.settings.Settings$PrivacyDashboardActivity 
+android.settings.DEVICE_INFO_SETTINGS -> com.android.settings/com.android.settings.Settings$MyDeviceInfoActivity 
+android.settings.INPUT_METHOD_SETTINGS -> com.android.settings/com.android.settings.Settings$AvailableVirtualKeyboardActivity 
+android.settings.NOTIFICATION_SETTINGS -> com.android.settings/com.android.settings.Settings$ConfigureNotificationSettingsActivity 
+android.settings.ZEN_MODE_SETTINGS -> com.android.settings/com.android.settings.Settings$ZenModeSettingsActivity 
+android.settings.WIRELESS_SETTINGS -> com.android.settings/com.android.settings.Settings$NetworkDashboardActivity 
+android.settings.AIRPLANE_MODE_SETTINGS -> com.android.settings/com.android.settings.Settings$NetworkDashboardActivity 
+android.settings.NFC_SETTINGS -> com.android.settings/com.android.settings.Settings$AdvancedConnectedDeviceActivity 
+android.settings.ADD_ACCOUNT_SETTINGS -> com.android.settings/com.android.settings.accounts.AddAccountSettings 
+android.settings.SYNC_SETTINGS -> com.android.settings/com.android.settings.Settings$AccountDashboardActivity 
+android.settings.USER_SETTINGS -> (nothing)
+android.settings.HOME_SETTINGS -> com.android.permissioncontroller/com.android.packageinstaller.role.ui.HomeSettingsActivity 
+android.settings.VOICE_INPUT_SETTINGS -> com.android.settings/com.android.settings.Settings$ManageAssistActivity 
+android.settings.CAPTIONING_SETTINGS -> com.android.settings/com.android.settings.Settings$CaptioningSettingsActivity 
+android.settings.HARD_KEYBOARD_SETTINGS -> com.android.settings/com.android.settings.Settings$PhysicalKeyboardActivity 
+android.settings.MEMORY_CARD_SETTINGS -> com.android.settings/com.android.settings.Settings$StorageDashboardActivity 
+
+===== every activity of the Settings app (exported flag)
+exported  com.android.settings.homepage.SettingsHomepageActivity
+exported  com.android.settings.Settings
+exported  com.android.Settings.log.activity
+exported  com.android.settings.network.telephony.MobileNetworkActivity
+private   com.android.settings.SubSettings
+exported  com.android.settings.Settings$CreateShortcutActivity
+exported  com.android.settings.Settings$NetworkDashboardActivity
+exported  com.android.settings.Settings$MobileNetworkListActivity
+exported  com.android.settings.Settings$ConnectedDeviceDashboardActivity
+exported  com.android.settings.Settings$BluetoothSettingsActivity
+exported  com.android.settings.AirplaneModeVoiceActivity
+exported  com.android.settings.search.SearchResultTrampoline
+exported  com.android.settings.Settings$WifiSettingsActivity
+exported  com.android.settings.wifi.WifiPickerActivity
+exported  com.android.settings.Settings$ConfigureWifiSettingsActivity
+exported  com.android.settings.Settings$SavedAccessPointsSettingsActivity
+exported  com.android.settings.Settings$WifiInfoActivity
+exported  com.android.settings.wifi.WifiConfigInfo
+exported  com.android.settings.Settings$WifiAPITestActivity
+exported  com.android.settings.wifi.WifiStatusTest
+exported  com.android.settings.wifi.WifiNoInternetDialog
+exported  com.android.settings.Settings$ApnSettingsActivity
+exported  com.android.settings.bluetooth.BluetoothSettings
+exported  com.android.settings.Settings$AssistGestureSettingsActivity
+exported  com.android.settings.Settings$FaceSettingsActivity
+exported  com.android.settings.Settings$FingerprintSettingsActivity
+exported  com.android.settings.bluetooth.DevicePickerActivity
+exported  com.android.settings.network.TetherProvisioningActivity
+exported  com.android.settings.Settings$TetherSettingsActivity
+exported  com.android.settings.TetherSettings
+exported  com.android.settings.Settings$WifiTetherSettingsActivity
+exported  com.android.settings.Settings$WifiP2pSettingsActivity
+exported  com.android.settings.Settings$VpnSettingsActivity
+exported  com.android.settings.Settings$DataSaverSummaryActivity
+exported  com.android.settings.Settings$DateTimeSettingsActivity
+exported  com.android.settings.Settings$LocalePickerActivity
+private   com.android.settings.localepicker.LocalePickerWithRegionActivity
+exported  com.android.settings.Settings$LanguageAndInputSettingsActivity
+exported  com.android.settings.LanguageSettings
+exported  com.android.settings.Settings$AvailableVirtualKeyboardActivity
+exported  com.android.settings.Settings$ManageAssistActivity
+exported  com.android.settings.Settings$KeyboardLayoutPickerActivity
+exported  com.android.settings.Settings$PhysicalKeyboardActivity
+exported  com.android.settings.Settings$SpellCheckersSettingsActivity
+exported  com.android.settings.inputmethod.InputMethodAndSubtypeEnablerActivity
+exported  com.android.settings.Settings$UserDictionarySettingsActivity
+exported  com.android.settings.inputmethod.UserDictionaryAddWordActivity
+exported  com.android.settings.Settings$ZenModeSettingsActivity
+exported  com.android.settings.notification.ZenSuggestionActivity
+exported  com.android.settings.notification.ZenOnboardingActivity
+exported  com.android.settings.Settings$ZenModeAutomationSettingsActivity
+exported  com.android.settings.Settings$WallpaperSettingsActivity
+exported  com.android.settings.wallpaper.WallpaperSuggestionActivity
+exported  com.android.settings.wallpaper.StyleSuggestionActivity
+exported  com.android.settings.Settings$ZenModeScheduleRuleSettingsActivity
+exported  com.android.settings.Settings$ZenModeEventRuleSettingsActivity
+exported  com.android.settings.Settings$DisplaySettingsActivity
+exported  com.android.settings.Settings$NightDisplaySettingsActivity
+exported  com.android.settings.Settings$NightDisplaySuggestionActivity
+exported  com.android.settings.Settings$MyDeviceInfoActivity
+exported  com.android.settings.SettingsLicenseActivity
+exported  com.android.settings.Settings$ModuleLicensesActivity
+exported  com.android.settings.Settings$ManageApplicationsActivity
+exported  com.android.settings.applications.StorageUse
+exported  com.android.settings.RunningServices
+exported  com.android.settings.applications.ManageApplications
+exported  com.android.settings.Settings$ManageDomainUrlsActivity
+exported  com.android.settings.Settings$AppMemoryUsageActivity
+exported  com.android.settings.Settings$HighPowerApplicationsActivity
+exported  com.android.settings.datausage.AppDataUsageActivity
+exported  com.android.settings.fuelgauge.RequestIgnoreBatteryOptimizations
+exported  com.android.settings.slices.SliceDeepLinkSpringBoard
+exported  com.android.settings.applications.InstalledAppDetailsTop
+exported  com.android.settings.applications.InstalledAppDetails
+exported  com.android.settings.applications.InstalledAppOpenByDefaultActivity
+exported  com.android.settings.Settings$RunningServicesActivity
+exported  com.android.settings.Settings$StorageUseActivity
+exported  com.android.settings.Settings$NotificationStationActivity
+exported  com.android.settings.notification.ZenModeVoiceActivity
+exported  com.android.settings.Settings$LocationSettingsActivity
+exported  com.android.settings.Settings$ScanningSettingsActivity
+exported  com.android.settings.Settings$SecurityDashboardActivity
+exported  com.android.settings.MonitoringCertInfoActivity
+exported  com.android.settings.Settings$TrustedCredentialsSettingsActivity
+exported  com.android.settings.Settings$PrivacySettingsActivity
+exported  com.android.settings.Settings$PrivacyDashboardActivity
+private   com.android.settings.SetFullBackupPassword
+exported  com.android.settings.security.CredentialStorage
+exported  com.android.settings.Settings$DeviceAdminSettingsActivity
+exported  com.android.settings.DeviceAdminSettings
+exported  com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminAdd
+exported  com.android.settings.applications.specialaccess.deviceadmin.ProfileOwnerAdd
+exported  com.android.settings.Settings$UsageAccessSettingsActivity
+exported  com.android.settings.Settings$AppUsageAccessSettingsActivity
+exported  com.android.settings.Settings$IccLockSettingsActivity
+exported  com.android.settings.Settings$AccessibilitySettingsActivity
+exported  com.android.settings.Settings$AccessibilityDetailsSettingsActivity
+exported  com.android.settings.accessibility.AccessibilitySettingsForSetupWizardActivity
+exported  com.android.settings.FontSizeSettingsForSetupWizardActivity
+exported  com.android.settings.Settings$AccessibilityDaltonizerSettingsActivity
+exported  com.android.settings.Settings$CaptioningSettingsActivity
+private   com.android.settings.SettingsTutorialDialogWrapperActivity
+exported  com.android.settings.Settings$TextToSpeechSettingsActivity
+exported  com.android.settings.Settings$EnterprisePrivacySettingsActivity
+exported  com.android.settings.password.ConfirmDeviceCredentialActivity
+exported  com.android.settings.ConfirmDeviceCredentialActivity
+private   com.android.settings.password.ConfirmDeviceCredentialActivity$InternalActivity
+private   com.android.settings.notification.RedactionInterstitial
+exported  com.android.settings.notification.RedactionSettingsStandalone
+private   com.android.settings.password.ConfirmLockPattern
+private   com.android.settings.password.ConfirmLockPassword
+private   com.android.settings.biometrics.face.FaceEnrollIntroduction
+private   com.android.settings.biometrics.face.FaceEnrollEducation
+private   com.android.settings.biometrics.face.FaceEnrollEnrolling
+private   com.android.settings.biometrics.face.FaceEnrollFinish
+private   com.android.settings.biometrics.BiometricEnrollActivity$InternalActivity
+exported  com.android.settings.biometrics.BiometricEnrollActivity
+private   com.android.settings.biometrics.fingerprint.FingerprintSettings
+private   com.android.settings.biometrics.fingerprint.FingerprintEnrollFindSensor
+private   com.android.settings.biometrics.fingerprint.FingerprintEnrollEnrolling
+private   com.android.settings.biometrics.fingerprint.FingerprintEnrollFinish
+exported  com.android.settings.biometrics.fingerprint.FingerprintEnrollIntroduction
+private   com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollFindSensor
+private   com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollEnrolling
+private   com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollFinish
+exported  com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollIntroduction
+exported  com.android.settings.biometrics.fingerprint.FingerprintSuggestionActivity
+private   com.android.settings.password.ConfirmLockPattern$InternalActivity
+private   com.android.settings.password.ConfirmLockPassword$InternalActivity
+exported  com.android.settings.password.SetupChooseLockGeneric
+private   com.android.settings.password.SetupChooseLockGeneric$InternalActivity
+private   com.android.settings.password.ChooseLockGeneric
+exported  com.android.settings.password.SetNewPasswordActivity
+exported  com.android.settings.password.ScreenLockSuggestionActivity
+exported  com.android.settings.biometrics.fingerprint.FingerprintEnrollSuggestionActivity
+private   com.android.settings.password.ChooseLockGeneric$InternalActivity
+private   com.android.settings.password.SetupChooseLockPattern
+private   com.android.settings.password.ChooseLockPattern
+private   com.android.settings.password.SetupChooseLockPassword
+private   com.android.settings.password.ChooseLockPassword
+private   com.android.settings.SetupEncryptionInterstitial
+private   com.android.settings.EncryptionInterstitial
+exported  com.android.settings.Settings$StorageDashboardActivity
+private   com.android.settings.Settings$PrivateVolumeSettingsActivity
+exported  com.android.settings.Settings$PublicVolumeSettingsActivity
+exported  com.android.settings.Settings$PrivateVolumeForgetActivity
+exported  com.android.settings.deviceinfo.StorageWizardInit
+private   com.android.settings.deviceinfo.StorageWizardFormatProgress
+private   com.android.settings.deviceinfo.StorageWizardFormatSlow
+private   com.android.settings.deviceinfo.StorageWizardMigrateConfirm
+exported  com.android.settings.deviceinfo.StorageWizardMigrateProgress
+exported  com.android.settings.deviceinfo.StorageWizardReady
+private   com.android.settings.deviceinfo.StorageWizardMoveConfirm
+exported  com.android.settings.deviceinfo.StorageWizardMoveProgress
+exported  com.android.settings.Settings$ApnEditorActivity
+exported  com.android.settings.development.DevelopmentSettingsDisabledActivity
+exported  com.android.settings.Settings$PrintSettingsActivity
+exported  com.android.settings.Settings$PrintJobSettingsActivity
+private   com.android.settings.development.AppPicker
+private   com.android.settings.Settings$WebViewAppPickerActivity
+exported  com.android.settings.WebViewImplementation
+exported  com.android.settings.bluetooth.BluetoothPairingDialog
+exported  com.android.settings.bluetooth.RequestPermissionActivity
+exported  com.android.settings.wifi.WifiScanModeActivity
+exported  com.android.settings.Settings$UsbDetailsActivity
+exported  com.android.settings.RemoteBugreportActivity
+private   com.android.settings.bluetooth.RequestPermissionHelperActivity
+exported  com.android.settings.bluetooth.BluetoothPermissionActivity
+exported  com.android.settings.ActivityPicker
+exported  com.android.settings.Settings$AndroidBeamSettingsActivity
+exported  com.android.settings.Settings$WifiDisplaySettingsActivity
+exported  com.android.settings.RadioInfo
+exported  com.android.settings.BandMode
+private   com.android.settings.Settings$TestingSettingsActivity
+exported  com.android.settings.AppWidgetPickActivity
+exported  com.android.settings.AllowBindAppWidgetActivity
+exported  com.android.settings.UsageStatsActivity
+exported  com.android.settings.Settings$PowerUsageSummaryActivity
+exported  com.android.settings.Settings$BatterySaverSettingsActivity
+exported  com.android.settings.fuelgauge.BatterySaverModeVoiceActivity
+exported  com.android.settings.Settings$AccountSyncSettingsActivity
+exported  com.android.settings.Settings$ManagedProfileSettingsActivity
+exported  com.android.settings.accounts.AddAccountSettings
+private   com.android.settings.Settings$ChooseAccountActivity
+exported  com.android.settings.FallbackHome
+private   com.android.settings.CryptKeeper$FadeToBlack
+private   com.android.settings.CryptKeeperConfirm$Blank
+exported  com.android.settings.Settings$CryptKeeperSettingsActivity
+exported  com.android.settings.Settings$DataUsageSummaryActivity
+exported  com.android.settings.Settings$MobileDataUsageListActivity
+exported  com.android.settings.Settings$DreamSettingsActivity
+exported  com.android.settings.Settings$PaymentSettingsActivity
+exported  com.android.settings.nfc.PaymentDefaultDialog
+private   com.android.settings.nfc.HowItWorks
+exported  com.android.settings.Settings$NotificationAccessSettingsActivity
+exported  com.android.settings.Settings$NotificationAssistantSettingsActivity
+exported  com.android.settings.Settings$VrListenersSettingsActivity
+exported  com.android.settings.Settings$PictureInPictureSettingsActivity
+exported  com.android.settings.Settings$AppPictureInPictureSettingsActivity
+exported  com.android.settings.Settings$ZenAccessDetailSettingsActivity
+exported  com.android.settings.Settings$ZenAccessSettingsActivity
+exported  com.android.settings.Settings$ConfigureNotificationSettingsActivity
+exported  com.android.settings.Settings$AppBubbleNotificationSettingsActivity
+exported  com.android.settings.Settings$SoundSettingsActivity
+exported  com.android.settings.Settings$NotificationAppListActivity
+exported  com.android.settings.Settings$AppNotificationSettingsActivity
+exported  com.android.settings.Settings$ChannelGroupNotificationSettingsActivity
+exported  com.android.settings.Settings$ChannelNotificationSettingsActivity
+private   com.android.settings.notification.NotificationAccessConfirmationActivity
+private   com.android.settings.sim.SimPreferenceDialog
+exported  com.android.settings.wifi.RequestToggleWiFiActivity
+exported  com.android.settings.wifi.WifiDialogActivity
+exported  com.android.settings.wifi.NetworkRequestDialogActivity
+exported  com.android.settings.sim.SimDialogActivity
+exported  com.android.settings.flashlight.FlashlightHandleActivity
+exported  com.android.settings.Settings$WifiCallingSettingsActivity
+exported  com.android.settings.wifi.calling.WifiCallingSuggestionActivity
+exported  com.android.settings.Settings$OverlaySettingsActivity
+exported  com.android.settings.Settings$AppDrawOverlaySettingsActivity
+exported  com.android.settings.Settings$WriteSettingsActivity
+exported  com.android.settings.Settings$AppWriteSettingsActivity
+exported  com.android.settings.Settings$ManageExternalSourcesActivity
+exported  com.android.settings.Settings$ManageAppExternalSourcesActivity
+exported  com.android.settings.enterprise.ActionDisabledByAdminDialog
+exported  com.android.settings.backup.UserBackupSettingsActivity
+private   com.android.settings.Settings$AutomaticStorageManagerSettingsActivity
+exported  com.android.settings.fuelgauge.AdvancedPowerUsageDetailActivity
+exported  com.android.settings.Settings$AppAndNotificationDashboardActivity
+exported  com.android.settings.Settings$AccountDashboardActivity
+exported  com.android.settings.Settings$SystemDashboardActivity
+private   com.android.settings.applications.autofill.AutofillPickerActivity
+exported  com.android.settings.applications.autofill.AutofillPickerTrampolineActivity
+exported  com.android.settings.Settings$AdvancedConnectedDeviceActivity
+exported  com.android.settings.Settings$BluetoothDeviceDetailActivity
+exported  com.android.settings.panel.SettingsPanelActivity
+exported  com.android.settings.MediaOutputSlice
+private   com.android.settings.Settings$WifiDisplaySinkActivity
+exported  com.android.settings.Settings$HdmiSettingsActivity
+exported  com.android.settings.HdmiSettings
+exported  com.android.settings.wifi.dpp.WifiDppConfiguratorActivity
+exported  com.android.settings.wifi.dpp.WifiDppEnrolleeActivity
+private   com.android.settings.homepage.contextualcards.ContextualCardFeedbackDialog
+private   com.android.settings.Settings$DrmResetActivity
+exported  com.android.settings.Settings$WifiCallingDisclaimerActivity
+exported  com.android.settings.Settings$BatterySaverScheduleSettingsActivity
+exported  com.android.settings.Settings$GlobalActionsPanelSettingsActivity
+exported  com.mediatek.settings.inputmethod.VowKeyguardConfirm
+exported  com.android.settings.Settings$PlmnSettingsActivity
+exported  com.android.settings.Settings$PlmnEditorActivity
+exported  com.android.settings.Settings$SmartCallFwdActivity
+exported  com.mediatek.settings.network.RoamingSettings
+private   com.mediatek.settings.network.GuardSettings
+private   com.mediatek.settings.network.RoamingAlertDialog
+private   com.android.settings.Settings$NfcSettingsActivity
+exported  com.mediatek.nfc.SwitchErrorActivity
+exported  com.android.settings.Settings$NfcServiceStatusActivity
+exported  com.android.settings.Settings$AdvancedCallingOptionsActivity
+exported  com.android.settings.Settings$AdvancedWifiCallingActivity
+private   androidx.slice.compat.SlicePermissionActivity
+
+===== setting NAMES: secure
+lock_screen_show_notifications
+aware_lock_enabled
+unknown_sources_default_reversed
+low_power_warning_acknowledged
+sysui_volume_up_silent
+media_button_receiver
+camera_double_tap_power_gesture_disabled
+accessibility_shortcut_enabled
+display_density_forced
+immersive_mode_confirmations
+dark_mode_dialog_seen
+location_mode
+default_input_method
+show_zen_settings_suggestion
+sleep_timeout
+zen_settings_updated
+location_providers_allowed
+lock_screen_allow_private_notifications
+double_tap_to_wake
+speak_password
+wake_gesture_enabled
+screensaver_activate_on_sleep
+volume_hush_gesture
+disabled_print_services
+sysui_qs_fancy_anim
+backup_enabled
+location_changer
+sysui_keyguard_right
+sysui_qs_move_whole_rows
+user_setup_complete
+sysui_volume_down_silent
+manual_ringer_toggle_count
+sysui_do_not_disturb
+enabled_accessibility_services
+aware_enabled
+trust_agents_initialized
+notification_dismiss_rtl
+lockscreen.disabled
+show_first_crash_dialog_dev_option
+always_on_vpn_app
+lock_screen_owner_info_enabled
+charging_vibration_enabled
+accessibility_display_inversion_enabled
+selected_spell_checker_subtype
+long_press_timeout
+sysui_tuner_version
+unsafe_volume_music_active_ms
+zen_duration
+bluetooth_addr_valid
+voice_recognition_service
+high_priority
+notification_badging
+screensaver_components
+voice_interaction_service
+accessibility_display_magnification_scale
+charging_sounds_enabled
+qs_auto_tiles
+hush_gesture_used
+screensaver_activate_on_dock
+backup_transport
+face_unlock_dismisses_keyguard
+input_methods_subtype_history
+mock_location
+bluetooth_name
+autofill_service
+sysui_keyguard_left
+sync_parent_sounds
+anr_show_background
+screensaver_enabled
+snoozed_schedule_condition_provider
+mount_play_not_snd
+doze_tap_gesture
+notification_bubbles
+mount_ums_notify_enabled
+silence_gesture
+icon_blacklist
+android_id
+touch_exploration_enabled
+night_display_activated
+sysui_qs_tiles
+zen_settings_suggestion_viewed
+sysui_qqs_count
+qs_show_brightness
+navigation_mode
+doze_pulse_on_double_tap
+low_power_manual_activation_count
+ui_night_mode
+selected_input_method_subtype
+skip_gesture
+mount_ums_prompt
+always_on_vpn_lockdown_whitelist
+selected_spell_checker
+assistant
+screensaver_default_component
+mount_ums_autostart
+always_on_vpn_lockdown
+install_non_market_apps
+suppress_auto_battery_saver_suggestion
+keyguard_slice_uri
+show_ime_with_hard_keyboard
+accessibility_enabled
+touch_exploration_granted_accessibility_services
+multi_press_timeout
+accessibility_display_magnification_enabled
+usb_audio_automatic_routing_disabled
+clock_seconds
+night_display_last_activated_time
+enabled_input_methods
+(108 names)
+
+===== setting NAMES: global
+low_battery_sound_timeout
+car_undock_sound
+enable_cellular_on_boot
+enable_freeform_support
+show_notification_channel_warnings
+development_settings_enabled
+window_animation_scale
+wifi_display_portrait_resolution
+force_allow_on_external
+tether_offload_disabled
+low_power_sticky_auto_disable_enabled
+mode_ringer
+default_install_location
+wifi_display_on
+device_name
+wifi_networks_available_notification_on
+dock_sounds_enabled_when_accessbility
+webview_fallback_logic_enabled
+wifi_display_power_saving_delay
+bluetooth_on
+bugreport_in_power_menu
+mobile_data
+network_watchlist_last_report_time
+autofill_logging_level
+database_creation_buildid
+art_verifier_verify_debuggable
+emergency_tone
+max_sound_trigger_detection_service_ops_per_day
+add_users_when_locked
+dock_audio_media_enabled
+wifi_display_power_saving_option
+enable_gpu_debug_layers
+adb_enabled
+trusted_sound
+unlock_sound
+force_resizable_activities
+airplane_mode_radios
+wifi_scan_throttle_enabled
+wifi_max_dhcp_retry_count
+auto_time_gps
+always_finish_activities
+airplane_mode_toggleable_radios
+heads_up_notifications_enabled
+low_power
+tj_banners_original
+zen_mode_ringer_level
+preferred_network_mode
+bluetooth_disabled_profiles
+desk_undock_sound
+zen_duration
+mobile_data_always_on
+debug_app
+webview_provider
+wifi_sleep_policy
+dock_sounds_enabled
+wifi_scan_always_enabled
+msim_mode_setting
+overlay_display_devices
+network_recommendations_enabled
+car_dock_sound
+sound_trigger_detection_service_op_timeout
+power_sounds_enabled
+stay_on_while_plugged_in
+lid_behavior
+isolated_storage_remote
+zen_mode_config_etag
+set_install_location
+debug_view_attributes
+zen_mode
+transition_animation_scale
+cell_on
+data_roaming
+package_verifier_enable
+setting.duraspeed.enabled
+telephony_misc_feature_config
+debug.force_rtl
+theater_mode_on
+wifi_display_max_resolution
+data_service_enabled
+cdma_cell_broadcast_sms
+airplane_mode_on
+force_desktop_mode_on_external_displays
+default_restrict_background_data
+low_battery_sound
+apply_ramping_ringer
+wait_for_debugger
+netstats_enabled
+wifi_wakeup_enabled
+ota_disable_automatic_update
+wifi_verbose_logging_enabled
+private_dns_default_mode
+subscription_mode
+low_power_sticky
+assisted_gps_enabled
+lock_sound
+auto_time_zone
+enable_gnss_raw_meas_full_tracking
+location_global_kill_switch
+wifi_on
+wireless_charging_started_sound
+device_provisioned
+emergency_affordance_needed
+wifi_display_certification_on
+tj_launcher_world
+sysui_demo_allowed
+tj_radio_icons_original
+auto_time
+install_non_market_apps
+usb_mass_storage_enabled
+call_auto_retry
+audio_safe_volume_state
+boot_count
+desk_dock_sound
+animator_duration_scale
+(114 names)
+
+===== setting NAMES: system
+volume_music_speaker
+notification_light_pulse
+notification_sound
+volume_alarm
+volume_music
+volume_voice
+background_power_saving_enable
+hearing_aid
+volume_bluetooth_sco_speaker
+volume_ring
+voice_wakeup_mode
+radio.data.stall.recovery.action
+screen_brightness_mode
+alarm_alert_set
+mute_streams_affected
+tty_mode
+screen_brightness_for_vr
+font_scale
+dim_screen
+end_button_behavior
+volume_voice_bt_a2dp
+notification_sound_set
+volume_bluetooth_sco
+lockscreen_sounds_enabled
+user_rotation
+import_remove_running
+accelerometer_rotation
+screen_off_timeout
+show_touches
+vibrate_when_ringing
+hide_rotation_lock_toggle_for_accessibility
+alarm_alert
+pointer_speed
+volume_music_bt_a2dp
+mode_ringer_streams_affected
+volume_notification
+setting.duraspeed.enabled
+dtmf_tone_type
+dtmf_tone
+volume_ring_speaker
+pointer_location
+system_locales
+volume_system
+volume_bluetooth_sco_bt_sco_hs
+volume_bluetooth_sco_bt_a2dp
+sound_effects_enabled
+volume_music_usb_headset
+volume_music_headphone
+screen_brightness
+volume_voice_speaker
+notification_vibration_intensity
+haptic_feedback_enabled
+(52 names)
+
+===== this launcher's permissions
+WRITE_SECURE_SETTINGS: granted
+DUMP: granted
+CHANGE_CONFIGURATION: granted
+READ_EXTERNAL_STORAGE: granted
+PACKAGE_USAGE_STATS: granted
+INTERNET: granted
+VIBRATE: granted
+
+===== THE LAUNCHER ON THIS TABLET (its state when this report was written)
+report written: Fri Dec 25 19:57:43 EST 2026
+launcher version: 0.9.46 (code 85)
+mode: quickstep
+one launcher for both worlds (CV1; the Quickstep home is this launcher in its unlocked form): switch on, breaker ok, wanted UNLOCKED, model holds UNLOCKED, ready true, last reload by mode quickstep; layout files: custom 28672 bytes, unlocked 61440 bytes
+shell helper reachable: no
+accessibility helper bound: yes   (state: ON)
+keep-alive service running: no (switch off)
+keep-alive crash fuse blown (Android refused its notification, so it stays off until you switch it on again): no
+secret entrances to Quickstep (AD4): flick on; rotate_tile off; charger off; 
+entrance watchers registered in this process (rotation tile, charger): yes
+gesture unlock returns to the app that was open (AD5): on
+process memory (AD8): total PSS 73 MB [java 9, native 27, code 5, graphics 13, stack 0, private other 3, system 13 MB], java heap 8 of 128 MB
+start-up (AD8): Application.onCreate 50 ms, process fork to the end of it 187 ms; Control screen last build 342 ms
+accessibility helper load (AD8): connected 2590 min, 18428 events (7088 dropped as noise, 2615 shade redraws without a scan), 523 power-menu scans, avg 33 ms, max 368 ms; pencil cover: 2417 tree searches (avg 21 ms, max 796 ms), 67 one-node refreshes; PIN-pad checks: 726 (avg 44 ms, max 873 ms; 402 found the pad avg 26 ms, 324 did not avg 66 ms); pencil tree searches by state (CG1b E5): pad up 112, panel open 1, lock screen 2223, unlocked 81; scans by trigger (CG1b E5): window event 282 (avg 41 ms), debounced 154 (avg 24 ms), after the stock fade 87 (avg 21 ms); PIN typing (DM1b): 138 key clicks; event age avg 22 ms, max 744 ms, 4 later than 100 ms; CPU clock when the click was handled (a little after the finger came down): lowest in 89 of 138 (850-2001 MHz seen); our calls into SystemUI around a tap (running at it 24, started within 150 ms after 19): 43 (pad checks 31, pencil searches 6, power-menu scans 6; 1287 ms in all, longest 65 ms); key-event input filter off; patch fade (AZ1): on, the last menu opening was noticed 13 ms after the stock fade began (the patch followed it); last fade seen from the patch (BJ1): home: the first frame was drawn 20 ms after the stock scrim began, 19 frames, 0 later than 34 ms after the one before, worst gap 17 ms, animator scale 1.0; FIRST fade since this process started (BK1a): lock: the first frame was drawn 11 ms after the stock scrim began, 20 frames, 0 later than 34 ms after the one before, worst gap 16 ms, animator scale 1.0; last fade-OUT (FD1): home: the stock menu was gone 327 ms after the sign of its closing, the patch drew 20 frames, worst gap 16 ms, 0 node scans meanwhile
+Quiet while unlocked: on, now QUIET; quiet 38939 s of 48663 s (80 %), 265 entries, 264 wakes, 0 read-back repairs, remembered-app lookups 264 (0 failed)
+process life (BG1, can the launcher be kept in memory?): this process is 1 d 19 h old; process starts recorded: 24, in the last 24 h: 0, in the last hour: 0 (ages: 1 d 19 h, 2 d 8 h, 2 d 16 h, 3 d 4 h, 3 d 4 h, 3 d 4 h); keep-alive service switch off; priority while locked (oom_score_adj / importance, newest last): 1 h 40 min ago 0 / 125 | 1 h 38 min ago 0 / 125 | 1 h 36 min ago 0 / 200 | 1 h 8 min ago 0 / 200 | 1 h 5 min ago 0 / 125 | 1 h 0 min ago 0 / 125 | 27 min ago 0 / 125 | 20 min ago 0 / 125 -> last: foreground / visible: killed last
+shell helper flight recorder (HLP1, why does the helper die?): runs recorded: 3; the newest started 00:57:12 (24 d 19 h before this report); heartbeats: 2; last heartbeat 00:58:12 (24 d 18 h ago, alive 60 s, VmRSS 72156 kB, oom_score_adj -1000, usb mtp,adb); STOPPED without a trace after 1 min (no shutdown hook, no exception: killed by a signal that cannot be caught, or the VM crashed)
+    LOGCAT t=1796104715073 12-01 00:58:35.064   318   318 I Zygote  : Process 15510 exited due to signal 9 (Killed)
+    LOGCAT t=1796104715100 12-01 00:58:35.098   686   713 I libprocessgroup: Successfully killed process cgroup uid 10277 pid 17429 in 0ms
+    LOGCAT t=1796104715106 12-01 00:58:35.104   318   318 I Zygote  : Process 17563 exited due to signal 9 (Killed)
+    LOGCAT t=1796104715302 12-01 00:58:35.301   318   318 I Zygote  : Process 17429 exited due to signal 9 (Killed)
+    LOGCAT t=1796104715306 12-01 00:58:35.303   686   713 I libprocessgroup: Successfully killed process cgroup uid 10277 pid 17563 in 0ms
+    LOGCAT t=1796104715308 12-01 00:58:35.304   686   713 I libprocessgroup: Successfully killed process cgroup uid 10277 pid 17480 in 0ms
+animations (BF1, off only inside the Quickstep session): Quickstep switch on, adb permission granted | now: animations OFF, held for the Quickstep session | scales (window / transition / animator): 0 / 0 / 0 | put back to: 1.0 / 1.0 / 1.0 | last change: 19:37:37  OFF in the Quickstep session (unlock decided)
+home-screen patch (BI1, real pixels over the Screenshot spot on the unlocked home): switch on, power menu mode hide_screenshot, crops stored 1, window none, fresh false, calibrating false, foreign windows seen 0 | 19:37:37  away: Quickstep
+pop-up banners (BH1, off outside an unlocked Quickstep session): switch on, adb permission granted | now: pop-up banners as Android has them | heads_up_notifications_enabled = 1 | last change: 19:37:37  banners ON again: Quickstep session (unlock decided)
+VPN off on the lock screen, with the screen off and in the custom launcher (CB2, CE1): ON; allowed by Android: yes; accessibility helper running: yes; world word for LinkMeter: quickstep; a VPN is connected now: yes; stops in the last 10 min: 0; last: 19:30:15 turned the VPN off (mode custom)
+Quickstep memory recorder (CG1f; dumpsys meminfo of the stock launcher, read through the shell helper: Android refuses an app): 72 samples, newest 35699 min ago; stock launcher process 12517: 23 MB (java 3, native 4, code 2, graphics 7 [EGL 1, GL 5, gfx dev ?], other 1, system 6); objects: Activities 1, Views 35, ViewRootImpl 1, AppContexts 7; since the first sample of this process (12-01 00:53, 4 min): PSS -1983 kB, Activities +0, Views +0. Reading: no real growth (under 4 MB).; last readings (time MB act views gfx): 12:51 26 ? ? ? | 13:13 28 ? ? ? | 13:29 28 ? ? ? | 16:50 26 ? ? ? | 17:45 27 ? ? ? | 00:53 25 1 35 10 | 00:57 28 1 35 9 | 00:57 23 1 35 7 [last look: no reading: the shell helper is not running, and Android refuses the stock launcher's memory to an app (SELinux); start the helper to record]
+stock launcher memory refresh (CI1 / SR1; restarts the leaky stock process after a Quickstep session when it is big, through the shell helper): switch ON; has not had to act yet (it acts only when the stock launcher holds 200 MB or 6 Activities, the custom home is on screen, the shell helper runs, at most every 6 h)
+stock launcher Force stop without the helper (CT1 / SR2; Settings App info + Force stop + OK behind a cover once enough battery-saver changes and Quickstep sessions piled up): switch ON; one launcher (counts pinned Recents screens); debt 0 of 5; stock window seen since its last restart: yes; 12-09 22:29  the stock launcher is due (debt 6), left alone: the screen is off or locked
+compiled ahead of time (CG1c; Android's own dexopt state of this app, from dumpsys package): speed-profile (unknown): compiled from the profile; the Setup compile makes it complete (5935 KB of machine code, in use from the launcher's next start)
+Wi-Fi, Bluetooth and VPN symbols (BS1 + BS2 + BZ1, the radios stay on if they already are, symbols hidden outside an unlocked Quickstep session): switch on, adb permission granted, radios kept on by us: yes, Wi-Fi radio now: on, Bluetooth radio now: on | now: symbols as Android has them | icon_blacklist = null | last change: 19:37:37  Wi-Fi, Bluetooth and VPN symbols shown again: Quickstep session (unlock decided)
+notifications seen (BH1: which app, when, in which state; never the text): 3650 posted since this feature came in (the last 40 kept), clean-up flag SET | by app: com.microsoft.office.outlook x2 (custom hidden), com.tj.swell x2 (quickstep drawer), app.kestrel.browser.gecko x27 (quickstep drawer), com.whatsapp x4 (quickstep drawer), com.microsoft.office.outlook x4 (quickstep drawer), com.termux x1 (quickstep drawer) | newest: 12-25 18:52:16 com.tj.swell quickstep drawer || 12-25 19:30:20 com.microsoft.office.outlook custom hidden || 12-25 19:30:20 com.microsoft.office.outlook custom hidden
+status-bar hiding: switch off, hidden now no, policy_control = (not set)
+quick-settings tiles setting now: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+retail-demo flag (must be 0 or not set): (not set)
+crash breaker tripped: no
+automation paused (Restore everything, or the breaker cleared by an update; the lock-screen rules do nothing while paused): no
+lock screen quiet: switch on, restore after a gesture unlock on, lock_screen_show_notifications = 0, lock_screen_allow_private_notifications = 0, last: 12:28:43  lock screen: Wi-Fi Bluetooth switched off
+battery saver guard: switch on, low_power = 0, low_power_sticky = 0, low_power_manual_activation_count = 138, self-heals so far 24, one-time unstick done, strict off, plugged in now: no (Android 10 greys the battery tile while the tablet is charging), WRITE_SECURE_SETTINGS granted
+menu dimming measurement (BA1): switch on | last: 02:57:49  measured for this lock screen: scale 0.800 / 0.800 / 0.800, offset 6.0 / 7.0 / 7.0 (R/G/B; 30780 samples, rms 0.3) | rotation 0 (light theme): scale 0.7999 / 0.8001 / 0.8002, offset 6.0096 / 6.9858 / 6.9799 (R/G/B) for 30|r0|600x1024, 30780 samples, rms 0.2847, measured 2026-11-07 00:08 | BQ2: only the light look is ever measured, the dark look uses it | last started: 11-10 03:11 started because nothing is stored yet for this lock screen in the dark theme | last run (BQ1a): (none) | runs that stored nothing (counted when a run STARTS, cleared by a stored measurement; a lock screen gives up at 2), this lock screen 30|r0|600x1024: light 0, dark 0 (stored records, rotation 0: light '', dark '') | starts in the last 24 h: 0 (cap 4)
+battery saver on the lock screen (BA2): switch on, restore for Quickstep on | Quickstep's saver the last time: off; the launcher is holding it off: no; last: 16:15:27  gesture unlock into Quickstep: battery saver switched back on (it was on the last time in Quickstep); restores so far 204
+wallpaper picker (AO1): com.android.wallpaper.livepicker/.LiveWallpaperActivity  <- the system wallpaper app   [answering SET_WALLPAPER: com.android.wallpaper.livepicker/com.android.wallpaper.livepicker.LiveWallpaperActivity [system] prio 0; com.android.wallpaperpicker/com.android.wallpaperpicker.WallpaperPickerActivity [system] prio 0; photo.android.hd.camera/com.ijoysoft.gallery.activity.SetWallpaperActivity [user] prio 0]
+
+----- the launcher's switches and last results (an allow-list: nothing secret is read)
+battery_saver_last: 16:33:01  switched battery saver off in the custom launcher (the custom launcher became active)
+boot_count_seen: 30
+bs_heals: 24
+bs_held: false
+bs_unstick_done: true
+clean_pending_boot: false
+clean_start: false
+compile_done_code: 61
+ctl_open_advanced: true
+ctl_open_battery: true
+ctl_open_handshakes: true
+ctl_open_lock: true
+ctl_open_power: true
+ctl_open_qs: true
+ctl_open_recents: true
+ctl_open_return: true
+ctl_open_safety: true
+ctl_open_settings: false
+demo_flag_cleanup_done: true
+entrance_rotate_tile: false
+failsafe_hotspot: false
+failsafe_konami: false
+failsafe_last: back to custom via home2 at 19:30:15
+gear_status: 15:21:48  learned the gear's place (600x1024@170r0)
+guard_count: 11
+guard_custom_count: 5
+guard_custom_last: 03:11:56 before it: another app
+guard_last: 15:25:03
+home_curtain_capture: 10:42:02  picture saved (600x1024, layer 600x1024 at 0,0, wallpaper position 0)
+home_curtain_state: 19:30:15  black cover: Solitaire mode: the cover gives way to Solitaire, not to the home
+home_patch: true
+home_type_launcher: true
+keep_alive: false
+keep_alive_blocked: false
+keep_alive_blocked_why: 
+keyboard_status: quickstep: keyboard -> app.swoop.keyboard/.KeysService (verified)
+keyboard_switch: true
+keytest_at: Tue Dec 01 00:57:52 EST 2026
+keytest_menu: 
+keytest_output: KEYTEST-START add device 1: /dev/input/event0 name:     "ACCDET" add device 2: /dev/input/event2 name:     "mtk-tpd" add device 3: /dev/input/event1 name:     "mtk-kpd" [  387849.657381] /dev/input/event1: EV_KEY       KEY_POWER            DOWN [  387851.027142] /dev/input/event1: EV_KEY       KEY_POWER            UP KEYTEST-END KEYTEST-LINES 240 uid=2000 disable2(0x8) -> OK getDisableFlags -> OK [0, 8] cleared
+keytest_summary: the side key WAS seen (held 1.4 s); the shell MAY switch the normal power menu off
+lock_cal_status: no photo of the lock screen: start the adb helper (Launcher control > Tablet setup); the wallpaper model is used meanwhile
+lock_number: true
+lock_patch: true
+lock_patch_always: true
+lock_text_alpha_pct: 10
+lock_text_size_pct: -2
+lock_text_weight_nudge: -2
+lq_last: 12:28:43  lock screen: Wi-Fi Bluetooth switched off
+migrated_wipe_073: true
+mode_flips: 19:37:36 custom>quickstep by TjAccessibilityService.secretAccepted:2444 ; 19:30:15 quickstep>custom by ProfileSession.beginReturn:196 ; 18:52:03 custom>quickstep by TjAccessibilityService.secretAccepted:2444 ; 18:49:24 quickstep>custom by ProfileSession.beginReturn:196 ; 18:22:22 custom>quickstep by TjAccessibilityService.secretAccepted:2444 ; 18:21:28 quickstep>custom by ProfileSession.beginReturn:196
+patch_auto_note: 00:49:17  not needed: the patch is calibrated for this lock screen
+patch_look: 0.800 of the brightness, tint +6 / +7 / +7 (measured on the lock screen)
+patch_rest_info: 00:49:17  restRecheck rest=true menuOpen=false [always=true switch=true wanted=true calibrating=false shot=true bouncer=false]
+patch_scale_pct: 9
+patch_shot_status: 14:51:34  PATCH CALIBRATED (150x163): the patch now shows your real lock screen at the Screenshot spot
+patch_tint_new: false
+patch_tone_lock: 0
+patch_tone_sol: 0
+patch_wall_hints: 30#6
+pocket_last: last pocket return 19:30:26; LinkMeter is ready; phone: DONE (sleep order sent); tablet Wi-Fi off
+pocket_return: true
+power_latency: card shown (no broadcast seen), 47295094 ms after the real menu appeared (negative = card first)
+power_mode: hide_screenshot
+profile_battery_saver_off: true
+profile_battery_saver_on_quickstep: false
+profile_battery_saver_strict: false
+profile_end_on_lock: false
+profile_hide_pencil_native: false
+profile_hide_status_bar: false
+profile_last: 19:37:36  handshake 'Double erase' accepted: Quickstep in front behind the lock screen
+profile_prearm: true
+profile_preclean: false
+profile_radios_off: true
+qs_tiles_applied_mode: quickstep
+qs_tiles_quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+quickstep_keyboard: swoop
+reset_last: TIDY via home2 (no helper): sightings found 1, Force stop 1, 7339 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+621 ms, 6 texts) app: Solitaire is on screen Solitaire first, 19:30:23: the notifications were cleared before it was shown; Recents emptied without its screen 
+return_m_volcode: false
+sf_unified_seed: true
+sol_keep_out: true
+sol_patch_status: away: Quickstep mode
+solitaire_mode: true
+ss_alias_status: 19:37:39  Settings entry OFF (mode quickstep)
+ss_battery_status: 15:02:19  no-dump  start=false screen=false drain=false charge=false
+ss_storage_status: 16:53:12  total=32000000000 free=2399514624 scan=ok packages=176 rows=7/7 ms=667
+startup_open: true
+unlock_buzz: false
+unlock_pick_last: 19:37:37  Quickstep (handshake 'Double erase')
+unlock_speed: 19:37:37  com.tj.launcher appeared +190 ms after the unlock
+unlock_sum: 19:37:37  custom home on screen -112 ms after the keyguard went away [relative to the keyguard going away: Launcher resumed -190, first frame -112, no cover ms]; stored mode when the keyguard went away (before the unlock choice is applied): quickstep
+wallpaper_geometry: bitmap 1200x1024, desired 1200x1024, display 600x1024, cover scale 1.0 -> shown 1200x1024, x offset 0.5, profile shift -90 px
+wallpaper_kind: still picture
+wallpaper_patch_status: lock screen: patch window wanted at [485,339][596,642]
+
+----- the lock screen log (last 100 lines; a run of DIRTY lines is folded into one; key KINDS only, never a digit)
+19:30:08.690 TILES lock screen (woke locked): rotation list in place, mode quickstep
+19:30:08.691 LOCKPREP no shell helper: Quickstep's apps stay until the unlock, which then cleans on screen behind the cover (start the helper with the adb line to make the unlock instant)
+19:30:09.761 PATCH resting patch hidden at the finger's DOWN, 1 ms after the touch event [up=115068290 rt=272317477 dark=false restable=true settled=true finger=1500 pad=0 padUp=false shade=false]
+19:30:09.885 PAD shown
+19:30:09.885 PATCH PIN pad sign (the PIN pad scan found it), 124 ms after the finger went down, resting patch hidden
+19:30:09.889 PATCH rest off [up=115068418 rt=272317605 dark=false restable=false settled=true finger=1372 pad=2496 padUp=true shade=false]
+19:30:12.544 START stock home, no resume: no Quickstep app is remembered [qsApp=null fg=com.tj.launcher mode=quickstep]
+19:30:12.544 START router stock
+19:30:12.601 HANDSHAKE erase2 accepted, mode now quickstep
+19:30:12.603 ENTER lag=94ms lead=DD handshake=erase2
+19:30:12.618 ROUTER prepare stock, mode quickstep
+19:30:12.974 SOLHOST the Solitaire helper closed 1 hosted task(s): handshake accepted
+19:30:13.057 PAD hidden
+19:30:13.142 USER_PRESENT locked=false mode=quickstep
+19:30:13.143 UNLOCKSUM custom home on screen -134 ms after the keyguard went away [relative to the keyguard going away: Launcher resumed -153, first frame -134, no cover ms]; stored mode when the keyg
+19:30:13.207 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unlock 657 ms
+19:30:13.217 QUIET banners ON again: Quickstep session (unlock decided)
+19:30:13.232 SYMBOLS Wi-Fi, Bluetooth and VPN symbols shown again: Quickstep session (unlock decided)
+19:30:13.248 ANIM OFF in the Quickstep session (unlock decided)
+19:30:13.830 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do
+19:30:14.828 ROUTER home press, mode quickstep
+19:30:15.026 ROUTER home press, mode quickstep
+19:30:15.057 MODE quickstep -> custom by ProfileSession.beginReturn:196
+19:30:15.067 QUIET banners OFF (custom launcher, mode custom)
+19:30:15.071 SYMBOLS Wi-Fi, Bluetooth and VPN symbols HIDDEN (custom launcher, mode custom)
+19:30:15.083 ANIM ON again: custom launcher (mode custom)
+19:30:15.084 PROFILE reload UNLOCKED -> CUSTOM (mode custom)
+19:30:15.086 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+19:30:15.118 VPN turned the VPN off (mode custom)
+19:30:15.147 POCKET start via home2 (switch on)
+19:30:15.177 COVER 19:30:15  black cover: Solitaire mode: the cover gives way to Solitaire, not to the home
+19:30:15.179 POCKET keyboard: custom: already com.android.inputmethod.latin/.LatinIME
+19:30:15.203 POCKET VPN: still up (the VPN-off rule decides; see the VPN lines)
+19:30:15.222 POCKET phone: LinkMeter is ready (+72 ms)
+19:30:15.359 POCKET phone job +209 ms: RUNNING -> waiting for the phone's sleep order
+19:30:15.725 POCKET preload (pocket return): layers refreshed, again in 0.7 s
+19:30:15.744 RESET plan: Solitaire first, tidy, Recents emptied without its screen, shade step=true
+19:30:16.367 POCKET phone job +1216 ms: SENT (sleep order sent) -> the phone accepted its sleep order
+19:30:16.370 POCKET tablet Wi-Fi off -> true (the phone accepted its sleep order)
+19:30:16.938 SF start (tidy home2) after 0 ms: cover black, App info asked, started=true
+19:30:20.459 SF +3372 ms: Force stop pressed, accepted=true
+19:30:20.553 NOTIF com.microsoft.office.outlook posted a notification (custom, NOT in the custom drawer)
+19:30:21.002 SF +4044 ms: OK pressed, accepted=true
+19:30:21.920 SF +4741 ms: com.tj.swell: the dialog closed after OK
+19:30:21.920 SF +4741 ms: the dialog closed after OK
+19:30:22.488 SF queue over after 5587 ms: [com.tj.swell=stopped]
+19:30:22.489 TIDY via home2 (no helper): sightings found 1, Force stop 1, 7339 ms; [com.tj.swell=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+621 ms, 6 texts)
+19:30:26.390 POCKET phone job +11240 ms: DONE (sleep order sent) -> the phone job is done
+19:30:39.891 ROUTER home press, mode custom
+19:30:43.005 PATCH window created, resting=false, 34317 ms after the screen came on, screen OFF (prepared in the dark) [up=115101534 rt=272350721 dark=false restable=true settled=false finger=0 pad=0 
+19:30:43.125 SCREEN_OFF locked=true mode=custom
+19:30:43.126 PATCH rest ON [up=115101656 rt=272350842 dark=true restable=true settled=true finger=0 pad=0 padUp=false shade=false]
+19:30:43.157 LOCKPREP screen off, locked: locked=true armed=false mode=custom
+19:30:43.162 TILES lock screen (screen off, locked): rotation list in place, mode custom
+19:30:43.202 START router custom
+19:30:43.248 ROUTER prepare custom, mode custom
+19:30:43.377 LOCKPREP screen off, locked: locked=true armed=false mode=custom
+19:30:43.383 TILES lock screen (screen off, locked): rotation list in place, mode custom
+19:30:43.827 LOCKPREP screen off, locked: locked=true armed=false mode=custom
+19:30:43.830 TILES lock screen (screen off, locked): rotation list in place, mode custom
+19:30:49.629 LOCKPREP screen off, locked: locked=true armed=false mode=custom
+19:30:49.632 TILES lock screen (screen off, locked): rotation list in place, mode custom
+19:37:32.193 SCREEN_ON locked=true mode=custom
+19:37:32.194 LOCKPREP woke locked: locked=true armed=false mode=custom
+19:37:32.198 TILES lock screen (woke locked): rotation list in place, mode custom
+19:37:33.561 PATCH resting patch hidden at the finger's DOWN, 2 ms after the touch event [up=115144898 rt=272761276 dark=false restable=true settled=true finger=1500 pad=0 padUp=false shade=false]
+19:37:33.692 PAD shown
+19:37:33.693 PATCH PIN pad sign (the PIN pad scan found it), 132 ms after the finger went down, resting patch hidden
+19:37:33.695 PATCH rest off [up=115145032 rt=272761410 dark=false restable=false settled=true finger=1366 pad=2498 padUp=true shade=false]
+19:37:36.447 MODE custom -> quickstep by TjAccessibilityService.secretAccepted:2444
+19:37:36.486 PROFILE reload CUSTOM -> UNLOCKED (mode quickstep)
+19:37:36.489 PROFILE model loads the UNLOCKED layout (launcher_unlocked.db), wanted UNLOCKED
+19:37:36.516 START stock home, no resume: no Quickstep app is remembered [qsApp=null fg=com.tj.launcher mode=quickstep]
+19:37:36.516 START router stock
+19:37:36.548 HANDSHAKE erase2 accepted, mode now quickstep
+19:37:36.551 ENTER lag=159ms lead=DD handshake=erase2
+19:37:36.656 ROUTER prepare stock, mode quickstep
+19:37:36.937 SOLHOST the Solitaire helper closed 1 hosted task(s): Quickstep began
+19:37:37.018 PAD hidden
+19:37:37.124 USER_PRESENT locked=false mode=quickstep
+19:37:37.125 UNLOCKSUM custom home on screen -112 ms after the keyguard went away [relative to the keyguard going away: Launcher resumed -190, first frame -112, no cover ms]; stored mode when the keyg
+19:37:37.170 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unlock 753 ms
+19:37:37.181 QUIET banners ON again: Quickstep session (unlock decided)
+19:37:37.192 SYMBOLS Wi-Fi, Bluetooth and VPN symbols shown again: Quickstep session (unlock decided)
+19:37:37.214 ANIM OFF in the Quickstep session (unlock decided)
+19:37:37.803 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do
+19:37:38.315 DIRTY 2 lines (com.tj.linkmeter x1, com.android.settings x1; newest 19:37:40.455)
+19:37:43.180 QUIET entered (look again)
+19:37:49.787 QUIET left (key recentapps), quiet for 6 s
+19:37:57.845 QUIET entered (look again)
+19:43:28.628 QUIET left (key recentapps), quiet for 330 s
+19:43:29.937 ROUTER home press, mode quickstep
+19:43:37.976 QUIET entered (look again)
+19:44:00.474 QUIET left (key recentapps), quiet for 22 s
+19:44:01.925 DIRTY com.tj.linkmeter was marked as opened in Quickstep (window com.tj.linkmeter.MainActivity)
+19:44:08.537 QUIET entered (look again)
+19:57:19.349 QUIET left (key homekey), quiet for 790 s
+19:57:19.382 ROUTER home press, mode quickstep
+19:57:19.435 RESUME the home is in front: the remembered app com.tj.linkmeter is forgotten
+19:57:27.415 QUIET entered (look again)
+
+----- the stock power menu as the accessibility helper saw it (open the power menu once in the custom launcher with the cover on; empty = not seen yet)
+=== LOCK SCREEN
+written 00:49:44 in the CUSTOM launcher, on the LOCK SCREEN
+display 600x1024 px, rotation 0, density 1.0625 (170 dpi), font scale 1.2
+stock panel [485,339][596,642] (111x303), first entry top 357 height 77, entry pitch 95, Screenshot entry top 547
+our card would be [485,339][596,547] (111x208)
+patch: lock screen: patch window wanted at [485,339][596,642] | calibration: no photo of the lock screen: start the adb helper (Launcher control > Tablet setup); the wallpaper model is used meanwhile | brightness nudge 0 %, lock 0 % home 0 % Solitaire 0 % | menu dimming 0.800 of the brightness, tint +6 / +7 / +7 (measured on the lock screen) | patch nudges dx 0 dy 0 size 9 %
+tree of the menu window (class #id 'label' [left,top][right,bottom] click):
+FrameLayout [0,0][600,1024]
+  LinearLayout [0,0][600,1024]
+    FrameLayout #content [0,0][600,973] click
+      LinearLayout #global_actions_view [0,0][600,973] click
+        LinearLayout [485,339][600,642]
+          LinearLayout #list [485,339][596,642]
+            LinearLayout [502,357][579,434] click
+              LinearLayout [502,357][579,434]
+                ImageView #icon [527,376][553,402]
+                TextView #message 'Power off' [502,406][579,424]
+            LinearLayout [502,452][579,529] click
+              LinearLayout [502,452][579,529]
+                ImageView #icon [527,471][553,497]
+                TextView #message 'Restart' [502,501][579,519]
+            LinearLayout [502,547][579,624] click
+              LinearLayout [502,547][579,624]
+                ImageView #icon [527,566][553,592]
+                TextView #message 'Screenshot' [502,596][579,614]
+
+
+=== UNLOCKED
+written 19:30:24 in the CUSTOM launcher, unlocked
+display 600x1024 px, rotation 0, density 1.0625 (170 dpi), font scale 1.2
+stock panel [485,339][596,642] (111x303), first entry top 357 height 77, entry pitch 95, Screenshot entry top 547
+our card would be [485,339][596,547] (111x208)
+patch: active over [474,538][600,674] | calibration: no photo of the lock screen: start the adb helper (Launcher control > Tablet setup); the wallpaper model is used meanwhile | brightness nudge 0 %, lock 0 % home 0 % Solitaire 0 % | menu dimming 0.800 of the brightness, tint +6 / +7 / +7 (measured on the lock screen) | patch nudges dx 0 dy 0 size 9 %
+tree of the menu window (class #id 'label' [left,top][right,bottom] click):
+FrameLayout [0,0][600,1024]
+  LinearLayout [0,0][600,1024]
+    FrameLayout #content [0,0][600,973] click
+      LinearLayout #global_actions_view [0,0][600,973] click
+        LinearLayout [485,339][600,642]
+          LinearLayout #list [485,339][596,642]
+            LinearLayout [502,357][579,434] click
+              LinearLayout [502,357][579,434]
+                ImageView #icon [527,376][553,402]
+                TextView #message 'Power off' [502,406][579,424]
+            LinearLayout [502,452][579,529] click
+              LinearLayout [502,452][579,529]
+                ImageView #icon [527,471][553,497]
+                TextView #message 'Restart' [502,501][579,519]
+            LinearLayout [502,547][579,624] click
+              LinearLayout [502,547][579,624]
+                ImageView #icon [527,566][553,592]
+                TextView #message 'Screenshot' [502,596][579,614]
+
+===== PARSER SELF-CHECK (the launcher's own readers, run on THIS ROM's real output)
+(the shell helper is not running: start it, then collect again)
+
+
+===== SHELL PROBE (read-only commands run by the helper)
+(the shell helper is not running: start it with the adb line, then collect again for the full probe)
+
+
+===== THE LAUNCHER'S OWN LOG (what the app itself may read)
+--------- beginning of main
+12-25 19:57:19.350 I/TjA11y  (22115): QUIET left (key homekey)
+12-25 19:57:19.573 I/TjA11y  (22115): FG com.tj.launcher (com.android.launcher3.Launcher) t=116330911
+12-25 19:57:19.982 I/TjReset (22115): target app for 'solitaire' = net.sourceforge.solitaire_cg (full scan of 55 apps took 429 ms)
+12-25 19:57:22.306 I/TjReset (22115): shell helper not reachable: unix: IOException Connection refused; tcp 47631: ConnectException failed to connect to /127.0.0.1 (port 47631) from /127.0.0.1 (port 35482) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47632: ConnectException failed to connect to /127.0.0.1 (port 47632) from /127.0.0.1 (port 53592) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47633: ConnectException failed to connect to /127.0.0.1 (port 47633) from /127.0.0.1 (port 38574) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47634: ConnectException failed to connect to /127.0.0.1 (port 47634) from /127.0.0.1 (port 60684) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47635: ConnectException failed to connect to /127.0.0.1 (port 47635) from /127.0.0.1 (port 40354) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); 
+12-25 19:57:22.587 I/TjReset (22115): shell helper not reachable: unix: IOException Connection refused; tcp 47631: ConnectException failed to connect to /127.0.0.1 (port 47631) from /127.0.0.1 (port 35492) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47632: ConnectException failed to connect to /127.0.0.1 (port 47632) from /127.0.0.1 (port 53602) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47633: ConnectException failed to connect to /127.0.0.1 (port 47633) from /127.0.0.1 (port 38584) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47634: ConnectException failed to connect to /127.0.0.1 (port 47634) from /127.0.0.1 (port 60694) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47635: ConnectException failed to connect to /127.0.0.1 (port 47635) from /127.0.0.1 (port 40364) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); 
+12-25 19:57:27.416 I/TjA11y  (22115): QUIET entered (look again)
+12-25 19:57:35.637 I/TjReset (22115): shell helper not reachable: unix: IOException Connection refused; tcp 47631: ConnectException failed to connect to /127.0.0.1 (port 47631) from /127.0.0.1 (port 35502) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47632: ConnectException failed to connect to /127.0.0.1 (port 47632) from /127.0.0.1 (port 53612) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47633: ConnectException failed to connect to /127.0.0.1 (port 47633) from /127.0.0.1 (port 38594) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47634: ConnectException failed to connect to /127.0.0.1 (port 47634) from /127.0.0.1 (port 60704) after 299ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47635: ConnectException failed to connect to /127.0.0.1 (port 47635) from /127.0.0.1 (port 40374) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); 
+12-25 19:57:43.634 I/TjReset (22115): shell helper not reachable: unix: IOException Connection refused; tcp 47631: ConnectException failed to connect to /127.0.0.1 (port 47631) from /127.0.0.1 (port 35512) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47632: ConnectException failed to connect to /127.0.0.1 (port 47632) from /127.0.0.1 (port 53622) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47633: ConnectException failed to connect to /127.0.0.1 (port 47633) from /127.0.0.1 (port 38604) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47634: ConnectException failed to connect to /127.0.0.1 (port 47634) from /127.0.0.1 (port 60714) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); tcp 47635: ConnectException failed to connect to /127.0.0.1 (port 47635) from /127.0.0.1 (port 40384) after 300ms: isConnected failed: ECONNREFUSED (Connection refused); 

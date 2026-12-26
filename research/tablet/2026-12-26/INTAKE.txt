@@ -1,0 +1,8 @@
+source: 9361f202-tablet-report.txt
+label: 
+date: 2026-12-26
+kept: tablet-report.txt
+read: FACTS.md was written from tablet-report.txt
+redactions: none
+skipped:
+  (nothing)
