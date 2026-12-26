@@ -1,0 +1,39 @@
+===== RESULTS: 35 PASS, 0 FAIL, 19 INFO =====
+INFO  sections: rg,rb,pk
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{4c5520f u0 com.android.calendar/.AllInOneActivity t8}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard OFF): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{4408824 #7 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{64208d
+INFO  AP1: opened Calendar then Contacts: calendar was in front:     mResumedActivity: ActivityRecord{d928809 u0 com.android.calendar/.AllInOneActivity t15}; monkey said:   bash arg: -p   bash arg: com.android.calendar   bash arg: -c   bash arg: andro
+INFO  AP1 (guard ON): recents entries before opening Recents: calendar=2 contacts=2; raw:   * Recent #0: TaskRecord{7f1f38a #14 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com.tj.launcher/com.and|  * Recent #1: TaskRecord{a7b610
+INFO  AP1 (guard ON): after opening Recents: calendar=0 contacts=2; log: 12-26 01:43:44.213  3882  3882 I TjA11y  : FG com.android.launcher3 (com.android.quickstep.RecentsActivity) t=82632|; crash prefs: ; resumed:     mResumedActivity: ActivityRecord{b95093c u0 com.android.launcher3/com.android.quickstep.RecentsActivity t1
+INFO  TIME rg 66 s
+INFO  RB before the restart: tiles 'rotation', policy_control 'immersive.status=*', users: 1, mode: custom
+INFO  RB the tablet came back after the restart: yes (about 16 s after the old system was gone)
+INFO  RB right after the restart: user0 State: RUNNING_LOCKED, ce_available=, keyguard: mDreamingLockscreen=true 
+INFO  RB the screen right after the restart shows: 
+INFO  RB unlock after the restart: done on try 1 (keys); resumed:     mResumedActivity: ActivityRecord{fd018d1 u0 com.tj.launcher/com.android.launcher3.Launcher t27}
+INFO  RB display after the restart: Physical size: 320x640 | Physical density: 160 Override density: 170 | overscan: mOverscan=[0,0][320,640] | font_scale=1.2
+INFO  RB after the restart: tiles 'rotation', policy_control 'immersive.status=*', mode: custom, resumed:     mResumedActivity: ActivityRecord{fd018d1 u0 com.tj.launcher/com.android.launcher3.Launcher t27}
+INFO  TIME rb 102 s
+INFO  PK1: lock preparations after the screen went off, switch OFF, ms after the key press (the old code runs at 700 ms and 6.5 s): 375 woke locked: locked=false|1096 screen off, locked:|
+INFO  PK2: Wi-Fi before: 'Wi-Fi is enabled', after: 'Wi-Fi is disabled'; POCKET lines: POCKET start via tile (switch on)|POCKET keyboard: (not run yet)|POCKET VPN: none up|POCKET phone: LinkMeter did not answer (not installed, or an older LinkMeter without the Launcher bridge): |POCKET tablet Wi-Fi off -> true (no phone job (LinkMeter did not answer (not installed, or an older 
+INFO  PK4: lock preparations after the screen went off, switch ON, ms after the key press: 370 screen off, locked:|619 screen off, locked:|1069 screen off, locked:|
+INFO  TIME pk 100 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/30ee583e-39a6-4703-aa03-2999ac1b75c8' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2959) (java)
+Terminate orphan process: pid (3681) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

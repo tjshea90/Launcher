@@ -795,14 +795,17 @@ public final class ReturnReset {
             clear = notif ? PanelList.packages(PanelList.clearable(notes, app.getPackageName(), STUBBORN)) : new ArrayList<String>();
             if (tidy && facts == null) facts = tidyFacts(app, guard(app));
             hold = tidy ? TidyRules.stopList(null, null, notif ? PanelList.holding(notes) : PanelList.packages(notes), null, facts) : new ArrayList<String>();
+            for (String p : new ArrayList<>(hold)) if (OffSwitch.givenUp(p)) hold.remove(p);
         }
         boolean wanted() { return !clear.isEmpty() || !hold.isEmpty(); }
+        /** The apps that hold on and have no button of their own ({@link OffSwitch}): only these are ever waited for and stopped in Settings. */
+        java.util.List<String> settings() { java.util.List<String> l = new ArrayList<>(); for (String p : hold) if (!OffSwitch.known(p)) l.add(p); return l; }
         @Override public String toString() { return "to clear " + clear + ", holding on " + hold; }
     }
 
     /**
      * SO2: the shade step when Android's own list can be read ({@link PanelList}). Its own thread, behind the cover, over the game:
-     * 0. an app that holds on and has its own button for it ({@link OffSwitch}) but could not be switched off without the panel: the button is pressed there;
+     * 0. an app that holds on and has its own button for it ({@link OffSwitch}) but could not be switched off without the panel: the button is pressed there (when that fails the app stays on: Settings would cost seconds);
      * 1. something can be cleared: the panel is opened, its real "Clear all" pressed, and the list says whether it is gone (a second try if not);
      * 2. the other apps that hold on: an app whose card the push has just removed is given time to end by itself, as Kestrel does ({@link QuickReturnRules#CARD_GONE_MS}); only what is still there then is force-stopped through Settings.
      * Mail that comes in between is cleared in a second round. Every wait has an end; {@code done} always comes.
@@ -829,6 +832,7 @@ public final class ReturnReset {
                         java.util.List<PanelList.Note> now = PanelList.read(app);
                         if (now != null) plan.look(app, now, notif, tidy);
                     }
+                    if (plan.hold.contains(p)) { OffSwitch.giveUp(p); plan.hold.remove(p); said.append(" (it stays on)"); }
                 }
                 for (int round = 0; round < 2 && me == quickRun.get() && Mode.isCustom(app); round++) {
                     java.util.Set<String> all = null;   // what was there before the first press and is still there after every press
@@ -850,7 +854,7 @@ public final class ReturnReset {
                         plan.look(app, now, notif, tidy);
                     }
                     long at = android.os.SystemClock.uptimeMillis();
-                    while (!plan.hold.isEmpty() && QuickReturnRules.waitsForCard(pushedAt == 0 ? Long.MAX_VALUE : at - pushedAt, allStay(app, plan.hold)) && me == quickRun.get() && Mode.isCustom(app)) {
+                    while (!plan.settings().isEmpty() && QuickReturnRules.waitsForCard(pushedAt == 0 ? Long.MAX_VALUE : at - pushedAt, allStay(app, plan.settings())) && me == quickRun.get() && Mode.isCustom(app)) {
                         android.os.SystemClock.sleep(60);
                         java.util.List<PanelList.Note> now = PanelList.read(app);
                         java.util.List<String> had = plan.hold;
@@ -858,11 +862,12 @@ public final class ReturnReset {
                         for (String p : had) if (!plan.hold.contains(p)) forgetStays(app, p);   // it ended by itself
                         at = android.os.SystemClock.uptimeMillis();
                     }
-                    if (!plan.hold.isEmpty() && results == null && me == quickRun.get() && Mode.isCustom(app)) {
-                        if (pushedAt != 0) for (String p : plan.hold) markStays(app, p);
-                        java.util.List<String> stop = new ArrayList<>(plan.hold); stop.removeAll(stoppedAmong(app, plan.hold));
+                    final java.util.List<String> stay = plan.settings();
+                    if (!stay.isEmpty() && results == null && me == quickRun.get() && Mode.isCustom(app)) {
+                        if (pushedAt != 0) for (String p : stay) markStays(app, p);
+                        java.util.List<String> stop = new ArrayList<>(stay); stop.removeAll(stoppedAmong(app, stay));
                         while (stop.size() > ShadeStopRules.MAX_APPS) stop.remove(stop.size() - 1);
-                        kept = plan.hold.size() - stop.size();
+                        kept = stay.size() - stop.size();
                         if (!stop.isEmpty()) {
                             final java.util.concurrent.CountDownLatch over = new java.util.concurrent.CountDownLatch(1);
                             settingsVisited = true;

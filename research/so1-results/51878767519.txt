@@ -1,0 +1,59 @@
+===== RESULTS: 70 PASS, 1 FAIL, 38 INFO =====
+FAIL  TD5d: the log says the shade found the app and Settings stopped it
+INFO  sections: sf,vo,td
+INFO  VO premise probes: dumpsys VPN CONNECTED=1 ip=1; connectivity lines:   NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: connected, extra: epc.tmobile.com, failover: false, available|      NetworkRequest [ REQUEST id=1, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]|      NetworkRequest [ BACKGROUND_REQUEST id=2, [ Transports: CELLUL
+INFO  VO premise: up=1; test app says: 12-26 01:48:04.789  3747  3747 I TJVPN   : prepared, starting|12-26 01:48:04.813  3747  3747 I TJVPN   : established|
+INFO  VO B: up=1; launcher says: 12-26 01:48:23.776  3895  3929 I TjVpnOff: world word: quiet:custom launcher|12-26 01:48:23.778  3895  3929 I TjVpnOff: VPN Android has not allowed the launcher to turn a VPN off yet (Launcher control: Allow) (process start)|
+INFO  VO: launcher ACTIVATE_VPN = ACTIVATE_VPN: allow
+INFO  VO C: up=0 in the custom launcher after the switch went on; log: 12-26 01:49:29.185  4319  4353 I TjVpnOff: world word: quiet:custom launcher|12-26 01:49:29.196  3747  3769 I TJVPN   : revoked|12-26 01:49:29.204  4319  4353 I TjVpnOff: VPN off: prepare result=0 trigger=process start|12-26 01:49:29.204  4319  4353 I TjVpnOff: VPN turned the VPN off (process start)|
+INFO  VO D: up=0 after a reconnect while dark; log: 12-26 01:49:49.080  3747  3747 I TJVPN   : established|12-26 01:49:49.146  3747  3769 I TJVPN   : revoked|12-26 01:49:49.155  4319  4353 I TjVpnOff: VPN off: prepare result=0 trigger=a VPN connected|12-26 01:49:49.155  4319  4353 I TjVpnOff: VPN turned the VPN off (a VPN connected)|
+INFO  VO E: the VPN stayed up after reconnect #2 of phase E (0 = it never did within 5); log: 12-26 01:50:01.849  4319  4353 I TjVpnOff: VPN the VPN reconnected 3 times within 10 minutes: left alone for now (next unlock, or when the 10 minutes are over) |
+INFO  VO F: custom launcher, unlocked, up=0, keyguard showing=false, word 'quiet:custom launcher'; launcher lines: 12-26 01:50:19.020  4319  4353 I TjVpnOff: VPN off: prepare result=0 trigger=a VPN connected|12-26 01:50:19.020  4319  4353 I TjVpnOff: VPN turned the VPN off (a VPN connected)|
+INFO  VO H (Quickstep): unlocked up=1 word 'quickstep', after the screen went off up=0 word 'quiet:screen off', mode custom; log: 12-26 01:50:58.365  4842  4874 I TjVpnOff: VPN off: prepare result=0 trigger=screen off|12-26 01:50:58.365  4842  4874 I TjVpnOff: VPN turned the VPN off (screen off)|
+INFO  VO H: SystemUI ids in the lock-screen panel dump: com.android.systemui:id/qs_carrier_text com.android.systemui:id/qs_footer com.android.systemui:id/qs_footer_actions_container com.android.systemui:id/qs_footer_actions_edit_container com.android.systemui:id/qs_frame com.android.systemui:id/qs_navbar_scrim 
+INFO  VO end: tun0 up=0, keyguard showing=false, world word 'null'
+INFO  TIME vo 227 s
+INFO  SF control: stock pid before 2542, after the return 2542, 15 s later 2542; start lines: 0
+INFO  SF drive: stock pid before 2542, after 5921; start lines 1; status: 12-26 01:53  (after a Quickstep session) restarted the stock launcher through Settings in 2174 ms (debt was 5)
+INFO  SF lock log: 01:53:10.083 SF restarting the stock launcher through Settings (after a Quickstep session, debt 5)|01:53:10.706 SF start (after a Quickstep session) after 601 ms: cover black, App info asked, started=true|01:53:11.876 SF +541 ms: Force stop pressed, accepted=true|01:53:12.303 SF +1325 ms: OK pressed, accepted=true|01:53:12.499 SF +1756 ms: the dialog closed a
+INFO  SF resumed after the drive: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SF Settings leftovers: Recents lines before the drive 2, after 5; App info activity records 0
+INFO  SF Recents key after the drive: resumed com.android.launcher3/com.android.quickstep.RecentsActivity; stock pid now 5921; dump nodes 5, nodes naming Settings 0; Recents lines:   * Recent #0: TaskRecord{3e02039 #41 I=com.android.launcher3/com.android.quickstep.RecentsActivity U=0 StackI|  * Recent #1: TaskRecord{1d2a507 #38 I=com.tj.launcher/com.android.launcher3.Launcher U
+INFO  SF Recents UI: the dump has 5 nodes (the AOSP Recents exposes almost none, so no verdict from it); Settings task HEADERS in the list: 1 (the task is EXCLUDE_FROM_RECENTS: never shown to Tj)
+INFO  SF cooldown: start lines 1; status: 12-26 01:53  (after a Quickstep session) restarted the stock launcher through Settings in 2174 ms (debt was 5)
+INFO  SF end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME sf 176 s
+INFO  TD A (switch OFF): before: notifications 1, process '6611', tasks 1; after: notifications 1, process '6611', tasks 1
+INFO  TD B (switch ON, helper): before: notifications 1, process '6882', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 5, notifying 1, running 16); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD C (app in front when the tile is pressed): before: notifications 0, process '7150', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY via tile: stopped 1 (cards 3, notifying 1, running 15); [com.tj.testnotifier.ctl]|TIDY second look: nothing was left|
+INFO  TD D1 (no helper, a hold like Kestrel's today): before: notifications 1, process '7640', tasks 1; after: notifications 0, process '', tasks 0; TIDY lines: TIDY debug: the shade showed 0 texts []; matched []|TIDY via tile (no helper): sightings found 1, Force stop 1, 3506 ms; [com.tj.testnotifier.ctl=stopped]; Clear all pressed, list NOT found, whole SystemUI read (+510 ms
+INFO  TD D1: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +623 ms|
+INFO  TD D1: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 2 apps;I TjA11y  : RESET recents (complete) the list was empty +753ms;I TjA11y  : RESET cover removed;
+INFO  TD D1: Recents tasks now: 78:com.tj.launcher/com.android.launcher3.Launcher 80:com.android.settings 41:com.android.launcher3/com.android.quickstep.RecentsActivity 46:com.android.launcher3/.Launcher 5:com.android.launcher3/.Launcher 
+INFO  TD D1 SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +524 ms: Force stop pressed, accepted=true|SF +1201 ms: OK pressed, accepted=true|SF +1615 ms: com.tj.testnotifier.ctl: the dialog closed after OK|SF +1615 ms: the dialog closed after OK|SF queue over after 1964 ms: [com.tj.testnotifier.ctl=stopped]|
+INFO  TD D2 (no helper, a hold that stops with its task): before: notifications 1, process '7918', tasks 1; after: notifications 0, process '', tasks 0
+INFO  TD D2: lock log RESET lines: RESET plan: tidy without the helper, Recents step=true, the shade is read at the end|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +263 ms|
+INFO  TD D2: reset log: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=false recents=true;I TjReset : asked Android to close 2 apps;I TjA11y  : RESET recents (complete) the list was empty +372ms;I TjA11y  : RESET cover removed;
+INFO  TD D2: Recents tasks now: 85:com.tj.launcher/com.android.launcher3.Launcher 87:com.android.settings 41:com.android.launcher3/com.android.quickstep.RecentsActivity 46:com.android.launcher3/.Launcher 5:com.android.launcher3/.Launcher 
+INFO  TD F (two holds, no helper): notifications 0+0, processes '' ''; SF lines: SF start (tidy tile) after 0 ms: cover black, App info asked, started=true|SF +301 ms: Force stop pressed, accepted=true|SF +475 ms: OK pressed, accepted=true|SF +637 ms: com.tj.testnotifier: the dialog closed after OK|SF +791 ms: Force stop pressed, accepted=true|SF +1089 ms: OK pressed, accepted=
+INFO  TD end: resumed com.tj.launcher/com.android.launcher3.Launcher, mode custom
+INFO  TIME td 250 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/52fa0f1e-ee31-4be6-bd26-af33f27584a7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3435) (java)
+Terminate orphan process: pid (4151) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

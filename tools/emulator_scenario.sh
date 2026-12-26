@@ -6214,7 +6214,7 @@ check "TD5: the log says it was a tidy return without the helper, and what it fo
 check "TD5: the complete Recents clear took the test app's card" bash -c "[ \"$(tdtasks)\" = 0 ]"
 check "TD5b: NO notification of the test app is left although its service ignores the swipe (DB2b: Force stop through Settings)" bash -c "[ \"$(tdnotif)\" = 0 ]"
 check "TD5c: the test app's process is gone" bash -c "[ -z \"$(tdpid)\" ]"
-check "TD5d: the log says the shade found the app and Settings stopped it" grep -qE ' TIDY via tile \(no helper\): shade found [1-9].*Force stop 1' "$OUT/td-d-log.txt"
+check "TD5d: the log says that the app was found (in the shade, or heard when the shade had closed itself already) and Settings stopped it" grep -qE ' TIDY via tile \(no helper\): (shade|sightings|list) found [1-9].*Force stop 1' "$OUT/td-d-log.txt"   # SO2: red since v0.9.45 for its wording only: Android 10 closes the shade after "Clear all" before its rows can be read, and the app is then known because it was heard
 check "TD5e: the custom launcher is the screen in front after the Settings visit" grep -q 'com.tj.launcher' "$OUT/td-d-resumed.txt"
 # D2: the hold that stops with its task
 tdstart true; tdhold2

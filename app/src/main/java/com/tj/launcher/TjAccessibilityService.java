@@ -5116,47 +5116,58 @@ public class TjAccessibilityService extends AccessibilityService {
 
     /**
      * SO2, any thread but the main one (blocking): presses a button of one app's notification in the panel ({@link OffSwitch}, when its notification was not heard): the row is found by the app's name in its heading, opened when the button
-     * does not show, and the button with exactly these words is pressed. {@code stay}: the panel stays open, "Clear all" follows. The black cover is the caller's. True = pressed.
+     * does not show, and the button with exactly these words is pressed. The rows are walked node by node: Android's own search by text or id stops at the edge of a notification's content (SystemUI marks it as a namespace of its own; run
+     * 51875710874: the search never found the row). {@code stay}: the panel stays open, "Clear all" follows. The black cover is the caller's. True = pressed.
      */
     boolean pressInPanel(android.content.Context app, String appName, String words, boolean stay) {
         final long t0 = android.os.SystemClock.uptimeMillis();
-        long listAt = 0, movedAt = 0; int scrolls = 0; boolean pressed = false;
+        long listAt = 0, movedAt = 0; int scrolls = 0, opened = 0; boolean pressed = false; String seen = "";
         try {
             performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
             while (!pressed) {
                 long now = android.os.SystemClock.uptimeMillis();
-                if (now - t0 >= 2500L) break;
+                if (now - t0 >= 2200L) break;
                 List<AccessibilityNodeInfo> roots = recentsRoots();
                 try {
                     AccessibilityNodeInfo list = shadeList(roots), row = null;
                     if (list != null && listAt == 0) listAt = now;
-                    for (AccessibilityNodeInfo r : roots) if (row == null && "com.android.systemui".contentEquals(r.getPackageName())) row = rowOf(r, appName);
+                    for (int i = 0; list != null && row == null && i < list.getChildCount(); i++) {
+                        AccessibilityNodeInfo r = list.getChild(i);
+                        if (r != null && nodeIn(r, appName, "android:id/app_name_text", false, 0) != null) row = r;
+                    }
                     if (row != null) {
-                        List<AccessibilityNodeInfo> hit = row.findAccessibilityNodeInfosByText(words);
-                        if (hit != null) for (AccessibilityNodeInfo n : hit) if (!pressed && n.getText() != null && n.isClickable() && OffSwitch.pick(new CharSequence[] { n.getText() }, words) == 0) pressed = n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                        if (!pressed && now - movedAt >= 300L && row.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND)) { movedAt = now; row.performAction(AccessibilityNodeInfo.ACTION_EXPAND); }
+                        AccessibilityNodeInfo b = nodeIn(row, words, null, true, 0);
+                        if (b != null) pressed = b.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        else if (now - movedAt >= 400L && opened < 3) {   // the row is closed: its buttons are not drawn
+                            movedAt = now; opened++;
+                            if (row.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND)) row.performAction(AccessibilityNodeInfo.ACTION_EXPAND);
+                            else { AccessibilityNodeInfo e = nodeIn(row, null, "android:id/expand_button", true, 0); if (e != null) e.performAction(AccessibilityNodeInfo.ACTION_CLICK); }
+                        }
+                        if (!pressed && !Exp.cur.isEmpty()) { StringBuilder d = new StringBuilder(); describe(row, 0, d); seen = d.toString(); }
                     } else if (list != null && now - listAt >= 250L && now - movedAt >= 120L && scrolls < 8) { movedAt = now; scrolls++; list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); }
                 } finally { for (AccessibilityNodeInfo r : roots) { try { r.recycle(); } catch (Throwable ignored) { } } }
                 if (!pressed) android.os.SystemClock.sleep(40);
             }
         } catch (Throwable t) { Log.e(TAG, "press in panel failed", t); }
+        Exp.log("panel press " + pressed + " after " + (android.os.SystemClock.uptimeMillis() - t0) + " ms, list +" + (listAt == 0 ? -1 : listAt - t0) + ", scrolls " + scrolls + ", opened " + opened + (seen.isEmpty() ? "" : ", last row: " + seen));
         if (!stay) try { app.sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { }
         return pressed;
     }
 
-    /** The panel's row of the app with that name: the closest node above the name in its heading that can be opened, closed or swiped away. */
-    private static AccessibilityNodeInfo rowOf(AccessibilityNodeInfo root, String appName) {
-        List<AccessibilityNodeInfo> hit = appName == null || appName.isEmpty() ? null : root.findAccessibilityNodeInfosByText(appName);
-        if (hit == null) return null;
-        for (AccessibilityNodeInfo n : hit) {
-            if (n.getText() == null || !appName.contentEquals(n.getText()) || !"android:id/app_name_text".equals(n.getViewIdResourceName())) continue;
-            AccessibilityNodeInfo up = n.getParent();
-            for (int i = 0; up != null && i < 8; i++, up = up.getParent()) {
-                List<AccessibilityNodeInfo.AccessibilityAction> can = up.getActionList();
-                if (can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND) || can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE) || can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS)) return up;
-            }
-        }
+    /** The first node in this row with exactly that text (capitals do not count; null = any) and that id (null = any), {@code click} = that can be clicked; the row itself included. Depth-limited. */
+    private static AccessibilityNodeInfo nodeIn(AccessibilityNodeInfo n, String text, String id, boolean click, int depth) {
+        if (n == null || depth > 14) return null;
+        if ((!click || n.isClickable()) && n.isVisibleToUser() && (id == null || id.equals(n.getViewIdResourceName())) && (text == null || n.getText() != null && text.equalsIgnoreCase(n.getText().toString().trim()))) return n;
+        for (int i = 0; i < n.getChildCount(); i++) { AccessibilityNodeInfo hit = nodeIn(n.getChild(i), text, id, click, depth + 1); if (hit != null) return hit; }
         return null;
+    }
+
+    /** Debug builds only (the emulator): ids and actions of a row that offered no button; no text of the notification. */
+    private static void describe(AccessibilityNodeInfo n, int depth, StringBuilder out) {
+        if (n == null || depth > 14 || out.length() > 700) return;
+        String id = n.getViewIdResourceName();
+        if (id != null || n.isClickable()) out.append(depth).append(':').append(id == null ? String.valueOf(n.getClassName()) : id.substring(id.indexOf('/') + 1)).append(n.isClickable() ? "!" : "").append(n.isVisibleToUser() ? "" : "-").append(' ');
+        for (int i = 0; i < n.getChildCount(); i++) describe(n.getChild(i), depth + 1, out);
     }
 
     private boolean anyTextInRoots(List<AccessibilityNodeInfo> roots, String[] texts, String[] packages) {

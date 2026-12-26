@@ -1,0 +1,55 @@
+===== RESULTS: 57 PASS, 0 FAIL, 35 INFO =====
+INFO  sections: pf,wf
+INFO  PF custom account before Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A in front right after the handshake:     mResumedActivity: ActivityRecord{e85bcdb u0 com.android.launcher3/.Launcher t5}
+INFO  PF A in Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A tj_origin.xml BEFORE the lock (pending = marked Quickstep-opened):     <boolean name="tracked" value="true" /     <set name="quickstep"         <string com.tj.testnotifier</string 
+INFO  PF A timeline (UTC, same clock as the lock log): lockpad began 01:44:50, PIN pad up 01:44:58, Enter typed by 01:45:02, Quickstep app opened 01:45:09, Home pressed 01:45:12, lock pressed 01:45:14
+INFO  PF A after the lock: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-26 01:45:14.667  3588  4075 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 63 ms; tasks: 1 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its own
+INFO  PF A lock log DIRTY lines: 01:45:08.833 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window android.widget.FrameLayout)|
+INFO  PF A lock log after the handshake (1-5): 01:45:01.200 HANDSHAKE erase2 accepted, mode now quickstep|01:45:01.200 ENTER lag=77ms lead=DD handshake=erase2|01:45:01.214 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in |01:45:01.215 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, |01:45:01.250 ROUTER prepare stock, mode quickstep|
+INFO  PF A lock log after the handshake (6-10): 01:45:01.401 WINDOW com.tj.testnotifier.ctl appeared under the lock screen / during |01:45:01.403 PAD hidden|01:45:01.417 USER_PRESENT locked=false mode=quickstep|01:45:01.417 UNLOCKSUM custom home on screen -131 ms after the keyguard went away [r|01:45:01.444 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unl
+INFO  PF A lock log after the handshake (11-15): 01:45:02.051 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do|01:45:08.833 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window and|01:45:09.000 NOTIF com.tj.testnotifier posted a notification (quickstep, in the cust|01:45:11.969 ROUTER home press, mode quickstep|01:45:13.874 SCREEN_OFF locke
+INFO  PF A tj_origin.xml (after the lock):     <boolean name="tracked" value="true" /     <set name="quickstep" / 
+INFO  PF custom: tile setting 'rotation', SystemUI tiles: RotationLockTile: mShowDndTile: 
+INFO  PF B in Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; pid of the shared app: 4333
+INFO  PF B after the lock: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-26 01:46:16.603  3588  4591 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 103 ms; tasks: 0 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its ow
+INFO  TIME pf 136 s
+INFO  WF Bluetooth: bluetooth_on=1 (the emulator has no Bluetooth hardware: only the list and the JVM tests cover it)
+INFO  WF A (unlocked Quickstep, switch on): icon_blacklist=null marker=null wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF B (custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF Wi-Fi symbol (white pixels in its box of the status bar): Quickstep 102, custom launcher 0
+INFO  WF C (lock screen, showing=true): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1 net=mNetworkInfo [type: WIFI[]; switch-offs by the lock rule: 0; white pixels in the icon band: control (no hold) 370, with the hold 268
+INFO  WF D (after the gesture unlock into Quickstep): icon_blacklist=null marker=null wifi_on=1
+INFO  WF D2a (locked from Quickstep, helper running): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1
+INFO  WF D2b (the helper was away on the lock screen): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn
+INFO  WF D2c (the helper is back): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=0
+INFO  WF D2e (symbol lines of the lock log, order deferral / radios off / shown again: ok): 01:48:41.173 SYMBOLS Wi-Fi, Bluetooth and VPN symbols HIDDEN (screen off, window change)|01:48:57.779 SYMBOLS the helper is gone on a dark or locked screen: the lock rule switches the radios off, the symbols s|01:48:57.797 SYMBOLS no radio that must go is left on: the symbols may come ba
+INFO  WF D2d (gesture unlock into Quickstep): wifi_on=1 icon_blacklist=null
+INFO  WF E (after a plain PIN, custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1
+INFO  WF N0 (Wi-Fi off, the feature taken in the custom launcher, stale lock memory w1b1 planted before the helper connected): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn stale memory still stored: 0
+INFO  WF N (Wi-Fi off before the lock): after the gesture unlock wifi_on=0
+INFO  WF N: after a plain PIN wifi_on=0
+INFO  WF F (switch off): icon_blacklist=null marker=null
+INFO  WF G (all preference files gone, switch back to its debug default OFF): icon_blacklist=null marker=null
+INFO  WF H (no adb permission): wifi_on=0 icon_blacklist=null
+INFO  TIME wf 351 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/a45de0d5-efa4-49e3-af21-58523373c6f4' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2942) (java)
+Terminate orphan process: pid (3634) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,46 @@
+===== RESULTS: 62 PASS, 0 FAIL, 26 INFO =====
+INFO  sections: base,legacy,x1,e1,y2,b4,last
+INFO  AE7 long-press menu texts: text="Wallpapers" 
+INFO  hidden: the reinstalled app was forgotten after 0 extra second(s) of polling (0 = at the first look, 16 = never)
+INFO  breaker diag log: 5112  5112 E AndroidRuntime: android.app.RemoteServiceException: shell-induced crash|1775  2642 I am_crash: [5112,0,com.tj.launcher,552091206,android.app.RemoteServiceExceptio|5200  5200 E AndroidRuntime: FATAL EXCEPTION: main|5200  5200 E AndroidRuntime: Process: com.tj.launcher, PID: 5200|5200  5200 E AndroidRuntime: android.app.RemoteServiceException:
+INFO  breaker diag: mode=quickstep | round1=1try/0s/procs=5036:com.tj.launcher, round2=1try/0s/procs=5112:com.tj.launcher, round3=1try/0s/procs=5200:com.tj.launcher, | the breaker's file after crash 1 [    t1=1798249877911     t2=0     t3=0 ] 2 [    t1=1798249887132     t2=1798249877911     t3=0 ] 3 [    trip_version=85     t1=1798249896368     tripped=true     t2=1798249887132
+INFO  AR1: group headers missing from the page: none; texts seen: "&gt;" "0 of 1 switches on" "0 of 5 switches on" "1 of 1 switches on" "1 of 8 switches on" "2 of 7 switches on" "2 of 9 switches on" "3 of 7 switches on" "4 of 6 switches on" "9 of 16 switches on" "Accessibility helper settings" "Accessibility helper" "Active launcher" "Advanced &amp; diagnostics" "Animations off
+INFO  TIME base 240 s
+INFO  W3/W4: accessibility-overlay windows still attached after the power menu closed (pre-built card): 0
+INFO  recents entries before=9 after=9; apps still running: com.android.contacts ;com.android.gallery3d 4781;
+INFO  reset2: test notification count before=3 after=0 (after 0 extra 2 s poll(s)); the helper's RESET lines: I TjA11y  : RESET cover shown;I TjA11y  : RESET start notifications=true recents=true;I TjA11y  : RESET notifications result=1 +492ms;I TjA11y  : RESET recents result=3 +2880ms;I TjA11y  : RESET cover removed;
+INFO  keyboard: before=com.android.inputmethod.latin/.LatinIME afterCustom=com.android.inputmethod.latin/.LatinIME; 12-26 01:55:49.989  7436  7436 I TjKeyboard: custom: already com.android.inputmethod.latin/.LatinIME
+INFO  W5 before: resets and guard lines in the log so far (newest last): RESET cover shown|RESET start notifications=true recents=true|RESET notifications result=1 +492ms|RESET recents result=3 +2880ms|RESET cover removed|
+INFO  W5 after: resumed: ActivityRecord{383c0ad u0 com.tj.launcher/com.android.launcher3.Launcher t88}; log in the 5 s: STRAY stock home shown in custom mode -> pre|
+INFO  D3 latency: 12-26 01:57:20.465  7992  7992 I TjA11y  : POWERLAT card shown (no broadcast seen), real menu not seen before the card
+INFO  W3b raw compare output: 0 (0)
+INFO  TIME legacy 308 s
+INFO  Y3: lock-screen number white-pixel box on the emulator (WxH+x+y of the crop): 104x17+158+35
+INFO  TIME x1 37 s
+INFO  TIME e1 53 s
+INFO  Y2: 12-26 01:59:24.175  9096  9096 I TjA11y  : RESET notifications result=1 +221ms;12-26 01:59:26.458  9096  9096 I TjA11y  : RESET recents result=3 +2504ms;
+INFO  TIME y2 31 s
+INFO  TIME b4 29 s
+INFO  LAST state: keyguard showing=false; display Physical size: 320x640 Override size: 600x1024 Physical density: 160 Override density: 170 ; a11y services bound: 1; stock menu windows: 3; TjA11y log lines this boot: 66; resumed:     mResumedActivity: ActivityRecord{ce90673 u0 com.tj.launcher/com.android.launcher3.Laun
+INFO  LAST what was found: card rect: 485 339 596 642  -> tap Restart at 540,566|  Window #1 Window{7fb6584 u0 com.tj.launcher}:|--|  Window #2 Window{e8b55f0 u0 ActionsDialog}:|--|  Window #6 Window{3c2ba53 u0 com.tj.launcher/com.android.launcher3.Launcher}:|02:00:29.984  9670  9670 I TjA11y  : press 'Restart' -> true|    displayId=0, name='AppWindowToke
+INFO  LAST card log tail: 12-26 02:00:29.975  9670  9670 I TjA11y  : card click Restart|12-26 02:00:29.984  9670  9670 I TjA11y  : press 'Restart' -> true|12-26 02:00:30.004  9670  9670 I TjA11y  : PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading|12-26 02:00:30.004  9670  9670 I TjA11y  : PATCH menu closed t=732238|
+INFO  TIME last 19 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/8e29a2cd-3843-49a3-bea9-137c2cf5d17b' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2744) (java)
+Terminate orphan process: pid (3493) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

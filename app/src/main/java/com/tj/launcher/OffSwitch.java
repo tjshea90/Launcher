@@ -12,7 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * SO2 (Tj, 2026-12-26: "it still took a long time to return to the custom launcher"): his tablet's report of that return shows 5.6 of its 8 seconds in Settings, to force-stop Swell, his volume app, which runs a service for as long as it
- * is switched on. Swell's own notification has a "Turn off" button that ends the service at once. An app in this list is switched off by that button, as a finger would do it; Settings is only visited when that did not help.
+ * is switched on. Swell's own notification has a "Turn off" button that ends the service at once. An app in this list is switched off by that button, as a finger would do it, and never through Settings: when its button can be pressed
+ * neither way it stays on, with its line in the panel, and the return stays quick.
  *
  * Only apps whose button is known to end them for good and to open no screen may stand here.
  */
@@ -25,7 +26,7 @@ final class OffSwitch {
         { "com.tj.swell", "turn_off", "Turn off" },
     };
 
-    /** How long an app gets, from the press, until its notification is gone; then Settings. */
+    /** How long an app gets, from the press, until its notification is gone. */
     static final long GONE_MS = 1500L;
 
     // ================================================================ pure rules (OffSwitchTest)
@@ -44,6 +45,11 @@ final class OffSwitch {
 
     /** What each app's button does, as it stood in its notification when that was heard. In memory only: a token of Android's, not the app's texts. */
     private static final Map<String, PendingIntent> HEARD = new ConcurrentHashMap<>();
+
+    /** Apps whose button could not be pressed, or did not help: left alone until their notification is heard again (in memory: the next start of the launcher tries again too). */
+    private static final java.util.Set<String> GIVEN_UP = java.util.Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
+    static void giveUp(String pkg) { GIVEN_UP.add(pkg); }
+    static boolean givenUp(String pkg) { return GIVEN_UP.contains(pkg); }
 
     /** The words on the app's button in its own language. */
     static String words(Context c, String pkg) {
@@ -66,7 +72,7 @@ final class OffSwitch {
         CharSequence[] titles = new CharSequence[all.length];
         for (int i = 0; i < all.length; i++) titles[i] = all[i] == null ? null : all[i].title;
         int i = pick(titles, words(c, p));
-        if (i >= 0 && all[i].actionIntent != null) HEARD.put(p, all[i].actionIntent);
+        if (i >= 0 && all[i].actionIntent != null) { HEARD.put(p, all[i].actionIntent); GIVEN_UP.remove(p); }
     }
 
     /** Presses the button without its notification; false = it was not heard, or it is the button of a notification from before the app was stopped. */
