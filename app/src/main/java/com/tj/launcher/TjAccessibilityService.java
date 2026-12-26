@@ -67,7 +67,7 @@ public class TjAccessibilityService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
         evSeen++;
         if (event != null && event.getEventType() == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) {   // BH1: a notification (or a toast) was posted: note WHO posted it (the package, never the title or text) and stop; nothing below is about it (no power-menu scan, no pencil search)
-            try { CharSequence cn = event.getClassName(); if (cn != null && "android.app.Notification".contentEquals(cn)) NotifSightings.onNotification(getApplicationContext(), event.getPackageName()); } catch (Throwable t) { Log.e(TAG, "notification sighting failed", t); }
+            try { CharSequence cn = event.getClassName(); if (cn != null && "android.app.Notification".contentEquals(cn)) { OffSwitch.heard(getApplicationContext(), event.getPackageName(), event.getParcelableData()); NotifSightings.onNotification(getApplicationContext(), event.getPackageName()); } } catch (Throwable t) { Log.e(TAG, "notification sighting failed", t); }
             return;
         }
         pinStatsClick(event);   // DM1b: counters only (a few field writes); first, so the event's age is what it was when this thread got to it
@@ -5105,6 +5105,51 @@ public class TjAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { Log.e(TAG, "clear panel failed", t); }
         try { app.sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { }   // no Back press: the game may lie under the panel
         return (presses == 0 ? listAt == 0 ? "panel NOT seen" : "no Clear all button" : CLEAR_PRESSED) + (scrolls > 0 ? " after " + scrolls + " scrolls" : "") + (presses == 0 ? "" : left == 0 ? ", all cleared" : left < 0 ? ", result unknown" : ", " + left + " stayed") + " (" + (android.os.SystemClock.uptimeMillis() - t0) + " ms)";
+    }
+
+    /**
+     * SO2, any thread but the main one (blocking): presses a button of one app's notification in the panel ({@link OffSwitch}, when its notification was not heard): the row is found by the app's name in its heading, opened when the button
+     * does not show, and the button with exactly these words is pressed. {@code stay}: the panel stays open, "Clear all" follows. The black cover is the caller's. True = pressed.
+     */
+    boolean pressInPanel(android.content.Context app, String appName, String words, boolean stay) {
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        long listAt = 0, movedAt = 0; int scrolls = 0; boolean pressed = false;
+        try {
+            performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+            while (!pressed) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - t0 >= 2500L) break;
+                List<AccessibilityNodeInfo> roots = recentsRoots();
+                try {
+                    AccessibilityNodeInfo list = shadeList(roots), row = null;
+                    if (list != null && listAt == 0) listAt = now;
+                    for (AccessibilityNodeInfo r : roots) if (row == null && "com.android.systemui".contentEquals(r.getPackageName())) row = rowOf(r, appName);
+                    if (row != null) {
+                        List<AccessibilityNodeInfo> hit = row.findAccessibilityNodeInfosByText(words);
+                        if (hit != null) for (AccessibilityNodeInfo n : hit) if (!pressed && n.getText() != null && n.isClickable() && OffSwitch.pick(new CharSequence[] { n.getText() }, words) == 0) pressed = n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        if (!pressed && now - movedAt >= 300L && row.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND)) { movedAt = now; row.performAction(AccessibilityNodeInfo.ACTION_EXPAND); }
+                    } else if (list != null && now - listAt >= 250L && now - movedAt >= 120L && scrolls < 8) { movedAt = now; scrolls++; list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); }
+                } finally { for (AccessibilityNodeInfo r : roots) { try { r.recycle(); } catch (Throwable ignored) { } } }
+                if (!pressed) android.os.SystemClock.sleep(40);
+            }
+        } catch (Throwable t) { Log.e(TAG, "press in panel failed", t); }
+        if (!stay) try { app.sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { }
+        return pressed;
+    }
+
+    /** The panel's row of the app with that name: the closest node above the name in its heading that can be opened, closed or swiped away. */
+    private static AccessibilityNodeInfo rowOf(AccessibilityNodeInfo root, String appName) {
+        List<AccessibilityNodeInfo> hit = appName == null || appName.isEmpty() ? null : root.findAccessibilityNodeInfosByText(appName);
+        if (hit == null) return null;
+        for (AccessibilityNodeInfo n : hit) {
+            if (n.getText() == null || !appName.contentEquals(n.getText()) || !"android:id/app_name_text".equals(n.getViewIdResourceName())) continue;
+            AccessibilityNodeInfo up = n.getParent();
+            for (int i = 0; up != null && i < 8; i++, up = up.getParent()) {
+                List<AccessibilityNodeInfo.AccessibilityAction> can = up.getActionList();
+                if (can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND) || can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE) || can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS)) return up;
+            }
+        }
+        return null;
     }
 
     private boolean anyTextInRoots(List<AccessibilityNodeInfo> roots, String[] texts, String[] packages) {

@@ -92,6 +92,18 @@ final class PanelList {
                 && c.checkSelfPermission("android.permission.PACKAGE_USAGE_STATS") == PackageManager.PERMISSION_GRANTED;
     }
 
+    /** One line for the tablet report (blocking): can the list be read here, and which apps are in it now? * = cannot be cleared. */
+    static String report(Context c) {
+        if (!usable(c)) return "not used here (another Android, or DUMP / PACKAGE_USAGE_STATS not granted)";
+        long t0 = SystemClock.uptimeMillis();
+        List<Note> l = read(c);
+        if (l == null) return "NOT READABLE (the return guesses as in v0.9.46)";
+        long ms = SystemClock.uptimeMillis() - t0;
+        Set<String> who = new LinkedHashSet<>();
+        for (Note n : l) who.add(n.toString());
+        return "readable in " + ms + " ms, " + l.size() + " there now: " + who;
+    }
+
     private static volatile IBinder service;
 
     /** Blocking (a few ms in the system, {@code LIMIT_MS} at most): never on the main thread. Null = it cannot be said. */

@@ -76,10 +76,14 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
     { [ "$sc" = hold ] || [ "$sc" = fresh ] || [ "$sc" = under ]; } && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }   # leaves a foreground service when it is left
     # SO2: the REAL Kestrel's way (KestrelLike): kr = the app that is left, for the first time in this session; krt = it was left once before (its service ran then); lmk = LinkMeter is left, Kestrel was left before and holds its page
     case "$sc" in kr|krt|lmk) adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5;; esac
+    # SO2, the tablet's report: sw = the REAL Swell (Tj's volume app, its published APK) is switched on and an ordinary app is left; swq = it was switched on while the launcher was quiet, so its notification was not heard
+    case "$sc" in sw|swq) adb shell am start -n com.tj.swell/.MainActivity >/dev/null 2>&1; sleep 2.5; [ "$sc" = swq ] && sleep 9; adb shell input keyevent KEYCODE_VOLUME_UP; sleep 1.5; adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2
+      adb shell dumpsys activity services com.tj.swell 2>/dev/null | grep -q SwellService || info "SO Swell is NOT on before $way/$sc/$v #$r";; esac
     [ "$sc" = krt ] && { adb shell input keyevent KEYCODE_HOME; sleep 4; adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez kestrel true >/dev/null 2>&1; sleep 2.5; }
     [ "$sc" = lmk ] && { adb shell am start -n com.tj.linkmeter/com.tj.testnotifier.MainActivity --ez quiet true --ez always true >/dev/null 2>&1; sleep 4; }
   fi
   if [ "${SO_QUIET:-false}" = true ]; then sleep 8; q="$(adb shell dumpsys accessibility 2>/dev/null | tr -d '\r' | grep -oE 'eventTypes=[^,]*' | head -1)"; info "SO quiet before $way/$sc/$v #$r: ${q:-the helper is not listed (quiet)}"; fi   # "Quiet while unlocked" starts 6 s after the last thing that needs events
+  [ -n "${SO_OUTLOOK:-}" ] && { adb shell am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ez outlook true --ei n 2 >/dev/null 2>&1; sleep 2; [ "$SO_OUTLOOK" = closed ] && { adb shell am kill com.tj.testnotifier.mail; sleep 1; }; }   # SO2: an app that shows its unread mail again when it is started (MailApp); closed = Android had closed it meanwhile
   [ "${SO_MAIL:-false}" = true ] && { somail; sleep 1.5; }   # SO2: mail arrives in the background while the launcher is quiet
   [ "$sc" = under ] && soopen com.android.settings/.Settings 3   # sixth review 1: the app that is known to answer late was replaced during the quiet stretch: nothing is left to wait for
   [ "${SO_COLD:-false}" = true ] && adb shell am kill "$SOSP" >/dev/null 2>&1   # sixth review 2: Android had closed the game's process meanwhile, so the game starts cold
@@ -197,6 +201,21 @@ case "$SO_PLAN" in
     SO_QUIET=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; sofeat true; sohelper
     soblock qs under helper "old new" 5 fast; soraw so-fast/so-raw-qs-under-helper-new-3.txt 160
     if SO_WAIT=8 socal 811; then SO_WAIT=12; SO_COLD=true; soblock qs hold helper "old new" 6 slow; soraw so-slow/so-raw-qs-hold-helper-new-3.txt 170; soblock qs user helper "old new" 4 slow; SO_COLD=false; soblock qs under helper "old new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  k3)      # SO2, what the tablet's report shows (2026-12-25 19:30): Swell switched on, Outlook's mail in the panel; v0.9.46 (v46) against the new version (new), at the tablet's speed. sw: Swell's notification was heard; swq: it was not
+    SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    mkdir -p "$OUT/swell"; curl -fsSL -m 60 -o "$OUT/swell/Swell-1.0.apk" https://github.com/tjshea90/Swell/releases/download/v1.0/Swell-1.0.apk; adb install -r -g "$OUT"/swell/*.apk 2>&1 | tail -1; info "SO Swell: $(ls "$OUT/swell" | tr '\n' ' ') $(adb shell dumpsys package com.tj.swell | grep -m1 versionName | tr -d '\r ')"
+    sofeat true; sohelper
+    soblock home2 sw helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-sw-helper-new-3.txt 150; soblock home2 swq helper "v46 new" 3 fast; soraw so-fast/so-raw-home2-swq-helper-new-3.txt 170
+    SO_WAIT=9; SO_OUTLOOK=open; soblock home2 user helper "v46 new" 3 open; soraw so-open/so-raw-home2-user-helper-v46-3.txt 150; soraw so-open/so-raw-home2-user-helper-new-3.txt 150
+    SO_OUTLOOK=closed; soblock home2 user helper "v46 new" 3 closed; soraw so-closed/so-raw-home2-user-helper-new-3.txt 170; SO_OUTLOOK=""
+    adb shell am broadcast -f 32 -n com.tj.testnotifier.mail/com.tj.testnotifier.MailReceiver --ez read true >/dev/null 2>&1
+    if SO_WAIT=8 socal 811; then SO_WAIT=14
+      for x in sw swq; do soblock home2 $x helper "v46 new" 5 slow; soraw so-slow/so-raw-home2-$x-helper-new-3.txt 170; done
+      for x in open closed; do SO_OUTLOOK=$x; soblock home2 user helper "v46 new" 5 slow-$x; soraw so-slow-$x/so-raw-home2-user-helper-new-3.txt 170; done
+      SO_OUTLOOK=open; soblock home2 sw helper "v46 new" 5 both; soraw so-both/so-raw-home2-sw-helper-v46-3.txt 170; soraw so-both/so-raw-home2-sw-helper-new-3.txt 170; SO_OUTLOOK=""
+      SO_WAIT=6; sothrottle off; fi
+    SO_LOG=false
     ;;
   k2)      # SO2: k1's cases, v0.9.46 (v46) against the new version (new); a panel longer than the screen; an app whose service stays although its card is gone (hold); nothing in the panel but LinkMeter
     SO_QUIET=true; SO_LOG=true; adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1

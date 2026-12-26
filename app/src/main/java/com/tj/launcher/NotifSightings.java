@@ -157,6 +157,7 @@ public final class NotifSightings {
             SharedPreferences sp = p(app);
             synchronized (NotifSightings.class) {
                 sp.edit().putString("recent", append(sp.getString("recent", ""), line, MAX_LINES)).putString("since", addUnique(sp.getString("since", ""), pkg, SINCE_MAX)).putBoolean("dirty", true).putLong("total", sp.getLong("total", 0) + 1).apply();
+                NotifSightings.class.notifyAll();   // SO2: awaitNews
                 String key = pkg + " " + state;
                 Long last = LAST_LOGGED.get(key);
                 if (shouldLog(last == null ? 0 : last, now)) {
@@ -170,6 +171,12 @@ public final class NotifSightings {
 
     /** True when a notification was posted since the shade was last cleared by the clean-up (a silent one has no status-bar icon). */
     public static boolean dirty(Context c) { try { return p(c).getBoolean("dirty", false); } catch (Throwable t) { return false; } }
+
+    /** SO2: waits until something is posted ({@link #dirty}), {@code ms} at most. Nothing runs meanwhile. */
+    static void awaitNews(Context c, long ms) throws InterruptedException {
+        final long end = android.os.SystemClock.uptimeMillis() + ms;
+        synchronized (NotifSightings.class) { for (long left = ms; left > 0 && !dirty(c); left = end - android.os.SystemClock.uptimeMillis()) NotifSightings.class.wait(left); }
+    }
 
     /** The clean-up is about to clear the shade: whatever arrives from now on sets the flag again. */
     public static void clearDirty(Context c) { try { p(c).edit().putBoolean("dirty", false).apply(); } catch (Throwable ignored) { } }

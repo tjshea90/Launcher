@@ -341,11 +341,12 @@ public final class ReturnReset {
 
     private static void killApps(Context c) { killApps(c, false, false); }
 
-    private static void killApps(Context c, boolean pocket, boolean sol) { killApps(c, pocket, sol, false, false); }
+    private static void killApps(Context c, boolean pocket, boolean sol) { killApps(c, pocket, sol, false, false, java.util.Collections.<String>emptySet()); }
 
     /** {@code sys} (SO1, the quick return only): system apps too, because "Clear all" closes the ones that have a card and {@link RecentsPush} leaves every process alone; only LinkMeter and the keyboards are spared.
-     *  {@code settingsStay}: Settings is not closed: a visit to it may follow in this return (closed first, it took 1.15 s to come up again), or was just made (v0.9.45 leaves it in the background then too, so the next visit is quick). */
-    private static void killApps(Context c, boolean pocket, boolean sol, boolean sys, boolean settingsStay) {
+     *  {@code settingsStay}: Settings is not closed: a visit to it may follow in this return (closed first, it took 1.15 s to come up again), or was just made (v0.9.45 leaves it in the background then too, so the next visit is quick).
+     *  {@code spare} (SO2): apps whose notifications "Clear all" takes in this same return, see {@link #closeApps}. */
+    private static void killApps(Context c, boolean pocket, boolean sol, boolean sys, boolean settingsStay, java.util.Collection<String> spare) {
         PackageManager pm = c.getPackageManager();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         ComponentName stock = StockLauncher.find(c);
@@ -361,6 +362,7 @@ public final class ReturnReset {
             if (!pocket && keep.contains(pkg)) continue;   // D5: apps opened from the custom launcher stay open (CH1: not in a pocket return: every open app closes)
             if (pocket && (sys ? PocketRules.keepOwn(pkg) : PocketRules.keepPackage(pkg) || isSystemApp(c, pkg))) continue;
             if (settingsStay && StockForceStop.SETTINGS_PKG.equals(pkg)) continue;
+            if (spare.contains(pkg)) continue;
             if (!SolitaireMode.mayClose(sol, solPkg, pkg, true)) continue;
             if (ResetPolicy.shouldKill(pkg, c.getPackageName(), stock == null ? null : stock.getPackageName(), ime)) {
                 am.killBackgroundProcesses(pkg);
@@ -517,7 +519,7 @@ public final class ReturnReset {
     private static void fallBack(final Context app, final boolean pocket, final String via, final int me) {
         if (me != quickRun.get()) return;
         if (!Mode.isCustom(app)) { coverOff(app); return; }
-        closeApps(app, true, pocket, false);
+        closeApps(app, true, pocket, false, java.util.Collections.<String>emptySet());
         onMain("clean-up on screen", new Runnable() { @Override public void run() { if (me != quickRun.get()) return; if (Mode.isCustom(app)) runOnScreen(app, pocket, via); else coverOff(app); } });
     }
 
@@ -566,7 +568,11 @@ public final class ReturnReset {
         long stoppedFor = QuickReturnRules.NOT_STOPPED;
         int waits = 0;
         boolean shade, heard;
+        final java.util.Set<String> spare = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());   // apps whose notifications are cleared in this return
         if (known) {
+            plan.look(app, notes, notif, tidy);
+            final java.util.Set<String> off = switchOff(plan.hold);
+            final long offAt = android.os.SystemClock.uptimeMillis();
             heard = left == null || PanelList.holding(notes).contains(left);
             while (!heard && QuickReturnRules.waitsOn(how, android.os.SystemClock.uptimeMillis() - t0 + leftFor, stoppedFor) && me == quickRun.get() && Mode.isCustom(app)) {
                 android.os.SystemClock.sleep(60);
@@ -576,8 +582,20 @@ public final class ReturnReset {
                 heard = PanelList.holding(notes).contains(left);
             }
             plan.look(app, notes, notif, tidy);
+            while (!java.util.Collections.disjoint(plan.hold, off) && android.os.SystemClock.uptimeMillis() - offAt < OffSwitch.GONE_MS && me == quickRun.get() && Mode.isCustom(app)) {
+                android.os.SystemClock.sleep(40);
+                java.util.List<PanelList.Note> now = PanelList.read(app);
+                if (now != null) { notes = now; plan.look(app, notes, notif, tidy); }
+            }
             shade = plan.wanted();
+            spare.addAll(plan.clear);
         } else {
+        if (!Exp.has("v46")) {
+            java.util.List<String> since = NotifSightings.sincePackages(app), hold = new ArrayList<>();
+            for (String p : since) if (OffSwitch.known(p)) hold.add(p);
+            if (tidy && !hold.isEmpty()) switchOff(TidyRules.stopList(null, null, hold, null, tidyFacts(app, guard(app))));
+            spare.addAll(since); spare.remove(left);
+        }
         Boolean icons = svc.iconsToRead();
         while (icons == null && android.os.SystemClock.uptimeMillis() - t0 < 500) { android.os.SystemClock.sleep(30); icons = svc.iconsToRead(); }   // the quick-settings panel is still closing over the status bar
         shade = shadeWanted(app, icons, notif, tidy);
@@ -604,9 +622,9 @@ public final class ReturnReset {
         if (me != quickRun.get()) return;
         if (!Mode.isCustom(app)) { coverOff(app); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
-        if (shade && known) panelStep(app, svc, via, cover, plan, notif, pushedAt, t0, me, shadeDone); else if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
+        if (shade && known) panelStep(app, svc, via, cover, plan, spare, notif, pushedAt, t0, me, shadeDone); else if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
         else if (known) { NotifSightings.clearDirty(app); if (tidy) { NotifSightings.takeSince(app); tidyLine(app, ShadeStopRules.line(via, "list", 0, 0, null, shownAt, "nothing to clear, nothing holds on: " + plan)); } }   // the list says so, whatever was heard
-        closeApps(app, cards, pocket, shade);
+        closeApps(app, cards, pocket, shade, new ArrayList<>(spare));
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         if (shade) {
@@ -626,7 +644,7 @@ public final class ReturnReset {
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
-            if (look == 1) closeApps(app, cards, pocket, settingsVisited);   // killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
+            if (look == 1) { java.util.List<String> not = new ArrayList<>(spare); not.remove(left); closeApps(app, cards, pocket, settingsVisited, not); }   // the app that was left goes now (it was awake and has noted the dismissal long ago), a mail app in the background stays. killBackgroundProcesses passes over an app that Android has not put in the background yet ("Clear all" marks such an app and closes it later): ask once more
             if (known) {   // SO2: is the app that was left still holding on? Then it answers late, and the next return waits for it. (An app that ended by itself with its card, like Kestrel, never costs a wait.)
                 java.util.List<PanelList.Note> now = left == null ? null : PanelList.read(app);
                 if (!came && now != null && (plan.stopped.contains(left) || PanelList.holding(now).contains(left))) {
@@ -644,16 +662,63 @@ public final class ReturnReset {
         report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
                 + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
         onMain("front check", new Runnable() { @Override public void run() { svc.checkFrontSoon(pkg); } });
-        if (!shade) return;
-        android.os.SystemClock.sleep(1000);
-        if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
+        if (shade) {
+            android.os.SystemClock.sleep(1000);
+            if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
+        }
+        if (known && notif) clearLate(app, svc, pkg, cover, me);
+    }
+
+    /** SO2: for this long after the game came in front, a notification that is posted is still cleared, once; what comes later goes with the next unlock or return, as before. */
+    private static final long LATE_MS = 20_000L;
+    /** The notifications of one app come in a small group (each message, then their heading). */
+    private static final long LATE_SETTLE_MS = 700L;
+
+    /**
+     * SO2 (Tj: "it had an outlook notification"): an app can show its notification again right after the clean-up, by itself ({@link #closeApps}: Outlook, 4 s later). The panel can only be opened over the game, behind the black
+     * cover, for less than a second; so this happens at most once for each return, only soon after it, and only while the game is in front. Nothing is polled: the thread sleeps until something is posted.
+     */
+    private static void clearLate(final Context app, final TjAccessibilityService svc, final String pkg, final boolean cover, final int me) throws InterruptedException {
+        final long front = frontSeenAt != 0 ? frontSeenAt : android.os.SystemClock.uptimeMillis(), end = front + LATE_MS;
+        for (long left = LATE_MS; left > 0; left = end - android.os.SystemClock.uptimeMillis()) {
+            NotifSightings.awaitNews(app, left);
+            if (me != quickRun.get() || !Mode.isCustom(app)) return;
+            if (!NotifSightings.dirty(app)) continue;   // the time is over
+            android.os.SystemClock.sleep(LATE_SETTLE_MS);
+            java.util.List<PanelList.Note> notes = PanelList.read(app);
+            if (notes == null || me != quickRun.get() || !Mode.isCustom(app)) return;
+            final PanelPlan plan = new PanelPlan();
+            plan.look(app, notes, true, false);
+            if (plan.clear.isEmpty()) { NotifSightings.clearDirty(app); continue; }   // nothing that can be cleared (LinkMeter's own line)
+            if (!AnimationSpeedup.interactive(app) || AnimationSpeedup.keyguardUp(app) || !svc.isForeground(pkg)) return;   // the mark stays: the next unlock or return clears it
+            Exp.log("late clear of " + plan.clear);
+            LockLog.add(app, "RESET", "posted " + (android.os.SystemClock.uptimeMillis() - front) + " ms after Solitaire came in front: " + plan.clear + "; cleared once more behind the cover");
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1), back = new java.util.concurrent.CountDownLatch(1);
+            panelStep(app, svc, null, cover, plan, new java.util.HashSet<String>(), true, 0, android.os.SystemClock.uptimeMillis(), me, done);
+            done.await(12_000, java.util.concurrent.TimeUnit.MILLISECONDS);
+            if (me != quickRun.get()) return;
+            if (!Mode.isCustom(app)) { coverOff(app); return; }
+            onMain("look for the game", new Runnable() { @Override public void run() { confirmTarget(app, back); } });
+            return;
+        }
+    }
+
+    /** SO2: the apps among these that have a button for it are switched off by it ({@link OffSwitch}); the ones that were pressed. */
+    private static java.util.Set<String> switchOff(java.util.Collection<String> hold) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String p : hold) if (OffSwitch.press(p)) out.add(p);
+        return out;
     }
 
     /** Recents is empty: the marks the clean-up on screen sets when its Recents step is done. */
     private static void markRecentsClean(Context app) { RecentsDirty.clear(app); AppOrigin.clearQuickstep(app); AppOrigin.setTracked(app); clearBootClean(app); }
 
-    /** {@code cards} = everything that had a card goes (system apps too, as "Clear all" does; LinkMeter and the keyboards never), else the apps Quickstep opened. */
-    private static void closeApps(Context app, boolean cards, boolean pocket, boolean settingsStay) { try { killApps(app, cards || pocket, true, cards, settingsStay); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
+    /**
+     * {@code cards} = everything that had a card goes (system apps too, as "Clear all" does; LinkMeter and the keyboards never), else the apps Quickstep opened. {@code spare} (SO2, Outlook on the tablet): an app whose notification is
+     * cleared in this same return is not closed with it. "Clear all" tells the app that its notification was dismissed, so Android starts a closed app again at once, and a mail app that starts shows its unread mail again: Outlook's
+     * notification was back 4 s after the clean-up, with the Wi-Fi off. Left alone it only notes the dismissal.
+     */
+    private static void closeApps(Context app, boolean cards, boolean pocket, boolean settingsStay, java.util.Collection<String> spare) { try { killApps(app, cards || pocket, true, cards, settingsStay, spare); } catch (Throwable t) { Log.e(TAG, "kill failed", t); } }
 
     private static volatile android.content.pm.ActivityInfo targetInfo; private static volatile String targetInfoKey;
     /** Starts Solitaire with its start screen from memory when it was looked up before in this process (the lookup loads the app's label again every time); another label or an update of the app looks again. No check that it came. */
@@ -732,11 +797,12 @@ public final class ReturnReset {
 
     /**
      * SO2: the shade step when Android's own list can be read ({@link PanelList}). Its own thread, behind the cover, over the game:
+     * 0. an app that holds on and has its own button for it ({@link OffSwitch}) but could not be switched off without the panel: the button is pressed there;
      * 1. something can be cleared: the panel is opened, its real "Clear all" pressed, and the list says whether it is gone (a second try if not);
-     * 2. apps that hold on: an app whose card the push has just removed is given time to end by itself, as Kestrel does ({@link QuickReturnRules#CARD_GONE_MS}); only what is still there then is force-stopped through Settings.
+     * 2. the other apps that hold on: an app whose card the push has just removed is given time to end by itself, as Kestrel does ({@link QuickReturnRules#CARD_GONE_MS}); only what is still there then is force-stopped through Settings.
      * Mail that comes in between is cleared in a second round. Every wait has an end; {@code done} always comes.
      */
-    private static void panelStep(final Context app, final TjAccessibilityService svc, final String via, final boolean cover, final PanelPlan plan, final boolean notif, final long pushedAt, final long t0, final int me, final java.util.concurrent.CountDownLatch done) {
+    private static void panelStep(final Context app, final TjAccessibilityService svc, final String via, final boolean cover, final PanelPlan plan, final java.util.Set<String> spare, final boolean notif, final long pushedAt, final long t0, final int me, final java.util.concurrent.CountDownLatch done) {
         final boolean tidy = via != null;
         final java.util.concurrent.CountDownLatch up = new java.util.concurrent.CountDownLatch(1);
         onMain("panel step", new Runnable() { @Override public void run() {
@@ -750,6 +816,15 @@ public final class ReturnReset {
                 NotifSightings.clearDirty(app);
                 int found = plan.hold.size(), kept = 0;
                 java.util.List<String> results = null;
+                for (String p : new ArrayList<>(plan.hold)) if (OffSwitch.known(p) && me == quickRun.get() && Mode.isCustom(app)) {   // its button was not heard (or did not help): press the real one in the panel
+                    boolean pressed = svc.pressInPanel(app, String.valueOf(app.getPackageManager().getApplicationLabel(app.getPackageManager().getApplicationInfo(p, 0))), OffSwitch.words(app, p), !plan.clear.isEmpty());
+                    said.append(said.length() == 0 ? "" : "; ").append(p).append(pressed ? " switched off in the panel" : ": no button found in the panel");
+                    for (long from = android.os.SystemClock.uptimeMillis(); pressed && plan.hold.contains(p) && android.os.SystemClock.uptimeMillis() - from < OffSwitch.GONE_MS; ) {
+                        android.os.SystemClock.sleep(40);
+                        java.util.List<PanelList.Note> now = PanelList.read(app);
+                        if (now != null) plan.look(app, now, notif, tidy);
+                    }
+                }
                 for (int round = 0; round < 2 && me == quickRun.get() && Mode.isCustom(app); round++) {
                     java.util.Set<String> all = null;   // what was there before the first press and is still there after every press
                     for (int go = 0; go < 2 && !plan.clear.isEmpty() && me == quickRun.get() && Mode.isCustom(app); go++) {
@@ -787,6 +862,7 @@ public final class ReturnReset {
                     java.util.List<PanelList.Note> now = PanelList.read(app);   // mail that came meanwhile: one more round
                     if (now == null) break;
                     plan.look(app, now, notif, tidy);
+                    spare.addAll(plan.clear);
                     if (plan.clear.isEmpty()) break;
                 }
                 String l = tidy ? ShadeStopRules.line(via, "list", found, kept, results, android.os.SystemClock.uptimeMillis() - t0, said.toString()) : "notifications: " + said;

@@ -4,6 +4,7 @@
          when it is LEFT (DB1: a browser that keeps a "keeping your page ready" foreground service, the way Kestrel does). One normal permission (FOREGROUND_SERVICE, granted at install), nothing dangerous. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <application
+        android:name="com.tj.testnotifier.MailApp"
         android:allowBackup="false"
         android:label="${appLabel}"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">

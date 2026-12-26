@@ -4,7 +4,29 @@ Tj (2026-12-26 00:42Z and 00:45Z, verbatim): "it still took a long time to retur
 
 ## State (keep current: a new session reads this first)
 
-IN PROGRESS. Nothing changed in the app yet. Next: section `so`, new plan `k1` (stand-ins that behave like the REAL Kestrel, LinkMeter and a mail app), run on v0.9.46's code to see the slow return and the notification that stays.
+IN PROGRESS (2026-12-26 01:30Z). The tablet's own report says why (next section). Built, in tests: (1) the return clears and stops by Android's own list (`PanelList`); (2) an app with its own off button is switched off by it instead of
+through Settings (`OffSwitch`: Swell); (3) an app whose notification is being cleared is not closed in the same moment, and what is posted again within 20 s is cleared once more behind the cover (`ReturnReset.closeApps`, `clearLate`).
+Next: CI on the newest commit, emulator plan `k3` (`bash tools/so1/run.sh k3 unified,so`: the REAL Swell, a mail app that shows its unread mail again when it is started), plan `k2`, then the ordinary gate (`tools/gate.sh`), a fresh
+review, the release v0.9.47 (code 86).
+
+## The tablet's own report (research/tablet/2026-12-26, the return Tj wrote about: 2026-12-25 19:30:15 New York time, v0.9.46)
+
+| time | what |
+|---|---|
+| 19:30:14.8, 15.0 | the two Home presses |
+| 15.74 | "plan: Solitaire first" (fast so far); all apps are asked to close at about this time, Outlook among them |
+| about 16.3 | "Clear all" pressed |
+| **16.94 to 22.49** | **Settings, App info of `com.tj.swell`: 3.4 s until its Force stop button could be pressed, 5.6 s in all** |
+| **20.55** | **Outlook posts two notifications (a message and its heading)**, about 4 s after "Clear all"; the VPN had gone off at 15.1 and the Wi-Fi at 16.4 |
+| about 23 | Solitaire is on the screen: 8 s after the double Home |
+
+- **Swell** (repo tjshea90/Swell, `SwellService`) runs a foreground service with an ongoing notification for as long as it is switched on, whatever happens to its card. So every return with Swell on ends in Settings, and Android's own list
+  does not change that: it really holds on. Its notification has a "Turn off" button (`getService`, no screen) that ends the service at once. `OffSwitch` keeps that button when the notification is heard and presses it at the start of the
+  return; not heard (quiet, or the launcher's process is newer): the real button is pressed in the panel; Settings only when neither helped. Difference for Tj: after a forced stop Swell came back on by itself when it was opened; after
+  "Turn off" it has to be switched on again (its level is remembered). Better still would be a Swell that pauses by itself in the custom launcher: a change to Swell, needs Tj's word.
+- **Outlook** was in the background and not the app that was left. INFERRED, not seen inside Outlook: the return closed its process, then "Clear all" told it that its notification was dismissed, so Android started it again, and a starting mail
+  app shows its unread mail. New mail over the net is unlikely (Wi-Fi off 4 s before). Force-stopping it would keep it quiet, but it costs 5 s and no mail would be announced until Outlook is opened again.
+- The report does not say whether Android's list has the wording `PanelList` expects on this tablet (never seen there). When it cannot be read the return works as v0.9.46 plus (2) and (3); the report's new line says which it is.
 
 ## Facts from the code (read, not measured)
 

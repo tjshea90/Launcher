@@ -42,10 +42,10 @@ public class QuickReturnWiringTest {
         assertTrue("an app that came in front meanwhile keeps the marks", w.contains("if (svc.peekLastApp(pkg) == null) markRecentsClean(app);"));
         assertTrue("an exception ends in the clean-up on screen too", method(r, "private static void runQuick(").contains("fallBack(app, pocket, via, me);"));
         String f = method(r, "private static void fallBack(");
-        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(f, "closeApps(app, true, pocket, false);") && at(f, "closeApps(app, true, pocket, false);") < at(f, "runOnScreen(app, pocket, via)"));
-        assertTrue("Settings is not closed just before a visit to it, nor after one (its cold start cost 1.15 s); without a visit it goes with the last look", w.contains("if (look == 1) closeApps(app, cards, pocket, settingsVisited);")
-                && r.contains("if (settingsStay && StockForceStop.SETTINGS_PKG.equals(pkg)) continue;") && r.contains("killApps(app, cards || pocket, true, cards, settingsStay);") && r.contains("settingsVisited = true;") && method(r, "private static void runQuick(").contains("settingsVisited = false;"));
-        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(w, "closeApps(app, cards, pocket, shade);"));
+        assertTrue("never once the session is Quickstep's again; the apps without a card are closed first", at(f, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(f, "closeApps(app, true, pocket, false, java.util.Collections.<String>emptySet());") && at(f, "closeApps(app, true, pocket, false, java.util.Collections.<String>emptySet());") < at(f, "runOnScreen(app, pocket, via)"));
+        assertTrue("Settings is not closed just before a visit to it, nor after one (its cold start cost 1.15 s); without a visit it goes with the last look", w.contains("closeApps(app, cards, pocket, settingsVisited, not);")
+                && r.contains("if (settingsStay && StockForceStop.SETTINGS_PKG.equals(pkg)) continue;") && r.contains("killApps(app, cards || pocket, true, cards, settingsStay, spare);") && r.contains("settingsVisited = true;") && method(r, "private static void runQuick(").contains("settingsVisited = false;"));
+        assertTrue("nothing is closed once the session is Quickstep's again", at(w, "if (!Mode.isCustom(app)) { coverOff(app); return; }") < at(w, "closeApps(app, cards, pocket, shade, new ArrayList<>(spare));"));
     }
 
     /** Fourth review H1: "Quiet while unlocked" marks the shade as dirty in nearly every Quickstep session, so the shade step is wanted at the first look; Kestrel's notification comes only 0.3 to 0.9 s after it was left. */
@@ -61,7 +61,7 @@ public class QuickReturnWiringTest {
         assertTrue("no usage access is not the same as 'not stopped yet'", us.contains("if (!usageAllowed(c)) return -1;") && us.contains("ty == RESUMED || ty == STOPPED"));
         assertTrue("sixth review: an app that was replaced during the quiet stretch was left then, not now; and nothing is learned about it", at(w, "leftFor = Math.max(leftFor, now - r.times[0] - ") < at(w, "final String how =") && w.contains("QuickReturnRules.UNKNOWN.equals(how) && leftFor < QuickReturnRules.MAX_WAIT_MS) setLateState(app, left, QuickReturnRules.QUICK);"));
         assertTrue("after a quiet stretch the app being left comes from Android's own list", at(w, "if (quietFrom > 0) {") < at(w, "final String how ="));
-        assertTrue("fifth review: only a notification since the app was LEFT is its answer; one from earlier in the session must not end the wait", w.contains("leftAt = t0 - leftFor - 100;") && w.split("NotifSightings.heardSince\\(left, leftAt\\)", -1).length == 4 && !w.contains("sincePackages"));
+        assertTrue("fifth review: only a notification since the app was LEFT is its answer; one from earlier in the session must not end the wait", w.contains("leftAt = t0 - leftFor - 100;") && w.split("NotifSightings.heardSince\\(left, leftAt\\)", -1).length == 4 && w.split("sincePackages", -1).length == 2 && w.contains("java.util.List<String> since = NotifSightings.sincePackages(app), hold = new ArrayList<>();"));
         assertTrue("a plain PIN never waits: its app was left when the screen went off", at(w, "if (!tidy) left = null;") < at(w, "final String how ="));
         String n = java("NotifSightings.java");
         assertTrue("whoever sees the time of a sighting sees the flag and the list too", n.contains("record(app, pkg, now); HEARD.put(pkg, up);"));
@@ -81,6 +81,19 @@ public class QuickReturnWiringTest {
         assertTrue("cleared is what Android's list says, not that a button was pressed; and no Back press reaches the game", c.contains("PanelList.clearable(l, app.getPackageName(), stubborn).size()") && c.contains("ACTION_CLOSE_SYSTEM_DIALOGS") && !c.contains("GLOBAL_ACTION_BACK"));
         assertTrue("the X of the silent notifications is not the button", method(java("TjAccessibilityService.java"), "private boolean pressInRoots(").contains("QuickReturnRules.buttonFits(t.toString(), label)"));
         assertTrue("the times of every return stand in the tablet report, in the release build too", w.contains("LockLog.add(app, \"RESET\", \"times (ms): Recents \""));
+    }
+
+    /** SO2, the tablet's report of 2026-12-25 19:30: 5.6 of 8 seconds in Settings for Swell, and Outlook's notification back 4 s after the clean-up. */
+    @Test public void anAppWithItsOwnOffButtonNeedsNoSettingsAndAMailAppIsNotClosedWhileItIsCleared() throws Exception {
+        String r = java("ReturnReset.java"), w = method(r, "private static void quickWorker("), p = method(r, "private static void panelStep("), l = method(r, "private static void clearLate(");
+        assertTrue("the button is pressed right away and its result waited for before it is decided whether the panel is needed", at(w, "switchOff(plan.hold);") < at(w, "while (!java.util.Collections.disjoint(plan.hold, off) && ") && at(w, "while (!java.util.Collections.disjoint(plan.hold, off) && ") < at(w, "shade = plan.wanted();"));
+        assertTrue("... only for apps this return may stop", method(r, "void look(Context app,").contains("hold = tidy ? TidyRules.stopList(") && w.contains("if (tidy && !hold.isEmpty()) switchOff(TidyRules.stopList(null, null, hold, null, tidyFacts(app, guard(app))));"));
+        assertTrue("not heard: the real button in the panel, and Settings only after that", at(p, "svc.pressInPanel(") < at(p, "svc.forceStopApps("));
+        assertTrue("what is being cleared is not closed in the same moment", at(w, "spare.addAll(plan.clear);") < at(w, "closeApps(app, cards, pocket, shade, new ArrayList<>(spare));") && method(r, "private static void killApps(Context c, boolean pocket, boolean sol, boolean sys, boolean settingsStay, java.util.Collection<String> spare) {").contains("if (spare.contains(pkg)) continue;"));
+        assertTrue("a late one is cleared once, soon after the return, only while the game is in front, and never by polling", l.contains("NotifSightings.awaitNews(app, left);") && at(l, "!svc.isForeground(pkg)) return;") < at(l, "panelStep(") && l.split("panelStep\\(", -1).length == 2 && l.contains("LATE_MS"));
+        String n = method(java("NotifSightings.java"), "private static void record(");
+        assertTrue("whoever waits is woken after the mark is set", at(n, "putBoolean(\"dirty\", true)") < at(n, "NotifSightings.class.notifyAll();"));
+        assertTrue("the helper keeps the button of an app in the list when it hears its notification", java("TjAccessibilityService.java").contains("OffSwitch.heard(getApplicationContext(), event.getPackageName(), event.getParcelableData());"));
     }
 
     /** Fourth review H4, G1, G2, G3. */

@@ -25,7 +25,8 @@ def parse(path):
         def once(k): d.setdefault(k, ms)
         if tag == 'TjA11y':
             if 'RESET cover shown' in msg:
-                if 'uncover' in d and 'focus' in d: d['again'] = d.get('again', 0) + 1   # the black cover came back over a game that was already on the screen
+                if 'late' in d: d.setdefault('first', max(d.get('frame', 0), d.get('focus', 0), d.get('uncover', 0))); d['lateup'] = ms   # SO2: mail that was posted after the return is cleared once more, behind the cover
+                elif 'uncover' in d and 'focus' in d: d['again'] = d.get('again', 0) + 1   # the black cover came back over a game that was already on the screen
                 once('cover')
             if 'RESET cover removed' in msg: d['uncover'] = ms
             if 'RESET recents (complete)' in msg: once('cleared'); d['how'] = msg.split('(complete)')[1].strip()[:60]
@@ -42,9 +43,10 @@ def parse(path):
             if msg.startswith('push FAILED'): d['push'] = 'FAILED'; d['pushmsg'] = msg
             if msg.startswith('shade='): d['shade'] = msg[:120]
             if msg.startswith('push and kill'): d['killed'] = ms
+            if msg.startswith('late clear'): d['late'] = ms
     if 'pin' in d and 'focus' not in d and early is not None: d['focus'] = (early - t0) * 1000
     if 'focus' in d and ('frame' in d or 'create' not in d):   # no start at all = Solitaire already stood there (behind the lock screen)
-        d['seen'] = max(d.get('frame', 0), d['focus'], d.get('uncover', 0))
+        d['seen'] = d['first'] if 'first' in d else max(d.get('frame', 0), d['focus'], d.get('uncover', 0))
     d['after'] = after
     return d
 
@@ -67,6 +69,8 @@ def main():
         if slow: print('   %-14s SLOWROUND %s' % (v, ' '.join(map(str, slow))))   # so_section.sh prints the order of events of these rounds
         bad = [i for i, d in enumerate(ds, 1) if 'NOT' in d.get('how', '') or 'nothing was cleared' in d.get('how', '') or 'no Clear all' in d.get('how', '')]
         again = [i for i, d in enumerate(ds, 1) if d.get('again')]
+        late = ['%d (at %d ms, %d ms)' % (i, d['late'], d['uncover'] - d['lateup']) for i, d in enumerate(ds, 1) if 'late' in d and 'lateup' in d and 'uncover' in d]
+        if late: print('   %-14s mail posted after the return was cleared once more behind the cover in round(s) %s' % (v, ', '.join(late)))
         if again: print('   %-14s the cover came BACK over the game in round(s) %s' % (v, ','.join(map(str, again))))
         ends = []   # what every round left behind: cards that are not ours or Solitaire's, live processes of the opened apps, notifications
         for d in ds:

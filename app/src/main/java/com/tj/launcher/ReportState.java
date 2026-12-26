@@ -149,6 +149,7 @@ public final class ReportState {
         try { b.append("compiled ahead of time (CG1c; Android's own dexopt state of this app, from dumpsys package): ").append(DexoptWatch.describe(c)).append('\n'); } catch (Throwable t) { /* not available */ }
         try { b.append("Wi-Fi, Bluetooth and VPN symbols (BS1 + BS2 + BZ1, the radios stay on if they already are, symbols hidden outside an unlocked Quickstep session): ").append(RadioIconHide.describe(c)).append('\n'); } catch (Throwable t) { /* not available */ }
         try { b.append("notifications seen (BH1: which app, when, in which state; never the text): ").append(NotifSightings.report(c)).append('\n'); } catch (Throwable t) { /* not available */ }
+        try { b.append("Android's own notification list (SO2: the return clears and stops by it): ").append(PanelList.report(c)).append('\n'); } catch (Throwable t) { /* not available */ }
         b.append("status-bar hiding: switch ").append(ImmersiveProfile.enabled(c) ? "on" : "off").append(", hidden now ").append(yes(ImmersiveProfile.active(c))).append(", policy_control = ").append(setting("global", c, "policy_control")).append('\n');
         b.append("quick-settings tiles setting now: ").append(setting("secure", c, "sysui_qs_tiles")).append('\n');
         b.append("retail-demo flag (must be 0 or not set): ").append(setting("global", c, "device_demo_mode")).append('\n');
