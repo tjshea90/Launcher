@@ -14,3 +14,6 @@
 51883509203	Emulator [sk] exp=	queued	394e1f58
 51883491971	Emulator [unified,so] exp=	in_progress	394e1f58
 51881630876	Emulator [unified,so] exp=	completed	e3daf1eb
+
+Section x (the setup screen's Do everything) once more, because it was red twice (51878767425, 51883509474): on this app code green in 51885551084, 51885551050, 51886177088, 51886177334, then 5 of 5 (51887193137, 51887193301, 51887193347, 51887193418, 51887193425), then 9 of 9 on bf29ec21; v0.9.46 green in 2 of 2 and 3 of 3 finished repeats. Section ac alone: green (51886847950). Not explained (the check now says why when it happens again: 'S2 log', 'S2 stack').
+k6 (Swell 1.1): 51887134293. CI on the version lines: 51887010307 green.
