@@ -4,7 +4,7 @@ Tj (2026-12-26 00:42Z and 00:45Z, verbatim): "it still took a long time to retur
 
 ## State (keep current: a new session reads this first)
 
-v0.9.47 (code 86) is built from the code of 394e1f58. Release: see BUILDLOG.md (the last line = released) or `android.yml`. Open after it: Tj's look on the tablet (`research/SO2_TABLET_STEPS.md`), and Tj's answer whether Swell should pause by itself.
+v0.9.47 (code 86) is RELEASED: 2026-12-26 03:31Z, android.yml 51890390269 on 9707b48f (app code = 394e1f58). Nothing is running. Open: only Tj's look on the tablet (`research/SO2_TABLET_STEPS.md`). If he says it is still slow or mail stays: ask for a tablet report made soon after, `bash tools/tablet-intake.sh <file>`, then compare its `RESET times`, `RESET plan` and `TIDY` lines with the tables below.
 
 ## The tablet's own report (research/tablet/2026-12-26, the return Tj wrote about: 2026-12-25 19:30:15 New York time, v0.9.46)
 
@@ -71,12 +71,12 @@ Nothing left behind in any round; v0.9.46 went through Settings every time with 
 
 14 runs of the ordinary checks, three of them with the token `panel` (the grants the tablet has) and "Solitaire first" on. Red once and green when repeated (or green in the other runs of the same commit), each a different check, none in the changed
 code: CS-A1 (after a native crash of the emulator's own library), CS-D2 (cards that would not go in the on-screen clear, unchanged code), AC8 (red once in v0.9.46's gate too), DM1e (key filter), and in section x the setup screen's
-"Do everything" (2 of 7 runs; green alone, with cu, and on v0.9.46). TD5d was red since v0.9.45 for its wording only; the check is corrected and green.
+"Do everything" (red in 2 of 7 runs, then green in 14 of 14 repeats, and on v0.9.46; not explained, the check now logs why). TD5d was red since v0.9.45 for its wording only; the check is corrected and green.
 Review by a fresh reviewer: one must-fix and four smaller findings, all repaired in 5877b984.
 
 ## What it does not do
 
-- Swell is OFF after a return (as before) and has to be switched on again by hand; before, opening it was enough. A Swell that pauses by itself in the custom launcher and goes on in Quickstep needs a change in Swell (Tj's word).
+- Swell is OFF after a return (as before) and has to be switched on again by hand. That is how Swell 1.1 behaves anyway when its card is swiped away (Tj's wish of 2026-12-26 01:05Z), and the return empties Recents.
 - An app that keeps a service running and has no button known here still goes through Settings (3.0 s on the emulator, about 5 s on the tablet). Seen on the tablet so far: Termux, once.
 - Mail that comes later than 20 s after the return stays until the next unlock or return (the tablet's Wi-Fi is off by then).
 - What Outlook does inside is inferred from the tablet's times, not seen.

@@ -1685,4 +1685,5 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] SO2b (posted again 4 s after "Clear all", most likely because the return had closed its process; same file) why Outlook's notifications stay after the return (not cleared, cleared but posted again, app only closed and not stopped, grouped rows, the two-app limit)
   - [x] SO2c (plans k1, k5: v0.9.46 5.2 s and the mail stays, with the real Swell on) both reproduced on the emulator with a stand-in that behaves like Outlook
   - [x] SO2d (PanelList, OffSwitch, spare, clearLate; tests PanelListTest, OffSwitchTest, QuickReturnRulesTest, QuickReturnWiringTest; k2 to k5) fixes worth building, tested; what cannot be improved written down with the reason
-  - [ ] SO2e release v0.9.47 (code 86) if the runs are clean; tablet steps for Tj
+  - [x] SO2e release v0.9.47 (code 86) if the runs are clean; tablet steps for Tj (released 2026-12-26 03:31Z, android.yml 51890390269; research/SO2_TABLET_STEPS.md)
+  - [ ] SO2f Tj's look on the tablet with v0.9.47 (only he can do this; nothing to build before he says something)
