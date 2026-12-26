@@ -28,6 +28,13 @@ review, the release v0.9.47 (code 86).
   app shows its unread mail. New mail over the net is unlikely (Wi-Fi off 4 s before). Force-stopping it would keep it quiet, but it costs 5 s and no mail would be announced until Outlook is opened again.
 - The report does not say whether Android's list has the wording `PanelList` expects on this tablet (never seen there). When it cannot be read the return works as v0.9.46 plus (2) and (3); the report's new line says which it is.
 
+## Run 51873633583 (plan k1, v0.9.45 = "old" against v0.9.46 = "new", emulator, mail and one silent notification in the panel)
+
+- **v0.9.46 leaves the mail in the panel: 9 of 9 rounds at full speed** (Kestrel's way, left twice, LinkMeter), and at about the tablet's speed in part of the rounds. It pressed "Clear all", but the wrong one: the panel holds
+  `btn_clear_all` ("Clear all silent notifications", the X of the silent part) ABOVE `dismiss_text` ("CLEAR ALL"), fact 3 below, now seen. The mail app is then sent through Settings as well. So this is a second, proven cause for a mail
+  notification that stays; it can be what happened on the tablet too whenever a silent notification that can be cleared is there.
+- Seen after (ms, medians): Kestrel's way 1969 old, 3360 new; left twice 1897 / 3340; LinkMeter 1943 / 3327: with mail and a silent notification v0.9.46 was SLOWER than v0.9.45.
+
 ## Facts from the code (read, not measured)
 
 1. **The stand-in for Kestrel in SO1 was wrong.** Real Kestrel G (repo tjshea90/Browser, `KeepReadyService`, class comment KH1 / AUD1a) asks for its "keep the page ready" service **2.5 s after** it was left (`START_DELAY_MS` on Android 10), not in `onStop`; it drops that wish when its screen is destroyed first; and it **ends the service itself when its card is removed** (`onTaskRemoved`, `onDestroy` finishing) and the process 2 s later. The push of "Solitaire first" removes the card. So a Settings visit for Kestrel is never needed. The stand-in posted at once in `onStop` and stayed until it was force-stopped.

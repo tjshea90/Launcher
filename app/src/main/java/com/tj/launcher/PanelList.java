@@ -30,10 +30,11 @@ final class PanelList {
     private static final int ONGOING = 0x2, NO_CLEAR = 0x20;
 
     static final class Note {
-        final String pkg; final int id, flags;
-        Note(String pkg, int id, int flags) { this.pkg = pkg; this.id = id; this.flags = flags; }
+        final String pkg, record; final int id, flags;
+        Note(String pkg, int id, String record, int flags) { this.pkg = pkg; this.id = id; this.record = record; this.flags = flags; }
         boolean clearable() { return (flags & (ONGOING | NO_CLEAR)) == 0; }
-        String key() { return pkg + "|" + id; }
+        /** This one post: Android makes a new record ({@code record} is its number) every time an app posts, with the same id too. */
+        String key() { return pkg + "|" + id + "|" + record; }
         @Override public String toString() { return pkg + (clearable() ? "" : "*"); }   // * = cannot be cleared
     }
 
@@ -47,7 +48,7 @@ final class PanelList {
         if (text == null) return null;
         List<Note> out = new ArrayList<>();
         if (text.trim().isEmpty()) return out;
-        boolean heading = false; String pkg = null; int id = 0;
+        boolean heading = false; String pkg = null, record = ""; int id = 0;
         for (String l : text.split("\n")) {
             if (l.trim().equals("Notification List:")) heading = true;
             else if (l.startsWith("    NotificationRecord(0x")) {
@@ -55,9 +56,10 @@ final class PanelList {
                 int a = l.indexOf(": pkg="), e = a < 0 ? -1 : l.indexOf(' ', a + 6), i = e < 0 ? -1 : l.indexOf(" id=", e), j = i < 0 ? -1 : l.indexOf(' ', i + 4);
                 if (j < 0) return null;
                 pkg = l.substring(a + 6, e);
+                record = l.substring("    NotificationRecord(0x".length(), a);
                 try { id = Integer.parseInt(l.substring(i + 4, j)); } catch (NumberFormatException x) { return null; }
             } else if (pkg != null && l.startsWith("      flags=0x")) {
-                try { out.add(new Note(pkg, id, (int) Long.parseLong(l.substring("      flags=0x".length()).trim(), 16))); } catch (NumberFormatException x) { return null; }
+                try { out.add(new Note(pkg, id, record, (int) Long.parseLong(l.substring("      flags=0x".length()).trim(), 16))); } catch (NumberFormatException x) { return null; }
                 pkg = null;
             }
         }

@@ -155,4 +155,19 @@ public class QuickReturnRulesTest {
         assertEquals(-1, QuickReturnRules.lastApp(new String[] { "own", null, "settings" }, not));
         assertEquals(-1, QuickReturnRules.lastApp(new String[0], not));
     }
+
+    /** SO2: one slow moment of the tablet must not send every later return from Kestrel to Settings. */
+    @Test public void anAppStaysOnlyWhenItWasSeenTwiceInARowAndNotForEver() {
+        long up = 1_700_000_000_000L, t = up + 5_000L, day = 24 * 3_600_000L;
+        assertFalse(QuickReturnRules.stays(null, up, t));
+        assertFalse("another version's wording says nothing", QuickReturnRules.stays("1700000000000", up, t));
+        String once = QuickReturnRules.staysAgain(null, up, t), twice = QuickReturnRules.staysAgain(once, up, t + 1000);
+        assertFalse(QuickReturnRules.stays(once, up, t + 1000));
+        assertTrue(QuickReturnRules.stays(twice, up, t + 2000));
+        assertEquals("a third time does not start the two days again", twice, QuickReturnRules.staysAgain(twice, up, t + day));
+        assertTrue(QuickReturnRules.stays(twice, up, t + day));
+        assertFalse("after two days it gets its full time again", QuickReturnRules.stays(twice, up, t + 3 * day));
+        assertFalse("an update forgets it", QuickReturnRules.stays(twice, up + 1, t + 2000));
+        assertFalse("the clock was set back", QuickReturnRules.stays(twice, up, t));
+    }
 }

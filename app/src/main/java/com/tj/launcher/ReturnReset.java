@@ -562,7 +562,10 @@ public final class ReturnReset {
         final String how = left == null ? QuickReturnRules.QUICK : lateState(app, left);
         final long leftWall = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - t0) - leftFor, leftAt = t0 - leftFor - 100;
         final long pushedAt = cards ? android.os.SystemClock.uptimeMillis() : 0;
+        final boolean marked = NotifSightings.dirty(app);
+        NotifSightings.clearDirty(app);   // before the list is read: what is posted from here on sets the mark again, and clearLate sees it
         java.util.List<PanelList.Note> notes = PanelList.read(app);   // SO2: what is REALLY in the panel; null = it cannot be read here, and the return guesses as v0.9.46 did
+        if (notes == null && marked) NotifSightings.raiseDirty(app);
         final boolean known = notes != null;
         final PanelPlan plan = new PanelPlan();
         long stoppedFor = QuickReturnRules.NOT_STOPPED;
@@ -623,7 +626,7 @@ public final class ReturnReset {
         if (!Mode.isCustom(app)) { coverOff(app); return; }   // gone to Quickstep meanwhile: nothing of it is closed
         final java.util.concurrent.CountDownLatch shadeDone = new java.util.concurrent.CountDownLatch(shade ? 1 : 0);
         if (shade && known) panelStep(app, svc, via, cover, plan, spare, notif, pushedAt, t0, me, shadeDone); else if (shade) quickShade(app, svc, via, cover, t0, shadeDone);
-        else if (known) { NotifSightings.clearDirty(app); if (tidy) { NotifSightings.takeSince(app); tidyLine(app, ShadeStopRules.line(via, "list", 0, 0, null, shownAt, "nothing to clear, nothing holds on: " + plan)); } }   // the list says so, whatever was heard
+        else if (known) { if (tidy) { NotifSightings.takeSince(app); tidyLine(app, ShadeStopRules.line(via, "list", 0, 0, null, shownAt, "nothing to clear, nothing holds on: " + plan)); } }   // the list says so, whatever was heard
         closeApps(app, cards, pocket, shade, new ArrayList<>(spare));
         try { radiosOff(app, pocket); } catch (Throwable t) { Log.e(TAG, "radios failed", t); }
         Exp.log("push and kill done +" + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
@@ -658,6 +661,7 @@ public final class ReturnReset {
         }
         LockLog.add(app, "RESET", "times (ms): Recents " + (cards ? String.valueOf(pushedAt - t0) : "-") + ", looked " + lookedAt + ", Solitaire in front " + (frontSeenAt < t0 ? "not seen" : String.valueOf(frontSeenAt - t0)) + (known ? "" : "; Android's list was not readable")
                 + (left == null ? "" : "; " + left + " left " + leftFor + " ms before" + (QuickReturnRules.UNKNOWN.equals(how) ? ", not known yet" : ", " + how)));   // SO2: one line for each return, in the release build too, so a slow one on the tablet can be read in its report
+        if (known && !came && !heard && QuickReturnRules.LATE.equals(how) && waits > 0) setLateState(app, left, QuickReturnRules.QUICK);   // SO2: it was waited for to the end and nothing came, then or later: not waited for again
         if (!came && left != null && QuickReturnRules.UNKNOWN.equals(how) && leftFor < QuickReturnRules.MAX_WAIT_MS) setLateState(app, left, QuickReturnRules.QUICK);   // left longer ago, maybe while nobody listened for notifications: nothing was learned
         report(app, "Solitaire first, " + TimeFmt.hms(System.currentTimeMillis()) + ": " + (shade ? "the notifications were cleared before it was shown" : there ? "it already stood behind the lock screen" : "in front after " + shownAt + " ms")
                 + "; Recents " + (cards ? "emptied without its screen" : "had nothing to clear") + (shade ? "" : "; no notification to clear"));
@@ -666,7 +670,7 @@ public final class ReturnReset {
             android.os.SystemClock.sleep(1000);
             if (me == quickRun.get() && Mode.isCustom(app)) svc.rememberStayingIcons();
         }
-        if (known && notif) clearLate(app, svc, pkg, cover, me, t0);
+        if (known && notif) try { clearLate(app, svc, pkg, cover, me, t0); } catch (RuntimeException e) { Log.e(TAG, "late clear failed", e); }   // the return itself is over: its fall-back must not run now
     }
 
     /** SO2: for this long after the game came in front, a notification that is posted is still cleared, once; what comes later goes with the next unlock or return, as before. */
@@ -685,12 +689,13 @@ public final class ReturnReset {
             if (me != quickRun.get() || !Mode.isCustom(app)) return;
             if (!NotifSightings.dirty(app)) continue;   // the time is over
             android.os.SystemClock.sleep(LATE_SETTLE_MS);
+            NotifSightings.clearDirty(app);   // before the list is read: what comes from here on is news again
             java.util.List<PanelList.Note> notes = PanelList.read(app);
-            if (notes == null || me != quickRun.get() || !Mode.isCustom(app)) return;
             final PanelPlan plan = new PanelPlan();
-            plan.look(app, notes, true, false);
-            if (plan.clear.isEmpty()) { NotifSightings.clearDirty(app); continue; }   // nothing that can be cleared (LinkMeter's own line)
-            if (!AnimationSpeedup.interactive(app) || AnimationSpeedup.keyguardUp(app) || !svc.isForeground(pkg)) return;   // the mark stays: the next unlock or return clears it
+            if (notes != null) plan.look(app, notes, true, false);
+            if (notes != null && plan.clear.isEmpty()) continue;   // nothing that can be cleared (LinkMeter's own line)
+            if (notes == null || me != quickRun.get() || !Mode.isCustom(app) || !AnimationSpeedup.interactive(app) || AnimationSpeedup.keyguardUp(app) || !svc.isForeground(pkg)) { NotifSightings.raiseDirty(app); return; }   // the mark is back: the next unlock or return clears it
+            if (svc.picturingSolitaire()) { NotifSightings.raiseDirty(app); android.os.SystemClock.sleep(1500); continue; }   // looked at again right after
             Exp.log("late clear of " + plan.clear);
             LockLog.add(app, "RESET", "posted " + (android.os.SystemClock.uptimeMillis() - front) + " ms after Solitaire came in front: " + plan.clear + "; cleared once more behind the cover");
             final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1), back = new java.util.concurrent.CountDownLatch(1);
@@ -806,14 +811,13 @@ public final class ReturnReset {
         final boolean tidy = via != null;
         final java.util.concurrent.CountDownLatch up = new java.util.concurrent.CountDownLatch(1);
         onMain("panel step", new Runnable() { @Override public void run() {
-            try { gameUnderneath = true; fastActive = AnimationSpeedup.begin(app); if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); } } finally { up.countDown(); }
+            try { gameUnderneath = true; fastActive = AnimationSpeedup.begin(app); if (cover) { svc.showResetCover(); svc.keepResetCover(11_000L); svc.coverTakesTouches(); } } finally { up.countDown(); }
         } });
         new Thread(new Runnable() { @Override public void run() {
             StringBuilder said = new StringBuilder();
             try {
                 up.await(1000, java.util.concurrent.TimeUnit.MILLISECONDS);
                 if (tidy) NotifSightings.takeSince(app);
-                NotifSightings.clearDirty(app);
                 int found = plan.hold.size(), kept = 0;
                 java.util.List<String> results = null;
                 boolean open = false;
@@ -826,15 +830,19 @@ public final class ReturnReset {
                         if (now != null) plan.look(app, now, notif, tidy);
                     }
                 }
-                if (open && plan.clear.isEmpty()) app.sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));   // it stayed open for "Clear all", and there is nothing left to clear
                 for (int round = 0; round < 2 && me == quickRun.get() && Mode.isCustom(app); round++) {
                     java.util.Set<String> all = null;   // what was there before the first press and is still there after every press
                     for (int go = 0; go < 2 && !plan.clear.isEmpty() && me == quickRun.get() && Mode.isCustom(app); go++) {
                         if (all == null) { all = new java.util.HashSet<>(); java.util.List<PanelList.Note> l = PanelList.read(app); if (l != null) for (PanelList.Note n : PanelList.clearable(l, app.getPackageName(), STUBBORN)) all.add(n.key()); }
                         String what = svc.clearPanel(app, STUBBORN);
+                        open = false;
                         said.append(said.length() == 0 ? "" : "; ").append(what);
                         java.util.List<PanelList.Note> now = PanelList.read(app);
-                        if (now == null || !what.startsWith(TjAccessibilityService.CLEAR_PRESSED)) { plan.clear = new ArrayList<>(); break; }   // nothing could be pressed: another try would only cost its time
+                        if (now == null || !what.startsWith(TjAccessibilityService.CLEAR_PRESSED)) {   // nothing could be pressed: another try would only cost its time
+                            if (now != null && what.startsWith(TjAccessibilityService.NO_BUTTON)) for (PanelList.Note n : PanelList.clearable(now, app.getPackageName(), STUBBORN)) STUBBORN.add(n.key());
+                            plan.clear = new ArrayList<>();
+                            break;
+                        }
                         java.util.Set<String> still = new java.util.HashSet<>();
                         for (PanelList.Note n : PanelList.clearable(now, app.getPackageName(), STUBBORN)) still.add(n.key());
                         all.retainAll(still);
@@ -845,7 +853,9 @@ public final class ReturnReset {
                     while (!plan.hold.isEmpty() && QuickReturnRules.waitsForCard(pushedAt == 0 ? Long.MAX_VALUE : at - pushedAt, allStay(app, plan.hold)) && me == quickRun.get() && Mode.isCustom(app)) {
                         android.os.SystemClock.sleep(60);
                         java.util.List<PanelList.Note> now = PanelList.read(app);
+                        java.util.List<String> had = plan.hold;
                         if (now != null) plan.look(app, now, notif, tidy);
+                        for (String p : had) if (!plan.hold.contains(p)) forgetStays(app, p);   // it ended by itself
                         at = android.os.SystemClock.uptimeMillis();
                     }
                     if (!plan.hold.isEmpty() && results == null && me == quickRun.get() && Mode.isCustom(app)) {
@@ -867,6 +877,7 @@ public final class ReturnReset {
                     spare.addAll(plan.clear);
                     if (plan.clear.isEmpty()) break;
                 }
+                if (open) app.sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));   // it stayed open for "Clear all", which was not needed any more
                 String l = tidy ? ShadeStopRules.line(via, "list", found, kept, results, android.os.SystemClock.uptimeMillis() - t0, said.toString()) : "notifications: " + said;
                 if (tidy) tidyLine(app, l); else LockLog.add(app, "RESET", l);
                 report(app, tidy ? "TIDY " + l : l);
@@ -888,9 +899,10 @@ public final class ReturnReset {
     /** What was learned by hearing and what was learned from Android's own list are kept apart: up to v0.9.46 an app that was heard long after it was left (Kestrel, 2.5 s) counted as one to wait for. */
     private static android.content.SharedPreferences lateApps(Context c) { return c.getSharedPreferences(PanelList.usable(c) ? "tj_left_apps" : "tj_late_apps", Context.MODE_PRIVATE); }
     /** SO2: this app keeps its service although its card is gone (seen since its last update): the next return does not wait for it to end by itself. */
-    private static void markStays(Context c, String pkg) { try { lateApps(c).edit().putLong("stays:" + pkg, c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime).apply(); } catch (Throwable ignored) { } }
+    private static void markStays(Context c, String pkg) { try { android.content.SharedPreferences sp = lateApps(c); sp.edit().putString("holds:" + pkg, QuickReturnRules.staysAgain(sp.getString("holds:" + pkg, null), c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime, System.currentTimeMillis())).apply(); } catch (Throwable ignored) { } }
+    private static void forgetStays(Context c, String pkg) { try { android.content.SharedPreferences sp = lateApps(c); if (sp.contains("holds:" + pkg)) sp.edit().remove("holds:" + pkg).apply(); } catch (Throwable ignored) { } }
     private static boolean allStay(Context c, java.util.List<String> pkgs) {
-        try { for (String p : pkgs) if (lateApps(c).getLong("stays:" + p, -1) != c.getPackageManager().getPackageInfo(p, 0).lastUpdateTime) return false; return true; } catch (Throwable t) { return false; }
+        try { for (String p : pkgs) if (!QuickReturnRules.stays(lateApps(c).getString("holds:" + p, null), c.getPackageManager().getPackageInfo(p, 0).lastUpdateTime, System.currentTimeMillis())) return false; return true; } catch (Throwable t) { return false; }
     }
     private static void setLateState(Context c, String pkg, String how) {
         try { lateApps(c).edit().putString(pkg, QuickReturnRules.store(how, c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime)).apply(); } catch (Throwable ignored) { }

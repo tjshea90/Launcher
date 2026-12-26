@@ -1,0 +1,81 @@
+===== RESULTS: 82 PASS, 2 FAIL, 59 INFO =====
+FAIL  SK0: switch OFF: the handshake gave a Quickstep session
+FAIL  SK12: helper: the Recents card reads Solitaire, not Settings Solitaire
+INFO  sections: pf,wf,sk
+INFO  PF custom account before Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A in front right after the handshake:     mResumedActivity: ActivityRecord{306fb87 u0 com.android.launcher3/.Launcher t5}
+INFO  PF A in Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A tj_origin.xml BEFORE the lock (pending = marked Quickstep-opened):     <boolean name="tracked" value="true" /     <set name="quickstep"         <string com.tj.testnotifier</string 
+INFO  PF A timeline (UTC, same clock as the lock log): lockpad began 01:18:51, PIN pad up 01:18:59, Enter typed by 01:19:03, Quickstep app opened 01:19:10, Home pressed 01:19:13, lock pressed 01:19:16
+INFO  PF A after the lock: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-26 01:19:17.062  3604  4137 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 107 ms; tasks: 1 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its ow
+INFO  PF A lock log DIRTY lines: 01:19:10.271 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window android.widget.FrameLayout)|
+INFO  PF A lock log after the handshake (1-5): 01:19:02.662 HANDSHAKE erase2 accepted, mode now quickstep|01:19:02.663 ENTER lag=103ms lead=DD handshake=erase2|01:19:02.688 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in |01:19:02.689 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, |01:19:02.804 ROUTER prepare stock, mode quickstep|
+INFO  PF A lock log after the handshake (6-10): 01:19:02.889 WINDOW com.tj.testnotifier.ctl appeared under the lock screen / during |01:19:02.914 PAD hidden|01:19:03.023 USER_PRESENT locked=false mode=quickstep|01:19:03.023 UNLOCKSUM custom home on screen -134 ms after the keyguard went away [r|01:19:03.044 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unl
+INFO  PF A lock log after the handshake (11-15): 01:19:03.651 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do|01:19:10.271 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window and|01:19:10.487 NOTIF com.tj.testnotifier posted a notification (quickstep, in the cust|01:19:13.449 ROUTER home press, mode quickstep|01:19:16.220 SCREEN_OFF locke
+INFO  PF A tj_origin.xml (after the lock):     <boolean name="tracked" value="true" /     <set name="quickstep" / 
+INFO  PF custom: tile setting 'rotation', SystemUI tiles: RotationLockTile: mShowDndTile: 
+INFO  PF B in Quickstep: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; pid of the shared app: 4365
+INFO  PF B after the lock: notifications [ 1 pkg=android user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-26 01:20:20.225  3604  4627 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 123 ms; tasks: 0 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its ow
+INFO  TIME pf 142 s
+INFO  WF Bluetooth: bluetooth_on=1 (the emulator has no Bluetooth hardware: only the list and the JVM tests cover it)
+INFO  WF A (unlocked Quickstep, switch on): icon_blacklist=null marker=null wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF B (custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1 net=mNetworkInfo [type: WIFI[]
+INFO  WF Wi-Fi symbol (white pixels in its box of the status bar): Quickstep 102, custom launcher 0
+INFO  WF C (lock screen, showing=true): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1 net=mNetworkInfo [type: WIFI[]; switch-offs by the lock rule: 0; white pixels in the icon band: control (no hold) 370, with the hold 268
+INFO  WF D (after the gesture unlock into Quickstep): icon_blacklist=null marker=null wifi_on=1
+INFO  WF D2a (locked from Quickstep, helper running): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=1
+INFO  WF D2b (the helper was away on the lock screen): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn
+INFO  WF D2c (the helper is back): icon_blacklist=rotate,headset,wifi,bluetooth,vpn wifi_on=0
+INFO  WF D2e (symbol lines of the lock log, order deferral / radios off / shown again: ok): 01:22:50.331 SYMBOLS Wi-Fi, Bluetooth and VPN symbols HIDDEN (screen off, window change)|01:23:06.938 SYMBOLS the helper is gone on a dark or locked screen: the lock rule switches the radios off, the symbols s|01:23:07.158 SYMBOLS no radio that must go is left on: the symbols may come ba
+INFO  WF D2d (gesture unlock into Quickstep): wifi_on=1 icon_blacklist=null
+INFO  WF E (after a plain PIN, custom launcher): icon_blacklist=rotate,headset,wifi,bluetooth,vpn marker=n wifi_on=1
+INFO  WF N0 (Wi-Fi off, the feature taken in the custom launcher, stale lock memory w1b1 planted before the helper connected): wifi_on=0 icon_blacklist=rotate,headset,wifi,bluetooth,vpn stale memory still stored: 0
+INFO  WF N (Wi-Fi off before the lock): after the gesture unlock wifi_on=0
+INFO  WF N: after a plain PIN wifi_on=0
+INFO  WF F (switch off): icon_blacklist=null marker=null
+INFO  WF G (all preference files gone, switch back to its debug default OFF): icon_blacklist=null marker=null
+INFO  WF H (no adb permission): wifi_on=0 icon_blacklist=null
+INFO  TIME wf 362 s
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag A0: com.android.calendar pid='' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Calendar name="sol_keep_out" value="false" ; log: 
+INFO  SK A (switch OFF): after the handshake: mode custom; stand-in screens 1; host tasks 0; in front:     mResumedActivity: ActivityRecord{2d7f149 u0 com.android.calendar/.AllInOneActivity t51}; log: 
+INFO  SK A2 (switch OFF): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{2d7f149 u0 com.android.calendar/.AllInOneActivity t51}
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK diag B1: com.android.contacts pid='8127' showing=true; features: name="solitaire_mode" value="true" name="startup_open" value="true" name="return_app_label">Contacts name="sol_keep_out" value="true" ; log:   7973  7973 I TjA11y  : ROUTER start custom|  7973  7973 I TjA11y  : PROFILE lock screen (screen off, locked): custom home + Contacts put in front behind the keygua
+INFO  SK B1 (switch ON, Contacts): locked, pad showing: stand-in screens 1 (inside the host: 1); host tasks 1; log:   7973  7973 I TjReset : start app attempt 1 (through the Solitaire host)|
+INFO  SK B2 (switch ON): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{26307d0 u0 com.android.contacts/.activities.PeopleActivity t55}; resumed in order: com.android.contacts/.activities.PeopleActivity 
+INFO  SK B3 (switch ON): 4 s after Home: stand-in screens inside the host 1; host tasks 1; recents:   * Recent #0: TaskRecord{fc25457 #54 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{a033d98 #55 A=co
+INFO  SK C (switch ON): after the handshake: mode quickstep; stand-in screens 0; host tasks 0; in front:     mResumedActivity: ActivityRecord{306fb87 u0 com.android.launcher3/.Launcher t5}; status: 01:29:39  Solitaire was closed and taken out of Recents (Quickstep began); log:   7973  7973 I TjReset : start app attempt 1 (through the Solitaire host)|  7973  7973 I TjSolHost: So
+INFO  SK D (switch ON): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{70f2eb2 u0 com.android.contacts/.activities.PeopleActivity t61}; inside the host: 1
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK E1 (switch ON, Calendar): locked: calendar pid='8843'; host tasks 0; status: 01:30:47  Solitaire always opens in its own task, so it starts the normal way; at the handshake its app is closed instead
+INFO  SK E2 (switch ON, Calendar): after the handshake: mode quickstep; calendar pid=''; in front:     mResumedActivity: ActivityRecord{306fb87 u0 com.android.launcher3/.Launcher t5}; status: 01:31:02  Solitaire opens in its own task, so its app was closed instead (handshake accepted); its card is closed when Recents opens; log:   8693  8693 I TjSolHost: remove (after the hands
+INFO  SK F (switch ON, Calendar): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{8b47504 u0 com.android.calendar/.AllInOneActivity t68}
+INFO  SK G0: helper install: Performing Streamed Install Success ; signatures: ours signatures=PackageSignatures{15e5b30 helper signatures=PackageSignatures{bad350b
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SK G1 (helper): locked: stand-in screens inside the helper task 1; helper tasks 1; our own host tasks 0; log:   9283  9283 I TjSolHost: Solitaire is opened inside the Solitaire helper's task (its Recents card reads Solitaire)|  9283  9283 I TjReset : start app attempt 1 (through the Solitaire host)|; helper log: g of main|g of system|
+INFO  SK G2 (helper): plain PIN: mode custom; in front:     mResumedActivity: ActivityRecord{9ab9d3f u0 com.android.contacts/.activities.PeopleActivity t71}
+INFO  SK G3 (helper): task descriptions on the device:  1 taskDescription: label="Contacts"| 1 taskDescription: label="Solitaire"| 2 taskDescription: label="null"|
+INFO  SK G4 (helper): Recents open: stand-in screens inside the helper task 1; screen text: Apps list|Email|Email|Gallery|Gallery|
+INFO  SK H (helper): after the handshake: mode quickstep; stand-in screens 0; helper tasks 0; in front:     mResumedActivity: ActivityRecord{306fb87 u0 com.android.launcher3/.Launcher t5}; status: 01:32:53  the Solitaire helper says: Solitaire is running inside the Solitaire helper's task (it will be closed at the handshake); log:   9283  9283 I TjSolHost: the Solitaire helper 
+INFO  SK I (helper): plain PIN after the session: mode custom; in front:     mResumedActivity: ActivityRecord{c828c4d u0 com.android.contacts/.activities.PeopleActivity t79}; inside the helper: 1
+INFO  TIME sk 400 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/b34b50d5-dec8-403d-b59a-98895d9e8d09' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3426) (java)
+Terminate orphan process: pid (4109) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

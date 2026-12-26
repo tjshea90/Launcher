@@ -5073,23 +5073,25 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     static final String CLEAR_PRESSED = "Clear all pressed";   // how clearPanel's answer begins when a button was pressed
+    static final String NO_BUTTON = "no Clear all button";      // ... when the panel was there and offered none for what Android lists
     /**
      * SO2, any thread but the main one (blocking): opens the notification panel, presses its real "Clear all" (scrolls to it when the list is longer than the screen) and waits until ANDROID'S OWN LIST ({@link PanelList}) holds nothing
      * more that can be cleared; then the panel is closed. The black cover is the caller's. Returns what happened, in a few words without any text of the panel. {@code stubborn}: see {@link PanelList#clearable}.
      */
     String clearPanel(android.content.Context app, java.util.Set<String> stubborn) {
         final long t0 = android.os.SystemClock.uptimeMillis();
-        long listAt = 0, pressedAt = 0, scrolledAt = 0;
+        long listAt = 0, pressedAt = 0, scrolledAt = 0, askedAt = t0;
         int scrolls = 0, presses = 0, left = -1;
         try {
             performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
             for (;;) {
                 long now = android.os.SystemClock.uptimeMillis();
+                if (now - t0 >= 6000L) break;   // whatever happens: an end
                 if (pressedAt != 0) {
                     List<PanelList.Note> l = PanelList.read(app);
                     left = l == null ? -1 : PanelList.clearable(l, app.getPackageName(), stubborn).size();
                     if (left == 0) break;
-                    if (now - pressedAt >= (left < 0 ? 400L : 1200L)) break;
+                    if (now - pressedAt >= (left < 0 ? 400L : 2500L)) break;   // the rows slide out one after the other before Android takes them off its list
                 } else {
                     List<AccessibilityNodeInfo> roots = recentsRoots();
                     try {
@@ -5098,13 +5100,18 @@ public class TjAccessibilityService extends AccessibilityService {
                         if (pressInRoots(roots, "clear all", "com.android.systemui")) { pressedAt = now; presses++; }
                         else if (list != null && now - listAt >= 250L && now - scrolledAt >= 120L && scrolls < 8) { scrolledAt = now; scrolls++; list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); }
                     } finally { for (AccessibilityNodeInfo r : roots) { try { r.recycle(); } catch (Throwable ignored) { } } }
+                    if (pressedAt == 0 && now - askedAt >= 200L) {   // no button yet: is there still something to clear? (an app can take its own notification away meanwhile)
+                        askedAt = now;
+                        List<PanelList.Note> l = PanelList.read(app);
+                        if (l != null && PanelList.clearable(l, app.getPackageName(), stubborn).isEmpty()) { left = 0; break; }
+                    }
                     if (pressedAt == 0 && now - t0 >= (listAt == 0 ? 2500L : 3000L)) break;
                 }
                 android.os.SystemClock.sleep(40);
             }
         } catch (Throwable t) { Log.e(TAG, "clear panel failed", t); }
         try { app.sendBroadcast(new android.content.Intent(android.content.Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable ignored) { }   // no Back press: the game may lie under the panel
-        return (presses == 0 ? listAt == 0 ? "panel NOT seen" : "no Clear all button" : CLEAR_PRESSED) + (scrolls > 0 ? " after " + scrolls + " scrolls" : "") + (presses == 0 ? "" : left == 0 ? ", all cleared" : left < 0 ? ", result unknown" : ", " + left + " stayed") + " (" + (android.os.SystemClock.uptimeMillis() - t0) + " ms)";
+        return (presses == 0 ? left == 0 ? "nothing left to clear" : listAt == 0 ? "panel NOT seen" : NO_BUTTON : CLEAR_PRESSED) + (scrolls > 0 ? " after " + scrolls + " scrolls" : "") + (presses == 0 ? "" : left == 0 ? ", all cleared" : left < 0 ? ", result unknown" : ", " + left + " stayed") + " (" + (android.os.SystemClock.uptimeMillis() - t0) + " ms)";
     }
 
     /**
@@ -6663,6 +6670,11 @@ public class TjAccessibilityService extends AccessibilityService {
         sfPhase = st.phase;
         handler.postDelayed(sfTick, StockForceStop.TICK_MS);
     }
+
+    /** SO2: main thread; from now on the cover that is up takes every tap: the panel is open over the game, and a tap would open a notification, or be a blind move in the game. */
+    void coverTakesTouches() { sfSwallowTouches(); }
+    /** SO2: Solitaire's picture for the patch is being taken: no cover may come up now. */
+    boolean picturingSolitaire() { return solCalRunning; }
 
     /** The run's cover swallows touches (the reset's own cover is untouchable except as a curtain after a confirmed unlock). */
     private void sfSwallowTouches() {

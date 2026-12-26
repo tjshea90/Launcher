@@ -74,6 +74,16 @@ public final class QuickReturnRules {
      */
     static final long CARD_GONE_MS = 2500L, CARD_GONE_KNOWN_MS = 500L;
     static boolean waitsForCard(long since, boolean stays) { return since < (stays ? CARD_GONE_KNOWN_MS : CARD_GONE_MS); }
+    /**
+     * What is remembered of an app that did not end by itself in time: "last update|times in a row|when". It counts as one that stays from the second time in a row on (once can be a slow moment of the tablet, and the short time would
+     * then send every later return to Settings), and only for two days: with the short time nobody would see that it ends by itself after all.
+     */
+    static final long STAYS_FOR_MS = 48 * 3_600_000L;
+    private static int stayed(String stored, long lastUpdate, long now) {
+        try { String[] w = stored.split("\\|"); long at = Long.parseLong(w[2]); return Long.parseLong(w[0]) != lastUpdate || now < at || now - at > STAYS_FOR_MS ? 0 : Integer.parseInt(w[1]); } catch (RuntimeException e) { return 0; }
+    }
+    static boolean stays(String stored, long lastUpdate, long now) { return stayed(stored, lastUpdate, now) >= 2; }
+    static String staysAgain(String stored, long lastUpdate, long now) { int n = stayed(stored, lastUpdate, now); return n >= 2 ? stored : lastUpdate + "|" + (n + 1) + "|" + now; }   // the two days run from the second time
 
     /** Which of the screens that came in front, oldest first, was the last app? The index, or -1. {@code notApps}: our own package, the stock home, Settings, Solitaire. */
     static int lastApp(String[] pkgs, Collection<String> notApps) {

@@ -54,7 +54,8 @@ public class PanelListTest {
         List<PanelList.Note> c = PanelList.clearable(l, "com.tj.launcher", none);
         assertEquals("ours and what is ongoing or marked 'no clear' are not counted", 2, c.size());
         assertEquals(Arrays.asList("mail.app"), PanelList.packages(c));
-        assertEquals("one that would not go is no reason to open the panel again", 1, PanelList.clearable(l, "com.tj.launcher", new HashSet<>(Arrays.asList("mail.app|5"))).size());
+        assertEquals("one that would not go is no reason to open the panel again", 1, PanelList.clearable(l, "com.tj.launcher", new HashSet<>(Arrays.asList("mail.app|5|0d7b1a2c"))).size());
+        assertEquals("... but the same id posted again is a new one", 2, PanelList.clearable(l, "com.tj.launcher", new HashSet<>(Arrays.asList("mail.app|5|0aaaaaaa"))).size());
         assertEquals(Arrays.asList("music.app", "run.app"), PanelList.holding(l));
     }
 }
