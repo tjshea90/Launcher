@@ -1,0 +1,54 @@
+===== RESULTS: 4 PASS, 0 FAIL, 34 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 235 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO throttle: threads of the emulator:  65 RenderThread; 47 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 43 (vcpu threads 4); 4300 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 43 percent the Recents clear took 1329 ms (wanted 811), fixed work 401 ms (full speed 172)
+INFO  SO throttle: 61 (vcpu threads 4); 6100 10000; threads in v0: 1; type threaded
+INFO  SO calibration 2: at 61 percent the Recents clear took 885 ms (wanted 811), fixed work 289 ms (full speed 172)
+INFO  SO sod none +0 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #3: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO before the unlocks: threads 27, open files 99, memory (PSS) 50152 kB, up  s, pid 5595
+INFO  SO after 9 more unlocks v47: threads 29, open files 99, memory (PSS) 52136 kB, up  s, pid 5595
+INFO  SO after 9 more unlocks new: threads 30, open files 99, memory (PSS) 52657 kB, up  s, pid 5595
+INFO  SO after 9 more unlocks new: threads 30, open files 99, memory (PSS) 53229 kB, up  s, pid 5595
+INFO  SO after 9 more unlocks v47: threads 31, open files 99, memory (PSS) 53368 kB, up  s, pid 5595
+INFO  SO unlock Enter to unlock ms v47 median 335, middle half 298 to 375, average 340.3, from 257 to 426, n=15
+INFO  SO unlock Enter to unlock ms new median 353.5, middle half 327.75 to 369, average 352.9, from 303 to 418, n=16
+INFO  SO unlock home resumed ms v47 median -159.5, middle half -183.25 to -124.25, average -155.9, from -199 to -121, n=8
+INFO  SO unlock home resumed ms new median -145, middle half -163 to -134.25, average -147.3, from -184 to -122, n=12
+INFO  SO unlock first frame ms v47 median -56.5, middle half -115.25 to -14.25, average -62.6, from -130 to -10, n=8
+INFO  SO unlock first frame ms new median -84.5, middle half -120.5 to -39.5, average -80.8, from -138 to -7, n=12
+INFO  SO unlock key to Recents ms v47 median 176, middle half 173.25 to 177.5, average 175.9, from 159 to 194, n=18
+INFO  SO unlock key to Recents ms new median 178, middle half 169 to 185, average 179.2, from 164 to 215, n=18
+INFO  SO unlock processor ticks v47 median 240, middle half 227.75 to 254.75, average 241.7, from 211 to 274, n=18
+INFO  SO unlock processor ticks new median 237.5, middle half 220.75 to 247.75, average 235.1, from 194 to 284, n=18
+INFO  SO unlock look for old cards us v47 none
+INFO  SO unlock look for old cards us new median 7680.5, middle half 1113.25 to 21529, average 11644.3, from 624 to 40957, n=18
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 7; type threaded
+INFO  SO sod: rounds with blank cards that stayed: 0 | cards before Quickstep > on its Recents screen, as v0.9.47: - | with the repair: -
+INFO  TIME so 1636 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/9db1b4b3-3521-4ef7-b72e-77a956b4570e' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2745) (java)
+Terminate orphan process: pid (3415) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

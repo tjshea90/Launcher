@@ -69,6 +69,9 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Memory after each block of 9 unlocks: old +1.8 MB, new +0.5, new +0.0, old +0.8; threads 27, 28, 30, 30, 31; open files 98 all along. No leak.
 - c11s (52581569133, tablet speed): the same three keys, 3 of 3 left 8 cards; Quickstep's Recents 7 as v0.9.47, 0 repaired.
 
+- k2s (52581817184, tablet speed, 18 each), as v0.9.47 / repaired: Enter to unlock median 335 / 353 ms (average 340 / 353, spread 257 to 426); key to Recents 176 / 178; processor ticks average 242 / 235; no leak. All four unlock tests together: see "Unlock, all rounds" below.
+- Gate on 5f63e0e7: 52585334363 (base,n,n6,cs2,last) green; **52585355891 (o,cs,rt) 6 FAIL, all in rt after a native crash of our process in Android's JIT thread (libc malloc) BEFORE that Quickstep session began** (`leftOver` had not run; the same crash stands in results of 2026-12-13 and 2026-11-09). Repeated on both versions: branch 52587437894 (o,cs,rt), 52587457574 (rt), 52587478236 (cs,rt); v0.9.47 52587498710, 52587518380, 52587537666.
+
 ## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
 12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
 
