@@ -159,6 +159,7 @@ final class RecentsPush {
         long t0 = System.nanoTime();
         int n = tidy(c);
         Exp.log("blank cards left by an earlier return: " + n + ", looked for in " + (System.nanoTime() - t0) / 1000 + " us");
-        if (n > 0) LockLog.add(c, "RESET", n + " blank card(s) of an earlier return were still in Recents when Quickstep began: taken away");
+        if (n > 0) LockLog.add(c, "RESET", n + " blank card(s) of an earlier return were still in Recents when Quickstep began: taken away ("
+                + (lastCardAt == 0 ? "the launcher was restarted since it made them" : "the last ones were made " + (SystemClock.uptimeMillis() - lastCardAt) / 1000 + " s awake ago") + ")");   // says which of the two ways it was
     }
 }

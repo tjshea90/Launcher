@@ -163,6 +163,8 @@ sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its
     sync)   adb shell "(logcat -b main -T 1 -s RA:I | grep -q -m1 'beginReturn home2'; sleep $d; $(sotaps 1 0)) & sleep 0.3; $(sotaps 2 0.12) wait" >/dev/null 2>&1;;   # the third press lands <seconds> after the launcher has begun the return
     ttaps*) adb shell "am start -n $B --es via tile --es exp new & sleep 0.1; $(sotaps "${w#ttaps}" "$d") wait" >/dev/null 2>&1;;   # the tile, then that many presses of Home
     taps*)  adb shell "$(sotaps "${w#taps}" "$d")" >/dev/null 2>&1;;   # taps3 .. taps6: that many presses of Home, <seconds> apart
+    hhoff)  adb shell "$(sotaps 2 0.12) sleep $d; input keyevent 26" >/dev/null 2>&1;;   # Home twice, then the side key: the tablet is put away at once
+    hhoffq) adb shell "input keyevent 3 3 26" >/dev/null 2>&1;;   # the same three keys without a pause
     home3)  adb shell "input keyevent 3 3 & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
     tileh)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
     tileh2) adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3 3; wait" >/dev/null 2>&1;;
@@ -177,11 +179,13 @@ sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its
   info "SO sod $w +$d #$r: blank cards after ${SO_WAIT:-6} s: $a, 4 s later: $b, 16 s later: $c | starts held back by Android: $held | $push | in front: $fr"
   [ "$b" = 0 ] && [ "${held%% *}" != 0 ] && { SOD_H=$((${SOD_H:-0}+1)); [ "$SOD_H" -le 3 ] && soraw "$(basename "$f")" 130; }   # a start was held back but nothing stayed: the order of events of the first three
   if [ "$b" != 0 ]; then SOD_N=$((${SOD_N:-0}+1)); [ "$SOD_N" -le "${SOD_RAW:-5}" ] && soraw "$(basename "$f")" 170
-    if [ "$SOD_N" = 1 ]; then   # what Tj sees: into Quickstep, one app, the Recents screen
-      adb shell input keyevent KEYCODE_WAKEUP; adb shell am start -n "$B" --ez ra_q true --ez exp_keep true --es exp new >/dev/null 2>&1; sleep 2.5; soopen "$SOCAL" 2; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3
-      command adb exec-out screencap -p > "$OUT/so3-recents.png" 2>/dev/null; adb shell uiautomator dump /sdcard/so3.xml >/dev/null 2>&1; info "SO Quickstep's Recents shows: $(adb shell cat /sdcard/so3.xml 2>/dev/null | tr -d '\r' | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-400)"; adb shell input keyevent KEYCODE_HOME; sleep 2
+    if [ "$SOD_N" -le "${SOD_SEE:-8}" ]; then   # what Tj sees: into Quickstep, one app, the Recents screen; in turn as v0.9.47 and with the SO3 repair
+      local V=v47; [ $((SOD_N%2)) = 0 ] && V=new; adb shell input keyevent KEYCODE_WAKEUP; sleep 0.5; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; a="$(soblank)"
+      adb shell am start -n "$B" --ez ra_q true --ez exp_keep true --es exp $V >/dev/null 2>&1; sleep 2.5; soopen "$SOCAL" 2; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; c="$(soblank)"
+      command adb exec-out screencap -p > "$OUT/so3-recents-$SOD_N-$V.png" 2>/dev/null; adb shell uiautomator dump /sdcard/so3.xml >/dev/null 2>&1; info "SO seen ($V) after $w +$d #$r: cards before Quickstep began: $a, on Quickstep's Recents screen: $c; it shows: $(adb shell cat /sdcard/so3.xml 2>/dev/null | tr -d '\r' | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-300)"; adb shell input keyevent KEYCODE_HOME; sleep 2
+      [ $V = v47 ] && SEE_O="${SEE_O:-} $a>$c" || SEE_N="${SEE_N:-} $a>$c"
     fi; fi
-  [ "$w" = off ] && { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
+  case "$w" in off|hhoff*) adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1;; esac
   case "$b$push" in 0*FAILED*|[1-9]*) soback "$w +$d #$r";; esac
 }
 sokeep(){ # sokeep <seconds> <round> <variant: new, or v47 = as v0.9.47>: cards that really STAY, made with nothing but what can happen on a tablet: the launcher's process dies <seconds> after the start of a return, and the accessibility helper does not come back. Then: Quickstep begins, one app, the Recents screen
@@ -234,7 +238,7 @@ case "$SO_PLAN" in
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
-  k1|k1s|c10|c10s|c8|c8s|c9s|c9x|c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # k1 = the unlock into Quickstep and the Recents screen, as v0.9.47 and repaired, turn by turn | c10 = cards that stay for certain (process dead, helper away): what the unlocked side shows, BEFORE and AFTER the SO3 repair | c8 = the launcher's process dies in the middle of a return | c9 = Home pressed again and again for up to 6 s (somebody waiting for a slow tablet) | c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+  c11|c11s|k1|k1s|c10|c10s|c8|c8s|c9s|c9x|c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c11 = Home twice, then the screen off at once | k1 = the unlock into Quickstep and the Recents screen, as v0.9.47 and repaired, turn by turn | c10 = cards that stay for certain (process dead, helper away): what the unlocked side shows, BEFORE and AFTER the SO3 repair | c8 = the launcher's process dies in the middle of a return | c9 = Home pressed again and again for up to 6 s (somebody waiting for a slow tablet) | c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
     adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     sofeat true; sohelper; SOD_N=0; SO_GO=1
     case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; *x) SO_GO=0; if SO_WAIT=10 socal 1500; then SO_GO=1; SO_WAIT=11; fi;; esac
@@ -242,6 +246,7 @@ case "$SO_PLAN" in
       for r in 1 2 3; do sod none 0 $r; done
       case "$SO_PLAN" in
         c1|c1s) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
+        c11*) sohwfind; for r in 1 2 3; do sod hhoffq 0 $r; for d in 0 0.05 0.1 0.15 0.2 0.3 0.4 0.6 0.9; do sod hhoff $d $r; done; done;;
         k1*) rm -f "$OUT/so-unl.txt"; adb shell locksettings set-pin 1234 >/dev/null 2>&1; sounl 0 new; rm -f "$OUT/so-unl.txt"; sores "before the unlocks"; for r in 1 2 3 4 5 6 7 8 9 10; do if [ $((r%2)) = 0 ]; then sounl $r new; sounl $r v47; else sounl $r v47; sounl $r new; fi; done
              sores "after 20 unlocks"; sounlsum; adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1;;
         c10*) SOK_N=0; SOK_L=0; SOK_ON=0; SOK_OL=0; for r in 1 2 3; do for d in 0.6 0.9; do for v in v47 new; do sokeep $d $r $v; done; done; done
@@ -258,7 +263,7 @@ case "$SO_PLAN" in
       esac
     fi
     SO_WAIT=6; case "$SO_PLAN" in *s|*x) sothrottle off;; esac
-    info "SO sod: rounds with blank cards that stayed: ${SOD_N:-0}"
+    info "SO sod: rounds with blank cards that stayed: ${SOD_N:-0} | cards before Quickstep > on its Recents screen, as v0.9.47:${SEE_O:- -} | with the repair:${SEE_N:- -}"
     ;;
   n2)      # as on the tablet: keep-out ON with its helper app, the REAL quick-settings tile, the double Home, the PIN; then at about the tablet's speed
     sofeat true; sohelper

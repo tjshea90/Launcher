@@ -47,6 +47,12 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - `tidy`: each card in its own try, so a card that Android took away itself a moment ago does not save the others.
 - Pinned in `QuickReturnWiringTest.aQuickstepSessionNeverStartsWithOldBlankCards`. Proof on the emulator: plan c10 before (52575104261, v0.9.47's app code) and after.
 
+## Review (fresh reviewer, opus max, 18:02Z): no fault in the app code
+- Taken in: a test pin that only blank cards are closed; the log line says whether the launcher was restarted since the cards were made (process death) or how long ago they were made (held back); one comment that said too much.
+- **Its most useful point: the one order of events that holds back ALL ten starts by reading: Home twice, then the screen off before the router has run** (`ActivityStack` pauses the router, no screen is resumed, so home, cards and game are all held; `worked` fails, both tidies find nothing, the 5 s timer then makes the cards). That is "return and put the tablet away". Never tested so far (all `off` rounds began by the tile). Plan c11 / c11s.
+- Not repaired on purpose: cards made AFTER the session began (needs the handshake within 5 awake seconds of the last Home press: the tablet's log shows the timer fires first); two returns and a new session within a second.
+- c9s (52574680883) and c9x (52574709394), Home pressed 8 to 16 times: 0 of 60 returns left a card.
+
 ## Findings so far (16:50Z)
 
 - c1 to c4 on v0.9.47's code: about 240 disturbed returns at full speed and at the tablet's speed, no blank card stayed. A start was held back 5 times in 60 bursts of presses, always one start, and the push was fine: probably the helper app's start of the game, not a card.

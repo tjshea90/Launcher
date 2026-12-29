@@ -173,6 +173,8 @@ public class QuickReturnWiringTest {
         String c = method(p, "static synchronized boolean cards(Context c) {"), w = method(p, "static synchronized boolean worked(Context c) {");
         assertTrue(at(c, "if (!usable(app)) return false;") < at(c, "judging = true;") && at(c, "judging = true;") < at(c, "card(app, \"canary\", false);"));
         assertTrue("never left standing", w.contains("judging = false;") && t.contains("judging = false;"));
+        assertTrue("nothing but blank cards is ever closed", t.contains("if (!isBlank(t, null)) continue;")
+                && method(p, "private static boolean isBlank(ActivityManager.AppTask t, String kind) {").contains("!BlankCardActivity.class.getName().equals(i.getComponent().getClassName())) return false;"));
         assertTrue("one card that has gone already does not save the others", t.contains("try { t.finishAndRemoveTask(); n++; } catch (Throwable x)"));
     }
 

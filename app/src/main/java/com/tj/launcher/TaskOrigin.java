@@ -142,7 +142,7 @@ public final class TaskOrigin {
         final Context app = c.getApplicationContext();
         clearBase(app);
         new Thread(new Runnable() { @Override public void run() {
-            RecentsPush.leftOver(app);   // SO3: no blank card of an earlier return is ever seen in Quickstep's Recents
+            RecentsPush.leftOver(app);   // SO3: blank cards that an earlier return left in Recents go before they are seen there
             try {
                 if (!ShellHelper.enabled(app) || !ShellHelper.reachable()) return;
                 LinkedHashMap<Integer, String> listed = ShellHelper.listTasks();
