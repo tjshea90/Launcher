@@ -1,0 +1,43 @@
+===== RESULTS: 4 PASS, 0 FAIL, 23 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 467 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO sod none +0 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 |  | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod none +0 #3: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sodl none +0 note #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 5, 1.1 to 2.5 s: 8, 2.5 to 15.9 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl none +0 mail #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.2 s: 4, 1.2 to 2.1 s: 8, 2.1 to 16.0 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl none +0 hold #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.8 s: 8, 1.8 to 15.9 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl qs +0.6 note #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.4 s: 8, 1.4 to 15.9 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sodl qs +0.6 mail #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 3, 1.1 to 1.4 s: 8, 1.4 to 1.7 s: 5, 1.7 to 15.9 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sodl qs +0.6 hold #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 9, 1.1 to 1.4 s: 8, 1.4 to 1.7 s: 6, 1.7 to 15.9 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sodl qs +1.2 note #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 2.0 s: 8, 2.0 to 2.3 s: 6, 2.3 to 16.0 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sodl qs +1.2 mail #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.8 s: 8, 1.8 to 16.0 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl qs +1.2 hold #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 5, 1.1 to 1.9 s: 8, 1.9 to 2.2 s: 7, 2.2 to 15.9 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sodl qs +2.0 note #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 6, 1.1 to 2.5 s: 8, 2.5 to 15.9 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl qs +2.0 mail #1: blank cards: 0.0 to 1.1 s: 0, 1.1 to 2.4 s: 8, 2.4 to 16.0 s: 0 | taken away: 8, | Quickstep began 
+INFO  SO sodl qs +2.0 hold #1: blank cards: 0.0 to 0.8 s: 0, 0.8 to 1.1 s: 7, 1.1 to 2.8 s: 8, 2.8 to 3.1 s: 7, 3.1 to 15.9 s: 0 | taken away: 7, | Quickstep began 
+INFO  SO sod: rounds with blank cards that stayed: 0
+INFO  TIME so 444 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/57dfe98d-a831-439b-8213-60722053a15d' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2956) (java)
+Terminate orphan process: pid (3637) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
