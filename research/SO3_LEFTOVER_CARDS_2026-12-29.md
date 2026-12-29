@@ -59,6 +59,9 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Unlock into Quickstep, old / repaired (k1 52575896361; k1s 52575926291 at the tablet's speed; 10 each): Enter to unlock median 328 / 340 ms; 385 / 381 ms. Key to Recents 133 / 131 ms; 178 / 180 ms. Processor ticks 288 / 287; 266 / 273. The look itself: 12 ms median on its own thread, nearly all of it waiting for Android's lock. Too few rounds for a claim: k2 / k2s (18 each, in blocks, with memory, threads and open files).
 - Gate: 52575979398 56 PASS, 52576002817 44 PASS, 52576026244 70 PASS, 0 FAIL in all three (the emulator's known native crash in its own graphics library came 1 and 2 times).
 
+## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
+12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
+
 ## Returns, two machines (n2: 52575651242 = v0.9.47, 52575681475 = the repair), median ms until Solitaire is seen
 | way | v0.9.47 | repair | the same OLD code ("old") on the two machines |
 |---|---|---|---|
