@@ -150,7 +150,7 @@ public final class TaskOrigin {
                 p(app).edit().putString(KEY_BASE, encode(base)).commit();
                 android.util.Log.i("TjTasks", "session start: " + base.size() + " task(s) belong to the custom account " + encode(base));
             } catch (Throwable t) { android.util.Log.e("TjTasks", "snapshot failed", t); }
-            finally { android.os.SystemClock.sleep(1000); RecentsPush.leftOver(app); }   // SO3: blank cards that an earlier return left in Recents go now. One second later on purpose: the unlock is over by then and shares nothing with it
+            finally { android.os.SystemClock.sleep(1000); RecentsPush.leftOver(app); }   // SO3: blank cards that an earlier return left in Recents go now. One second later on purpose: the PIN's unlock is normally over by then (0.7 s on the tablet) and shares nothing with it
         } }, "tj-task-base").start();
     }
 

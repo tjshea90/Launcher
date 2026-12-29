@@ -75,6 +75,15 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 ### Unlock, all rounds, and what came of it (18:42Z)
 Enter to unlock, average of all rounds of k1, k1s, k2, k2s without the half-minute misreadings (and one of 612 ms): as v0.9.47 331 ms (46 rounds), repaired 338 ms (48): +7 ms with an error of 9 ms. That is no proof of a slowdown and no proof of none. Tj's condition is strict, so the look no longer runs during the unlock at all: **`TaskOrigin.sessionStart` calls `leftOver` one second after the session began** (the tablet's unlock is over 0.5 to 0.6 s after that moment), at the end of the same thread. It then also finds cards that Android made late. A session that lasted less than a second is skipped (mode custom again).
 
+## Final results on the final code (f0963f0d; only comments changed after it), 19:12Z
+- **Before / after:** c10s (52588356638, tablet speed): cards on Quickstep's Recents in 6 of 6 sessions as v0.9.47, in 0 of 6 repaired. c11 with pictures (52585312431): Home, Home, side key in one go left 8 cards in 2 of 3 (all c11 runs together: 8 of 9); on the picture as v0.9.47 a blank card stands beside the calendar's, repaired it stands alone.
+- **Unlock, Recents, processor, leaks (k2, 52588328316, 18 rounds each), as v0.9.47 / repaired:** Enter to unlock average 269 / 252 ms, key to Recents 109 / 111 ms, processor ticks 232 / 236, memory and threads grow the same in both. The look itself takes 1.0 ms (3.4 at most) now that it runs after the unlock.
+- **Every way back, turn by turn on one machine (v1 52582505726, v2 52582534111, v1s 52582564918; tile, tile with a notification, double Home, icon, PIN three ways; 266 timed returns):** the repaired returns take +0.9 percent, with an error of 1.5 percent: no difference. All pushes ok.
+- **Two returns within a second (c12, 52585251275, 25 rounds each):** a push failed 3 times as v0.9.47, once repaired: old behaviour (the first return's own tidy 400 ms after its game, `quickWorker`, has no `me` check), not from the look.
+- **Gate on f0963f0d: 52588267505 56 PASS, 52588288231 44 PASS, 52588308033 70 PASS, 0 FAIL.** Earlier repeats: the crash in Android's JIT thread also hit v0.9.47 (52587537666). CS-B2 failed once (52587478236), a check that has failed now and then since November (TASKS BS2f); repeated three times on both versions: branch 52593400425 52593417417 52593434668, v0.9.47 52593451501 52593467628 52593484898.
+- **Second reviewer (opus max) on the last lines: nothing to fix.** Notes: Recents opened within the first 0.3 to 0.6 s after the unlock would still show old cards for that one opening (as v0.9.47 did).
+- **Not tested:** Tj's own tablet, MediaTek's own changes to Android, a tablet that really sleeps between the return and the unlock.
+
 ## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
 12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
 

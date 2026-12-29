@@ -1,0 +1,69 @@
+===== RESULTS: 4 PASS, 0 FAIL, 49 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 267 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO fast qs/user/keepout=helper new            SEEN 341 ms (n=7 of 7; 416 293 401 315 346 341 315) | cover up 42, cards cleared -, Solitaire created 227 resumed 235 frame 282 focus 282, cover gone 341 | starts 1 cold 0/7 pauses - | processor 1430 ms, free 1263 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 200 took 124 ms, processes closed 399, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +133 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast qs/user/keepout=helper v47            SEEN 344 ms (n=7 of 7; 365 398 311 342 318 375 343) | cover up 41, cards cleared -, Solitaire created 246 resumed 253 frame 319 focus 319, cover gone 344 | starts 1 cold 0/7 pauses - | processor 1420 ms, free 1265 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 194 took 139 ms, processes closed 420, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +195 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast qs/note/keepout=helper new            SEEN 592 ms (n=7 of 7; 534 657 608 601 567 539 592) | cover up 41, cards cleared -, Solitaire created 258 resumed 264 frame 341 focus 485, cover gone 592 | starts 1 cold 0/7 pauses - | processor 2090 ms, free 1250 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 213 took 140 ms, processes closed 347, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [quick] +201 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotif
+INFO  SO fast qs/note/keepout=helper v47            SEEN 578 ms (n=7 of 7; 574 552 621 578 578 590 536) | cover up 41, cards cleared -, Solitaire created 255 resumed 261 frame 333 focus 452, cover gone 578 | starts 1 cold 0/7 pauses - | processor 1910 ms, free 1251 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 199 took 144 ms, processes closed 422, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [quick] +193 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotif
+INFO  SO fast home2/user/keepout=helper new            SEEN 314 ms (n=7 of 7; 313 357 312 338 312 306 365) | cover up 15, cards cleared -, Solitaire created 236 resumed 243 frame 295 focus 295, cover gone 314 | starts 1 cold 0/7 pauses - | processor 1490 ms, free 1237 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 225 took 187 ms, processes closed 383, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +291 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast home2/user/keepout=helper v47            SEEN 326 ms (n=7 of 7; 325 331 339 303 362 308 300) | cover up 15, cards cleared -, Solitaire created 235 resumed 241 frame 287 focus 287, cover gone 326 | starts 1 cold 0/7 pauses - | processor 1560 ms, free 1235 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 216 took 173 ms, processes closed 374, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +225 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast icon/user/keepout=helper new            SEEN 323 ms (n=7 of 7; 324 345 322 292 316 324 285) | cover up 24, cards cleared -, Solitaire created 227 resumed 238 frame 289 focus 290, cover gone 323 | starts 1 cold 0/7 pauses - | processor 1010 ms, free 1227 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 201 took 157 ms, processes closed 363, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +171 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast icon/user/keepout=helper v47            SEEN 322 ms (n=7 of 7; 322 292 319 330 354 325 315) | cover up 24, cards cleared -, Solitaire created 213 resumed 217 frame 279 focus 281, cover gone 322 | starts 1 cold 0/7 pauses - | processor 1110 ms, free 1225 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 207 took 171 ms, processes closed 372, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +204 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.test
+INFO  SO fast pin/user/keepout=helper new            SEEN 302 ms (n=7 of 7; 315 342 288 250 328 288 302) | cover up 41, cards cleared -, Solitaire created - resumed 278 frame 22 focus 52, cover gone 302 | starts - cold 0/7 pauses 1 | processor 2000 ms, free 1210 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 295 took 149 ms, processes closed 327, blank cards launched 0 | shade shade=false cards=true left=null [quick] +157 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivi
+INFO  SO fast pin/user/keepout=helper v47            SEEN 313 ms (n=7 of 7; 280 340 326 276 331 266 312) | cover up 40, cards cleared -, Solitaire created - resumed 252 frame 40 focus 121, cover gone 313 | starts - cold 0/7 pauses 1 | processor 1970 ms, free 1209 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 288 took 149 ms, processes closed 356, blank cards launched 0 | shade shade=false cards=true left=null [quick] +174 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivi
+INFO  SO fast pin/idle/keepout=helper new            SEEN 134 ms (n=7 of 7; 128 128 134 168 141 198 131) | cover up 34, cards cleared -, Solitaire created - resumed 9 frame 20 focus 47, cover gone 134 | starts - cold 0/7 pauses - | processor 1620 ms, free 1200 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            clear: - | shade shade=false cards=false left=null [quick] +11 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity || recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackH
+INFO  SO fast pin/idle/keepout=helper v47            SEEN 142 ms (n=7 of 7; 199 207 153 135 141 128 137) | cover up 39, cards cleared -, Solitaire created - resumed 5 frame 23 focus 50, cover gone 142 | starts - cold 0/7 pauses - | processor 1620 ms, free 1201 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            clear: - | shade shade=false cards=false left=null [quick] +7 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity || recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHo
+INFO  SO fast pin/note/keepout=helper new            SEEN 491 ms (n=7 of 7; 490 483 542 491 515 457 493) | cover up 28, cards cleared -, Solitaire created - resumed 267 frame 27 focus 409, cover gone 491 | starts - cold 0/7 pauses 1 | processor 2360 ms, free 1214 MB
+INFO  SO fast    new            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    new            push ok/ok/ok/ok/ok/ok/ok at 295 took 153 ms, processes closed 353, blank cards launched 0 | shade shade=true cards=true left=null [quick] +161 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivit
+INFO  SO fast pin/note/keepout=helper v47            SEEN 535 ms (n=7 of 7; 535 472 560 541 470 487 547) | cover up 30, cards cleared -, Solitaire created - resumed 276 frame 25 focus 460, cover gone 535 | starts - cold 0/7 pauses 1 | processor 2460 ms, free 1214 MB
+INFO  SO fast    v47            left behind: 8x cards 0, alive 0, notes 0
+INFO  SO fast    v47            push ok/ok/ok/ok/ok/ok/ok at 293 took 155 ms, processes closed 349, blank cards launched 0 | shade shade=true cards=true left=null [quick] +188 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.settings.FallbackHome, fillers=0 stacks=2 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivit
+INFO  TIME so 2297 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/957851a0-6797-4d8a-8ccc-c1d0546ff386' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2749) (java)
+Terminate orphan process: pid (3435) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

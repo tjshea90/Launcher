@@ -1,0 +1,56 @@
+===== RESULTS: 56 PASS, 0 FAIL, 35 INFO =====
+INFO  sections: base,n,n6,cs2,last
+INFO  AE7 long-press menu texts: text="Wallpapers" 
+INFO  hidden: the reinstalled app was forgotten after 0 extra second(s) of polling (0 = at the first look, 16 = never)
+INFO  breaker diag log: 5165  5165 E AndroidRuntime: android.app.RemoteServiceException: shell-induced crash|1767  2198 I am_crash: [5165,0,com.tj.launcher,552091206,android.app.RemoteServiceExceptio|5254  5254 E AndroidRuntime: FATAL EXCEPTION: main|5254  5254 E AndroidRuntime: Process: com.tj.launcher, PID: 5254|5254  5254 E AndroidRuntime: android.app.RemoteServiceException:
+INFO  breaker diag: mode=quickstep | round1=1try/0s/procs=5090:com.tj.launcher, round2=1try/0s/procs=5165:com.tj.launcher, round3=1try/0s/procs=5254:com.tj.launcher, | the breaker's file after crash 1 [    t1=1798569997220     t2=0     t3=0 ] 2 [    t1=1798570006484     t2=1798569997220     t3=0 ] 3 [    trip_version=87     t1=1798570015717     tripped=true     t2=1798570006484
+INFO  AR1: group headers missing from the page: none; texts seen: "&gt;" "0 of 1 switches on" "0 of 5 switches on" "1 of 1 switches on" "1 of 8 switches on" "2 of 7 switches on" "2 of 9 switches on" "3 of 7 switches on" "4 of 6 switches on" "9 of 16 switches on" "Accessibility helper settings" "Accessibility helper" "Active launcher" "Advanced &amp; diagnostics" "Animations off
+INFO  TIME base 221 s
+INFO  N4/N5: hardware key events seen by the helper after one console Volume Up: 0 ()
+INFO  N4/N5: console key events never reached the helper (the emulator's virtual keyboard bypasses the accessibility key filter: 0 seen, console said: OK
+ ); the key sequences are proven by KeySeq JVM tests, the hardware path only on the tablet
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  DM1e key filter lines: nothing stored [12-29 18:48:16.672  6019  6019 I TjA11y  : key filter want=false has=true custom=true] ends [12-29 18:48:16.673  6019  6019 I TjA11y  : key filter OFF] stored ON [12-29 18:48:48.691  6181  6181 I TjA11y  : key filter want=true has=false custom=true]
+INFO  N2 detail: mode=quickstep resumed=ActivityRecord{4fd4f92 u0 com.android.launcher3/.Launcher t5} keyguard=showing=false a11y_bound=0 log: 12-29 18:49:40.711  6338  6338 I TjA11y  : UNLOCKCLICK class=DIGIT|12-29 18:49:41.262  6338  6338 I TjA11y  : UNLOCKCLICK class=DIGIT|12-29 18:49:41.849  6338  6338 I TjA11y  : UNLOCKCLICK class=ENTER|12-29 18:49:41.874  6338  6338 I TjA
+INFO  N2 lock log (newest 8): 18:49:41.880 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in front in a Quickstep session; the ST|18:49:41.880 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, unlock=none, mode=0s, before=?|18:49:41.917 ROUTER prepare stock, mode quickstep|18:49:42.050 PAD hidden|18:49:42.057 USER_PRESENT locked=false m
+INFO  N3: 1.5 s after the Enter tap of a plain PIN (a Quickstep session ended):     mResumedActivity: ActivityRecord{80883ab u0 com.android.launcher3/com.android.quickstep.RecentsActivity t53}
+INFO  TIME n 154 s
+INFO  N6: the helper's own output: tj-shell: unix socket up for uid 10117 tj-shell: tcp up on 127.0.0.1:47631 
+INFO  N6: Recents entries of the three apps: before 21, after 0
+INFO  TIME n6 49 s
+INFO  CS2 progress: Quickstep session open, +479s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 18:52:07.088 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|18:52:07.248 CLEANLOCK complete clear: tasks: complete clear (clean start): 3 of 7 task(s) removed by id, 4 protected (us, the stock launcher, the keyboard, the system), |18:52:12.891 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +490s
+INFO  CS2 progress: unlocked again, +502s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: CUSTOM 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=2; raw:   * Recent #0: TaskRecord{901b633 #88 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{9b04df0 #89 A=android.task.contacts U=0 
+INFO  CS-D: after the first unlock: Recents contacts=0; flag now: clean_pending_boot_at" value="1798570348" ; helper process: []
+INFO  CS-D: the reset report: notifications: cleared (+132 ms)&#10;recents: the list was empty (+377 ms)&#10;took 418 ms&#10;clean start: the custom home is on screen (+0 ms)&#10;    |
+INFO  CS-D: lock log (RESET / HOME / UNLOCK): UNLOCKSUM custom home on screen 107 ms after the Enter tap [keyguard 162 ms; relative to the keyguard going away: Launcher resumed -81, first frame -55, no cover ms]; stored mode when the|UNLOCK plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock 165 ms|RESET plan: clean start, tracke
+INFO  CS-D: logcat (RESET / cover / reset):  8336  8336 I TjA11y  : UNLOCKSUM custom home on screen 107 ms after the Enter tap [keyguard 162 ms; relative to the keyguard going away: Launcher resumed -81, first frame| 8336  8336 I TjA11y  : RESET cover shown| 8336  8336 I TjA11y  : RESET start notifications=true recents=true| 8336  8336 I TjA11y  : RESET notifications result=1 +
+INFO  TIME cs2 119 s
+INFO  LAST state: keyguard showing=false; display Physical size: 320x640 Override size: 600x1024 Physical density: 160 Override density: 170 ; a11y services bound: 1; stock menu windows: 3; TjA11y log lines this boot: 53; resumed:     mResumedActivity: ActivityRecord{fc03975 u0 com.tj.launcher/com.android.launcher3.Laun
+INFO  LAST what was found: card rect: 485 339 596 642  -> tap Restart at 540,566|  Window #1 Window{465222 u0 com.tj.launcher}:|--|  Window #2 Window{f0aa296 u0 ActionsDialog}:|--|  Window #6 Window{28b9655 u0 com.tj.launcher/com.android.launcher3.Launcher}:|18:53:31.222  8792  8792 I TjA11y  : press 'Restart' -> true|    displayId=0, name='AppWindowToken
+INFO  LAST card log tail: 12-29 18:53:31.211  8792  8792 I TjA11y  : card click Restart|12-29 18:53:31.222  8792  8792 I TjA11y  : press 'Restart' -> true|12-29 18:53:31.224  8792  8792 I TjA11y  : PATCH scan dialogUp=false menuOpen=false found=false overlayShown=true fading|12-29 18:53:31.224  8792  8792 I TjA11y  : PATCH menu closed t=577728|
+INFO  TIME last 18 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/8af92d5f-e4b1-44e2-8128-8d0599b0a3a6' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2939) (java)
+Terminate orphan process: pid (3671) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

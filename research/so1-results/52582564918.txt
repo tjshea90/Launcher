@@ -1,0 +1,75 @@
+===== RESULTS: 4 PASS, 0 FAIL, 55 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 411 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO throttle: threads of the emulator:  65 RenderThread; 24 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 56 (vcpu threads 4); 5600 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 56 percent the Recents clear took 1070 ms (wanted 811), fixed work 382 ms (full speed 226)
+INFO  SO throttle: 68 (vcpu threads 4); 6800 10000; threads in v0: 7; type threaded
+INFO  SO calibration 2: at 68 percent the Recents clear took 812 ms (wanted 811), fixed work 326 ms (full speed 226)
+INFO  SO slow qs/user/keepout=helper v47            SEEN 472 ms (n=5 of 5; 472 524 407 512 389) | cover up 52, cards cleared -, Solitaire created 304 resumed 313 frame 402 focus 405, cover gone 472 | starts 1 cold 0/5 pauses - | processor 1860 ms, free 1230 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 246 took 196 ms, processes closed 555, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +185 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow qs/user/keepout=helper new            SEEN 524 ms (n=5 of 5; 444 524 487 524 526) | cover up 59, cards cleared -, Solitaire created 348 resumed 354 frame 451 focus 451, cover gone 524 | starts 1 cold 0/5 pauses - | processor 1810 ms, free 1230 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 300 took 207 ms, processes closed 604, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +293 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow qs/note/keepout=helper v47            SEEN 847 ms (n=5 of 5; 808 846 928 937 752) | cover up 59, cards cleared -, Solitaire created 466 resumed 509 frame 608 focus 739, cover gone 847 | starts 1 cold 0/5 pauses - | processor 2460 ms, free 1216 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 305 took 181 ms, processes closed 496, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [quick] +217 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= fro
+INFO  SO slow qs/note/keepout=helper new            SEEN 878 ms (n=5 of 5; 1012 855 878 956 848) | cover up 70, cards cleared -, Solitaire created 419 resumed 428 frame 526 focus 744, cover gone 878 | starts 1 cold 0/5 pauses - | processor 2610 ms, free 1216 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 334 took 238 ms, processes closed 700, blank cards launched 0 | shade shade=true cards=true left=com.tj.testnotifier [quick] +297 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= fro
+INFO  SO slow home2/user/keepout=helper v47            SEEN 529 ms (n=5 of 5; 533 547 508 529 458) | cover up 29, cards cleared -, Solitaire created 364 resumed 389 frame 474 focus 475, cover gone 529 | starts 1 cold 0/5 pauses - | processor 2020 ms, free 1204 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 307 took 232 ms, processes closed 600, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +331 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow home2/user/keepout=helper new            SEEN 507 ms (n=5 of 5; 506 562 503 503 586) | cover up 42, cards cleared -, Solitaire created 366 resumed 388 frame 467 focus 499, cover gone 507 | starts 1 cold 0/5 pauses - | processor 2050 ms, free 1204 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 325 took 281 ms, processes closed 574, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +451 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow icon/user/keepout=helper v47            SEEN 526 ms (n=5 of 5; 555 549 526 466 458) | cover up 44, cards cleared -, Solitaire created 369 resumed 380 frame 466 focus 467, cover gone 526 | starts 1 cold 0/5 pauses - | processor 1420 ms, free 1199 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 362 took 309 ms, processes closed 620, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +352 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow icon/user/keepout=helper new            SEEN 502 ms (n=5 of 5; 549 509 417 502 448) | cover up 34, cards cleared -, Solitaire created 335 resumed 359 frame 449 focus 450, cover gone 502 | starts 1 cold 0/5 pauses - | processor 1390 ms, free 1199 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 225 took 173 ms, processes closed 562, blank cards launched 0 | shade shade=false cards=true left=com.tj.testnotifier.ctl [quick] +265 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left
+INFO  SO slow pin/user/keepout=helper v47            SEEN 486 ms (n=5 of 5; 552 467 405 516 486) | cover up 50, cards cleared -, Solitaire created - resumed 445 frame 82 focus 184, cover gone 486 | starts - cold 0/5 pauses 1 | processor 2370 ms, free 1187 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 466 took 211 ms, processes closed 526, blank cards launched 0 | shade shade=false cards=true left=null [quick] +225 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.test
+INFO  SO slow pin/user/keepout=helper new            SEEN 516 ms (n=5 of 5; 575 512 455 516 531) | cover up 39, cards cleared -, Solitaire created - resumed 464 frame 80 focus 179, cover gone 516 | starts - cold 0/5 pauses 1 | processor 2570 ms, free 1187 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 498 took 221 ms, processes closed 583, blank cards launched 0 | shade shade=false cards=true left=null [quick] +304 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.test
+INFO  SO slow pin/idle/keepout=helper v47            SEEN 229 ms (n=4 of 5; 296 227 230 198) | cover up 75, cards cleared -, Solitaire created - resumed 32 frame 58 focus 127, cover gone 229 | starts - cold 0/4 pauses - | processor 2060 ms, free 1182 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            clear: - | shade shade=false cards=false left=null [quick] +56 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity || recents=t.solitairehost,t.
+INFO  SO slow pin/idle/keepout=helper new            SEEN 228 ms (n=5 of 5; 220 223 262 256 228) | cover up 42, cards cleared -, Solitaire created - resumed 63 frame 72 focus 130, cover gone 228 | starts - cold 0/5 pauses - | processor 2230 ms, free 1179 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            clear: - | shade shade=false cards=false left=null [quick] +12 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity || recents=t.solitairehost,t.
+INFO  SO slow pin/note/keepout=helper v47            SEEN 742 ms (n=5 of 5; 756 741 727 855 728) | cover up 33, cards cleared -, Solitaire created - resumed 459 frame 67 focus 643, cover gone 742 | starts - cold 0/5 pauses 1 | processor 2970 ms, free 1189 MB
+INFO  SO slow    v47            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    v47            push ok/ok/ok/ok/ok at 470 took 239 ms, processes closed 550, blank cards launched 0 | shade shade=true cards=true left=null [quick] +257 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.testn
+INFO  SO slow pin/note/keepout=helper new            SEEN 720 ms (n=5 of 5; 771 720 693 702 844) | cover up 21, cards cleared -, Solitaire created - resumed 410 frame 68 focus 597, cover gone 720 | starts - cold 0/5 pauses 1 | processor 2870 ms, free 1188 MB
+INFO  SO slow    new            left behind: 6x cards 0, alive 0, notes 0
+INFO  SO slow    new            push ok/ok/ok/ok/ok at 444 took 232 ms, processes closed 513, blank cards launched 0 | shade shade=true cards=true left=null [quick] +252 ms, no list | after: recents=t.solitairehost,t.launcher/a.launcher3.Launcher,a.launcher3/com.android.quickstep.RecentsActivity,a.settings.FallbackHome, fillers=0 stacks=3 alive= notes=0 left= front=com.tj.testn
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 10; type threaded
+INFO  TIME so 2182 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/c45d34ae-3964-4e7f-8a86-f00365cb28d0' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3040) (java)
+Terminate orphan process: pid (3761) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

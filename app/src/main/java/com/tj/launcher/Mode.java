@@ -122,7 +122,7 @@ public final class Mode {
         if (quickstepEnds) StockForceStop.afterQuickstepSession(c);   // CT1 (SR2): the same without the helper: one more piece of debt, 45 s later the Settings Force stop if enough piled up
         if (quickstepEnds) StockRefresh.afterQuickstepSession(c);   // CI1 (SR1): a Quickstep session ended: 45 s later a reading decides whether the (leaky) stock launcher process is restarted
         if (quickstepBegins) AppOrigin.invalidateUsedCache();   // BE3: apps used in this session are not in a cache made before it
-        if (quickstepBegins) TaskOrigin.sessionStart(c);   // AA3: remember which tasks are the custom account's BEFORE Quickstep opens anything (needs the shell helper; otherwise a no-op)
+        if (quickstepBegins) TaskOrigin.sessionStart(c);   // AA3: remember which tasks are the custom account's BEFORE Quickstep opens anything (needs the shell helper). SO3: the same thread takes old blank cards out of Recents a second later, helper or not
         KeyboardSwitch.apply(c, m);
         TileProfile.apply(c, m);
         ImmersiveProfile.apply(c, m);  // AA1: status bar hidden while the custom launcher is active (opt-in, needs the adb grant)
