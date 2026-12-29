@@ -31,6 +31,7 @@ final class RecentsPush {
     private static final String TICK = "tick";
     private static long startedAt, lastCardAt;   // uptime
     private static volatile java.util.concurrent.CountDownLatch ticked;
+    private static boolean judging;   // SO3: cards are made and not counted yet (guarded by this class, like all that makes, counts or takes away)
     private static volatile int max = -2;   // -2 = not looked up yet; it cannot change while the process lives
 
     private RecentsPush() {}
@@ -80,6 +81,7 @@ final class RecentsPush {
         Context app = c.getApplicationContext();
         startedAt = SystemClock.uptimeMillis();
         if (!usable(app)) return false;
+        judging = true;
         try {
             card(app, "canary", false);
             for (int i = 0; i < max; i++) card(app, "card", false);
@@ -93,6 +95,7 @@ final class RecentsPush {
         Context app = c.getApplicationContext();
         int canaries = 0, cards = 0;
         boolean ok = false;
+        judging = false;
         try {
             for (ActivityManager.AppTask t : ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getAppTasks()) { if (isBlank(t, "canary")) canaries++; else if (isBlank(t, "card")) cards++; }
             ok = QuickReturnRules.worked(canaries, cards, max) && !Exp.has("failpush");   // "failpush": the CI scenario plays an Android on which it does not work (debug builds only)
@@ -132,12 +135,28 @@ final class RecentsPush {
         return asked;
     }
 
-    /** Takes every blank card away again. Any thread but the main one; also when the helper connects, for cards that a killed process left. */
-    static synchronized void tidy(Context c) {
+    /** Takes every blank card away again; says how many. Any thread but the main one; also when the helper connects, for cards that a killed process left. */
+    static synchronized int tidy(Context c) {
+        judging = false;
+        int n = 0;
         try {
-            int n = 0;
-            for (ActivityManager.AppTask t : ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getAppTasks()) if (isBlank(t, null)) { t.finishAndRemoveTask(); n++; }
+            for (ActivityManager.AppTask t : ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getAppTasks()) {
+                if (!isBlank(t, null)) continue;
+                try { t.finishAndRemoveTask(); n++; } catch (Throwable x) { Log.w(TAG, "this blank card had gone already", x); }   // SO3: Android throws for a card that it took away itself a moment ago; the others still go
+            }
             if (n > 0) Log.i(TAG, "blank cards taken away: " + n);
         } catch (Throwable t) { Log.e(TAG, "tidy failed", t); }
+        return n;
+    }
+
+    /**
+     * SO3 (Tj, 2026-12-29: blank "Settings" cards in the recent apps "on the unlocked side"): a Quickstep session begins. Whatever an earlier return left there goes now: one look
+     * at our own tasks, on the thread that the session's start has anyway ({@link TaskOrigin#sessionStart}); nothing waits for it and no return is touched. A return can leave cards when Android holds their start back (it does for up to
+     * 5 s after a press of Home, and makes them after the return has tidied) or when this process dies in the middle. A push that is under way is left alone: {@link #worked} still has to count its cards, and that return tidies itself.
+     */
+    static synchronized void leftOver(Context c) {
+        if (judging) return;
+        int n = tidy(c);
+        if (n > 0) LockLog.add(c, "RESET", n + " blank card(s) of an earlier return were still in Recents when Quickstep began: taken away");
     }
 }

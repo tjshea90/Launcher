@@ -41,6 +41,12 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - **c5x (52567322888, twice as slow as the tablet, 48 rounds): the held-back starts are REAL there: in 4 rounds 3 to 9 of OUR card starts were held back and the push FAILED.** Nothing stayed, but only because the clean-up on screen ("Clear all") came afterwards.
 - By reading: after a FAILED push the last `RecentsPush.tidy` of that return runs AT ONCE (in `worked` and in `runQuick`'s `finally`), while Android makes the held-back cards only with the next allowed start, or 5 s after the last press of Home. From then on only "Clear all" can take them away. If that clean-up is cut short (Home pressed again: a slow tablet makes one press again), nothing removes them until the next return. That fits the screenshot: with a GOOD push at most 3 cards can be held back (`QuickReturnRules.worked` wants 6 of 9), and Tj's picture shows 5 or more. Test: c9s / c9x (Home pressed 8 to 16 times over up to 6 s). c8 / c8s: the launcher's process dies in the middle of a return.
 
+## The repair (17:32Z, code written, not released)
+- `RecentsPush.leftOver(app)` first in the thread that `TaskOrigin.sessionStart` starts anyway when a Quickstep session begins (`Mode.set`, `quickstepBegins`): takes every blank card away that an earlier return left, whatever the cause. One look at our own tasks per session; no timer, no polling, no new thread, no return path touched. Writes one line into the launcher's log (RESET) only when it found some, so the next tablet report shows how often it really happens.
+- `judging`: between making the cards and counting them (`worked`) `leftOver` does nothing: taking them away there would look like a FAILED push, and two of those in a row switch the quick return off. That return tidies by itself when it ends.
+- `tidy`: each card in its own try, so a card that Android took away itself a moment ago does not save the others.
+- Pinned in `QuickReturnWiringTest.aQuickstepSessionNeverStartsWithOldBlankCards`. Proof on the emulator: plan c10 before (52575104261, v0.9.47's app code) and after.
+
 ## Findings so far (16:50Z)
 
 - c1 to c4 on v0.9.47's code: about 240 disturbed returns at full speed and at the tablet's speed, no blank card stayed. A start was held back 5 times in 60 bursts of presses, always one start, and the push was fine: probably the helper app's start of the game, not a card.
