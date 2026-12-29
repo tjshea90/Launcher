@@ -184,17 +184,17 @@ sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its
   [ "$w" = off ] && { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
   case "$b$push" in 0*FAILED*|[1-9]*) soback "$w +$d #$r";; esac
 }
-sokeep(){ # sokeep <seconds> <round>: cards that really STAY, made with nothing but what can happen on a tablet: the launcher's process dies <seconds> after the start of a return, and the accessibility helper does not come back. Then: Quickstep begins, one app, the Recents screen
-  local d="$1" r="$2" f="$OUT/so-raw-sokeep-$1-$2.txt" B="$PKG/com.tj.launcher.BackToCustomActivity" q n0 n1 n2 tx; q="am start -n $B --ez ra_q true --ez exp_keep true --es exp new"
+sokeep(){ # sokeep <seconds> <round> <variant: new, or v47 = as v0.9.47>: cards that really STAY, made with nothing but what can happen on a tablet: the launcher's process dies <seconds> after the start of a return, and the accessibility helper does not come back. Then: Quickstep begins, one app, the Recents screen
+  local d="$1" r="$2" v="$3" f="$OUT/so-raw-sokeep-$1-$2-$3.txt" B="$PKG/com.tj.launcher.BackToCustomActivity" q n0 n1 n2 tx; q="am start -n $B --ez ra_q true --ez exp_keep true --es exp $3"
   adb shell "$q" >/dev/null 2>&1; sleep 2.5; soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; command adb logcat -c; command adb logcat -b events -c
   adb shell "am start -n $B --es via tile --es exp new & sleep $d; kill -9 \$(pidof $PKG); cmd settings put secure enabled_accessibility_services ''; wait" >/dev/null 2>&1
   sleep 7; n0="$(soblank)"
   sosample 24 > "$f.tl" & local smp=$!; sleep 0.6; adb shell "$q" >/dev/null 2>&1; wait "$smp" 2>/dev/null
   n1="$(soblank)"; soopen "$SOCAL" 2; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; n2="$(soblank)"
-  command adb exec-out screencap -p > "$OUT/so3-keep-$d-$r.png" 2>/dev/null; adb shell uiautomator dump /sdcard/so3.xml >/dev/null 2>&1; tx="$(adb shell cat /sdcard/so3.xml 2>/dev/null | tr -d '\r' | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-300)"
+  command adb exec-out screencap -p > "$OUT/so3-keep-$d-$r-$v.png" 2>/dev/null; adb shell uiautomator dump /sdcard/so3.xml >/dev/null 2>&1; tx="$(adb shell cat /sdcard/so3.xml 2>/dev/null | tr -d '\r' | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-300)"
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|TjA11y|TjReset|TjRouter|TjTasks) *: |am_(proc_start|proc_died|kill)|wm_task_(created|removed)|START u0' > "$f"
-  info "SO sokeep +$d #$r: blank cards before Quickstep: $n0 | from its start: $(sotl "$f.tl") | with an app and Recents open: $n2 | $(grep -oE 'blank cards[a-z ]* taken away[^,]*' "$f" | tr '\n' ';') | the Recents screen shows: $tx"
-  SOK_N=$((${SOK_N:-0}+(n0>0))); SOK_L=$((${SOK_L:-0}+(n2>0))); [ "$r" = 1 ] && soraw "$(basename "$f")" 80
+  info "SO sokeep $v +$d #$r: blank cards before Quickstep: $n0 | from its start: $(sotl "$f.tl") | with an app and Recents open: $n2 | $(grep -oE 'blank cards[a-z ]* taken away[^,]*' "$f" | tr '\n' ';') | the Recents screen shows: $tx"
+  if [ "$v" = v47 ]; then SOK_ON=$((${SOK_ON:-0}+(n0>0))); SOK_OL=$((${SOK_OL:-0}+(n2>0))); else SOK_N=$((${SOK_N:-0}+(n0>0))); SOK_L=$((${SOK_L:-0}+(n2>0))); fi; [ "$r" = 1 ] && soraw "$(basename "$f")" 80
   adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell settings put secure enabled_accessibility_services "$PKG/com.tj.launcher.TjAccessibilityService" >/dev/null 2>&1; adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1; sleep 4; soback "keep +$d #$r"; }
 # ---------------------------------------------------------------- the plan
 SO_PLAN="${SO_PLAN:-n1}"
@@ -218,7 +218,9 @@ case "$SO_PLAN" in
       for r in 1 2 3; do sod none 0 $r; done
       case "$SO_PLAN" in
         c1|c1s) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
-        c10*) SOK_N=0; SOK_L=0; for r in 1 2 3; do for d in 0.6 0.9 1.2; do sokeep $d $r; done; done; info "SO sokeep: returns that left cards: $SOK_N; sessions whose Recents still held them: $SOK_L";;
+        c10*) SOK_N=0; SOK_L=0; SOK_ON=0; SOK_OL=0; for r in 1 2 3; do for d in 0.6 0.9; do for v in v47 new; do sokeep $d $r $v; done; done; done
+              info "SO sokeep: as v0.9.47: returns that left cards: $SOK_ON, sessions whose Recents still held them: $SOK_OL | repaired: left cards: $SOK_N, still held: $SOK_L"
+              check "SO3: the test really left cards behind, with v0.9.47's behaviour they are still in Quickstep's Recents" test "$SOK_OL" -gt 0; check "SO3: ... and with the repair the same cards are gone when Quickstep is there" test "$SOK_N" -gt 0 -a "$SOK_L" = 0;;
         c8*) for sc in note mail hold; do sodl none 0 1 $sc; done; for r in 1 2; do for d in 0.5 0.8 1.1 1.5 2.0; do for sc in note hold; do sodl kill $d $r $sc; done; done; done;;
         c9*) sohwfind; for r in 1 2 3; do for n in "12 0.03" "12 0.15" "16 0.25" "16 0.4" "8 0.7"; do sod taps${n% *} ${n#* } $r; sod ttaps${n% *} ${n#* } $r; done; done;;
         c3*) sohwfind; for r in 1 2 3; do for n in 3 4 5; do for d in 0.05 0.1 0.15 0.2 0.3 0.4; do sod taps$n $d $r; done; done; done;;

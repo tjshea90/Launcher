@@ -155,8 +155,10 @@ final class RecentsPush {
      * 5 s after a press of Home, and makes them after the return has tidied) or when this process dies in the middle. A push that is under way is left alone: {@link #worked} still has to count its cards, and that return tidies itself.
      */
     static synchronized void leftOver(Context c) {
-        if (judging) return;
+        if (judging || Exp.has("v47")) return;   // "v47": the emulator compares with v0.9.47 in one build
+        long t0 = System.nanoTime();
         int n = tidy(c);
+        Exp.log("blank cards left by an earlier return: " + n + ", looked for in " + (System.nanoTime() - t0) / 1000 + " us");
         if (n > 0) LockLog.add(c, "RESET", n + " blank card(s) of an earlier return were still in Recents when Quickstep began: taken away");
     }
 }
