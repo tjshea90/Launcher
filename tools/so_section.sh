@@ -143,6 +143,7 @@ sodl(){ # sodl <what> <seconds> <round> <scenario>: how long do the blank cards 
     none) adb shell "am start -n $B --es via tile --es exp new" >/dev/null 2>&1;;
     off)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 26; sleep 5; input keyevent 224; sleep 0.6; wm dismiss-keyguard; $q; sleep 1; am start -n $SOCAL; wait" >/dev/null 2>&1;;
     qs)   adb shell "am start -n $B --es via tile --es exp new & sleep $d; $q; sleep 1; am start -n $SOCAL; wait" >/dev/null 2>&1;;
+    kill) adb shell "am start -n $B --es via tile --es exp new & sleep $d; kill -9 \$(pidof $PKG); wait" >/dev/null 2>&1;;   # the launcher's process dies in the middle of the return
   esac
   wait "$smp" 2>/dev/null   # only the sampler: the scenario has a watchdog in the background that never ends
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|TjA11y|TjReset|TjRouter) *: |request from [0-9]+ stopped|wm_task_(created|removed)|START u0|screen_toggled' > "$f"
@@ -160,6 +161,7 @@ sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its
   case "$w" in
     none)   adb shell "input keyevent 3 3" >/dev/null 2>&1;;
     sync)   adb shell "(logcat -b main -T 1 -s RA:I | grep -q -m1 'beginReturn home2'; sleep $d; $(sotaps 1 0)) & sleep 0.3; $(sotaps 2 0.12) wait" >/dev/null 2>&1;;   # the third press lands <seconds> after the launcher has begun the return
+    ttaps*) adb shell "am start -n $B --es via tile --es exp new & sleep 0.1; $(sotaps "${w#ttaps}" "$d") wait" >/dev/null 2>&1;;   # the tile, then that many presses of Home
     taps*)  adb shell "$(sotaps "${w#taps}" "$d")" >/dev/null 2>&1;;   # taps3 .. taps6: that many presses of Home, <seconds> apart
     home3)  adb shell "input keyevent 3 3 & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
     tileh)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
@@ -196,7 +198,7 @@ case "$SO_PLAN" in
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
-  c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+  c8|c8s|c9s|c9x|c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c8 = the launcher's process dies in the middle of a return | c9 = Home pressed again and again for up to 6 s (somebody waiting for a slow tablet) | c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
     adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     sofeat true; sohelper; SOD_N=0; SO_GO=1
     case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; *x) SO_GO=0; if SO_WAIT=10 socal 1500; then SO_GO=1; SO_WAIT=11; fi;; esac
@@ -204,6 +206,8 @@ case "$SO_PLAN" in
       for r in 1 2 3; do sod none 0 $r; done
       case "$SO_PLAN" in
         c1*) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
+        c8*) for sc in note mail hold; do sodl none 0 1 $sc; done; for r in 1 2; do for d in 0.5 0.8 1.1 1.5 2.0; do for sc in note hold; do sodl kill $d $r $sc; done; done; done;;
+        c9*) sohwfind; for r in 1 2 3; do for n in "12 0.03" "12 0.15" "16 0.25" "16 0.4" "8 0.7"; do sod taps${n% *} ${n#* } $r; sod ttaps${n% *} ${n#* } $r; done; done;;
         c3*) sohwfind; for r in 1 2 3; do for n in 3 4 5; do for d in 0.05 0.1 0.15 0.2 0.3 0.4; do sod taps$n $d $r; done; done; done;;
         c4*) sohwfind; for r in 1 2; do for d in 0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.35 0.4; do sod sync $d $r; done; done;;
         c6*) for sc in note mail hold; do sodl none 0 1 $sc; done; for d in 0.4 1.0 1.8 3.0; do for sc in note mail hold; do sodl off $d 1 $sc; done; done;;
