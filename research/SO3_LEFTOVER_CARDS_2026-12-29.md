@@ -15,3 +15,20 @@ Quickstep's Recents at 10:34 AM on 2026-12-29: five cards "Settings", gray, the 
 1. Android 10 holds back starts for 5 s after a Home press (`stopAppSwitches`); a held-back start is made later, after `RecentsPush.tidy` has run.
 2. `tidy`: one `try` around the whole loop; `finishAndRemoveTask` throws when a task is already gone, and the rest stays.
 3. An older quick return makes cards after a newer one has tidied.
+
+## Runs on v0.9.47's code (commit aa69d570, sections `unified,so` = Tj's settings, only the test script changed)
+
+| Plan | Run | What |
+| --- | --- | --- |
+| c1 | 52558720690 | third press of Home, Home after the tile, at 0 to 1.5 s, full speed |
+| c1s | 52558754975 | the same at about the tablet's speed |
+| c2 | 52558788126 | back to Quickstep, screen off, a second return in the middle, full speed |
+| c2s | 52558819815 | the same at about the tablet's speed |
+
+## Android 10's source (android10-release, read 2026-12-29)
+
+- `PhoneWindowManager.startDockOrHome` (every press of Home) calls `stopAppSwitches()`: for 5 s a start is held back (`ActivityStarter` 917 to 927, `START_SWITCHES_CANCELED`, no error for the caller) unless the app in front is the caller's own or the lock is lifted.
+  The lock is lifted by the SECOND allowed start after the press (`onStartActivitySetDidAppSwitch`): the first is Android's own start of our router, the second is the router's start of the home. So the hole is the time from the press until the router runs.
+- A held-back start is made later: with the next allowed start of anyone (`doPendingActivityLaunches(false)`, just before it) or 5 s after the press (`DO_PENDING_ACTIVITY_LAUNCHES_MSG`, `schedulePendingActivityLaunches(5000)`).
+- So one press of Home that lands while `RecentsPush.cards` works holds back the rest of the ten cards (and the start of the game after them).
+- `AppTaskImpl.finishAndRemoveTask` throws `IllegalArgumentException` when the task is gone; `RecentsPush.tidy` has one `try` around its whole loop.
