@@ -138,13 +138,13 @@ sodl(){ # sodl <what> <seconds> <round> <scenario>: how long do the blank cards 
   [ "$sc" = hold ] && { adb shell am start -n com.tj.testnotifier/.MainActivity --ez quiet true --ez hold true >/dev/null 2>&1; sleep 2; }
   [ "$sc" = mail ] && { somail; sleep 1.5; }
   command adb logcat -c; command adb logcat -b events -c
-  ( sosample 60 > "$f.tl" ) & sleep 0.7
+  sosample 60 > "$f.tl" & local smp=$!; sleep 0.7
   case "$w" in
     none) adb shell "am start -n $B --es via tile --es exp new" >/dev/null 2>&1;;
     off)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 26; sleep 5; input keyevent 224; sleep 0.6; wm dismiss-keyguard; $q; sleep 1; am start -n $SOCAL; wait" >/dev/null 2>&1;;
     qs)   adb shell "am start -n $B --es via tile --es exp new & sleep $d; $q; sleep 1; am start -n $SOCAL; wait" >/dev/null 2>&1;;
   esac
-  wait %+ 2>/dev/null; wait
+  wait "$smp" 2>/dev/null   # only the sampler: the scenario has a watchdog in the background that never ends
   command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|TjA11y|TjReset|TjRouter) *: |request from [0-9]+ stopped|wm_task_(created|removed)|START u0|screen_toggled' > "$f"
   info "SO sodl $w +$d $sc #$r: blank cards: $(sotl "$f.tl") | taken away: $(grep -oE 'blank cards taken away: [0-9]+' "$f" | tr -dc '0-9\n' | tr '\n' ',') | Quickstep began $(awk '/START u0.*tj_prearm|ra_q/{print $1}' "$f" | tail -1 | cut -c6-14)"
   [ "$r" = 1 ] && soraw "$(basename "$f")" 90; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1; }
@@ -196,7 +196,7 @@ case "$SO_PLAN" in
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
-  c6|c6s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+  c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
     adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     sofeat true; sohelper; SOD_N=0; SO_GO=1
     case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; *x) SO_GO=0; if SO_WAIT=10 socal 1500; then SO_GO=1; SO_WAIT=11; fi;; esac
@@ -206,7 +206,8 @@ case "$SO_PLAN" in
         c1*) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
         c3*) sohwfind; for r in 1 2 3; do for n in 3 4 5; do for d in 0.05 0.1 0.15 0.2 0.3 0.4; do sod taps$n $d $r; done; done; done;;
         c4*) sohwfind; for r in 1 2; do for d in 0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.35 0.4; do sod sync $d $r; done; done;;
-        c6*) for sc in note mail hold; do sodl none 0 1 $sc; done; for d in 0.4 0.8 1.2 1.8 2.5 3.5; do for sc in note mail hold; do sodl off $d 1 $sc; done; done; for d in 0.6 1.0 1.6 2.4; do for sc in note mail hold; do sodl qs $d 1 $sc; done; done;;
+        c6*) for sc in note mail hold; do sodl none 0 1 $sc; done; for d in 0.4 1.0 1.8 3.0; do for sc in note mail hold; do sodl off $d 1 $sc; done; done;;
+        c7*) for sc in note mail hold; do sodl none 0 1 $sc; done; for d in 0.6 1.2 2.0; do for sc in note mail hold; do sodl qs $d 1 $sc; done; done;;
         c5*) sohwfind; for r in 1 2 3 4 5 6; do for d in 0.01 0.03 0.06 0.1; do sod taps8 $d $r; done; for d in 0.02 0.05 0.1; do sod taps4 $d $r; done; done;;
         c2*) for r in 1 2; do for d in 0.2 0.4 0.6 0.8 1.0 1.3 1.7; do sod qs $d $r; sod twice $d $r; done; done; for d in 0.1 0.3 0.5 0.8 1.2; do sod off $d 1; done;;
       esac
