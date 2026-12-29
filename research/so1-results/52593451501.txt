@@ -1,0 +1,43 @@
+===== RESULTS: 17 PASS, 2 FAIL, 21 INFO =====
+FAIL  CS-A3 (BE2): at the lock the task of an app that is NOT in the drawer is removed (the sweep ran with the helper)
+FAIL  CS-A4: ... the lock log says so ('SWEEP lock')
+INFO  sections: cs
+INFO  CS progress: part A, hidden app left the screen, +44s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{ecb862b #7 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Tas
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=2 contacts=2; log: 19:17:59.896 SWEEP a hidden app was on screen and the home came back: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 1 kept, 2 prot|
+INFO  CS progress: part A done, +103s
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x8 in tid 4143 (Signal Catcher), pid 4131 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000742f7  libc.so (extent_deregister_impl+327);#01 pc 0006fd78  libc.so (extent_recycle+584);#02 pc 0006fb17  libc.so (je_extents_alloc+71);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0005667f  libc.so (je_arena_extent_alloc_large+143);#04 pc 000755a0  libc.so (je_large_palloc+320);#05 pc 0007544d  libc.so (je_large_malloc+45);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 0004b4a8  libc.so (je_malloc+2760);#07 pc 00046489  libc.so (malloc+41);#08 pc 00104d50  libc.so (tzload+64);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 00105a23  libc.so (tzparse+115);#10 pc 0010569f  libc.so (tzload+2447);#11 pc 001040ac  libc.so (zoneinit+60);
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{6709846 #5 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher}|  * Recent #1: TaskRecord{51f9c80 #22 A=android.task.calendar U=0 StackId=5
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM STOCK:.Launcher CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): closed 2 card(s), none left, 2 card(s) closed one by one; cold start +467 ms|HOME custom home in front +323 ms after the
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 2110 ms after the Enter tap [keyguard 561 ms; relative to the keyguard going away: Launcher resumed -435, first frame -20, black cover gone +1549 (up 1992)
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+269 ms)&#10;recents: closed 2 card(s), none left (+1113 ms)&#10;took 1154 ms&#10;clean start: the custom home is on screen (+323 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{aa2766e u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 19:19:54.112 RESET cover shown|19:19:56.103 RESET cover removed|; every resume with its time: 19:19:54.047 CUSTOM|19:19:55.030 STOCK:.Launcher|19:19:56.046 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +167s
+INFO  TIME cs 163 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/83ea7275-446c-4aed-bf69-ad928ed83fac' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3189) (java)
+Terminate orphan process: pid (3927) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

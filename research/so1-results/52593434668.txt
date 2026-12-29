@@ -1,0 +1,47 @@
+===== RESULTS: 26 PASS, 0 FAIL, 27 INFO =====
+INFO  sections: cs,cs2
+INFO  CS progress: part A, hidden app left the screen, +40s
+INFO  CS-A: the hidden app (Calendar) was opened and left, then a drawer app (Contacts): Recents calendar=0 contacts=2; raw:   * Recent #0: TaskRecord{5c03f23 #7 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: Tas
+INFO  CS-A: Calendar opened as a drawer app (Recents calendar=2), then hidden from the drawer without leaving the screen (still 2)
+INFO  CS-A: after the lock: Recents calendar=0 contacts=2; log: 19:17:46.426 LOCKPREP screen off, locked: locked=true armed=false mode=custom|19:17:49.681 SWEEP lock: removed 1 of 1 task(s) of non-drawer apps [com.android.calendar]; 2 kept, 2 protected|19:17:52.226 LOCKPREP screen off, locked: locked=true armed=false mode=custom|
+INFO  CS progress: part A done, +96s
+INFO  CS-B: Quickstep session, Recents before the lock: contacts=2 calendar=2; raw:   * Recent #0: TaskRecord{a657f9e #5 I=com.android.launcher3/.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher}|  * Recent #1: TaskRecord{9cdcb71 #25 A=android.task.calendar U=0 StackId=6
+INFO  CS-B: after the plain PIN: mode custom; resumed in order: CUSTOM CUSTOM ; Recents contacts=0 calendar=0; stand-in process: []
+INFO  CS-B: the visible-path log lines: RESET plan: clean start, tracked=false, Recents step=true, shade step=true (icons=true, seen=false), pending=1, kept(custom)=0, cards to close=null, opened in Quickstep=[com.android.conta|RESET recents (complete clear): the list was empty, 2 card(s) closed one by one; cold start +232 ms|HOME custom home in front +0 ms after the clean-up|
+INFO  CS-B (BK1c): the ONE-figure summary of this unlock: UNLOCKSUM custom home on screen 1121 ms after the Enter tap [keyguard 388 ms; relative to the keyguard going away: Launcher resumed -270, first frame -14, black cover gone +733 (up 1009) 
+INFO  CS-B: the reset report (Launcher control 'Last reset'): notifications: cleared (+207 ms)&#10;recents: the list was empty (+661 ms)&#10;took 701 ms&#10;clean start: the custom home is on screen (+0 ms)&#10;    |
+INFO  CS-B: 8 s later: Recents contacts=0 calendar=0; focus:   mCurrentFocus=Window{8285db4 u0 com.tj.launcher/com.android.launcher3.Launcher}
+INFO  CS-B5 (gate triage): the cover's life: 19:18:44.144 RESET cover shown|19:18:45.153 RESET cover removed|; every resume with its time: 19:18:44.084 CUSTOM|19:18:45.086 CUSTOM|; stock / Quickstep-app resumes OUTSIDE the cover: [|]
+INFO  CS progress: part B read, +153s
+INFO  TIME cs 152 s
+INFO  CS2 progress: Quickstep session open, +211s
+INFO  CS-C: Quickstep session, Recents before the lock: contacts=2 calendar=2 gallery=4
+INFO  CS-C: after the lock: Recents contacts=0 calendar=0 gallery=0; mode custom; log: 19:20:01.974 LOCKPREP screen off, locked: locked=true armed=false mode=quickstep|19:20:02.131 CLEANLOCK complete clear: tasks: complete clear (clean start): 4 of 8 task(s) removed by id, 4 protected (us, the stock launcher, the keyboard, the system), |19:20:07.776 LOCKPREP screen off, locked:
+INFO  CS2 progress: locked and read, +222s
+INFO  CS2 progress: unlocked again, +234s
+INFO  CS-C: the unlock after the lock-time clean-up resumed: CUSTOM 
+INFO  CS-D: custom session, boot flag set, Recents before: contacts=2; raw:   * Recent #0: TaskRecord{f44c431 #45 I=com.tj.launcher/com.android.launcher3.Launcher U=0 StackId=0 sz=1}|    intent={act=android.intent.action.MAIN cat=[android.intent.category.SECONDARY_HOME] flg=0x10a00000 pkg=com.tj.launcher cmp=com|  * Recent #1: TaskRecord{2f4a716 #46 A=android.task.contacts U=0 
+INFO  CS-D: after the first unlock: Recents contacts=0; flag now: clean_pending_boot_at" value="1798572023" ; helper process: []
+INFO  CS-D: the reset report: notifications: cleared (+70 ms)&#10;recents: the list was empty (+322 ms)&#10;took 363 ms&#10;clean start: the custom home is on screen (+20 ms)&#10;    |
+INFO  CS-D: lock log (RESET / HOME / UNLOCK): UNLOCKSUM custom home on screen 67 ms after the Enter tap [keyguard 117 ms; relative to the keyguard going away: Launcher resumed -67, first frame -50, no cover ms]; stored mode when the |UNLOCK plain, first unlock after a boot: the custom session starts clean (Recents cleared), Enter to unlock 125 ms|RESET plan: clean start, tracke
+INFO  CS-D: logcat (RESET / cover / reset):  5766  5766 I TjA11y  : UNLOCKSUM custom home on screen 67 ms after the Enter tap [keyguard 117 ms; relative to the keyguard going away: Launcher resumed -67, first frame | 5766  5766 I TjA11y  : RESET cover shown| 5766  5766 I TjA11y  : RESET start notifications=true recents=true| 5766  5766 I TjA11y  : RESET notifications result=1 +
+INFO  TIME cs2 121 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/5cba35a1-e03b-49e5-b8dc-804a527a8300' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2732) (java)
+Terminate orphan process: pid (3423) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
