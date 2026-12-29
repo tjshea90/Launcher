@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): k1 (SO2: the real Kestrel's way, LinkMeter, mail) | n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): c1, c1s, c2, c2s (SO3: blank cards that stay; count, not time) | k1 (SO2: the real Kestrel's way, LinkMeter, mail) | n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -101,7 +101,7 @@ so1(){ # so1 <way> <scenario> <keepout> <variant> <round>: one return
   esac
   [ -n "${SO_HOME:-}" ] && { sleep "$SO_HOME"; adb shell input keyevent KEYCODE_HOME; }
   sleep "${SO_WAIT:-6}"; c1="$(sobusy)"
-  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|KLIKE|TjA11y|TjReset|TjRouter|TjSolHost) *: |notification_enqueue|am_(stop_activity|on_stop_called|resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|KLIKE|TjA11y|TjReset|TjRouter|TjSolHost) *: |request from [0-9]+ stopped|notification_enqueue|am_(stop_activity|on_stop_called|resume_activity|create_task|proc_start|kill|finish_activity|activity_launch_time)|wm_task_removed|START u0' > "$f"
   { echo "COST busy=$(( ${c1%% *} - ${c0%% *} )) memavail=${c1##* }"; echo "AFTER recents=$(adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | sed -E 's/.*(A|I)=([^ ]+).*/\2/; s/com\.android\./a./; s/com\.tj\./t./' | tr '\n' ',') fillers=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'BlankCard' | tr -d '\r\n ') stacks=$(adb shell dumpsys activity activities 2>/dev/null | grep -c 'Stack #' | tr -d '\r\n ') alive=$(for p in com.android.contacts "${SOCAL%%/*}" com.android.settings com.tj.testnotifier com.tj.testnotifier.mail; do adb shell pidof $p >/dev/null 2>&1 && printf '%s,' "${p##*.}"; done) notes=$(adb shell dumpsys notification 2>/dev/null | grep -c 'NotificationRecord(.*pkg=com.tj.testnotifier ' | tr -d '\r\n ') left=$(soleft) front=$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"; } >> "$f"
   if [ "${SO_LOG:-false}" = true ]; then adb shell "run-as $PKG cat files/lock-events.log" 2>/dev/null | tr -d '\r' | awk -v v="$way/$sc/$v#$r" '/ROUTER custom home started directly|ROUTER home press|QUIET left/{n=NR} {a[NR]=$0} END{for(i=NR-24;i<=NR;i++) if(i>0 && a[i] ~ /RESET|TIDY|SF /) print "LOG " v " " a[i]}' | cut -c1-330 | tail -14 | while IFS= read -r l; do info "SO $l"; done; info "SO LEFT $way/$sc/$v#$r: $(tail -1 "$f" | grep -oE 'left=.*')"; fi   # what the launcher itself says about this return
 }
@@ -119,6 +119,39 @@ soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rou
   for r in $(grep -lE 'nothing was cleared|NOT verified empty|no Clear all button' "$OUT"/so-raw-"$way-$sc-$ko"-*.txt 2>/dev/null | head -2); do soraw "$(basename "$r")" 80; done   # a clear that failed: its whole order of events into the job log
   mkdir -p "$OUT/so-$tag"; mv "$OUT"/so-raw-* "$OUT/so-$tag/" 2>/dev/null
 }
+# ---------------------------------------------------------------- SO3 (Tj, 2026-12-29): do blank cards of RecentsPush stay in Recents ("Settings" cards) when something comes in the middle of a return?
+soblank(){ adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | grep -c 'com.tj.launcher.blankcard' | tr -d '\r\n '; }   # how many blank cards Android's Recents list holds now
+soback(){ # soback <label>: an ordinary, undisturbed return: takes leftover cards away and sets the count of failed pushes back; says so when it does not
+  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp new >/dev/null 2>&1; sleep 2.5; soopen "$SOCAL"
+  adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp new >/dev/null 2>&1; sleep "${SO_WAIT:-6}"; local n; n="$(soblank)"; [ "$n" = 0 ] || info "SO after an ordinary return ($1): $n blank cards are STILL there"; }
+sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its start. what: home3 = a third press of Home | tileh = Home after the tile | tileh2 = twice Home after the tile | qs = back to Quickstep | off = the screen goes off | twice = to Quickstep and back again | none
+  local w="$1" d="$2" r="$3" f="$OUT/so-raw-sod-$1-$2-$3.txt" a b c="-" B="$PKG/com.tj.launcher.BackToCustomActivity" held push fr
+  adb shell am start -n "$B" --ez ra_q true --ez exp_keep true --es exp new >/dev/null 2>&1; sleep 2.5
+  soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"; adb shell am start -n com.tj.testnotifier.ctl/com.tj.testnotifier.MainActivity --ez quiet true >/dev/null 2>&1; sleep 2
+  [ "${SO_QUIET:-false}" = true ] && sleep 8
+  command adb logcat -c; command adb logcat -b events -c
+  case "$w" in
+    none)   adb shell "input keyevent 3 3" >/dev/null 2>&1;;
+    home3)  adb shell "input keyevent 3 3 & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
+    tileh)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
+    tileh2) adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3 3; wait" >/dev/null 2>&1;;
+    qs)     adb shell "am start -n $B --es via tile --es exp new & sleep $d; am start -n $B --ez ra_q true --ez exp_keep true --es exp new; wait" >/dev/null 2>&1;;
+    off)    adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 26; wait" >/dev/null 2>&1;;
+    twice)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; am start -n $B --ez ra_q true --ez exp_keep true --es exp new; sleep 0.4; am start -n $B --es via tile --es exp new; wait" >/dev/null 2>&1;;
+  esac
+  sleep "${SO_WAIT:-6}"; a="$(soblank)"; sleep 4; b="$(soblank)"
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|SOLI|TjA11y|TjReset|TjRouter) *: |request from [0-9]+ stopped|am_(resume_activity|create_task|finish_activity)|wm_task_(created|removed)|START u0' > "$f"
+  held="$(grep -cE 'request from [0-9]+ stopped' "$f")"; push="$(grep -oE 'push (ok|FAILED)[^,]*' "$f" | tr '\n' ';')"; fr="$(resumed | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1)"
+  if [ "$b" != 0 ]; then sleep 16; c="$(soblank)"; fi
+  info "SO sod $w +$d #$r: blank cards after ${SO_WAIT:-6} s: $a, 4 s later: $b, 16 s later: $c | starts held back by Android: $held | $push | in front: $fr"
+  if [ "$b" != 0 ]; then SOD_N=$((${SOD_N:-0}+1)); [ "$SOD_N" -le "${SOD_RAW:-5}" ] && soraw "$(basename "$f")" 170
+    if [ "$SOD_N" = 1 ]; then   # what Tj sees: into Quickstep, one app, the Recents screen
+      adb shell input keyevent KEYCODE_WAKEUP; adb shell am start -n "$B" --ez ra_q true --ez exp_keep true --es exp new >/dev/null 2>&1; sleep 2.5; soopen "$SOCAL" 2; adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3
+      command adb exec-out screencap -p > "$OUT/so3-recents.png" 2>/dev/null; adb shell uiautomator dump /sdcard/so3.xml >/dev/null 2>&1; info "SO Quickstep's Recents shows: $(adb shell cat /sdcard/so3.xml 2>/dev/null | tr -d '\r' | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-400)"; adb shell input keyevent KEYCODE_HOME; sleep 2
+    fi; fi
+  [ "$w" = off ] && { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
+  case "$b$push" in 0*FAILED*|[1-9]*) soback "$w +$d #$r";; esac
+}
 # ---------------------------------------------------------------- the plan
 SO_PLAN="${SO_PLAN:-n1}"
 info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
@@ -132,6 +165,20 @@ case "$SO_PLAN" in
     soblock tile hold off "old fix new" 5 fast; soraw so-fast/so-raw-tile-hold-off-new-4.txt 130
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
+    ;;
+  c1|c1s|c2|c2s)   # SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+    adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
+    sofeat true; sohelper; SOD_N=0; SO_GO=1
+    case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; esac
+    if [ "$SO_GO" = 1 ]; then
+      for r in 1 2 3; do sod none 0 $r; done
+      case "$SO_PLAN" in
+        c1*) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
+        c2*) for r in 1 2; do for d in 0.2 0.4 0.6 0.8 1.0 1.3 1.7; do sod qs $d $r; sod twice $d $r; done; done; for d in 0.1 0.3 0.5 0.8 1.2; do sod off $d 1; done;;
+      esac
+    fi
+    SO_WAIT=6; case "$SO_PLAN" in *s) sothrottle off;; esac
+    info "SO sod: rounds with blank cards that stayed: ${SOD_N:-0}"
     ;;
   n2)      # as on the tablet: keep-out ON with its helper app, the REAL quick-settings tile, the double Home, the PIN; then at about the tablet's speed
     sofeat true; sohelper
