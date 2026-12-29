@@ -3,8 +3,7 @@
 Tj's words: TASKS SO3. Condition: build it only if nothing gets slower and no feature breaks.
 
 ## State (read this first when you take over)
-
-2026-12-29 16:0xZ: started. Nothing is proven yet. Session = a Claude Duet thread, no autosave hooks (on purpose, see FD1 / SO1); it saves with `bash tools/so1/ck.sh "did" "next"`. No heartbeat trigger: a Duet thread sets none.
+**RELEASED: v0.9.48 / code 87, 2026-12-29 19:25Z, android.yml 52595504523 on eb46b3ea, recorded in BUILDLOG.** Nothing to build. Open: Tj's look on the tablet (TASKS SO3f). If a card is ever seen again: a tablet report (Launcher control > Tablet setup & report); its RESET line says how many cards were found and whether the launcher had been restarted. Seen on the way and not ordered: `push_fails` (below, "THE CAUSE"), the `me` check in `quickWorker`'s tidy after 400 ms.
 
 ## What is known from the screenshot
 
