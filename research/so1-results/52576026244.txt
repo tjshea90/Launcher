@@ -1,0 +1,89 @@
+===== RESULTS: 70 PASS, 0 FAIL, 69 INFO =====
+INFO  sections: x1,e1,ac,pf,rb
+INFO  Y3: lock-screen number white-pixel box on the emulator (WxH+x+y of the crop): 104x17+158+35
+INFO  TIME x1 35 s
+INFO  TIME e1 54 s
+INFO  AC3: Quickstep, battery saver switched on from outside: low_power=1
+INFO  AC3: back in the custom launcher (it was switched on in Quickstep): low_power=0; log: 12-29 17:38:26.544  4423  4423 I TjBatSaver: BATSAVER off (the custom launcher became active)|
+INFO  AC3 detail (CV1 triage): mode=custom breaker=[paused" value="false" / tripped" value="false" / ] lock log: 17:38:26.525 ROUTER home press, mode quickstep|17:38:26.529 MODE quickstep -> custom by ProfileSession.beginReturn:196|17:38:26.544 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)|17:38:26.734 RESET plan: tracked=true, Recen
+INFO  AC3 log: 17:37:58.450 ROUTER home press, mode custom
+INFO  AC3 log: 17:38:06.900 ROUTER home press, mode custom
+INFO  AC3 log: 17:38:13.580 SERVICE connected, mode quickstep
+INFO  AC3 log: 17:38:16.834 ROUTER home press, mode quickstep
+INFO  AC3 log: 17:38:22.858 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 17:38:22.859 BATSAVER low_power is now 1, mode=quickstep, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 17:38:26.364 ROUTER home press, mode quickstep
+INFO  AC3 log: 17:38:26.525 ROUTER home press, mode quickstep
+INFO  AC3 log: 17:38:26.529 MODE quickstep -> custom by ProfileSession.beginReturn:196
+INFO  AC3 log: 17:38:26.544 BATSAVER guard switched it OFF (custom launcher active; the custom launcher became active)
+INFO  AC3 log: 17:38:26.734 RESET plan: tracked=true, Recents step=false, shade step=true (icons=true, seen=false), pending=0, kept(custom)=0, cards to close=null, opened in Quickstep=[]
+INFO  AC3 log: 17:38:26.749 COVER 17:38:26  black cover: switch off
+INFO  AC3 log: 17:38:26.795 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 17:38:26.796 BATSAVER low_power is now 0, mode=custom, off-in-custom=true, strict=true, power=no
+INFO  AC3 log: 17:38:27.047 LAUNCHER created (mode=custom, locked=false, process up 13520 ms)
+INFO  AC3 log: 17:38:27.112 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM
+INFO  NATIVE CRASH #1 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #1 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xb13e7e0 in tid 4811 (com.tj.launcher), pid 4811 (com.tj.launcher)
+INFO  NATIVE CRASH #1 frames up to #2: #00 pc 000581e6  libc.so (arena_bin_malloc_hard+1734);#01 pc 0005783c  libc.so (je_arena_tcache_fill_small+364);#02 pc 00086006  libc.so (je_tcache_alloc_small_hard+54);
+INFO  NATIVE CRASH #1 frames up to #5: #03 pc 0004aeb2  libc.so (je_malloc+1234);#04 pc 00046489  libc.so (malloc+41);#05 pc 00069af9  libc++.so (operator new(unsigned int)+57);
+INFO  NATIVE CRASH #1 frames up to #8: #06 pc 002403b7  libhwui.so (android::Canvas::create_recording_canvas(int, int, andr;#07 pc 00100e36  libandroid_runtime.so (android::android_view_DisplayListCanvas_crea;#08 pc 002b88ab  /system/framework/x86/boot-framework.oat (art_jni_trampoline+59);
+INFO  NATIVE CRASH #1 frames up to #11: #09 pc 0013e9a2  /apex/com.android.runtime/lib/libart.so (art_quick_invoke_static_st;#10 pc 00149a7a  /apex/com.android.runtime/lib/libart.so (art::ArtMethod::Invoke(art;#11 pc 00332542  /apex/com.android.runtime/lib/libart.so (art::interpreter::ArtInter;
+INFO  AN1: tap after device epoch 1798565981 (log cleared at 17:39:40, count taken at 17:39:44): 'BATSAVER off' lines after the tap: 0; older ones still in the log after the clear (ignored: the double-Home change's own switch-off): 0; log lines parsed: 0
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC2: switch OFF, locked wake: calendar pid='' recents=0; PROFILE: 12-29 17:40:24.389  5495  5495 I TjA11y  : PROFILE lock screen (screen off, locked): custom home (Solitaire NOT started: "Open Solitaire automatically" is off) put in front behind the keyguard
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  AC9: 12-29 17:43:17.793  6483  6483 I TjA11y  : ROUTER start stock|12-29 17:43:17.807  6483  6483 I TjA11y  : PROFILE handshake 'Tap and erase' accepted: Quickstep in front behind the lock screen|
+INFO  AC7 detail (DB1 triage): the pause + the right PIN took 4 s after the wrong PIN's report (the gesture is withdrawn when the right PIN's Enter comes more than 20 s after the gesture's Enter (RETRY_GRACE_MS), so a slow emulator can fail this by timing alone); mode=quickstep resumed=ActivityRecord{d675b3d u0 com.android.launcher3/.Launcher t5}
+INFO  AC1 safety net: usage events about the keyguard on this emulator:       keyguard-hidden: 8x for "05:11" (now running, started at )|      keyguard-shown: 8x for "01:39"|      keyguard-hidden: 8x for "05:11" (now running, started at )|
+INFO  AC log: 231 lines; last: 17:43:53.426 LAUNCHER created (mode=custom, locked=false, process up 1729 ms)|17:43:53.511 PROFILE model loads the CUSTOM layout (launcher.db), wanted CUSTOM|
+INFO  TIME ac 364 s
+INFO  PF custom account before Quickstep: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A in front right after the handshake:     mResumedActivity: ActivityRecord{d675b3d u0 com.android.launcher3/.Launcher t5}
+INFO  PF A in Quickstep: notifications [ 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]
+INFO  PF A tj_origin.xml BEFORE the lock (pending = marked Quickstep-opened):     <boolean name="tracked" value="true" /     <set name="quickstep"         <string com.tj.testnotifier</string 
+INFO  PF A timeline (UTC, same clock as the lock log): lockpad began 17:44:37, PIN pad up 17:44:45, Enter typed by 17:44:49, Quickstep app opened 17:44:56, Home pressed 17:44:59, lock pressed 17:45:00
+INFO  PF A after the lock: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-29 17:45:00.984  7363  7822 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 81 ms; tasks: 1 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its own ; the unlock has nothing left to 
+INFO  PF A lock log DIRTY lines: 17:44:55.331 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window android.widget.FrameLayout)|
+INFO  PF A lock log after the handshake (1-5): 17:44:47.750 HANDSHAKE erase2 accepted, mode now quickstep|17:44:47.750 ENTER lag=80ms lead=DD handshake=erase2|17:44:47.759 LAUNCHER resumed while the mode is quickstep (CG1a: the custom home in |17:44:47.760 STRAYCUSTOM switch off: only logged | via onResume, lock=y, screen=on, |17:44:47.791 ROUTER prepare stock, mode quickstep|
+INFO  PF A lock log after the handshake (6-10): 17:44:47.822 WINDOW com.tj.testnotifier.ctl appeared under the lock screen / during |17:44:47.931 PAD hidden|17:44:47.933 USER_PRESENT locked=false mode=quickstep|17:44:47.934 UNLOCKSUM custom home on screen -134 ms after the keyguard went away [r|17:44:47.944 UNLOCK handshake erase2 -> Quickstep, stock in front=true, Enter to unl
+INFO  PF A lock log after the handshake (11-15): 17:44:48.551 VERIFY attempt 1: Quickstep (or another app) is in front, nothing to do|17:44:55.331 DIRTY com.tj.testnotifier was marked as opened in Quickstep (window and|17:44:55.493 NOTIF com.tj.testnotifier posted a notification (quickstep, NOT in the |17:44:58.444 ROUTER home press, mode quickstep|17:45:00.180 SCREEN_OFF locke
+INFO  PF A tj_origin.xml (after the lock):     <boolean name="tracked" value="true" /     <set name="quickstep" / 
+INFO  PF custom: tile setting 'rotation', SystemUI tiles: RotationLockTile: mShowDndTile: 
+INFO  PF B in Quickstep: notifications [ 1 pkg=com.tj.testnotifier user=UserHandle{0}| 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; pid of the shared app: 8047
+INFO  PF B after the lock: notifications [ 1 pkg=com.tj.testnotifier.ctl user=UserHandle{0}|]; the clean-up said: 12-29 17:46:03.204  7363  8301 I TjReset : AT LOCK: force-stopped 1 of 1 apps in 90 ms; tasks: 0 new since the session began, 1 app(s) closed, 0 task(s) removed by id, 0 app(s) spared because the custom account has a task of its own, 1 shared app(s) closed because t
+INFO  TIME pf 136 s
+INFO  RB before the restart: tiles 'rotation', policy_control 'immersive.status=*', users: 1, mode: custom
+INFO  RB the tablet came back after the restart: yes (about 16 s after the old system was gone)
+INFO  RB right after the restart: user0 State: RUNNING_LOCKED, ce_available=, keyguard: mDreamingLockscreen=true 
+INFO  RB the screen right after the restart shows: 
+INFO  RB unlock after the restart: done on try 1 (keys); resumed:     mResumedActivity: ActivityRecord{66efae2 u0 com.tj.launcher/com.android.launcher3.Launcher t76}
+INFO  RB display after the restart: Physical size: 320x640 | Physical density: 160 Override density: 170 | overscan: mOverscan=[0,0][320,640] | font_scale=1.2
+INFO  RB after the restart: tiles 'rotation', policy_control 'immersive.status=*', mode: custom, resumed:     mResumedActivity: ActivityRecord{66efae2 u0 com.tj.launcher/com.android.launcher3.Launcher t76}
+INFO  NATIVE CRASH #2 of com.tj.launcher inside an Android system library (not a Java exception); re-asserting the default home and the helper so the rest of the run is meaningful. Checks that FAIL within ~15 s after this line are caused by the crash.
+INFO  NATIVE CRASH #2 detail: Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x616c67ff in tid 3414 (GrallocUploadTh), pid 3367 (com.tj.launcher)
+INFO  NATIVE CRASH #2 frames up to #2: #00 pc 000860db  libc.so (je_tcache_arena_associate+139);#01 pc 0008681c  libc.so (je_tsd_tcache_data_init+1196);#02 pc 0008635b  libc.so (je_tsd_tcache_enabled_data_init+59);
+INFO  NATIVE CRASH #2 frames up to #5: #03 pc 00088af3  libc.so (je_tsd_fetch_slow+243);#04 pc 0004ac86  libc.so (je_malloc+678);#05 pc 00046489  libc.so (malloc+41);
+INFO  NATIVE CRASH #2 frames up to #8: #06 pc 00069af9  libc++.so (operator new(unsigned int)+57);#07 pc 002cf702  libhwui.so (std::__1::vector<android::uirenderer::WorkQueue::WorkIt;#08 pc 002cf3e6  libhwui.so (android::uirenderer::WorkQueue::process()+342);
+INFO  NATIVE CRASH #2 frames up to #11: #09 pc 0037996f  libhwui.so (android::uirenderer::ThreadBase::threadLoop()+95);#10 pc 00014166  libutils.so (android::Thread::_threadLoop(void*)+342);#11 pc 00013aa6  libutils.so (thread_data_t::trampoline(thread_data_t const*)+246);
+INFO  TIME rb 103 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/f187082c-6316-4da0-8e76-2584ddb9db13' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2939) (java)
+Terminate orphan process: pid (3635) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

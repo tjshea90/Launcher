@@ -53,6 +53,12 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Not repaired on purpose: cards made AFTER the session began (needs the handshake within 5 awake seconds of the last Home press: the tablet's log shows the timer fires first); two returns and a new session within a second.
 - c9s (52574680883) and c9x (52574709394), Home pressed 8 to 16 times: 0 of 60 returns left a card.
 
+## Results, 18:15Z
+- **The cards CAN be made to appear: when Android ends the launcher's process between the making and the tidying of the cards** (c8 52574739519, helper on: first death: cards gone 1.4 to 4.6 s later, when the helper is back; from the third death in a row on they stayed to the end of the look, 15 s, because Android waits longer before each restart of a service that keeps dying). Whether THIS is what happened on Tj's tablet is not known.
+- **Before / after in one build (c10 52575572905, c10s 52575602801 at the tablet's speed): with v0.9.47's behaviour 7 blank cards were in Quickstep's Recents in 12 of 12 sessions, with the repair in 0 of 12; gone 0 to 0.3 s after the session begins.**
+- Unlock into Quickstep, old / repaired (k1 52575896361; k1s 52575926291 at the tablet's speed; 10 each): Enter to unlock median 328 / 340 ms; 385 / 381 ms. Key to Recents 133 / 131 ms; 178 / 180 ms. Processor ticks 288 / 287; 266 / 273. The look itself: 12 ms median on its own thread, nearly all of it waiting for Android's lock. Too few rounds for a claim: k2 / k2s (18 each, in blocks, with memory, threads and open files).
+- Gate: 52575979398 56 PASS, 52576002817 44 PASS, 52576026244 70 PASS, 0 FAIL in all three (the emulator's known native crash in its own graphics library came 1 and 2 times).
+
 ## Findings so far (16:50Z)
 
 - c1 to c4 on v0.9.47's code: about 240 disturbed returns at full speed and at the tablet's speed, no blank card stayed. A start was held back 5 times in 60 bursts of presses, always one start, and the push was fine: probably the helper app's start of the game, not a card.

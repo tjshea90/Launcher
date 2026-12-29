@@ -1,0 +1,45 @@
+===== RESULTS: 4 PASS, 0 FAIL, 25 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 372 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO sod none +0 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #3: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO before the unlocks: threads 28, open files 98, memory (PSS) 50528 kB, up  s, pid 5584
+INFO  SO after 20 unlocks: threads 30, open files 98, memory (PSS) 52765 kB, up  s, pid 5584
+INFO  SO unlock Enter to unlock ms v47 median 328.5, from 243 to 33555, n=10: [347, 33521, 314, 33555, 326, 331, 243, 297, 312, 339]
+INFO  SO unlock Enter to unlock ms new median 340.5, from 259 to 384, n=10: [384, 310, 294, 364, 318, 357, 259, 330, 351, 369]
+INFO  SO unlock home resumed ms v47 median -118.5, from -136 to -94, n=4: [-136, -115, -122, -94]
+INFO  SO unlock home resumed ms new median -135, from -174 to -124, n=7: [-174, -129, -124, -131, -139, -145, -135]
+INFO  SO unlock first frame ms v47 median -58, from -73 to -17, n=4: [-52, -73, -17, -64]
+INFO  SO unlock first frame ms new median -96, from -136 to -3, n=7: [-136, -96, -90, -91, -3, -114, -103]
+INFO  SO unlock key to Recents ms v47 median 133.5, from 128 to 140, n=10: [129, 130, 133, 131, 139, 134, 137, 128, 134, 140]
+INFO  SO unlock key to Recents ms new median 131, from 127 to 135, n=10: [131, 131, 127, 131, 127, 135, 133, 134, 131, 134]
+INFO  SO unlock processor ticks v47 median 288, from 254 to 322, n=10: [267, 322, 281, 312, 305, 254, 303, 286, 290, 274]
+INFO  SO unlock processor ticks new median 287.5, from 263 to 308, n=10: [291, 307, 308, 281, 278, 297, 290, 285, 273, 263]
+INFO  SO unlock look for old cards us v47 none
+INFO  SO unlock look for old cards us new median 11901.5, from 913 to 44842, n=10: [44842, 23727, 10898, 29567, 27355, 8480, 1579, 8985, 913, 12905]
+INFO  SO sod: rounds with blank cards that stayed: 0
+INFO  TIME so 874 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/6a01e5ab-7c86-4783-914c-5efd71fbaa9d' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2960) (java)
+Terminate orphan process: pid (3686) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
