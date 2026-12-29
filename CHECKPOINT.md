@@ -1,12 +1,12 @@
 # CHECKPOINT (written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-29T16:23:36Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `5bb52ff` (this checkpoint is the commit after it)
+**Written:** 2026-12-29T16:46:26Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `0bb117c` (this checkpoint is the commit after it)
 
 ## Just done
-SO3: c2s read (nothing stays); plan c4: one more press of Home timed from the moment the return begins
+SO3: c3, c4 read; plans c5, c5s, c5x: eight presses of Home close together
 
 ## Do this next
-read c3, c3s (52562522106, 52562606191) and c4, c4s
+read c3s 52562606191, c4s 52563054997 and c5, c5s, c5x
 
 Everything else a new session needs (Tj's words, runs under way, findings): `research/SO3_LEFTOVER_CARDS_2026-12-29.md`, section "State". How to build / run / read the tests: `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`. Boxes: the last items of TASKS.md.
 
@@ -14,6 +14,8 @@ Everything else a new session needs (Tj's words, runs under way, findings): `res
 
 ## Last ten commits
 ```
+  0bb117c SO3: a draft of the fix as a patch file, not applied: nothing is proven yet
+  67f115d SO3: c2s read (nothing stays); plan c4: one more press of Home timed from the moment the return begins
   5bb52ff SO3: c1s read
   f430e77 SO3: c1 and c2 read (full speed: no card stays, but Android does hold back a start when Home is pressed a third time); plans c3, c3s: quick repeated p
   7bace50 SO3: run ids and Android 10's rules on held-back starts in the study

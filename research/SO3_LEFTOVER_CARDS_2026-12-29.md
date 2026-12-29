@@ -35,3 +35,11 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - A held-back start is made later: with the next allowed start of anyone (`doPendingActivityLaunches(false)`, just before it) or 5 s after the press (`DO_PENDING_ACTIVITY_LAUNCHES_MSG`, `schedulePendingActivityLaunches(5000)`).
 - So one press of Home that lands while `RecentsPush.cards` works holds back the rest of the ten cards (and the start of the game after them).
 - `AppTaskImpl.finishAndRemoveTask` throws `IllegalArgumentException` when the task is gone; `RecentsPush.tidy` has one `try` around its whole loop.
+
+## Findings so far (16:50Z)
+
+- c1 to c4 on v0.9.47's code: about 240 disturbed returns at full speed and at the tablet's speed, no blank card stayed. A start was held back 5 times in 60 bursts of presses, always one start, and the push was fine: probably the helper app's start of the game, not a card.
+- Why a card is hardly ever held back (from the source): while our own home or router is the RESUMED screen, our starts pass (`uid != realCallingUid` is false). Only while no screen is resumed (the old one is being paused: 20 to 200 ms, our own busy main
+  thread) and a press of Home came after the router's last start are they held. And the press itself flushes what is waiting: Android's start of the router is an allowed start.
+- So the chain that leaves cards must be: press 3 -> `stopAppSwitches`, router started by Android (flush) -> cards made while nothing is resumed: held -> `worked` finds none -> `tidy`, fall back, `tidy` -> the router runs and starts the home: the held cards are made now, nobody
+  takes them away. Narrow, so "sometimes". Plans c5 (8 presses close together), c5s, c5x (twice as slow as the tablet) look for it.
