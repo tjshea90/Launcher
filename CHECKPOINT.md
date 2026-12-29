@@ -1,12 +1,12 @@
 # CHECKPOINT (written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-29T16:46:26Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `0bb117c` (this checkpoint is the commit after it)
+**Written:** 2026-12-29T16:48:51Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `7a5c4ed` (this checkpoint is the commit after it)
 
 ## Just done
-SO3: c3, c4 read; plans c5, c5s, c5x: eight presses of Home close together
+SO3: candidate 4: the cards live until the shade step is over; plans c6, c6s sample Android's list
 
 ## Do this next
-read c3s 52562606191, c4s 52563054997 and c5, c5s, c5x
+read c6, c6s, then c5, c5s, c5x (52567264478, 52567294027, 52567322888), c3s 52562606191
 
 Everything else a new session needs (Tj's words, runs under way, findings): `research/SO3_LEFTOVER_CARDS_2026-12-29.md`, section "State". How to build / run / read the tests: `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`. Boxes: the last items of TASKS.md.
 
@@ -14,6 +14,7 @@ Everything else a new session needs (Tj's words, runs under way, findings): `res
 
 ## Last ten commits
 ```
+  7a5c4ed SO3: c3, c4 read; plans c5, c5s, c5x: eight presses of Home close together
   0bb117c SO3: a draft of the fix as a patch file, not applied: nothing is proven yet
   67f115d SO3: c2s read (nothing stays); plan c4: one more press of Home timed from the moment the return begins
   5bb52ff SO3: c1s read

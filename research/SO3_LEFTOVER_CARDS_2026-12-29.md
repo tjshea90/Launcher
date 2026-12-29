@@ -43,3 +43,8 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
   thread) and a press of Home came after the router's last start are they held. And the press itself flushes what is waiting: Android's start of the router is an allowed start.
 - So the chain that leaves cards must be: press 3 -> `stopAppSwitches`, router started by Android (flush) -> cards made while nothing is resumed: held -> `worked` finds none -> `tidy`, fall back, `tidy` -> the router runs and starts the home: the held cards are made now, nobody
   takes them away. Narrow, so "sometimes". Plans c5 (8 presses close together), c5s, c5x (twice as slow as the tablet) look for it.
+
+- 16:55Z, from the source of the Go Recents screen (`TaskAdapter.MAX_TASKS_TO_DISPLAY` = 6): it shows only the six newest cards. So Tj's picture (LinkMeter and five blank cards) means that probably ALL eight or nine cards of a return were still there, not five.
+- c4s read: nothing stays.
+- **New candidate 4 (the cards live as long as the return works):** `quickWorker` takes the cards away only after the shade step (`shadeDone.await`, up to 45 s of UPTIME: notifications to clear, an app to stop in Settings). If the screen goes off in that time (the tablet sleeps, uptime
+  stands still) and Tj comes back with the handshake, the Quickstep session begins with all the cards still in the list. c1 to c5 looked only 6 s after an undisturbed return without notifications, so they could not see this. Plans c6, c6s look at the list three times a second.

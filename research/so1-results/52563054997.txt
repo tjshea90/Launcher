@@ -1,0 +1,78 @@
+===== RESULTS: 4 PASS, 0 FAIL, 58 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 237 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO throttle: threads of the emulator:  65 RenderThread; 26 qemu-system-x86; 1 kvm-nx-lpage-re; 1 Thread<03>; 1 Thread<02>; 1 Thread<01>; 1 Thread<00>;
+INFO  SO throttle: 46 (vcpu threads 4); 4600 10000; threads in v0: 1; type threaded
+INFO  SO calibration 3: at 46 percent the Recents clear took 1218 ms (wanted 811), fixed work 406 ms (full speed 185)
+INFO  SO throttle: 62 (vcpu threads 4); 6200 10000; threads in v0: 6; type threaded
+INFO  SO calibration 2: at 62 percent the Recents clear took 991 ms (wanted 811), fixed work 311 ms (full speed 185)
+INFO  SO throttle: 71 (vcpu threads 4); 7100 10000; threads in v0: 6; type threaded
+INFO  SO calibration 3: at 71 percent the Recents clear took 663 ms (wanted 811), fixed work 252 ms (full speed 185)
+INFO  SO throttle: 61 (vcpu threads 4); 6100 10000; threads in v0: 6; type threaded
+INFO  SO calibration 4: at 61 percent the Recents clear took 904 ms (wanted 811), fixed work 281 ms (full speed 185)
+INFO  SO sod none +0 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #3: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO home key by hardware event: /dev/input/event13 172
+INFO  SO sod sync +0 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.02 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.04 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.06 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.08 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.1 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.12 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.14 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.16 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.18 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.2 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.22 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.24 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.26 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.28 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.3 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.35 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.4 #1: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.02 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.04 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.06 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.08 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.1 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.12 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.14 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.16 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.18 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.2 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.22 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.24 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.26 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.28 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.3 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.35 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod sync +0.4 #2: blank cards after 8 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO throttle: off (vcpu threads 4); max 10000; threads in v0: 8; type threaded
+INFO  SO sod: rounds with blank cards that stayed: 0
+INFO  TIME so 1259 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/46704edc-47be-4f17-9763-40c07665ee81' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2747) (java)
+Terminate orphan process: pid (3416) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
