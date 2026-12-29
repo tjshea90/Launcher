@@ -59,6 +59,18 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Unlock into Quickstep, old / repaired (k1 52575896361; k1s 52575926291 at the tablet's speed; 10 each): Enter to unlock median 328 / 340 ms; 385 / 381 ms. Key to Recents 133 / 131 ms; 178 / 180 ms. Processor ticks 288 / 287; 266 / 273. The look itself: 12 ms median on its own thread, nearly all of it waiting for Android's lock. Too few rounds for a claim: k2 / k2s (18 each, in blocks, with memory, threads and open files).
 - Gate: 52575979398 56 PASS, 52576002817 44 PASS, 52576026244 70 PASS, 0 FAIL in all three (the emulator's known native crash in its own graphics library came 1 and 2 times).
 
+## Returns, two machines (n2: 52575651242 = v0.9.47, 52575681475 = the repair), median ms until Solitaire is seen
+| way | v0.9.47 | repair | the same OLD code ("old") on the two machines |
+|---|---|---|---|
+| tile, app | 328 | 347 | 807 / 860 |
+| tile, notification | 538 | 593 | 2734 / 2830 |
+| double Home | 330 | 350 | 721 / 801 |
+| PIN, app | 303 | 317 | (rounds that did not clear) |
+| PIN, nothing opened | 131 | 153 | 167 / 173 |
+| PIN, notification | 465 | 486 | 1134 / 1145 |
+
+The second machine was slower with identical code too (4 to 5 percent on average), but not by quite as much, so this pair does NOT settle it. Plans v1, v2 (order turned round), v1s: `v47` against `new` turn by turn on one machine.
+
 ## Findings so far (16:50Z)
 
 - c1 to c4 on v0.9.47's code: about 240 disturbed returns at full speed and at the tablet's speed, no blank card stayed. A start was held back 5 times in 60 bursts of presses, always one start, and the push was fine: probably the helper app's start of the game, not a card.

@@ -268,6 +268,17 @@ case "$SO_PLAN" in
     SO_WAIT=6; case "$SO_PLAN" in *s|*x) sothrottle off;; esac
     info "SO sod: rounds with blank cards that stayed: ${SOD_N:-0} | cards before Quickstep > on its Recents screen, as v0.9.47:${SEE_O:- -} | with the repair:${SEE_N:- -}"
     ;;
+  v1|v2|v1s) # SO3: every way back, as v0.9.47 (token v47: no look for old cards when Quickstep begins) against the repair, turn by turn in ONE build, one boot and one machine (two machines differ by 5 to 10 percent); v2 = the other order
+    sofeat true; sohelper; VS="v47 new"; [ "$SO_PLAN" = v2 ] && VS="new v47"; T=fast; N=8; VGO=1
+    [ "$SO_PLAN" = v1s ] && { N=6; T=slow; VGO=0; SO_WAIT=8; socal 811 && { VGO=1; SO_WAIT=9; }; }
+    if [ $VGO = 1 ]; then
+      soblock qs user helper "$VS" $N $T; soblock qs note helper "$VS" $N $T; soblock home2 user helper "$VS" $N $T; soblock icon user helper "$VS" $N $T
+      adb shell locksettings set-pin 1234 >/dev/null 2>&1
+      soblock pin user helper "$VS" $N $T; soblock pin idle helper "$VS" $N $T; soblock pin note helper "$VS" $N $T
+      adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+    fi
+    SO_WAIT=6; [ $T = slow ] && sothrottle off
+    ;;
   n2)      # as on the tablet: keep-out ON with its helper app, the REAL quick-settings tile, the double Home, the PIN; then at about the tablet's speed
     sofeat true; sohelper
     soblock qs user helper "old fix new" 6 fast; soraw so-fast/so-raw-qs-user-helper-new-3.txt 110; soblock qs note helper "old fix new" 4 fast; soblock home2 user helper "old fix new" 5 fast
