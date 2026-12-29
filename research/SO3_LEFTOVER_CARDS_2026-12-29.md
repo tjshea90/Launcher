@@ -64,6 +64,11 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Side effect of the same keys, OLD behaviour, not repaired here: each such return counts as a failed push, and two in a row switch "Solitaire first" off for good on that Android build (`QuickReturnRules.GIVE_UP_AFTER`; only a good push sets the count back).
 - c2 with the repair (52581864126): 1 of 28 pushes failed when a second return began 0.4 s after Quickstep did ("twice +0.2 #2"); none in the old runs. Two suspects: `leftOver` coming late (closed now: it does nothing when the mode is custom again) or the first return's own tidy 400 ms after its game (old, `quickWorker`, no `me` check there). c12 counts both ways, 25 rounds each.
 
+## Unlock into Quickstep, Recents, processor, leaks: k2 (52581788711, 18 rounds each, blocks old, new, new, old in one build), as v0.9.47 / repaired
+- Enter to unlock: median 341 / 313 ms, average 324 / 317. Key to Recents: 139 / 137 ms, average 139.1 / 138.3. Processor ticks for the unlock: average 277 / 282 (middle half 269 to 285 / 265 to 300).
+- Memory after each block of 9 unlocks: old +1.8 MB, new +0.5, new +0.0, old +0.8; threads 27, 28, 30, 30, 31; open files 98 all along. No leak.
+- c11s (52581569133, tablet speed): the same three keys, 3 of 3 left 8 cards; Quickstep's Recents 7 as v0.9.47, 0 repaired.
+
 ## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
 12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
 
