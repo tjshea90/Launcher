@@ -25,6 +25,9 @@ Quickstep's Recents at 10:34 AM on 2026-12-29: five cards "Settings", gray, the 
 | c2 | 52558788126 | back to Quickstep, screen off, a second return in the middle, full speed |
 | c2s | 52558819815 | the same at about the tablet's speed |
 
+Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android held back one start in 3 rounds of `home3` (0 to 0.1 s), so the mechanism is real; the ten cards are made in about 50 ms there, too fast to be hit.
+| c3, c3s | (next) | Home pressed 3 to 5 times by hardware event, 0.05 to 0.4 s apart |
+
 ## Android 10's source (android10-release, read 2026-12-29)
 
 - `PhoneWindowManager.startDockOrHome` (every press of Home) calls `stopAppSwitches()`: for 5 s a start is held back (`ActivityStarter` 917 to 927, `START_SWITCHES_CANCELED`, no error for the caller) unless the app in front is the caller's own or the lock is lifted.

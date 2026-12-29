@@ -2,7 +2,7 @@
 # Tj (verbatim): "Do a deep study on ways to improve the speed of returning to the custom launcher solitaire so it returns as fast as possible without breaking anything or slowing anything else down or compromising any feature."
 # Research only, ZERO checks. Run it ALONE with emulator.yml input device=go. My own stand-in (testnotifier flavour soli, label "Solitaire") says when each step of its start happened (tag SOLI); the debug launcher writes the
 # start of each return and what each research switch did (tag RA, Exp.java). tools/so_parse.py turns the saved logs into one line per return and medians per variant.
-# SO_PLAN (the workflow's input plan): c1, c1s, c2, c2s (SO3: blank cards that stay; count, not time) | k1 (SO2: the real Kestrel's way, LinkMeter, mail) | n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
+# SO_PLAN (the workflow's input plan): c1, c1s, c2, c2s, c3, c3s (SO3: blank cards that stay; count, not time) | k1 (SO2: the real Kestrel's way, LinkMeter, mail) | n1 | n2 | n2s | n3 | n5 | n5s | n7 | n8 | n9 | mem | cost | boost | u1, u2 (n5 to n9, u1, u2 with the token unified), see the end. way: tile | qs (the real tile) | icon | home2 | pin | gap. scenario: idle (no app opened) | apps (3 apps opened) | user (+ an ordinary app, the one that is left) | note (+ a clearable
 # notification) | hold (+ an app that starts a foreground service when it is left) | link (+ an app that is always kept, with its permanent notification). keepout: off | own (our own host task) | helper (the helper app).
 beat "before SO"
 SO_N="${SO_N:-8}"
@@ -121,6 +121,13 @@ soblock(){ # soblock <way> <scenario> <keepout> <variants, space separated> <rou
 }
 # ---------------------------------------------------------------- SO3 (Tj, 2026-12-29): do blank cards of RecentsPush stay in Recents ("Settings" cards) when something comes in the middle of a return?
 soblank(){ adb shell dumpsys activity recents 2>/dev/null | tr -d '\r' | grep 'Recent #' | grep -c 'com.tj.launcher.blankcard' | tr -d '\r\n '; }   # how many blank cards Android's Recents list holds now
+sohwfind(){ # a real key press costs no new process, so presses can follow each other as a finger makes them: finds the input device and the key that Android reads as Home
+  local d k; SOHW=""; for d in $(adb shell getevent -p 2>/dev/null | tr -d '\r' | awk '/add device/{print $NF}'); do for k in 102 172; do
+    command adb logcat -b events -c; command adb logcat -c; adb shell "sendevent $d 1 $k 1; sendevent $d 0 0 0; sendevent $d 1 $k 0; sendevent $d 0 0 0" >/dev/null 2>&1; sleep 1.5
+    command adb logcat -d 2>/dev/null | grep -q 'START u0 {act=android.intent.action.MAIN cat=\[android.intent.category.HOME\]' && { SOHW="$d $k"; break 2; }; done; done
+  info "SO home key by hardware event: ${SOHW:-NOT found}"; [ -n "$SOHW" ]; }
+sotaps(){ # sotaps <n> <seconds between>: the command line for n presses of Home
+  local d="${SOHW% *}" k="${SOHW#* }" i o=""; for i in $(seq 1 "$1"); do o="$o sendevent $d 1 $k 1; sendevent $d 0 0 0; sendevent $d 1 $k 0; sendevent $d 0 0 0; sleep $2;"; done; echo "$o"; }
 soback(){ # soback <label>: an ordinary, undisturbed return: takes leftover cards away and sets the count of failed pushes back; says so when it does not
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --ez ra_q true --ez exp_keep true --es exp new >/dev/null 2>&1; sleep 2.5; soopen "$SOCAL"
   adb shell am start -n "$PKG/com.tj.launcher.BackToCustomActivity" --es via tile --es exp new >/dev/null 2>&1; sleep "${SO_WAIT:-6}"; local n; n="$(soblank)"; [ "$n" = 0 ] || info "SO after an ordinary return ($1): $n blank cards are STILL there"; }
@@ -132,6 +139,7 @@ sod(){ # sod <what> <seconds> <round>: one return, disturbed <seconds> after its
   command adb logcat -c; command adb logcat -b events -c
   case "$w" in
     none)   adb shell "input keyevent 3 3" >/dev/null 2>&1;;
+    taps*)  adb shell "$(sotaps "${w#taps}" "$d")" >/dev/null 2>&1;;   # taps3 .. taps6: that many presses of Home, <seconds> apart
     home3)  adb shell "input keyevent 3 3 & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
     tileh)  adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3; wait" >/dev/null 2>&1;;
     tileh2) adb shell "am start -n $B --es via tile --es exp new & sleep $d; input keyevent 3 3; wait" >/dev/null 2>&1;;
@@ -166,7 +174,7 @@ case "$SO_PLAN" in
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
-  c1|c1s|c2|c2s)   # SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+  c1|c1s|c2|c2s|c3|c3s)   # c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
     adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     sofeat true; sohelper; SOD_N=0; SO_GO=1
     case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; esac
@@ -174,6 +182,7 @@ case "$SO_PLAN" in
       for r in 1 2 3; do sod none 0 $r; done
       case "$SO_PLAN" in
         c1*) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
+        c3*) sohwfind; for r in 1 2 3; do for n in 3 4 5; do for d in 0.05 0.1 0.15 0.2 0.3 0.4; do sod taps$n $d $r; done; done; done;;
         c2*) for r in 1 2; do for d in 0.2 0.4 0.6 0.8 1.0 1.3 1.7; do sod qs $d $r; sod twice $d $r; done; done; for d in 0.1 0.3 0.5 0.8 1.2; do sod off $d 1; done;;
       esac
     fi
