@@ -69,6 +69,8 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 | PIN, nothing opened | 131 | 153 | 167 / 173 |
 | PIN, notification | 465 | 486 | 1134 / 1145 |
 
+At the tablet's speed (n2s: 52575712355 = v0.9.47, 52575742661 = the repair) it is the other way round: tile, app 440 / 387; tile, notification 779 / 708; double Home 518 / 420; PIN, app 457 / 344; PIN, notification 763 / 600. So both differences are the machines, not the code. No push failed in any of the four runs.
+
 The second machine was slower with identical code too (4 to 5 percent on average), but not by quite as much, so this pair does NOT settle it. Plans v1, v2 (order turned round), v1s: `v47` against `new` turn by turn on one machine.
 
 ## Findings so far (16:50Z)
