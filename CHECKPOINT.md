@@ -1,12 +1,12 @@
 # CHECKPOINT (written by tools/so1/ck.sh) — read me first, then TASKS.md
 
-**Written:** 2026-12-29T17:26:30Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `0fd34a3` (this checkpoint is the commit after it)
+**Written:** 2026-12-29T17:28:53Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `16d8243` (this checkpoint is the commit after it)
 
 ## Just done
-SO3: c5x shows our cards being held back on a very slow device (4 of 48 returns, push FAILED); new cases c8 (process dies) and c9 (Home pressed again and again)
+SO3: case c10: cards that stay for certain (process dead, helper away), for the before / after proof
 
 ## Do this next
-read runs c6s 52571593460, c7s 52571657899 and the new c8 / c9s / c9x runs (ids in the study); then the fix: tidy when a Quickstep session begins (TaskOrigin.sessionStart's thread)
+read c9s 52574680883, c9x 52574709394, c8 52574739519 and the c10 run on v0.9.47's app code; then the fix: tidy when a Quickstep session begins (TaskOrigin.sessionStart's thread)
 
 Everything else a new session needs (Tj's words, runs under way, findings): `research/SO3_LEFTOVER_CARDS_2026-12-29.md`, section "State". How to build / run / read the tests: `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`. Boxes: the last items of TASKS.md.
 
@@ -14,6 +14,7 @@ Everything else a new session needs (Tj's words, runs under way, findings): `res
 
 ## Last ten commits
 ```
+  16d8243 SO3: c5x shows our cards being held back on a very slow device (4 of 48 returns, push FAILED); new cases c8 (process dies) and c9 (Home pressed again 
   0fd34a3 SO3: c5s and c7 read: only the helper's start of the game is held back; the cards live 1 to 2 s in a busy return and go 0.2 to 0.5 s after Quickstep b
   46f0504 SO3: notes
   9da7710 SO3: c5 read (nothing stays); c6 hung on a test-script fault (wait for every background job), repaired and split in c6 and c7
@@ -23,5 +24,4 @@ Everything else a new session needs (Tj's words, runs under way, findings): `res
   67f115d SO3: c2s read (nothing stays); plan c4: one more press of Home timed from the moment the return begins
   5bb52ff SO3: c1s read
   f430e77 SO3: c1 and c2 read (full speed: no card stays, but Android does hold back a start when Home is pressed a third time); plans c3, c3s: quick repeated p
-  7bace50 SO3: run ids and Android 10's rules on held-back starts in the study
 ```
