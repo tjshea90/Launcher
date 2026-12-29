@@ -196,6 +196,30 @@ sokeep(){ # sokeep <seconds> <round> <variant: new, or v47 = as v0.9.47>: cards 
   info "SO sokeep $v +$d #$r: blank cards before Quickstep: $n0 | from its start: $(sotl "$f.tl") | with an app and Recents open: $n2 | $(grep -oE 'blank cards[a-z ]* taken away[^,]*' "$f" | tr '\n' ';') | the Recents screen shows: $tx"
   if [ "$v" = v47 ]; then SOK_ON=$((${SOK_ON:-0}+(n0>0))); SOK_OL=$((${SOK_OL:-0}+(n2>0))); else SOK_N=$((${SOK_N:-0}+(n0>0))); SOK_L=$((${SOK_L:-0}+(n2>0))); fi; [ "$r" = 1 ] && soraw "$(basename "$f")" 80
   adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell settings put secure enabled_accessibility_services "$PKG/com.tj.launcher.TjAccessibilityService" >/dev/null 2>&1; adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1; sleep 4; soback "keep +$d #$r"; }
+sounl(){ # sounl <round> <variant>: one PIN unlock into Quickstep (the handshake), then the Recents screen: how long each takes. One line for each round into so-unl.txt: variant, Enter to unlock (the launcher's own number), its home resumed / first frame against the keyguard's going, key to Recents, processor time, the look for old cards
+  local r="$1" v="$2" f="$OUT/so-raw-sounl-$1-$2.txt" B="$PKG/com.tj.launcher.BackToCustomActivity" c0 c1 k a res fr rec look u
+  adb shell am start -n "$B" --ez ra_q true --ez exp_keep true --es exp "$v" >/dev/null 2>&1; sleep 2.5; soopen com.android.contacts/.activities.PeopleActivity; soopen "$SOCAL"
+  adb shell am start -n "$B" --es via tile --es exp "$v" >/dev/null 2>&1; sleep "${SO_WAIT:-6}"
+  adb shell input keyevent KEYCODE_POWER; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; adb shell input swipe 300 900 300 300 300; sleep 1.5
+  command adb logcat -c; command adb logcat -b events -c; c0="$(sobusy)"; pad d d 1 2 3 4 e; sleep 4; c1="$(sobusy)"
+  soopen "$SOCAL" 2; k="$(adb shell 'date +%s.%N; input keyevent KEYCODE_APP_SWITCH' | tr -d '\r' | head -1)"; sleep 2.5
+  command adb logcat -d -b main,system,events -v epoch 2>/dev/null | tr -d '\r' | grep -E ' (RA|TjPush|TjA11y|TjRouter) *: |am_(resume_activity|on_resume_called|activity_launch_time)|START u0' > "$f"
+  adb shell "run-as $PKG tail -60 files/lock-events.log" 2>/dev/null | tr -d '\r' > "$f.log"
+  a="$(grep 'UNLOCK handshake' "$f.log" | tail -1 | grep -oE 'unlock [0-9]+ ms' | tr -dc '0-9')"; u="$(grep UNLOCKSUM "$f.log" | tail -1)"; res="$(echo "$u" | grep -oE 'Launcher resumed -?[0-9]+' | grep -oE -- '-?[0-9]+$')"; fr="$(echo "$u" | grep -oE 'first frame -?[0-9]+' | grep -oE -- '-?[0-9]+$')"
+  rec="$(awk -v k="$k" '/am_resume_activity/ && $1>k {printf "%d", ($1-k)*1000; exit}' "$f")"; look="$(grep -oE 'left by an earlier return: [0-9]+, looked for in [0-9]+' "$f" | tail -1 | grep -oE '[0-9]+$')"
+  echo "$v ${a:--} ${res:--} ${fr:--} ${rec:--} $(( ${c1%% *} - ${c0%% *} )) ${look:--}" >> "$OUT/so-unl.txt"; [ "$r" = 1 ] && { soraw "$(basename "$f")" 60; soraw "$(basename "$f").log" 40; }
+  adb shell input keyevent KEYCODE_HOME; sleep 1; }
+sounlsum(){ python3 -I - "$OUT/so-unl.txt" <<'PY' | while IFS= read -r l; do info "SO unlock $l"; done
+import sys,statistics as st
+rows=[l.split() for l in open(sys.argv[1])]
+names=['Enter to unlock ms','home resumed ms','first frame ms','key to Recents ms','processor ticks','look for old cards us']
+for i,n in enumerate(names,1):
+    for v in ('v47','new'):
+        x=[int(r[i]) for r in rows if r[0]==v and r[i]!='-']
+        print(n,v,('median %g, from %d to %d, n=%d: %s'%(st.median(x),min(x),max(x),len(x),x)) if x else 'none')
+PY
+}
+sores(){ local p; p="$(adb shell pidof $PKG | tr -d '\r' | cut -d' ' -f1)"; info "SO $1: threads $(adb shell "ls /proc/$p/task | wc -l" | tr -d '\r\n '), open files $(adb shell "ls /proc/$p/fd | wc -l" | tr -d '\r\n '), memory (PSS) $(adb shell dumpsys meminfo $PKG 2>/dev/null | tr -d '\r' | awk '/TOTAL/{print $2; exit}') kB, up $(adb shell cut -d' ' -f1 /proc/uptime | tr -d '\r') s, pid $p"; }   # leaks
 # ---------------------------------------------------------------- the plan
 SO_PLAN="${SO_PLAN:-n1}"
 info "SO bench: 60000 shell loops take $(sobench) ms at full speed"
@@ -210,7 +234,7 @@ case "$SO_PLAN" in
     soblock tile link off "old fix new" 5 fast; soraw so-fast/so-raw-tile-link-off-new-5.txt 100
     if SO_WAIT=8 socal 811; then SO_WAIT=9; soblock tile user off "old fix new" 6 slow; soblock tile note off "old fix new" 4 slow; soblock tile hold off "old fix new" 4 slow; SO_WAIT=6; sothrottle off; fi
     ;;
-  c10|c10s|c8|c8s|c9s|c9x|c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # c10 = cards that stay for certain (process dead, helper away): what the unlocked side shows, BEFORE and AFTER the SO3 repair | c8 = the launcher's process dies in the middle of a return | c9 = Home pressed again and again for up to 6 s (somebody waiting for a slow tablet) | c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
+  k1|k1s|c10|c10s|c8|c8s|c9s|c9x|c6|c6s|c7|c7s|c1|c1s|c2|c2s|c3|c3s|c4|c4s|c5|c5s|c5x)   # k1 = the unlock into Quickstep and the Recents screen, as v0.9.47 and repaired, turn by turn | c10 = cards that stay for certain (process dead, helper away): what the unlocked side shows, BEFORE and AFTER the SO3 repair | c8 = the launcher's process dies in the middle of a return | c9 = Home pressed again and again for up to 6 s (somebody waiting for a slow tablet) | c6 = how long the cards live in a return that has more to do, and when the screen goes off or Quickstep begins in the middle of it | c5 = eight presses of Home close together, so one lands in every step of the return; x = twice as slow as the tablet | c4 = one more press of Home, timed from the moment the launcher begins the return (0 to 0.4 s in steps of 0.02) | c3 = Home pressed three to six times by hardware event, 0.05 to 0.4 s apart (what an impatient finger does) | SO3: blank cards that stay. c1 = a third press of Home, and Home after the tile, at many moments; c2 = other things that come in the middle (back to Quickstep, screen off, a second return); s = at about the tablet's speed
     adb shell cmd appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.DUMP >/dev/null 2>&1; adb shell pm grant "$PKG" android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1
     sofeat true; sohelper; SOD_N=0; SO_GO=1
     case "$SO_PLAN" in *s) SO_GO=0; if SO_WAIT=8 socal 811; then SO_GO=1; SO_WAIT=8; fi;; *x) SO_GO=0; if SO_WAIT=10 socal 1500; then SO_GO=1; SO_WAIT=11; fi;; esac
@@ -218,6 +242,8 @@ case "$SO_PLAN" in
       for r in 1 2 3; do sod none 0 $r; done
       case "$SO_PLAN" in
         c1|c1s) for r in 1 2; do for d in 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.2 1.5; do sod home3 $d $r; done; done; for d in 0.1 0.3 0.5 0.7 0.9 1.2; do sod tileh $d 1; done; for d in 0.2 0.5 0.8; do sod tileh2 $d 1; done;;
+        k1*) rm -f "$OUT/so-unl.txt"; adb shell locksettings set-pin 1234 >/dev/null 2>&1; sounl 0 new; rm -f "$OUT/so-unl.txt"; sores "before the unlocks"; for r in 1 2 3 4 5 6 7 8 9 10; do if [ $((r%2)) = 0 ]; then sounl $r new; sounl $r v47; else sounl $r v47; sounl $r new; fi; done
+             sores "after 20 unlocks"; sounlsum; adb shell locksettings clear --old 1234 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1;;
         c10*) SOK_N=0; SOK_L=0; SOK_ON=0; SOK_OL=0; for r in 1 2 3; do for d in 0.6 0.9; do for v in v47 new; do sokeep $d $r $v; done; done; done
               info "SO sokeep: as v0.9.47: returns that left cards: $SOK_ON, sessions whose Recents still held them: $SOK_OL | repaired: left cards: $SOK_N, still held: $SOK_L"
               check "SO3: the test really left cards behind, with v0.9.47's behaviour they are still in Quickstep's Recents" test "$SOK_OL" -gt 0; check "SO3: ... and with the repair the same cards are gone when Quickstep is there" test "$SOK_N" -gt 0 -a "$SOK_L" = 0;;
