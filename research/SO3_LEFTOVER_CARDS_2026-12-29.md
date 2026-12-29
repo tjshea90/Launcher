@@ -48,3 +48,7 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - c4s read: nothing stays.
 - **New candidate 4 (the cards live as long as the return works):** `quickWorker` takes the cards away only after the shade step (`shadeDone.await`, up to 45 s of UPTIME: notifications to clear, an app to stop in Settings). If the screen goes off in that time (the tablet sleeps, uptime
   stands still) and Tj comes back with the handshake, the Quickstep session begins with all the cards still in the list. c1 to c5 looked only 6 s after an undisturbed return without notifications, so they could not see this. Plans c6, c6s look at the list three times a second.
+
+- 17:12Z: c3s, c5 read: nothing stays in about 380 disturbed returns in all. Once three starts of a slowed return were held back (c3s, `taps3 +0.05 #3`), and the push was still fine because the next allowed start made them at once. **Repeated presses of Home are not the usual cause.**
+- c6 / c6s of 16:49Z hung (a `wait` without a job number in my script waits for the scenario's endless watchdog); started again as c6, c6s, c7, c7s: 52571564990, 52571593460, 52571624623, 52571657899.
+- Idea for the fix if candidate 4 is right: take blank cards away when a Quickstep session BEGINS (`Mode.set`, `quickstepBegins`, in the thread that `TaskOrigin.sessionStart` starts anyway). The return itself is not touched, so it cannot get slower; and it holds whatever the reason was why cards were still there.
