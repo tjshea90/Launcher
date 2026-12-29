@@ -169,7 +169,7 @@ public class QuickReturnWiringTest {
         assertTrue("off the main thread: nothing waits for it", at(s, "new Thread(") < at(s, "RecentsPush.leftOver(app);"));
         assertTrue("also without the shell helper", at(s, "RecentsPush.leftOver(app);") < at(s, "if (!ShellHelper.enabled(app)"));
         String p = java("RecentsPush.java"), l = method(p, "static synchronized void leftOver(Context c) {"), t = method(p, "static synchronized int tidy(Context c) {");
-        assertTrue("a push whose cards are not counted yet is left alone, or it would count as failed (two of those switch the quick return off)", at(l, "if (judging || ") < at(l, "tidy(c)"));
+        assertTrue("a push whose cards are not counted yet is left alone, or it would count as failed (two of those switch the quick return off)", at(l, "if (judging || Mode.isCustom(c) || ") < at(l, "tidy(c)"));
         String c = method(p, "static synchronized boolean cards(Context c) {"), w = method(p, "static synchronized boolean worked(Context c) {");
         assertTrue(at(c, "if (!usable(app)) return false;") < at(c, "judging = true;") && at(c, "judging = true;") < at(c, "card(app, \"canary\", false);"));
         assertTrue("never left standing", w.contains("judging = false;") && t.contains("judging = false;"));

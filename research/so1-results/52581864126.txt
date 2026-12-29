@@ -1,0 +1,64 @@
+===== RESULTS: 4 PASS, 0 FAIL, 44 INFO =====
+INFO  sections: unified,so
+INFO  SO device: low_ram=true MemTotal=1992MB cpus=4; recents: mFreezeTaskListReordering=false mFreezeTaskListReorderingPendingTimeout=false 
+INFO  SO bench: 60000 shell loops take 200 ms at full speed
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  rebindwait: the accessibility service needed 25 s after rebind to be bound
+INFO  SO tiles in Quickstep: wifi,battery,custom(com.tj.launcher/.ReturnTile)
+INFO  SO sod none +0 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod none +0 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 |  | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod none +0 #3: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.2 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.2 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.4 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.4 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.6 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.6 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.8 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.8 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.0 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.0 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.3 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.3 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.7 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.7 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.2 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.2 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push FAILED max=9 there=0 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.4 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.4 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.6 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.6 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +0.8 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +0.8 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0;push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.0 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.0 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.3 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.3 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0;push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod qs +1.7 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.launcher/com.android.launcher3.Launcher
+INFO  SO sod twice +1.7 #2: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0;push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod off +0.1 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod off +0.3 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod off +0.5 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod off +0.8 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=8 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod off +1.2 #1: blank cards after 6 s: 0, 4 s later: 0, 16 s later: - | starts held back by Android: 0 | push ok max=9 there=9 canary=0; | in front: com.tj.testnotifier.soli/com.tj.testnotifier.SoliActivity
+INFO  SO sod: rounds with blank cards that stayed: 0 | cards before Quickstep > on its Recents screen, as v0.9.47: - | with the repair: -
+INFO  TIME so 815 s
+===== END RESULTS =====
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/d6404942-536f-4be2-b1a0-ce67ec597785' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Launcher/Launcher
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2733) (java)
+Terminate orphan process: pid (3456) (adb)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: ./.github/actions/results, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

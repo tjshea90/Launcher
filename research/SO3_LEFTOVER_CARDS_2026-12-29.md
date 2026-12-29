@@ -59,6 +59,11 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - Unlock into Quickstep, old / repaired (k1 52575896361; k1s 52575926291 at the tablet's speed; 10 each): Enter to unlock median 328 / 340 ms; 385 / 381 ms. Key to Recents 133 / 131 ms; 178 / 180 ms. Processor ticks 288 / 287; 266 / 273. The look itself: 12 ms median on its own thread, nearly all of it waiting for Android's lock. Too few rounds for a claim: k2 / k2s (18 each, in blocks, with memory, threads and open files).
 - Gate: 52575979398 56 PASS, 52576002817 44 PASS, 52576026244 70 PASS, 0 FAIL in all three (the emulator's known native crash in its own graphics library came 1 and 2 times).
 
+## THE CAUSE, proven on the emulator (c11, 52581540506, 18:24Z)
+**Home twice and then the side key right away (no pause) leaves 8 blank cards in Recents, 3 of 3 times, for good** (still there after 26 s): Android holds back 13 starts (the home, ten cards, the game), the push reads "FAILED, there=0", both tidies find nothing, 5 s later Android makes the cards and nobody takes them away until the next return. The side key 0.12 s or more after the second Home: 0 of 27. In the unlocked side: as v0.9.47 7 cards on the Recents screen (2 of 2), with the repair 0 (1 of 1). The second way is the launcher's process dying (c8, c10). Which of the two it was on Tj's tablet: his next report says it (RESET line of `leftOver`).
+- Side effect of the same keys, OLD behaviour, not repaired here: each such return counts as a failed push, and two in a row switch "Solitaire first" off for good on that Android build (`QuickReturnRules.GIVE_UP_AFTER`; only a good push sets the count back).
+- c2 with the repair (52581864126): 1 of 28 pushes failed when a second return began 0.4 s after Quickstep did ("twice +0.2 #2"); none in the old runs. Two suspects: `leftOver` coming late (closed now: it does nothing when the mode is custom again) or the first return's own tidy 400 ms after its game (old, `quickWorker`, no `me` check there). c12 counts both ways, 25 rounds each.
+
 ## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
 12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
 

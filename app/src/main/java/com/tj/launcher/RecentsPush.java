@@ -155,7 +155,7 @@ final class RecentsPush {
      * 5 s after a press of Home, and makes them after the return has tidied) or when this process dies in the middle. A push that is under way is left alone: {@link #worked} still has to count its cards, and that return tidies itself.
      */
     static synchronized void leftOver(Context c) {
-        if (judging || Exp.has("v47")) return;   // "v47": the emulator compares with v0.9.47 in one build
+        if (judging || Mode.isCustom(c) || Exp.has("v47")) return;   // already custom again: a newer return is at work, and its cards must stay until they are counted; "v47": the emulator compares with v0.9.47 in one build
         long t0 = System.nanoTime();
         int n = tidy(c);
         Exp.log("blank cards left by an earlier return: " + n + ", looked for in " + (System.nanoTime() - t0) / 1000 + " us");
