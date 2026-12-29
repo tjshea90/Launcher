@@ -150,8 +150,8 @@ final class RecentsPush {
     }
 
     /**
-     * SO3 (Tj, 2026-12-29: blank "Settings" cards in the recent apps "on the unlocked side"): a Quickstep session begins. Whatever an earlier return left there goes now: one look
-     * at our own tasks, on the thread that the session's start has anyway ({@link TaskOrigin#sessionStart}); nothing waits for it and no return is touched. A return can leave cards when Android holds their start back (it does for up to
+     * SO3 (Tj, 2026-12-29: blank "Settings" cards in the recent apps "on the unlocked side"): a Quickstep session began a second ago. Whatever an earlier return left there goes now: one
+     * look at our own tasks, on the thread that the session's start has anyway ({@link TaskOrigin#sessionStart}), after the unlock; nothing waits for it and no return is touched. A return can leave cards when Android holds their start back (it does for up to
      * 5 s after a press of Home, and makes them after the return has tidied) or when this process dies in the middle. A push that is under way is left alone: {@link #worked} still has to count its cards, and that return tidies itself.
      */
     static synchronized void leftOver(Context c) {

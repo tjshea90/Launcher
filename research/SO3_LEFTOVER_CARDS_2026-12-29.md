@@ -72,6 +72,9 @@ Read 16:20Z: c1 and c2 at FULL speed: no card stayed in 38 + 36 rounds. Android 
 - k2s (52581817184, tablet speed, 18 each), as v0.9.47 / repaired: Enter to unlock median 335 / 353 ms (average 340 / 353, spread 257 to 426); key to Recents 176 / 178; processor ticks average 242 / 235; no leak. All four unlock tests together: see "Unlock, all rounds" below.
 - Gate on 5f63e0e7: 52585334363 (base,n,n6,cs2,last) green; **52585355891 (o,cs,rt) 6 FAIL, all in rt after a native crash of our process in Android's JIT thread (libc malloc) BEFORE that Quickstep session began** (`leftOver` had not run; the same crash stands in results of 2026-12-13 and 2026-11-09). Repeated on both versions: branch 52587437894 (o,cs,rt), 52587457574 (rt), 52587478236 (cs,rt); v0.9.47 52587498710, 52587518380, 52587537666.
 
+### Unlock, all rounds, and what came of it (18:42Z)
+Enter to unlock, average of all rounds of k1, k1s, k2, k2s without the half-minute misreadings (and one of 612 ms): as v0.9.47 331 ms (46 rounds), repaired 338 ms (48): +7 ms with an error of 9 ms. That is no proof of a slowdown and no proof of none. Tj's condition is strict, so the look no longer runs during the unlock at all: **`TaskOrigin.sessionStart` calls `leftOver` one second after the session began** (the tablet's unlock is over 0.5 to 0.6 s after that moment), at the end of the same thread. It then also finds cards that Android made late. A session that lasted less than a second is skipped (mode custom again).
+
 ## Quickstep begins in the middle of a running return, with the repair (c7, 52581920047)
 12 of 12 rounds: every card gone at the latest 0.3 s after Quickstep begins, no push counted as failed. The trial build (android.yml 52582193828, NOT published) passed all unit tests, lint and the signature check.
 

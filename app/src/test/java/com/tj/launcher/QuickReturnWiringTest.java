@@ -167,7 +167,7 @@ public class QuickReturnWiringTest {
         assertTrue(java("Mode.java").contains("if (quickstepBegins) TaskOrigin.sessionStart(c);"));
         String s = method(java("TaskOrigin.java"), "public static void sessionStart(final Context c) {");
         assertTrue("off the main thread: nothing waits for it", at(s, "new Thread(") < at(s, "RecentsPush.leftOver(app);"));
-        assertTrue("also without the shell helper", at(s, "RecentsPush.leftOver(app);") < at(s, "if (!ShellHelper.enabled(app)"));
+        assertTrue("whatever became of the snapshot (no shell helper = an early return), and only when the unlock is over", at(s, "if (!ShellHelper.enabled(app)") < at(s, "finally { android.os.SystemClock.sleep(1000); RecentsPush.leftOver(app); }"));
         String p = java("RecentsPush.java"), l = method(p, "static synchronized void leftOver(Context c) {"), t = method(p, "static synchronized int tidy(Context c) {");
         assertTrue("a push whose cards are not counted yet is left alone, or it would count as failed (two of those switch the quick return off)", at(l, "if (judging || Mode.isCustom(c) || ") < at(l, "tidy(c)"));
         String c = method(p, "static synchronized boolean cards(Context c) {"), w = method(p, "static synchronized boolean worked(Context c) {");

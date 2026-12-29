@@ -142,7 +142,6 @@ public final class TaskOrigin {
         final Context app = c.getApplicationContext();
         clearBase(app);
         new Thread(new Runnable() { @Override public void run() {
-            RecentsPush.leftOver(app);   // SO3: blank cards that an earlier return left in Recents go before they are seen there
             try {
                 if (!ShellHelper.enabled(app) || !ShellHelper.reachable()) return;
                 LinkedHashMap<Integer, String> listed = ShellHelper.listTasks();
@@ -151,6 +150,7 @@ public final class TaskOrigin {
                 p(app).edit().putString(KEY_BASE, encode(base)).commit();
                 android.util.Log.i("TjTasks", "session start: " + base.size() + " task(s) belong to the custom account " + encode(base));
             } catch (Throwable t) { android.util.Log.e("TjTasks", "snapshot failed", t); }
+            finally { android.os.SystemClock.sleep(1000); RecentsPush.leftOver(app); }   // SO3: blank cards that an earlier return left in Recents go now. One second later on purpose: the unlock is over by then and shares nothing with it
         } }, "tj-task-base").start();
     }
 
