@@ -1690,7 +1690,7 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
 
 - [ ] SO3 Tj (2026-12-29 15:38Z, verbatim; from the Claude Duet chat, relayed by the server): "This sometimes happens in the recent apps in the unlocked side of the launcher app" (with a screenshot of 10:34 AM: Quickstep's Recents shows five gray cards "Settings" with the launcher's house icon beside one LinkMeter card; the picture is not in the repo). Branch `claude/blank-cards-so3`. Study, evidence, state: `research/SO3_LEFTOVER_CARDS_2026-12-29.md`.
   - Tj (2026-12-29 15:55Z, verbatim, answer to "Should I build it?"): "Build this fix only if it doesn't slow anything down or cause any regression such as breaking any feature". So: released only if both hold; otherwise nothing is released and the reason is told.
-  - [x] SO3a the leftover cards made to appear on the emulator with v0.9.47's code; the cause proven: Home twice and the side key at once (8 of 9), and the process dying in the middle of a return
+  - [x] SO3a the leftover cards made to appear on the emulator with v0.9.47's code; the cause proven: Home twice and the side key at once (14 of 17), and the process dying in the middle of a return
   - [x] SO3b the smallest fix that removes the cause; a check that fails before and passes after
   - [x] SO3c before / after: every way back, the unlock into the normal side, Recents, processor work, memory, leaks, races
   - [x] SO3d a fresh reviewer over the change; every finding checked in the code
