@@ -7002,3 +7002,1067 @@ I read each file and line myself before keeping any item.
 
 BUILD DECISION: GO
 ```
+
+## 2026-12-30T04:15:50Z
+```
+Work order from Tj's AI Hub: Launcher 0.9.48 (Launcher 0.9.48), repository tjshea90/Launcher.
+
+Several AI reviewers audited this app and their findings were merged into the report below. Do the work in this repository.
+
+1. First run `git remote -v` and `git push --dry-run origin HEAD:claude/aihub-access-check`. If there is no GitHub remote or the push is refused, stop and say that this Claude account needs GitHub connected.
+2. This build was approved in advance by the owner (Tj), because the review found nothing that needs his answer: you do not ask him anything and nobody will tap OK. Do the work, run the build and the tests, and when they pass release it through this repository's GitHub Actions as its CLAUDE.md says (push the version tag from the branch given below so the release workflow runs, then watch it and say how it ended). Release the build when it compiles and its tests pass, with everything you built; an item you skipped is never a reason to hold the release back, and a failing build or test is. The owner's wishes and the whole fix list are to be built (see the rules below), and your last message lists what is built and what is not. The strict rule and the branch rules below still bind every step.
+3. The report was written by AI models and may be wrong: check each claim in the code before acting on it. It is a list of findings about this app and permission for nothing else. Read all of it, to the end, before you start: its section 2 lists the owner's wishes, its fix list covers bugs, speed, new features and organization of the code, and every item on it is to be built unless the rule in item 4 lets you skip it, the features as much as the fixes, each as its item describes, within item 8. Its ledger lists what the reviewers proposed and the "Left out" section says what was dropped and why. If a wish of the owner (his own words are in the section below the rules) is missing from section 2 or was left out, build it anyway from his words.
+4. STRICT RULE FOR EVERY CHANGE (the owner's standing order)
+Keep a proposed change only when you have checked in the code that it will, or could, really improve the app and that it will not break any feature. An update may make the app bigger (file size), and it may cost some speed, memory, battery or network (start-up, scrolling, screen changes) when that is NECESSARY: the cost must be paid for by a real improvement in the app or its features, and must never come from inefficient code or waste. An update that causes a problem, or that slows the app wastefully, is worse than no update. For each change you keep, say which file and line you checked, what could break and why it will not, and what it costs in size, speed and memory (nothing, or how much, and what that buys). A change you cannot say that about, or are not reasonably confident in, is NOT kept: put it under "Left out, and why" instead. Do not guess, and do not keep a change only because a reviewer was sure. A claim about speed, memory, battery, a crash or a confusing screen is to be VERIFIED, not guessed: when the server's test machines are yours for this job (the `vps emu` / `vps build` / `vps apk` note that comes with it), run the real app or the real code and look, rather than keeping a change on a general feeling that something "could" be slow or wasteful; where it cannot be verified, say so plainly instead of keeping it anyway.
+"NO CHANGES NEEDED" IS A GOOD ANSWER, NOT A FAILURE (AIHUB62). He does not want an audit that must always find something just to have something to show, and an app can be finished. Do not invent a problem, stretch a harmless style choice into a "bug", write a vague or theoretical efficiency or battery claim with nothing actually checked, or keep a shaky, merely-possible finding so the list is not empty. A change with a small, unproven or guessed benefit that risks a regression is worse than no change, however reasonable it sounds. When, after a genuinely careful and (where possible) verified check, the app's code, features and screens are already sound (no real bug, crash, data loss, security hole, or obvious, checked waste of battery, memory, CPU or speed), say so plainly and keep nothing: an empty fix list, or "no recommended changes", is the right and expected report for a well-built app every time it is true, not a rare exception.
+THE OWNER'S WISHES ARE ORDERS, NOT SUGGESTIONS (AIHUB58)
+What the owner wrote in the question as something the app should have or do, a screen he describes, or something he says is broken or missing, is a WISH. The strict rule above judges suggestions and HOW a thing is built (safely, cheaply, without breaking anything). It never decides WHETHER to build a wish. A wish is never dropped, skipped or put under "Left out" because it is unproven, because it needs a real device, a live service or an outside page (TikTok, a store, a server) that cannot be tried here, because only one reviewer wrote it, or because "the rule says not to guess". For such a wish give and build the best plan you can from the code and from what is known about the outside service, built so that it fails softly (a clear message, nothing crashes, nothing else is slowed), logs what the owner needs to tune it, and is marked "not tested against the real thing". When the whole wish cannot be done safely in one go, build the largest safe first slice and say exactly what is left and what it needs. Only a wish that really needs something nobody here can supply (a password, a purchase, a decision only the owner can make) may be blocked, and then say the exact thing needed and build everything around it.
+For this build: the fix list is to be BUILT, all of it, not sampled. For each item check the code first. Skip an item only when you checked and found it wrong (say what the code really does), already done (say where), or that it would break or slow something (say what), and say so in your last message. These are NOT reasons to skip an item: it cannot be tried on a device, it needs TikTok's or another service's real pages, it is large, it is new code, or you are less than certain how the outside service behaves. Build such an item so that it fails softly, logs what is needed to tune it, and write "not tested on a device" in HANDOFF.md. An owner's wish (section 2 of the report, and the owner's own words above) is never skipped: build its largest safe first slice. Add no wasteful work at start-up, on the main thread, in a scroll or a loop, and no always-running work or heavier library unless an improvement clearly pays for it. Build and run the tests after your changes, and do not release a build that fails to build or fails its tests.
+IF, AFTER CHECKING EVERY ITEM IN THE REAL CODE, NONE OF THEM IS SOUND TO BUILD (AIHUB62) — every fix-list item is wrong, already done, or would break or slow something, and there is no unbuilt owner's wish — stop. Make no commit, run no build, release nothing, and write your last message as a short, honest report: which items you checked, what the code really does for each, and why none is worth building. This is a genuinely good outcome when the app is already sound: never invent, pad or force through a weak or theoretical change just to have something to ship.
+5. Before you run any build, set up the Maven mirror exactly as the MAVEN MIRROR section below says (MVN1).
+6. The version and branch rules below bind this work.
+7. HOW TO WORK, AND WHEN YOU MAY STOP. This is a long job: expect to write a great deal of code, and take the time it needs. Build the owner's wishes first (section 2 of the report), then the fix list in its order, group by group. Commit after each group so nothing is lost. Do not write your last message until every F-number is built or has a stated reason from the rule above. Before you finish, re-read the fix list from the first item to the last and tick each against your commits. Your last message has a table with one line for every W-number and every F-number: BUILT (commit), FIRST SLICE (what is left and what it needs), or SKIPPED (the reason you checked in the code). A long list of SKIPPED items with a weak, vague or unchecked reason means the work is not finished: go back, check the code again, and build what is real. A long or complete SKIPPED list where every reason is solid and checked (already done, found wrong in the code, or would break or slow something) is the report's own filtering working as it should (AIHUB62), not unfinished work: never build an item again, or invent a new one, just so the table is not mostly SKIPPED. When nothing on the whole list is sound to build, say so plainly instead of the table, make no commit and release nothing (see the strict rule above).
+8. SCREEN AND SETTINGS IMPROVEMENTS ARE OFF for this round (the owner's switch). Change nothing about how any screen or settings screen looks, is laid out, worded or arranged, even if the report or a check suggests it, unless the owner's own words below ask for that change by name. A real bug is still fixed, in a way that leaves every screen looking and reading the same; one that cannot be fixed that way is SKIPPED and named in your last message.
+
+---- THE OWNER'S OWN WORDS (what he asked for; his wishes are orders, see section 2 of the report) ----
+
+HARDWARE AND OPERATING SYSTEM (read this first)
+This app runs on one specific device. ALL code must be optimized for exactly this hardware and operating system. Judge every finding and every fix against it, and never propose anything that will not run well on it.
+- Device: Alps 711 tablet (model tb8168p1_bsp)
+- Processor: MediaTek MT8168B (four Cortex-A53 cores), 32-bit Android build
+- Graphics: Mali-G52 MC2
+- Memory: 2 GB RAM, a low-RAM (Android Go) device; an app's memory class is only 128 MB
+- Operating system: modified Android 10 Go edition, API level 29, security patch July 5, 2021, kernel 4.14.141
+- Screen: 600x973 at 170 dpi, font scale 1.2
+- One user only, locked bootloader, stock Quickstep launcher
+So the app must install and work on API 29 (guard anything newer), run in 32-bit (native code needs armeabi-v7a), use little memory, CPU and battery, start fast on slow cores, and every screen must fit this small screen with the larger font. Android Go normally switches off picture-in-picture, drawing over other apps and split screen, so nothing may depend on them.
+
+WHAT TO DO
+Audit this app's code from top to bottom. Look for real bugs, crashes, data loss, security problems, slow or wasteful code.
+Look for ways to optimize the code for speed and efficiency and minimal battery cpu and ram use to be lightweight without sacrificing any speed or functionality.
+
+For each finding (a problem: a bug, crash, data loss, security hole, slow or wasteful code) give: the file and line, what is wrong, how to reproduce it or why it happens, how severe it is (high, medium or low) and the fix.
+
+Then report SUGGESTIONS in their own section, "Optimizations and improvements": ideas that are not problems but would make the app better, in the code (speed, memory, battery, simpler or safer code) and in the features. For each suggestion give: the file and line, what to change, why it is better, what it costs in speed, memory and file size (nothing, or how much), and why it will not break anything. Claude will keep and build only the suggestions it agrees with that really improve the app without breaking or needlessly slowing anything, so a suggestion with no checked reason is wasted.
+
+"NO FINDINGS" IS A GOOD REPORT, NOT A FAILED ONE (Tj, 12-21). He does not want an audit that must always turn up something just to have something to show: an app can already be well built. Do not invent a problem, stretch a harmless style choice into a "bug", or write a vague, theoretical "could be more efficient" or "could save battery" claim with nothing actually checked and, where the test machines let you, measured. A guessed or shaky finding that might cause a regression is worse than no finding, however reasonable it sounds. If, after a genuinely careful check, you find no real bug, crash, data loss, security hole, or obvious, checked waste of battery, memory, CPU or speed, say so plainly: a report with few or no findings and few or no suggestions is exactly what a well-built app should get, not a sign you did not look hard enough.
+
+Only report what you checked in the code (and, where the server's test machines are yours for this job, actually ran and measured — a claim about speed, memory, battery or a crash is worth far more verified than guessed). Do not change any file. Send your finished report in a format for claude code to review and build.
+
+---- MAVEN MIRROR (the AI Hub's rule for every build) ----
+Maven Central answers HTTP 429 (rate limit) to the shared cloud addresses this session runs on, and Gradle does not try another host when that happens. Before you run any build, run this one command once, exactly as written (it needs python3, writes only into your home folder, never into the repository, and starts a small local relay that downloads from Google's mirror of Maven Central first and from Central only as the fallback). After it, every ./gradlew run in this session, and the Android jars Robolectric fetches at test time, use the relay by themselves.
+
+```bash
+mkdir -p ~/.aihub/maven "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d" && cat > ~/.aihub/maven/mvnproxy.py <<'AIHUB_MAVEN_EOF'
+#!/usr/bin/env python3
+"""AI Hub Maven relay (MVN1, Tj 12-15): http://127.0.0.1:18472/maven2/... fetches from Google's mirror of Maven Central first, then from Central itself and the other Google mirrors.
+A 429, 403 or 5xx (Central rate-limits the IPs that cloud sessions share) or a dead connection moves on to the next host, and a host that failed rests for a while; Gradle alone never does that.
+Usage: mvnproxy.py serve | ensure.  Standard library only; it answers on 127.0.0.1 and stops itself after 30 minutes without a request."""
+import http.server
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+PORT = int(os.environ.get("AIHUB_MAVEN_PORT") or 18472)
+UP = (os.environ.get("AIHUB_MAVEN_UPSTREAMS") or
+      "https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2 "
+      "https://maven-central-eu.storage-download.googleapis.com/maven2 https://maven-central-asia.storage-download.googleapis.com/maven2").split()
+IDLE_S = int(os.environ.get("AIHUB_MAVEN_IDLE") or 1800)
+ROUNDS = int(os.environ.get("AIHUB_MAVEN_ROUNDS") or 4)
+KEEP = ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "ETag", "Last-Modified")
+rest = {}                     # upstream -> time until which it is left alone
+seen = {"last": time.time(), "ok": {}, "bad": {}}
+
+
+def get(method, path, rng):
+    """(status, response-or-None): the first useful answer of the upstreams, in order, with the ones that just failed last; a name two hosts do not have is a 404."""
+    miss = 0
+    for rnd in range(ROUNDS):
+        now = time.time()
+        for u in sorted(UP, key=lambda x: rest.get(x, 0) > now):
+            h = {"User-Agent": "aihub-maven-relay"}
+            if rng:
+                h["Range"] = rng
+            try:
+                r = urllib.request.urlopen(urllib.request.Request(u + path, method=method, headers=h), timeout=30)
+                seen["ok"][u] = seen["ok"].get(u, 0) + 1
+                return r.status, r
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    miss += 1
+                    if miss >= 2:
+                        return 404, None
+                    continue
+                if e.code in (403, 408, 429) or e.code >= 500:
+                    m = re.fullmatch(r"\d{1,3}", (e.headers.get("Retry-After") or "").strip())
+                    rest[u] = time.time() + (min(int(m.group()), 60) if m else 15 * (rnd + 1))
+                    seen["bad"][u] = seen["bad"].get(u, 0) + 1
+                    continue
+                return e.code, None
+            except Exception:
+                rest[u] = time.time() + 10
+                seen["bad"][u] = seen["bad"].get(u, 0) + 1
+        if miss:
+            return 404, None
+        time.sleep(1.5 * (rnd + 1))
+    return 502, None
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body=b""):
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body and self.command != "HEAD":
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        seen["last"] = time.time()
+        if self.path.startswith("/__aihub"):
+            return self.reply(200, ("aihub-maven-relay ok ok=%s bad=%s\n" % (seen["ok"], seen["bad"])).encode())
+        path = re.sub(r"/+", "/", self.path)
+        path = path[len("/maven2"):] if path.startswith("/maven2/") else path
+        if not path.startswith("/") or ".." in path:
+            return self.reply(400)
+        code, r = get(self.command, path, self.headers.get("Range"))
+        if r is None:
+            return self.reply(code)
+        self.send_response(code)
+        for k in KEEP:
+            if r.headers.get(k):
+                self.send_header(k, r.headers[k])
+        if not r.headers.get("Content-Length"):
+            self.send_header("Connection", "close")
+            self.close_connection = True
+        self.end_headers()
+        try:
+            while self.command != "HEAD":
+                b = r.read(65536)
+                if not b:
+                    break
+                self.wfile.write(b)
+        except Exception:
+            self.close_connection = True       # cut short: the client's own retry asks again
+        finally:
+            r.close()
+
+
+def up():
+    try:
+        return urllib.request.urlopen("http://127.0.0.1:%d/__aihub" % PORT, timeout=1).read().startswith(b"aihub-maven-relay")
+    except Exception:
+        return False
+
+
+def serve():
+    class S(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+    srv = S(("127.0.0.1", PORT), H)
+
+    def idle():
+        while time.time() - seen["last"] < IDLE_S:
+            time.sleep(5)
+        os._exit(0)
+    threading.Thread(target=idle, daemon=True).start()
+    srv.serve_forever()
+
+
+def ensure():
+    if not up():
+        log = open(os.path.join(os.path.expanduser("~"), ".aihub-maven.log"), "ab")
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "serve"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        for _ in range(40):
+            if up():
+                break
+            time.sleep(0.2)
+    print("aihub-maven-relay %s on 127.0.0.1:%d" % ("up" if up() else "NOT running", PORT))
+    return 0 if up() else 1
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["serve"]:
+        serve()
+    else:
+        sys.exit(ensure())
+AIHUB_MAVEN_EOF
+cat > "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/aihub-maven.gradle" <<'AIHUB_MAVEN_EOF'
+// AI Hub (MVN1, Tj 12-15): every download from Maven Central goes through the hub's relay (Google's mirror first, Central as the fallback); one fallback when no relay runs: Google's mirror itself.
+def port = System.getenv('AIHUB_MAVEN_PORT') ?: '18472'
+def py = new File(System.getenv('AIHUB_MAVEN_PY') ?: ((System.getenv('HOME') ?: System.getProperty('user.home')) + '/.aihub/maven/mvnproxy.py'))
+def listens = {
+    try { def s = new Socket(); try { s.connect(new InetSocketAddress('127.0.0.1', port as int), 300); true } finally { s.close() } } catch (Throwable t) { false }
+}
+if (!listens() && py.isFile()) {
+    try { new ProcessBuilder('python3', py.path, 'ensure').redirectErrorStream(true).start().waitFor(8, java.util.concurrent.TimeUnit.SECONDS) } catch (Throwable t) { }
+}
+def relay = listens()
+def base = relay ? "http://127.0.0.1:${port}/maven2" : 'https://maven-central.storage-download.googleapis.com/maven2'
+def hosts = ['repo.maven.apache.org', 'repo1.maven.org', 'repo.maven.org', 'central.maven.org', 'maven-central.storage-download.googleapis.com',
+             'maven-central-eu.storage-download.googleapis.com', 'maven-central-asia.storage-download.googleapis.com']
+def fix = { repo ->
+    try {
+        if (repo instanceof MavenArtifactRepository && repo.url != null && repo.url.host in hosts && !repo.url.toString().startsWith(base)) {
+            repo.url = base + '/'
+            if (relay) { repo.allowInsecureProtocol = true }
+        }
+    } catch (Throwable t) { }
+}
+gradle.beforeSettings { s ->
+    s.buildscript.repositories.configureEach(fix)
+    s.pluginManagement.repositories.configureEach(fix)
+    try { s.dependencyResolutionManagement.repositories.configureEach(fix) } catch (Throwable t) { }
+}
+gradle.allprojects { p ->
+    p.buildscript.repositories.configureEach(fix)
+    p.repositories.configureEach(fix)
+    p.tasks.withType(Test).configureEach { t ->      // Robolectric fetches its android-all jars itself, at test time: the same relay
+        if (!t.systemProperties.containsKey('robolectric.dependency.repo.url')) {
+            t.systemProperty 'robolectric.dependency.repo.url', base
+            t.systemProperty 'robolectric.dependency.repo.id', 'aihub-maven'
+        }
+    }
+}
+AIHUB_MAVEN_EOF
+python3 ~/.aihub/maven/mvnproxy.py ensure
+```
+
+It prints `aihub-maven-relay up on 127.0.0.1:18472`. Do not edit or commit the repository's build files for this and do not add other mirrors by hand. If a build still fails with HTTP 429 or "Could not GET", run `python3 ~/.aihub/maven/mvnproxy.py ensure`, look at `curl -s http://127.0.0.1:18472/__aihub` (it counts the answers of each host) and run the build again. If python3 is missing, the init script falls back to Google's mirror alone, which is still better than Central.
+
+---- VERSION AND BRANCH RULES (the AI Hub's, for every build) ----
+Start from this version, the newest released one: branch claude/blank-cards-so3, commit be4e5ba from Dec 29: release v0.9.48 plus 4 newer commits.
+Its branch is claude/blank-cards-so3 and its commit is be4e5bad49ea84300b3395ce460728cca9fdcfd9.
+- Work on branch claude/blank-cards-so3. Do not start from another branch, and do not start from the repository's default branch unless it is this one.
+- Make the changes on a new work branch started from this commit (name it claude/<short-topic>), or on this branch itself if the repository's CLAUDE.md says to. Merge back to claude/blank-cards-so3 with a fast-forward or an ordinary merge.
+- Never force-push, rewrite or delete a branch or tag that holds a release, and never move or delete a release tag. Make the next version's tag on claude/blank-cards-so3 only, after the build and the tests pass.
+- The next version must be higher than v0.9.48 and must be released from claude/blank-cards-so3, never from another branch.
+- Delete only a work branch you made yourself, and only once its commits are on claude/blank-cards-so3. Leave every other branch alone.
+- The repository's default branch is not changed by this order. If it does not hold the release you made, say that in your last message so the owner knows: do not move it unless the repository's own CLAUDE.md tells you to, and then only by fast-forward.
+- Your last message says: the branch and commit you started from, the branch and commit you finished on, the tag or version you released (or that you released nothing and why), and the items you skipped.
+
+---- MERGED REPORT ----
+
+I'll start by reading the bundle in 300-line pieces, and check the server's status alongside it.
+
+The server says I'm read-only: I can use the emulator but not builds. I'll keep reading the bundle.
+
+## Ledger: REPORT 1, Gemini high
+- R1-01 Dead button: "Force stop the stock launcher now" can never pass its own custom-mode check | ControlActivity:48-65,203; StockForceStop:296,494
+- R1-02 Report leaks secrets: every Boolean pref is printed, so unlock_m_*, failsafe_*, entrance_* go public | ReportState:39
+- R1-03 Router obeys tj_prearm / ra_nopre extras from any app | RouterActivity:52-59,83,116
+- R1-04 Router: a malformed Parcelable extra throws and lands on the stock home | RouterActivity:35-52
+- R1-05 lastShotId check-and-set unlocked: double ingest, shared .tmp race, long tearing | TjAccessibilityService:1604,6887
+- R1-06 PickerGuard search never recycles nodes (polled 120/160 ms) | PickerGuard:237-264
+- R1-07 iconTexts, shadeList, shadeTexts leak nodes; iconTexts has no getWindows null check | TjAccessibilityService:4766-4851
+- R1-08 sfObs never recycles nodes (polled 150 ms) | TjAccessibilityService:6546-6588
+- R1-09 KeepAlive stops itself without startForeground, which kills the process | KeepAliveService:59-66,101-119
+- R1-10 A clock stepped back blocks the profile reload; `again` not atomic | HomeProfile:91-101
+- R1-11 A clock stepped back makes outside low_power changes look like our own echo | BatterySaverGuard:228,340
+- R1-12 Rate windows lack now >= t | BatterySaverPolicy:79,93; StrayHomeGuard:35; ProfileSession:95
+- R1-13 Wall clock used for usage merge, used-cache and launcher-was-foreground | AppOrigin:79,146; TjHooks:216-225
+- R1-14 Wall clock in the Solitaire helper's close message | HostActivity:119; CloseReceiver:24; SolHost:265
+- R1-15 Tile swap: getPreview().yield() on a null preview | WallpaperCropActivity:292
+- R1-16 Save/restore skip super and do not null-check uris | WallpaperPickerActivity:307-318
+- R1-17 startActivityForResultSafely does not catch ActivityNotFoundException | WallpaperPickerActivity:476
+- R1-18 Default wallpaper on lock: blind cast, PNG in memory three times | DefaultWallpaperInfo:87-104
+- R1-19 defaultWallpaperExists should be thumb != null | DefaultWallpaperInfo:148-150
+- R1-20 Crop makes a second full bitmap; sample size can be 0 and divide by zero | InputStreamProvider:102-220
+- R1-21 Crop task: byte-array copies, crop not recycled, OutOfMemoryError not caught | CropAndSetWallpaperTask:72-100
+- R1-22 Region decoder never recycled | BitmapRegionTileSource:50-119,291-326
+- R1-23 GL crop view never gets onPause/onResume | WallpaperCropActivity
+- R1-24 Reflection fallback re-reads a used stream and sets both screens | WallpaperManagerCompatVN:18-42
+- R1-25 Picker/crop callbacks lack destroyed/finishing guards | WallpaperPickerActivity:150; WallpaperCropActivity:224
+- R1-26 Service teardown leaves callbacks queued up to 15 min and posts new ones | TjAccessibilityService:4480-4518
+- R1-27 resetReport StringBuilder is written from several threads | TjAccessibilityService:4690
+- R1-28 Restore everything omits the pencil cover; pencil ignores the crash breaker | RestoreStore:86; TjAccessibilityService:3188
+- R1-29 CrashGuard sets the mode before restoring, unprotected and unsynchronized | CrashGuard:51-70
+- R1-30 snapshotGlobal, resnapshotGlobal, restoreAll not synchronized | RestoreStore:29,40,68
+- R1-31 Animation release runs on the main thread (settings calls plus fsync) | AnimationSpeedup:115-138
+- R1-32 reachable() can hold the UI thread 700 ms | SetupActivity:188; ControlActivity:415
+- R1-33 Compile cut off at 20 s is marked done | ShellServer:96; SetupActivity:172
+- R1-34 Log trims compare bytes with chars, so non-ASCII logs are rewritten on each line | LockLog:34; ShellServer:412; HelperLife:92
+- R1-35 LockLog trim throttle defeated by the `|| f.length()` test | LockLog:73
+- R1-36 checkStayed lacks finishAndRemoveTask (the helper APK has it) | SolHostActivity:60-75
+- R1-37 AppOrigin marks: unsynchronized read-modify-write | AppOrigin:27-50
+- R1-38 Used-apps cache published through three volatile fields | AppOrigin:123-148
+- R1-39 takeSince, clearDirty, raiseDirty do not take the lock | NotifSightings:158-195
+- R1-40 solLooks counts both label waits and card looks | RecentsFilter:183-190
+- R1-41 A failed label lookup is cached empty for 10 min | RecentsFilter:169
+- R1-42 The app never authenticates the shell helper (port squatting) | ShellHelper:43-96
+- R1-43 askLong gives up at the first bad port; stale lastError | ShellHelper:86,92,175
+- R1-44 Multi-line jobs skip the unix socket | ShellHelper:128-180
+- R1-45 One unbounded thread per connection | ShellServer:31,45
+- R1-46 Process pipes not closed | ShellServer; SsBatteryStats:154-184; TabletReport:174-188
+- R1-47 Setup jobs have no in-flight guard, so two report writers can collide | SetupActivity:259-384
+- R1-48 TabletReport.write swallows failure and still returns the file | TabletReport:233-235
+- R1-49 Setup workers hold the Activity and post after destroy | SetupActivity:259-384
+- R1-50 Mono/balance writes run on unordered threads | SsPagesAccessibility:162-176
+- R1-51 Balance steps from keyboard/TalkBack dropped when the key is blocked | SsPagesAccessibility:75-88
+- R1-52 Eleven: playlist remove deletes twice, the second unguarded (crash) | PlaylistDetailFragment:167-175,226-242
+- R1-53 Eleven: cursor.close() on a null cursor | PlaylistDetailFragment:255
+- R1-54 Eleven: static sRect shared between threads | LetterTileDrawable:71,333
+- R1-55 Eleven: negative remove count after the clamp | MusicPlaybackService:1050-1071
+- R1-56 Unreadable oom_score is reported as "never killed" | ProcessLife:66-73,142
+- R1-57 mergeA11y duplicates the short-form entry | ShellProtocol:366-374
+- R1-58 putString false: no helper fallback, and counted as done | A11yEnable:20-31; SetupActivity:311
+- R1-59 verifyFront early exits skip countDown (1.5 s stall) | ReturnReset:1295-1318
+- R1-60 PixelCopy throw leaves the bitmap unrecycled | HomeLayer:33-43
+- R1-61 stopTimes read without a lock | VpnOff:43,302
+- R1-62 PENDING stays true if the thread cannot start | StockForceStop:436-467; StockRefresh:98-110
+- R1-63 read() does not take FILE_LOCK | PowerMenuDump:102-125
+- R1-64 Null-check and guard the clipboard | ControlActivity:421; SetupActivity:255
+- R1-65 Dialogs not dismissed or pruned | ControlActivity:441; SsPagesStorage:387; SsPageActivity:72
+- R1-66 Unticking the last tile should re-tick "rotation" on screen | ControlActivity:684
+- R1-67 via="tile" extra accepted from any app | BackToCustomActivity:20-24
+- R1-68 One passing error disables removeTask until restart | ShellServer:274-290
+- R1-69 Pin one DatabaseHelper across external add and batch | LauncherProvider:320-426
+- R1-70 PhoneGuide: prefix toggle does not refresh the merge command text | GuideActivity:90-125,259-285
+- R1-71 VPN poll runs the whole hold pipeline every 30 s | VpnOff:139,204
+- R1-72 Reload creates LauncherAppState when none exists | SettingsSpoof:105,130
+- R1-73 Use getMyMemoryState instead of the process list | ProcessLife:127
+- R1-74 Display size: build hidden preview pages lazily | SsPagesSize:160-228
+- R1-75 Sound: drop the duplicate refresh, prepare samples lazily | SsPagesSound:154,189
+- R1-76 Memoize the Eleven auto-allow check | HiddenApps:71-78
+- R1-77 Per-frame allocations and saveLayer | SsBatteryIcon:80; SsDonutView:121; SsConversation:137
+- R1-78 Skip the second close broadcast | SolHost:207
+- R1-79 Cache reflected methods | ShellServer:283,323
+- R1-80 Do not build collapsed groups | ControlActivity:144-230,416
+- R1-81 Doubt: drop content-changed events in custom mode (unmeasured) | tj_accessibility.xml
+- R1-82 Doubt: should the report's SecretEntrances line go too | ReportState:134
+- R1-83 Doubt: prewarm leaks on exception (pw2 builds only) | Launcher:2378
+- R1-84 Doubt: empty proguard file, dead ColorExtractionService, PATCHES.md drift | app, launcher3
+- R1-85 Doubt: black cover shown before the helper check | ReturnReset:496,536
+
+## Ledger: REPORT 2, Qwen4-Max
+- R2-01 The older return's late tidy deletes a newer return's cards (no `me` check) | ReturnReset:645
+- R2-02 A push Android held back counts as failed; two in a row switch Solitaire-first off (known) | RecentsPush:109; QuickReturnRules:32
+- R2-03 Idea: do not count a push that made no cards at all (left out by the reviewer) | QuickReturnRules
+- R2-04 serial++ without a lock is harmless | RecentsPush
+- R2-05 The owner's tablet look SO3f is still open | TASKS.md
+- R2-06 No checked waste found; no optimization proposed | whole custom layer
+
+## Ledger: REPORT 3, Qwen plus free
+- R3-01 No real bugs found | whole app
+- R3-02 Make synchronous network calls asynchronous | MainActivity.java:123
+- R3-03 Use ContentValues instead of SQL text | DatabaseHelper.java:45
+- R3-04 Cache icons and images | Utility.java:78
+- R3-05 "Wish": faster start by lazy initialization | whole app
+- R3-06 "Wish": a theme setting | settings
+
+## Ledger: REPORT 4, Beam free
+- R4-01 No findings; release ran on the tablet-match emulator without a crash | RecentsPush, TaskOrigin
+- R4-02 Make serial an AtomicInteger | RecentsPush:30
+- R4-03 Mark judging volatile | RecentsPush:34
+- R4-04 AtomicReference for cached prefs (left out by the reviewer) | Features, Mode
+- R4-05 Doubt: the 1 s wait before the left-over look may be too short on the tablet | RecentsPush, TaskOrigin
+
+## Ledger: REPORT 5, SubQ savant free
+- No report (failed), so no items.
+
+## Ledger: REPORT 6, Iceman free
+- R6-01 KeepAlive onCreate/goForeground failure breaks the foreground contract; post then stop | KeepAliveService:101-109
+- R6-02 Three waitFor() calls have no timeout | ShellServer:269,338-341,471
+- R6-03 Core paths checked clean; release launched on the go emulator | whole custom layer
+- R6-04 `vps emu perf` showed 0 MB / 0 ms (tool reading, not an app fault) | emulator
+- R6-05 reachable() 700 ms join is a deliberate, cached trade | ShellHelper; ReturnReset
+
+## Ledger: REPORT 7, GPT 6.3 Astra max
+- No report (failed), so no items.
+
+## Ledger: REPORT 8, DeepSeek4.1 flash max Alibaba
+- R8-01 No findings: event path, disk writes, wake-ups, memory, lifecycle and SO3 hold up | whole custom layer
+- R8-02 Memoize the keyboard package read on every window change | TjAccessibilityService:2768
+- R8-03 Or test the package-only exclusions before reading the keyboard | RecentsDirty:36
+- R8-04 Left out: cache more preference handles | NotifQuiet, RadioIconHide and others
+- R8-05 Left out: cachedCard re-parses a string | TjAccessibilityService:313
+- R8-06 Left out: pinStatsClick reads two sysfs files | TjAccessibilityService:4529
+- R8-07 Left out: the 2 Hz heartbeat's settings reads | AnimationSpeedup:244
+- R8-08 Left out: usage query on a Home press | UsageGap:61
+- R8-09 Left out: compile waits 5 s then destroys | SpeedUp:128
+- R8-10 Doubt: syncNow lock may hold the main thread a few ms | AnimationSpeedup:226
+
+## Ledger: REPORT 9, GLM 5.4 max Alibaba
+- R9-01 TCP client check compares ports only, not the address | ShellProtocol:104-115
+- R9-02 Left out: the app never authenticates the helper | ShellHelper:29-96
+- R9-03 Left out: one thread per connection, no cap | ShellServer:31,45
+- R9-04 Left out: Router reads tj_prearm from any app (gives no new power) | RouterActivity:52
+- R9-05 Doubt: which transport the long jobs need on the tablet | ShellHelper:99
+- R9-06 Security surface checked sound; no optimization proposed | whole custom layer
+
+## Ledger: REPORT 10, Muse
+- R10-01 Router trusts tj_prearm: move pre-arm to a non-exported activity | RouterActivity:52-116
+- R10-02 Simulated double/triple Home by explicit intent cannot be told from a real press | RouterActivity:64-76
+- R10-03 Same treatment for BackToCustom's via extra | BackToCustomActivity
+- R10-04 ask() returns a unix ERR without trying TCP | ShellHelper:36
+- R10-05 askLong stops at the first refusing port | ShellHelper:86
+- R10-06 Check the helper's peer uid on the unix socket | ShellHelper
+- R10-07 readLine is unbounded (memory) | ShellHelper:26,85,112
+- R10-08 A cleanup throw after a good home start falls back to stock | RouterActivity:103-122
+- R10-09 Reset worker threads can throw uncaught and kill the process | ReturnReset:145-171,201-213,931-962
+- R10-10 Late force-stops do not re-check the mode | ReturnReset:156,203,1033,1074
+- R10-11 Pending sweep loses its gap, skip set and switch state | RecentsSweep:127-184
+- R10-12 "Mail" hidden closes the card of drawer app "Mail Pro" | RecentsFilter:55-77
+- R10-13 Mono/balance writes race | SsPagesAccessibility:162-175
+- R10-14 AppOrigin marks: unsynchronized read-modify-write | AppOrigin:27-50
+- R10-15 One reset's timers can release another reset's hold | AnimationSpeedup:115-138
+- R10-16 A failed rotation restore still updates lastRotation | EntranceWatcher:76-82
+- R10-17 A half-failed registration disables the guard for good | BatterySaverGuard:38-62; EntranceWatcher:45-61
+- R10-18 The catch clears a RUNNING flag it does not own | DexoptWatch:33-59
+- R10-19 Reader never closed | DexoptWatch:102-117
+- R10-20 Bad meta leaks the decoded bitmap | HomeShot:65-73
+- R10-21 Unbounded helper threads | ShellServer:31,45
+- R10-22 dumpsys and am waits have no timeout | ShellServer:262-269,340
+- R10-23 Teardown leaves callbacks pending; enumerate them | TjAccessibilityService:4480-4517
+- R10-24 solCalGen and lastShotId not volatile or locked | TjAccessibilityService:568,1347
+- R10-25 reset() keeps screenChanges, dismissedAt, firstDeleteAt | UnlockMethods:116
+- R10-26 PEEK re-arms its latch on every pad show | UnlockMethods:140
+- R10-27 RUNNING stays true if the drive throws | StockForceStop:506-513
+- R10-28 A refused run writes a retry time and status | StockForceStop:516-530; TjAccessibilityService:6487
+- R10-29 A stale run clears the new run's flags | PocketReturn:44-72
+- R10-30 Late Wi-Fi-off does not check the mode | PocketReturn:102
+- R10-31 Lock cleanup plans on the main thread | ReturnReset:191-200,1072
+- R10-32 Snapshots are cleared even when the restore failed | RestoreStore:56-84
+- R10-33 Calibration PNG save/load: no lock, no fsync, no size check | SolitaireShot:24-73; PatchShot:139-172
+- R10-34 One bad task ends the pass | RecentsGuard:30-46
+- R10-35 onStart starts live work before pageAllowed | SsPageActivity:57-70
+- R10-36 Sightings race brings back cleared state | NotifSightings:158-195
+- R10-37 Migration marks itself done first | SwitchMigration:31-33
+- R10-38 PATCHES.md is missing hooks | launcher3/PATCHES.md
+- R10-39 Eleven: progress button ticks for ever, pause() never called | PlayPauseProgressButton:102,154
+- R10-40 Three commits in a row on the main thread, twice | TjAccessibilityService:6041,6237
+- R10-41 Node recycle gaps | TjAccessibilityService:2129,3797,5002,6541; PickerGuard:237
+- R10-42 Sysfs read per PIN tap | TjAccessibilityService:73,4530
+- R10-43 Failed battery/storage reads are not throttled | SsHomeSummary:48; SsPagesBattery:121; SsPagesStorage:514
+- R10-44 Display size: hidden pages built up front | SsPagesSize:219-232
+- R10-45 Dismissed dialogs kept until destroy | SsPageActivity:72-82
+- R10-46 Usage events all kept in a list | QuickstepUsage:61-75
+- R10-47 killApps repeats calls per launcher activity | ReturnReset:359-371
+- R10-48 Compile timeout is dead code | SpeedUp:131-137
+- R10-49 versionCode read up to three times | DexoptWatch:37
+- R10-50 Left out: landscape keeps a strip for the hidden dock (layout) | DeviceProfile:212,344
+- R10-51 Left out: Eleven largeHeap | eleven config.xml:22
+- R10-52 Left out: Eleven's service process and open command receiver | MusicPlaybackService:665
+- R10-53 Left out: recycle the HomeCurtain cache bitmap | HomeCurtain:204
+- R10-54 Left out: replace the permanent HandlerThreads | AnimationSpeedup, VpnOff, SettingsSpoof
+- R10-55 Left out: dead ThirdPartyWallpaperInfo code; signing passwords in gradle files | wallpaperpicker, build files
+- R10-56 Doubt: does Android accept an overlay after unbind | TjAccessibilityService:3760
+- R10-57 Doubt: TCP uid check ignores state and address | ShellProtocol:104
+- R10-58 Doubt: Mode.set not synchronized | Mode:105-131
+- R10-59 Doubt: KeepAlive stopSelf race needs an API 29 test | KeepAliveService:105-117
+- R10-60 Doubt: markHeld uses several apply calls | BatterySaverGuard:142-151
+- R10-61 Doubt: onUnlock clears PREV before the radios are back | LockQuiet:157-162
+- R10-62 Doubt: the crash handler could block on a held lock | CrashGuard:51-70
+- R10-63 Doubt: status text built for collapsed groups | ControlActivity
+- R10-64 Doubt: the whole dexopt dump is appended | DexoptWatch:104
+- R10-65 Doubt: crop decodes on the main thread; trim keeps patch bitmaps | TjAccessibilityService:1792-1918
+- R10-66 Doubt: Eleven shake sensor at the fastest rate | ShakeDetector:83
+- R10-67 Doubt: Eleven sRect race | LetterTileDrawable
+- R10-68 Doubt: Eleven sleeps 3 s on the service main thread | MusicPlaybackService:1737
+- R10-69 Doubt: worked() may count older blank cards | RecentsPush:94-107
+- R10-70 Doubt: async cooldown writes lost on process death | StockRefresh:133; StockForceStop:233
+- R10-71 Doubt: syncSoon can post twice | SettingsSpoof
+- R10-72 Doubt: touch-sound and ringtone threads unordered | SsPagesSound
+- R10-73 Doubt: licence row SecurityException | Ss pages
+- R10-74 Doubt: a scan with a mid-scan uninstall is cached complete | SsPagesStorage
+- R10-75 Doubt: 1 s slack in the usage cache | UsageGap
+- R10-76 Doubt: LinkMeter bridge authority squatting | PocketReturn
+- R10-77 Doubt: latch and Home-press windows on a clock step back | UnlockMethods, RouterActivity
+- R10-78 Doubt: SOLHOST permission squatting before install | solhost manifest
+- R10-79 Doubt: keepInMemory lock order | HiddenApps
+
+Ledgers are written. I'm now checking each reviewer claim against the code, starting with the shell helper, router and earlier verdicts. The blueprint follows after that.
+
+I'm still in step 3: checking the reviewers' remaining claims in the code one by one. After that come the emulator checks and the blueprint.
+
+I'm finishing the last open claims in the code (wallpaper picker, music app, PhoneGuide). After that I'll run the emulator checks and write the blueprint.
+
+The code checks are nearly finished. Next I'm starting the emulator in its tablet-match setup to try the claims that can be tested.
+
+I'm testing the release apps on the tablet-match emulator now. The launcher didn't come to the front, so I'm checking why.
+
+The emulator still uses its stock home screen, so I'm setting our launcher as the Home app. That lets me test its screens.
+
+Our launcher is now the emulator's Home app. Next I'm checking which app names on the real tablet could hit the wrong-card bug, and testing the buttons.
+
+I can't press Home fast enough through some routes, so I'm trying a quick chain of taps to reach the launcher's own settings screen.
+
+Timing showed no difference between the two size pages, so that speed claim isn't confirmed. Next I'm trying to reach Launcher control to test the force-stop button.
+
+The emulator work is done and I've given the machine back. I'm checking the last facts about the blank-card count and trying two of the fixes as small Java programs, then I'll write the blueprint.
+
+All checks are finished. I'm confirming a few exact code lines so the fixes quote them correctly, then I'll write the blueprint.
+
+The last facts are in; the blueprint follows, section by section.
+
+# BLUEPRINT
+
+App: Launcher (`com.tj.launcher`), version 0.9.48, commit be4e5ba. All paths are relative to the repository root. `java/` stands for `app/src/main/java/com/tj/launcher/` and `test/` for `app/src/test/java/com/tj/launcher/`.
+
+## 1. Summary
+
+**What the round found.** The app is in good shape. Nobody found a severe bug, and none of the emulator checks crashed one of our apps. Sixteen fixes are worth building. Most are small, and the first two matter most:
+
+- "Solitaire first" (the fast return) can switch itself off for good after two returns that each follow a Home press (F2). The clean-up of one return can also spoil the next one (F1).
+- Opening Recents can close the card of an allowed app because a hidden app's name is the start of its name (F3).
+- The pocket return can switch Wi-Fi off after Tj is already back in Quickstep (F7).
+- "Restore everything" still leaves one cover active on the lock screen (F8).
+- The music app keeps a timer running twice a second while its screen is not visible (F14).
+- The rest are missing safety nets, small mismatches and one outdated document.
+
+**Counts.**
+
+| | Items |
+|:-|-:|
+| Read, in 8 reports (reports 5 and 7 failed and hold nothing) | 202 |
+| Kept, merged into 16 fixes | 27 |
+| Real, but needs a screen change (for the owner) | 1 |
+| Left out, with a reason each | 174 |
+
+**Order of work.**
+
+1. F1 and F2 together (same test section)
+2. F3 and F11 together (same file)
+3. F4, F5, F6, F7, F8, F9, F10, F12
+4. F15
+5. F14 (music app), F13 (phone guide), F16 (document)
+
+**Versions.**
+
+- app: 88 / 0.9.49
+- eleven: 404
+- phoneguide: 4 / 1.3
+- solhost: unchanged
+
+**What I tested on.** I used the server's emulator, started with `vps emu start go`, which is the tablet match, with the kept 0.9.48 release APKs. I made no build and changed no file. Section 7 says what the emulator showed and what it could not show.
+
+**What I shortened.** Reasons in section 6 are one line each. The ledgers above are not repeated.
+
+## 2. The owner's wishes
+
+The question at the top names no feature, no complaint and no screen. It is an audit order: find real bugs, crashes, data loss, security problems and slow or wasteful code, and make the code lighter on battery, processor and memory without losing speed or features. So there is no W-number.
+
+The order itself is served by group A (F1 to F13) and group B (F14, F15). The "wishes" in report 3 are the reviewer's own invention and are not in the question.
+
+## 3. Hardware and operating system (word for word)
+
+HARDWARE AND OPERATING SYSTEM (read this first)
+This app runs on one specific device. ALL code must be optimized for exactly this hardware and operating system. Judge every finding and every fix against it, and never propose anything that will not run well on it.
+- Device: Alps 711 tablet (model tb8168p1_bsp)
+- Processor: MediaTek MT8168B (four Cortex-A53 cores), 32-bit Android build
+- Graphics: Mali-G52 MC2
+- Memory: 2 GB RAM, a low-RAM (Android Go) device; an app's memory class is only 128 MB
+- Operating system: modified Android 10 Go edition, API level 29, security patch July 5, 2021, kernel 4.14.141
+- Screen: 600x973 at 170 dpi, font scale 1.2
+- One user only, locked bootloader, stock Quickstep launcher
+So the app must install and work on API 29 (guard anything newer), run in 32-bit (native code needs armeabi-v7a), use little memory, CPU and battery, start fast on slow cores, and every screen must fit this small screen with the larger font. Android Go normally switches off picture-in-picture, drawing over other apps and split screen, so nothing may depend on them.
+
+All sixteen fixes are plain Java or text. None uses anything newer than API 29, adds native code or adds a library.
+
+**A fact that decides many items.** The adb shell helper (`ShellServer` / `ShellHelper`) is not running on the tablet and never will be (Tj, 2026-12-14, `INBOX.md:6320`). The Solitaire helper app is something else and is installed. Below, "helper never runs" always means the adb shell helper.
+
+## 4. Fix list
+
+### Group A. Bugs, crashes, security and data problems
+
+#### F1. A return's late tidy takes away the next return's blank cards (medium)
+- **From:** R2-01
+- **Checked:** `java/ReturnReset.java:645` (`quickWorker`), against 487 and 506 (`runQuick`)
+- **Now:** 400 ms after the game is in front, the worker runs `RecentsPush.tidy(app)` without asking whether it is still the newest return. The clean-up at line 506 does ask. If a second return began meanwhile, its fresh blank cards vanish and its push counts as failed.
+- **Evidence:** the developer's emulator run c12 (52585251275): with two returns inside one second, 3 of 25 pushes failed in one version and 1 of 25 in the other. The research note calls it "seen on the way and not ordered".
+- **Change:** line 645 becomes
+  `if (cards) { android.os.SystemClock.sleep(400); if (me == quickRun.get()) RecentsPush.tidy(app); }`
+- **What could break:** blank cards could stay behind if nobody tidied. That cannot happen: the newer quick return takes away every blank card in its own `finally` (line 506). A return that runs on screen does not raise `quickRun`, so then the tidy runs as today.
+- **Cost:** none.
+- **Test:** `QuickReturnWiringTest`: pin the new line. Emulator with `device=go`, section `so`, plans c12 and c2: no failed push in the rounds with two returns.
+
+#### F2. Two returns right after a Home press switch "Solitaire first" off for good (medium)
+- **From:** R2-02, R2-03
+- **Checked:** `java/RecentsPush.java:29`, 92-107 (`worked`), 109-112 (`result`), 47 and 115; `java/QuickReturnRules.java:29-39`
+- **Now:** Android 10 holds back an app's screen starts for up to 5 s after a Home press. A return in that window finds no blank cards ("FAILED, there=0"), falls back to the slower clean-up on screen and counts one failure. After two in a row `usable()` is false, and only a good push could reset the count, which can no longer happen. The switch in Launcher control does not reset it either.
+- **Evidence:** the developer's runs: Home, Home, side key failed in 14 of 17 returns. In c5x (52567322888), 4 of 48 rounds had 3 to 9 cards held back.
+- **Change:**
+  1. `QuickReturnRules`: add `static boolean conclusive(int canariesLeft, int cardsThere, int max) { return canariesLeft > 0 && cardsThere >= max; }`. Only when all cards are there and the canary still stands is it proven that this Android does not trim.
+  2. `RecentsPush.worked()`: set a local `looked = true` right after the loop over the tasks. Replace `result(app, ok);` with
+     `boolean counts = ok || !looked || Exp.has("failpush") || QuickReturnRules.conclusive(canaries, cards, max); if (counts) result(app, ok);`
+     Add ", not counted: Android held the cards back" at the end of the log line when `counts` is false. Leave the start of that line as it is, because the test scripts read it.
+  3. `cards()` keeps `result(app, false)` in its catch. `worked()` still returns `ok`, so the same return still falls back on screen.
+  4. Use the key `"push_fails2"` instead of `"push_fails"`, so a wrong count that is already stored is forgotten. This is an internal counter, not a switch and not an unlock method.
+- **What could break:** an Android that never makes the cards would try at every return and lose 50 to 100 ms each time. This tablet makes them. Launcher control's text stays the same.
+- **Cost:** none.
+- **Test:** `QuickReturnRulesTest`: `conclusive(1,9,9)` is true; `(1,8,9)`, `(0,0,9)` and `(0,5,9)` are false. Section `so`: plan n3 (the "failpush" scenario) must still end with the count at 2; plan c11, then one normal return, must say "push ok".
+- **Goes with:** F1.
+
+#### F3. Opening Recents closes the card of an allowed app whose name begins with a hidden app's name (medium)
+- **From:** R10-12
+- **Checked:** `java/RecentsFilter.java:55-61`, 70-80, 201-256, 270-293; `java/TjAccessibilityService.java:281-296`
+- **Now:** `blockedLabels` removes only labels that are equal to a drawer app's label. `matchingLabel` then accepts any card title that starts with a blocked label and a space. With "Files" hidden and "Files by Google" allowed, the second app's card is closed each time Recents opens in the custom launcher. Whether the tablet has such a pair is not known: its report does not list the names.
+- **Change:**
+  1. `RecentsFilter`: add a three-argument rule and keep the two-argument one:
+     ```java
+     static String matchingLabel(String description, Set<String> blockedLower, Set<String> drawerLower) {
+         String hit = matchingLabel(description, blockedLower);
+         if (hit == null) return null;
+         String keep = matchingLabel(description, drawerLower);
+         return keep != null && keep.length() >= hit.length() ? null : hit;
+     }
+     ```
+  2. `blockedNow` returns a small holder with two sets: `blocked` (as today) and `drawer` = `lower(drawer)`. `Labels` is already the name of the worker class, so call it `Sets`. `build()`, `built()` and `look()` carry both; the log line prints `blocked.size()`.
+  3. `TjAccessibilityService.closeRecentsCards(Set)` (line 281, called only from `look()`) becomes `closeRecentsCards(Set blocked, Set drawer)` and uses the new rule. The `exact` version for Solitaire stays as it is.
+- **What could break:** a hidden app's card could stay open. That needs a title beginning with a longer allowed name, and then the card belongs to the allowed app. "Files" itself and "Files, Downloads" are closed as before.
+- **Cost:** one more small set of names in memory, built on the worker thread that builds the first one.
+- **Test:** `RecentsFilterTest`: hidden "Mail", drawer "Mail Pro": "Mail Pro" gives null; "Mail" and "Mail, inbox" still match. Hidden "My Files", drawer "My": "My Files" still matches. The old tests stay unchanged. Emulator: section `rg` (alone), then `cs`.
+
+#### F4. An error in the tidy plan thread ends the launcher process (low, safety net)
+- **From:** R10-09, the part that runs without the helper
+- **Checked:** `java/ReturnReset.java:931-961`
+- **Now:** thread `tj-tidy-plan` has no try/catch. An exception there (the package manager not answering, for example) ends the process, Android then clears the default Home app, and `finish` never runs. The other return threads (`tj-quick`, the panel step) have this guard.
+- **Change:** put the whole `run()` body in `try { ... } catch (Throwable t) { Log.e(TAG, "tidy plan failed", t); LockLog.add(app, "TIDY", "the plan failed (" + t.getClass().getSimpleName() + "): the return ends without it"); new android.os.Handler(android.os.Looper.getMainLooper()).post(finish); }`
+- **What could break:** `finish` running twice. It cannot: on both normal paths the post to the main thread is the last statement.
+- **Cost:** none.
+- **Test:** a source pin beside the return tests. Section `td`.
+
+#### F5. An error after our home was started sends the person to the stock launcher (low, safety net)
+- **From:** R10-08
+- **Checked:** `java/RouterActivity.java:100-122` (`startOurs`)
+- **Now:** one try covers the start of our home and also what follows it: `ProfileSession.finishReturn` / `ReturnReset.run`, and `ReturnReset.startTargetBehindLock`. If a follow-up throws, the catch reads it as "our launcher failed to start", stands the guards down for 20 s and opens the stock launcher over a home that is fine.
+- **Change:** each follow-up gets its own guard that only logs; the calls stay word for word:
+  `if (returnedByDoubleHome) try { if (doubleHome != null) ProfileSession.finishReturn(this, doubleHome, PocketRules.VIA_HOME2); else ReturnReset.run(this); } catch (Throwable t) { Log.e(TAG, "our home is up, its clean-up failed", t); }`
+  `if (prearm) try { if (ProfileSession.prearm(this) && !getIntent().getBooleanExtra("ra_nopre", false)) ReturnReset.startTargetBehindLock(this); } catch (Throwable t) { Log.e(TAG, "our home is up, Solitaire was not started behind the lock", t); }`
+  Then `return true;` as today. A failed `startActivity` still goes to the outer catch.
+- **What could break:** nothing that works today; only the error path changes.
+- **Cost:** none.
+- **Test:** `QuickReturnWiringTest` stays green (it pins the `coverOldLayout` line above). Sections `n`, `uf`, `ul`.
+
+#### F6. The crash breaker can skip putting the system settings back (low, safety net)
+- **From:** R1-29
+- **Checked:** `java/CrashGuard.java:66-69`
+- **Now:** after the third crash, `Mode.set(app, Mode.QUICKSTEP)` runs and then `RestoreStore.restoreAll(app)`, with nothing between them. The comment above already expects a Throwable inside `Mode.set` (it starts threads, which fails when memory runs out). In that case the settings the launcher had changed stay changed.
+- **Change:** `try { Mode.set(app, Mode.QUICKSTEP); } catch (Throwable t) { Log.e("TjCrash", "the breaker could not switch the mode", t); }`, then `RestoreStore.restoreAll(app);` (use the file's own log tag if it has one).
+- **What could break:** nothing. The mode is stored first inside `Mode.set`, and the order "tripped, then mode, then restore" stays.
+- **Cost:** none.
+- **Test:** `DS1WiringTest` stays green (it looks for the text `Mode.set(app, Mode.QUICKSTEP)`). Add a pin that `restoreAll` is outside the try. Sections `rb` and `ss`.
+
+#### F7. The pocket return switches Wi-Fi off after Tj is back in Quickstep (medium)
+- **From:** R10-30
+- **Checked:** `java/PocketReturn.java:76-105` (`phoneAndWifiBody`)
+- **Now:** a pocket return watches the phone's job for up to 25 s, 120 s at most, and then switches the tablet's Wi-Fi off. It never looks at the mode again. If Tj unlocks into Quickstep during that time, Wi-Fi goes off there. The pocket return is switched on on the tablet.
+- **Change:**
+  1. As the first line in the `while (true)` loop: `if (!Mode.isCustom(app)) { LockLog.add(app, "POCKET", "Quickstep is back: this run stops here, the tablet's Wi-Fi is left alone"); break; }`
+  2. Line 102: `if (!wifiOff && Mode.isCustom(app)) wifiOff = wifiOff(app, ...);`
+- **What could break:** Wi-Fi could stay on after a real pocket return. It cannot: the return sets the custom mode before this run begins, and staying in it runs exactly as today. The phone's own job goes on without the watch. `running` is cleared at once, so the next return can start its own run.
+- **Cost:** one read from memory per look.
+- **Test:** source pins (the mode check stands before `PocketRules.next(`; line 102 as above). `PocketRulesTest` unchanged. Section `pk`. The case with a real phone cannot be played on the emulator.
+
+#### F8. "Restore everything" leaves the cover over the quick-settings pencil on the lock screen (low)
+- **From:** R1-28
+- **Checked:** `java/TjAccessibilityService.java:3188` (`pencilWanted`), 3206-3215 (`schedulePencil`); `java/ControlActivity.java:441`
+- **Now:** the question before "Restore everything" says that every launcher feature is switched off. The same holds after the crash breaker trips. The other covers ask `CrashGuard.automationOff`; the pencil cover does not, so it still appears on the lock screen.
+- **Change:**
+  1. `pencilWanted()`: add `&& !CrashGuard.automationOff(this)` at the end.
+  2. `schedulePencil`: `if (!coverWorld() || !Features.get(this, PEN_KEY, true) || CrashGuard.automationOff(this)) {`. That branch already removes a cover that is up.
+  3. Do not add the pencil switch to the off list of `RestoreStore`. The switch must keep the position Tj gave it.
+- **What could break:** nothing while the launcher works normally, because `automationOff` is then false.
+- **Cost:** two reads from memory per SystemUI event, and only when a cover would be wanted.
+- **Test:** a source pin for both lines. Sections `b6`, `gear` and `rb`.
+
+#### F9. Values shared by several threads without protection (low)
+- **From:** R1-27; R1-37 = R10-14; R1-39 = R10-36; R1-05 = R10-24
+- **Checked:** `java/TjAccessibilityService.java:568`, 1347, 1439-1442, 1604-1605, 4690, 5355-5358, 6887-6888; `java/AppOrigin.java:27-50`; `java/NotifSightings.java:198`
+- **Now, and the change for each:**
+  1. `resetReport` (4690) is a `StringBuilder` written by the main thread and by the return's worker. A clash can throw in the worker, and then the slower clean-up runs over the game. Make it a `StringBuffer`; only `append`, `setLength` and `toString` are used.
+  2. `AppOrigin.markCustom`, `markQuickstep` and `clearQuickstep` read a set, change it and write it back. Two threads can lose one app's mark. Put each body in `synchronized (AppOrigin.class) { ... }`. Do not change the method line: `DS1WiringTest` searches for `public static void markCustom(`. `mergeUsage` holds this lock only for its one-second check, never during the usage query, so the main thread does not wait.
+  3. `NotifSightings.takeSince`: wrap the write in `synchronized (NotifSightings.class) { ... }`, as `record` does. Otherwise a notification that arrives at that moment brings back the list that was just taken.
+  4. `lastShotId`: put the check and the assignment at 1604-1605 and at 6887-6888 in `synchronized (solIngestLock) { ... }`, as lines 1439-1442 do. Otherwise two workers can take the same screenshot.
+  5. `solCalGen` (1347): add `volatile`, like `homeCalGen` (844).
+- **What could break:** a deadlock would need two locks taken in opposite order. None of these blocks takes another of these locks.
+- **Cost:** too small to measure.
+- **Test:** `DS1WiringTest`, `DT1WiringTest` and `QuickReturnWiringTest` stay green. Sections `b4`, `pf`, `sp`, `hp`.
+
+#### F10. The built-in Solitaire host leaves an empty screen that takes touches (low)
+- **From:** R1-36
+- **Checked:** `java/SolHostActivity.java:60-75` (`checkStayed`)
+- **Now:** when Solitaire opened in a task of its own, this check only writes a status line. The empty host screen stays. The Solitaire helper app already has the repair in its `HostActivity`.
+- **Change:** after `SolHost.status(...)` and before `return;`: `if (!stayed) { finishAndRemoveTask(); overridePendingTransition(0, 0); }`. The status text stays.
+- **What could break:** closing too early. Android lists Solitaire's screen in the task as soon as it is started, before it has drawn, so a slow start still counts as "stayed".
+- **Cost:** none. It is used only when the helper app is not in use; the tablet uses the helper app.
+- **Test:** a pin in `SolHostTest`. Section `sk`.
+
+#### F11. The Solitaire card in Quickstep's Recents: too few looks, and a failed read counts for ten minutes (low)
+- **From:** R1-40, R1-41
+- **Checked:** `java/RecentsFilter.java:143-193`
+- **Now:** waiting for the app's name and looking for its card share the counter `solLooks`, so a slow name read uses up the looks. If the read fails, an empty set is stored for 10 minutes and the card is not closed in that time.
+- **Change:**
+  1. New field `solWaits`, set to 0 in `solStart()`. In `solLook()`: `if (s == null) { if (solWaits++ < 6) { ... } return; }`.
+  2. In the worker, fill a local set `r` and assign `s = r` as the last statement of the try. With no app chosen, `r` stays empty and that is a valid answer.
+  3. When the result comes back: `solBuilding = false; if (result != null) { solSet = result; solSetAt = android.os.SystemClock.uptimeMillis(); }`. After a failed read the next Recents opening tries again.
+- **What could break:** nothing. At most six short waits and three looks per opening, as intended.
+- **Cost:** one number.
+- **Test:** a source pin. Sections `rg` and `sk`.
+- **Goes with:** F3 (same file).
+
+#### F12. Tile chooser: the last tile is unticked, "rotation" is stored, but its box stays empty (low)
+- **From:** R1-66
+- **Checked:** `java/ControlActivity.java:677-687`, 73-77
+- **Now:** when nothing is ticked any more, the code stores "rotation" as the smallest list. The page is not redrawn, so the box of "rotation" does not show what is stored.
+- **Change:** after `TileProfile.apply(...)`, as the last line of the listener: `if (out.isEmpty()) rebuild();`.
+- **What could break:** nothing. The page's other switches redraw it the same way, and `rebuild()` keeps the scroll position. Layout and wording stay the same.
+- **Cost:** one redraw of the page, only in this case (342 ms on the tablet).
+- **Test:** by hand in Launcher control: untick all tiles of one list; "rotation" is ticked again. `HubAuditWiringTest` stays green.
+
+#### F13. Phone guide: one line ignores the "adb shell" switch, but its Copy button does not (low)
+- **From:** R1-70
+- **Checked:** `phoneguide/src/main/java/com/tj/phoneguide/GuideActivity.java:90-95`, 259-285
+- **Now:** the switch rewrites every command box except the one that merges the accessibility services. That box shows the old text while its Copy button copies the new one.
+- **Change:** field `private Runnable a11yRefresh;`. In `addA11y`, after `update` is created: `a11yRefresh = update;`. In `refreshCommands()`, after the loop: `if (a11yRefresh != null) a11yRefresh.run();`. At the start of `build()`: `a11yRefresh = null;`. Raise the version to 4 / "1.3".
+- **What could break:** nothing; `update` only writes that one box and keeps what was typed.
+- **Cost:** none.
+- **Test:** a source pin in `GuideTest`. By hand: turn the switch on and off; the box and the copied text are the same.
+
+**Note for F6:** `CrashGuard.java` has no log tag and no `Log` import, so write `android.util.Log.e("TjCrash", ...)` in full.
+
+### Group B. Slow or wasteful code and memory
+
+#### F14. Music app: the play button's timer never stops while the screen is not visible (medium)
+- **From:** R10-39
+- **Checked:** `eleven/src/main/java/org/lineageos/eleven/widgets/PlayPauseProgressButton.java:28-32`, 104-113, 153-179; `ui/activities/BaseActivity.java:215-222`, 249-265, 316-317
+- **Now:** the button redraws its progress ring every 500 ms and re-posts itself. Its own class comment says the screen must pause it. `pause()` exists, but nothing calls it, and there is no `resume()`. So the timer runs on after Home or screen off until the activity is destroyed. It matters most when music plays with the screen off: playing keeps the processor awake, so the timer fires twice a second all that time.
+- **Change:**
+  1. `PlayPauseProgressButton`: add `public void resume() { if (!mPaused) return; mPaused = false; onStateChanged(); }`.
+  2. `BaseActivity.onStart()`: after the block `if (mUiReady) { attachToPlayback(); }`, not inside it (`FirstLaunchGuardTest` pins that text): `if (mPlayPauseProgressButton != null) mPlayPauseProgressButton.resume();`.
+  3. `BaseActivity.onStop()`: right after `mStarted = false;`: `if (mPlayPauseProgressButton != null) mPlayPauseProgressButton.pause();`.
+  4. Do not tie the timer to "is playing": the ring would then be wrong after a seek while paused.
+  5. eleven versionCode 404, and one line in `eleven/CHANGES.md`.
+- **What could break:** the ring could stand still after coming back. `resume()` updates it at once and restarts the timer, and the connection to the service updates it again, as today.
+- **Cost:** none. It saves two wake-ups of the main thread per second while the screen is not visible. The saving is proven by reading the code; the emulator tool shows no idle processor use, so it is not measured.
+- **Test:** a new guard test beside `FirstLaunchGuardTest`: `onStart` contains the resume call, `onStop` the pause call. Section `mu`. By hand: play, press Home, come back: the ring moves on from the right place.
+
+#### F15. Settings look-alike: a page that may not be shown still starts its readings; closed dialogs are kept (low)
+- **From:** R10-35, R10-45, part of R1-65
+- **Checked:** `java/SsPageActivity.java:57-60`, 62-65, 67-70, 74-83
+- **Now:** when an old page is reopened in a Quickstep session, `onStart` starts its readings (the battery dump, the storage scan, the sound samples), and only `onResume` finds that the page is not allowed and closes it. Also, `track()` keeps every dialog a page has opened until the page is destroyed.
+- **Change:**
+  1. Field `private boolean liveOn;`.
+  2. `onStart()`: after `super.onStart();`: `if (!SettingsSpoof.pageAllowed(this)) { finish(); return; } liveOn = true;`, then the loop as today.
+  3. `onStop()`: `if (liveOn) { liveOn = false; for (SsPages.Live l : live) l.stop(); }`, then `super.onStop();`. The check in `onResume` stays.
+  4. `track()`: after adding the dialog to the list: `d.setOnDismissListener(x -> list.remove(d));`, where `list` is that activity's `dialogs`.
+- **What could break:** replacing a dismiss listener that a dialog already has. None of the app's dialogs sets one. The loop in `onDestroy` is safe, because Android delivers the dismiss call later as a message.
+- **Cost:** none.
+- **Test:** source pins. Section `ss`.
+
+### Group C. GUI and design improvements
+
+Empty: screen and settings improvements are switched off for this round.
+
+### Group D. New features
+
+None. The question asks for none, and no reviewer proposed one that passes the rule.
+
+### Group E. Organization, code quality and tests
+
+#### F16. The checklist of changes to Launcher3 is out of date (low, document only)
+- **From:** R10-38, part of R1-84
+- **Checked:** `launcher3/PATCHES.md` against every `com.tj.launcher` call in `launcher3/src`
+- **Now:** after a merge from upstream this list says what must be put back. Five calls are missing and one entry is wrong.
+- **Change:** add these lines:
+  - `BaseDraggingActivity.java:170`: `SolHost.forDrawer` (Solitaire started from the drawer goes into its host task)
+  - `SessionCommitReceiver.java:82`: `AppVisibility.noHomeIconOnInstall`
+  - `Launcher.java:327`: `TjHooks.onLauncherCreated`
+  - `Launcher.java:1002`: `TjHooks.onWindowFocus`
+  - `model/PackageUpdatedTask.java:172`: `SettingsSpoof.isLookAlikeComponent`
+
+  Correct the entry for `OptionsPopupView.startWallpaperPicker`: Wallpapers now starts the launcher's own `com.android.wallpaperpicker.WallpaperPickerActivity`.
+
+  Optional: a check in `tools/test_handoff.sh` that every file under `launcher3/src` containing `com.tj.launcher` is named in the list.
+- **What could break:** nothing; no code changes.
+- **Cost:** none.
+- **Test:** `bash tools/test_handoff.sh`.
+
+### Tests for the whole release
+
+- `bash tools/gradle.sh testDebugUnitTest :app:lintDebug :eleven:lintDebug :phoneguide:lintDebug`
+- `bash tools/test_handoff.sh`
+- `bash tools/gate.sh <base-rev>` for the emulator sections the changes need
+- Section `so` by hand with `device=go` for F1 and F2. The gate never runs it, because "Solitaire first" is off in debug builds.
+
+### Needs a screen change, not built
+
+**R1-01: the button "Force stop the stock launcher now" can never do anything.**
+- **Checked:** `java/ControlActivity.java:64` and `java/StockForceStop.java:494-504`.
+- **Why:** Launcher control opens only in Quickstep. The button asks for a safe moment, and that check refuses while Quickstep is the active launcher. A press only shows why it does not run now.
+- **Why no quiet repair fits:** switching to the custom launcher first would end the session, run the clean-up and put Solitaire in front. The same button would then do something quite different.
+- **For the owner:** remove the button (my recommendation) or reword it. The automatic cleaning is separate and stays.
+
+## 5. Disagreements between reviewers, and how decided
+
+- **May any app drive the router with `tj_prearm`?** R1-03 and R10-01 call it a security hole, R9-04 says it gives no new power. R9 is right: the extra does no more than a Home press can do.
+- **`reachable()` on the main thread.** R1-32 fears a stall of 700 ms, R6-05 calls it deliberate. R6 is right: a refused local connection answers in milliseconds, and `DR1WiringTest` pins this.
+- **`serial++` in `RecentsPush`.** R4-02 wants an AtomicInteger, R2-04 calls it harmless. R2 is right: a number used twice changes nothing, because every card is a task of its own.
+- **KeepAlive's start and stop.** R1-09, R6-01 and R10-59 want different orders. The project chose the present one after its own study (KA1), and the switch is off on the tablet. None is built.
+- **How to repair F8.** R1-28 wants the pencil switch in the restore list. Rejected: that would overwrite a setting of Tj's. F8 asks the breaker instead.
+- **How to repair F3.** R10-12 wants to drop a hidden name when an allowed name begins with it. Rejected: the hidden app's own card would then stay. F3 compares both names.
+- **How much of `NotifSightings` needs a lock.** R1-39 wants all three methods locked. F9 locks only `takeSince`; `clearDirty` and `raiseDirty` each write a single value.
+- **Is the Display size page slow because it builds three previews (R1-74, R10-44)?** The emulator says no: 1.76 s with three previews, 1.87 s for the Font size page with one (median of four openings each). Not built.
+- **Callbacks left behind when the service ends (R1-26, R10-23).** Both want them removed. Two earlier reviews (DR1, DS1) decided against it, because the order of that teardown matters for the lock screen. The code there is still the same, so the decision stands.
+- **The overall verdict.** Reports 2, 4, 6, 8 and 9 found almost nothing, reports 1 and 10 list 164 items. The code supports the first group: 24 of those 164 became part of a fix, and most of the others are harmless or concern the helper that never runs.
+
+## 6. Left out, and why
+
+"Right" means the reviewer describes the code correctly, but a change would not improve the app.
+
+### Shared reasons
+
+**The adb shell helper never runs on the tablet, so these change nothing there.**
+- R1-33 compile cut off at 20 s is marked done
+- R1-42 the app never authenticates the helper
+- R1-43 `askLong` gives up at the first bad port
+- R1-44 multi-line jobs skip the unix socket
+- R1-45 one unbounded thread per connection
+- R1-57 `mergeA11y` writes a short-form entry twice
+- R1-58 a refused `putString` has no helper fallback
+- R1-68 one error disables `removeTask` until restart
+- R1-79 reflected methods are not cached
+- R1-85 black cover shown before the helper check (the cover itself is right)
+- R6-02 three `waitFor()` calls without a time limit
+- R9-01 the client check compares only ports
+- R9-02 the helper is not authenticated
+- R9-03 no limit on threads
+- R9-05 which transport the long jobs need
+- R10-04 `ask()` returns an error without trying TCP
+- R10-05 `askLong` stops at the first refusing port
+- R10-06 check the peer's user id on the socket
+- R10-07 `readLine` has no limit
+- R10-10 late force-stops do not re-check the mode
+- R10-11 a pending sweep loses its state
+- R10-21 unbounded helper threads
+- R10-22 dumpsys and am waits without a time limit
+- R10-31 lock clean-up plans on the main thread
+- R10-57 the TCP user check ignores state and address
+
+**Accessibility nodes are not recycled.** R1-06 (picker search), R1-07 (status bar and shade readers), R1-08 (`sfObs`), R10-41 (five more places). Right, but rejected in three earlier reviews: on API 29 recycling only returns an object to a pool of 50. The gain cannot be measured, and using a node after it was recycled is a real risk on the lock screen.
+
+**Only when the clock jumps back.** R1-10 (profile reload), R1-11 (battery saver echo), R1-12 (rate windows), R1-13 (usage merge and caches), R1-14 (Solitaire helper's close message), R10-77 (latch and Home-press windows). Right, but a jump of a few seconds only delays one step by that much. Decided the same way for 0.9.33.
+
+**Same finding as another one that is left out.** R10-01 (router trusts `tj_prearm`) = R1-03; R10-13 (mono and balance writes race) = R1-50; R10-23 (teardown leaves callbacks) = R1-26; R10-44 (hidden preview pages) = R1-74; R10-67 (shared `sRect`) = R1-54.
+
+**The reviewer checked it and found nothing.** R2-06, R3-01, R4-01, R6-03, R8-01, R9-06. Nothing to do.
+
+**The reviewer left it out too, and the code gives no reason to decide otherwise.**
+- R4-04 AtomicReference for cached preferences
+- R8-04 keep more preference handles
+- R8-05 `cachedCard` parses a string again
+- R8-06 `pinStatsClick` reads two system files
+- R8-07 settings read by the half-second heartbeat
+- R8-08 usage query on a Home press
+- R8-09 compile waits 5 s, then ends the process
+- R10-51 the music app's large heap
+- R10-52 the music app's service process and open command receiver
+- R10-53 recycle the `HomeCurtain` picture
+- R10-54 replace the permanent handler threads
+- R10-55 dead wallpaper code, signing passwords in build files
+
+**Decided in section 5.** R1-03, R1-09, R1-26, R1-32, R1-74, R2-04, R4-02 (make `serial` atomic), R6-01 (KeepAlive's order), R6-05, R9-04, R10-59 (KeepAlive race).
+
+### Report 1 (Gemini high)
+
+- **R1-02** the tablet report prints every on/off switch: on purpose. `ReportStateTest` pins it: switches always, typed text only from an allow list.
+- **R1-04** a malformed extra sends the router to the stock home: right, but it needs a hostile app, and the stock home is the intended safe way out.
+- **R1-15** picker preview can be null: wrong. The sample size keeps every loaded preview under the 2048 limit, so there is one.
+- **R1-16** save and restore skip `super`: right. The list it would save is always empty here.
+- **R1-17** starting another picker is not caught: right, but tiles of other apps are off, and the live wallpaper picker is installed on the tablet.
+- **R1-18** blind cast of the built-in wallpaper: wrong. It is a bitmap drawable, and the tile exists only when there is one.
+- **R1-19** the default wallpaper counts as present although its small picture is unreadable: right, only after a save on a full disk.
+- **R1-20** a second full bitmap, and a division by zero: the bitmap is right and needed; zero cannot be reached.
+- **R1-21** byte copies in the crop task: right, a few hundred KB in the picker's own process.
+- **R1-22** region decoder never recycled: right. The process ends with the picker.
+- **R1-23** the crop view gets no pause or resume: right. It draws only on demand.
+- **R1-24** the fallback sets both wallpapers: right, only after a read or write error.
+- **R1-25** no guards for a closed picker: right, harmless.
+- **R1-30** snapshots without a lock: right. One has no caller, the other is experimental and off.
+- **R1-31** animation release on the main thread: right, decided earlier (DS1 L-05).
+- **R1-34** log trimming compares bytes with characters: right, harmless.
+- **R1-35** the trim limit has no effect: right, harmless; it is one small file.
+- **R1-38** the used-apps cache sits in three fields: a mixed read only leads to a fresh query.
+- **R1-46** pipes of child processes not closed: `destroy()` closes them in `SsBatteryStats` and `TabletReport`; the rest is the helper.
+- **R1-47** setup jobs can run twice: right. The worst case is a second share window.
+- **R1-48** a failed report write is hidden: right, only on full storage; the tablet has 2.4 GB free.
+- **R1-49** setup threads post after the screen closed: right, harmless.
+- **R1-50** mono and balance writes on unordered threads, and **R1-51** blocked balance steps are dropped: Android refuses this app's write, so nothing is stored either way.
+- **R1-52** (music) a playlist removal deletes twice: right. The second one finds nothing.
+- **R1-53** (music) `close()` on a null cursor: right, but Android's media database would have to fail.
+- **R1-54** (music) a static rectangle shared by threads: right. At worst one placeholder letter is drawn off.
+- **R1-55** (music) negative count after the clamp: right. No caller passes such a range.
+- **R1-56** an unreadable priority is reported as -1000: a process can always read its own value.
+- **R1-59** early exits cost a wait of 1.5 s: right. A background thread waits behind the game, and nobody sees it.
+- **R1-60** bitmap not recycled after a failed copy: the garbage collector frees it.
+- **R1-61** VPN stop times read without a lock: right, harmless.
+- **R1-62** a flag stays set if a thread cannot start: theoretical; memory would have to be used up.
+- **R1-63** the power menu dump is read without the file lock: right, only a text in the report.
+- **R1-64** clipboard not checked for null: Android always provides it.
+- **R1-67** `via="tile"` from any app: right. It only starts the normal return.
+- **R1-69** hold one `DatabaseHelper` during an external add: layout writes and the profile switch run on the same thread already.
+- **R1-71** the VPN check every 30 s runs the whole chain: right, cheap and on purpose.
+- **R1-72** a reload creates the launcher state when there is none: right, no effect.
+- **R1-73** ask for the own process state instead of the list: right, once per lock, no gain that can be measured.
+- **R1-75** the sound page refreshes twice and prepares samples early: a few ms per opening; the samples are early on purpose, so the first tone plays at once.
+- **R1-76** remember the music app's auto-allow check: negligible.
+- **R1-77** objects created while drawing: right. These icons are drawn once per change and never animated.
+- **R1-78** skip the second close message: wrong. The one after 1.5 s catches a Solitaire that came late.
+- **R1-80** do not build collapsed groups: wrong, already done (AR1).
+- **R1-81** drop content events in the custom launcher: only about 7 events a minute, and the covers depend on them.
+- **R1-82** remove the report's line about the hidden entrances: it is there on purpose.
+- **R1-83** prewarm leak after an error: only in research builds.
+
+**Parts of kept items that are not built.**
+- R1-29, a lock in `CrashGuard.record`: the process is ending anyway.
+- R1-65: the storage page closes its dialog in `stop()`; the one in Launcher control costs one log line.
+- R1-84: the empty proguard file (shrinking is off on purpose) and the unused `ColorExtractionService` are harmless.
+- R10-09: the same gap in helper threads, which never run.
+
+### Report 2 (Qwen4-Max)
+
+- **R2-05** Tj's own look on the tablet (TASKS SO3f) is still open: nothing to build, it waits for Tj.
+
+### Report 3 (Qwen plus free)
+
+- **R3-02** network calls on the main thread in `MainActivity.java`, **R3-03** SQL text in `DatabaseHelper.java`, **R3-04** icon cache in `Utility.java`: wrong. The files the report names do not exist in this app.
+- **R3-05** "wish" for a faster start by lazy initialization: names no place in the code, and nobody asked for it.
+- **R3-06** "wish" for a theme setting: nobody asked for it, and it is a screen change.
+
+### Report 4 (Beam free)
+
+- **R4-03** `judging` should be volatile: wrong. It is only used inside `static synchronized` methods.
+- **R4-05** the one-second wait before the left-over look may be too short: it is on purpose, so that nothing runs during the unlock.
+
+### Report 6 (Iceman free)
+
+- **R6-04** `vps emu perf` showed zeros: a limit of the tool, not a fault of the app.
+
+### Report 8 (DeepSeek4.1 flash max)
+
+- **R8-02** remember the keyboard package, and **R8-03** or test the cheap exclusions first: right, but Android keeps that value in the app's memory, and in the custom launcher the method returns before it reads it.
+- **R8-10** the `syncNow` lock may hold the main thread for a few ms: a doubt; I found no such case.
+
+### Report 10 (Muse)
+
+- **R10-02** a faked double or triple Home looks like a real one: right. It can do only what the Home key does.
+- **R10-03** the `via` extra of "Back to custom": right. It only starts the normal return, like R1-67.
+- **R10-15** one reset's timers can release another's animation hold: right, only cosmetic.
+- **R10-16** a failed rotation restore still updates `lastRotation`: theoretical.
+- **R10-17** a half-failed registration switches a guard off: theoretical.
+- **R10-18** the catch clears a running flag that is not its own: theoretical, a thread would have to fail to start.
+- **R10-19** the reader in `DexoptWatch` is never closed: wrong, `proc.destroy()` closes it.
+- **R10-20** bad stored data leaks a picture: the app writes that data itself.
+- **R10-25** `reset()` keeps three values: right, no effect.
+- **R10-26** the "peek" method arms again each time the PIN pad shows: right, no effect.
+- **R10-27** a running flag stays set if the force stop throws: the drive catches its own errors and reports its end.
+- **R10-28** a refused run writes a retry time and a status: by design.
+- **R10-29** an old pocket run clears the new run's flags: a run ends after 126 s at most, and a takeover starts only after 180 s.
+- **R10-32** snapshots are cleared even when a restore failed: right, but a kept snapshot would later put back an outdated value.
+- **R10-33** calibration pictures without lock, flush or size check: mostly wrong. The size check and the safe rename exist; only the flush is missing.
+- **R10-34** one bad task ends the Recents pass: right, but the manifest excludes our screens as well, and the pass repeats.
+- **R10-37** the switch migration marks itself done first: right, and already done on the tablet.
+- **R10-40** three disk writes in a row on the main thread: right, only when a calibration starts, and they must be safe on disk.
+- **R10-42** two small system files are read per PIN tap: tens of microseconds, decided earlier (DS1 L-09).
+- **R10-43** failed battery and storage reads are not spaced out: on purpose (`SsBatteryStats:127`).
+- **R10-46** usage events kept in a list, **R10-47** `killApps` repeats calls for apps with several icons, **R10-48** the compile time limit is dead code, **R10-49** the version code is read three times: right, negligible.
+- **R10-50** landscape keeps a strip for the hidden dock: a screen change, off this round.
+- **R10-56** does Android accept a cover after the service is unbound: a doubt; I found no case where it matters.
+- **R10-58** `Mode.set` is not synchronized: a doubt; its callers run on the main thread.
+- **R10-60** `markHeld` uses several writes: wrong. Android writes only the newest state.
+- **R10-61** `LockQuiet` forgets the old state before the radios are back: theoretical.
+- **R10-62** the crash handler could wait for a lock: a doubt; I found no such case.
+- **R10-63** status text is built for collapsed groups: right, cheap; nearly all groups are open on the tablet.
+- **R10-64** the compile dump is kept in memory: right, once in six hours at most, on a background thread.
+- **R10-65** crops are decoded on the main thread: a doubt; I found no stall.
+- **R10-66** (music) shake sensor at the fastest rate: only when shake control is switched on; the effect could not be measured.
+- **R10-68** (music) a 3 s sleep on the service's main thread: upstream code, reached only when the saved song cannot be opened at start.
+- **R10-69** a push may count older blank cards: right, the numbers are not compared. Since 0.9.48 old cards go one second after each Quickstep session begins, so none are left when a return counts.
+- **R10-70** a waiting time can be lost if the process dies: right. At worst one restart of the stock launcher comes early.
+- **R10-71** `syncSoon` can post twice: right. The second pass finds nothing to change.
+- **R10-72** touch-sound and ringtone threads are unordered: it needs two taps within milliseconds.
+- **R10-73** the licence row catches one kind of error only: both licence screens are open to other apps on this tablet (tablet report, lines 133-134).
+- **R10-74** a storage scan during an uninstall is kept as complete: right, trivial.
+- **R10-75** one second of slack in the usage cache: matters only if the query itself takes longer than that.
+- **R10-76** another app could pose as LinkMeter's bridge: LinkMeter is installed and holds that name, and only fixed words are sent.
+- **R10-78** another app could claim the Solitaire helper's permission first: wrong. Android refuses a second app that declares it with another key.
+- **R10-79** lock order around `keepInMemory`: a doubt; I found no deadlock.
+
+## 7. The claims you could not confirm
+
+### What the test machine showed
+
+I used the emulator as the tablet match (`vps emu start go`: Android 10 Go, 2 GB, 600x1024 at 170 dpi, network off). `vps status` said that this job may use the emulator but not build. I gave the machine back at the end and did not touch the betting engine.
+
+- **Installing:** the 0.9.48 release APKs of Launcher, the music app and the phone guide installed without a problem.
+- **Launcher:** it became the Home app. Triple Home with the accessibility helper off opened Quickstep mode and Launcher control. The Settings look-alike opened its Display, Display size and Font size pages.
+- **Phone guide:** it opened and jumped to a part.
+- **Page speed, tap to readable:** Display size 1.76 s, Font size 1.87 s (median of four openings each).
+- **Music app:** cold start 2.0 s and 3.1 s, 32 MB. The emulator draws without a real graphics chip, so its scrolling numbers say nothing about the tablet.
+- **Crashes:** none of our apps crashed in three checks.
+
+### What I could not test, or did not
+
+- **Not possible with that tool:** it can only tap, type and go back. So I did not see the wallpaper picker, the lock screen, the unlock methods, the side key, the Recents cards, the force-stop button, the tile chooser or the phone guide's merge box.
+- **Possible but not done:** I did not install the Solitaire helper app.
+- **Not allowed for this job:** no build and no unit test was run. None of the sixteen changes has been compiled yet.
+
+### Kept from reading the code or from others' tests
+
+- **F1, F2:** the proof is the developer's own emulator runs, not mine. The build step can repeat them with `bash tools/so1/run.sh <plan>` and `device=go`. The tablet's report of 2026-12-26 (lines 748 and 803) shows a return with "Recents emptied without its screen", so the fast return works on the tablet and was still on then. Whether it has been switched off since is not known.
+- **F3:** certain in the code, but I do not know whether the tablet has such a pair of names.
+- **F4, F5, F6:** no such error has been seen on the tablet. They are safety nets that cost nothing.
+- **F7:** read in the code; it cannot be played without the phone.
+- **F14:** the running timer is certain; how much battery it costs is not measured.
+
+### Not confirmed, so not kept
+
+- **R1-74, R10-44:** the slow Display size page. The emulator shows no difference.
+- **R10-66:** the shake sensor's cost could not be measured.
+- **R8-10, R10-56, R10-58, R10-62, R10-65, R10-79:** doubts without a case I could find. I have not disproved them.
+
+## 8. Coverage check
+
+**Wishes:** there is no W-number; the question holds none (section 2).
+
+| Report | Items | Kept, and where | Left out |
+|:-|-:|:-|-:|
+| 1 Gemini high | 85 | 13: F6 (29), F8 (28), F9 (05, 27, 37, 39), F10 (36), F11 (40, 41), F12 (66), F13 (70), F15 (65, part), F16 (84, part) | 71, and 1 needs a screen change (01) |
+| 2 Qwen4-Max | 6 | 3: F1 (01), F2 (02, 03) | 3 |
+| 3 Qwen plus free | 6 | none | 6 |
+| 4 Beam free | 5 | none | 5 |
+| 5 SubQ savant free | 0 | report failed, nothing to read | 0 |
+| 6 Iceman free | 5 | none | 5 |
+| 7 GPT 6.3 Astra max | 0 | report failed, nothing to read | 0 |
+| 8 DeepSeek4.1 flash max | 10 | none | 10 |
+| 9 GLM 5.4 max | 6 | none | 6 |
+| 10 Muse | 79 | 11: F3 (12), F4 (09), F5 (08), F7 (30), F9 (14, 24, 36), F14 (39), F15 (35, 45), F16 (38) | 68 |
+| **Total** | **202** | **27** | **174, and 1 for the owner** |
+
+All eight reports that arrived were read to their last line.
+
+SCORE 1 | right 77 | wrong 4 | alone 66
+SCORE 2 | right 4 | wrong 0 | alone 3
+SCORE 3 | right 0 | wrong 3 | alone 0
+SCORE 4 | right 1 | wrong 1 | alone 0
+SCORE 5 | right 0 | wrong 0 | alone 0
+SCORE 6 | right 2 | wrong 0 | alone 1
+SCORE 7 | right 0 | wrong 0 | alone 0
+SCORE 8 | right 2 | wrong 0 | alone 2
+SCORE 9 | right 4 | wrong 0 | alone 3
+SCORE 10 | right 47 | wrong 4 | alone 37
+
+BUILD DECISION: GO
+```
