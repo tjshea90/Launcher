@@ -1703,5 +1703,5 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] AH9b F3 + F11 (RecentsFilter)
   - [x] AH9c F4 to F10, F12
   - [x] AH9d F15, F14 (eleven), F13 (phoneguide), F16 (PATCHES.md)
-  - [ ] AH9e unit tests, lint, handoff test, emulator sections
+  - [x] AH9e DONE: unit tests, lint, handoff test (58) green; emulator, product code of 0f1d7494 beside v0.9.48 (be4e5bad), 36 and 26 runs. Every gate section green at least once; `so` with device=go: c12 0 of 25 pushes failed (v0.9.48: 1 of 25), c2, c11 (held-back returns, then "push ok"), n3 all 4/0. Checks that failed now and then, on BOTH versions: UL14 2 of 8 here / 2 of 7 on v0.9.48 (the stock launcher believes it is the home app), UL24 after a native crash, AP1 2 of 16 / 2 of 15 (the same, or the launcher freezes at its first draw right after "Gralloc3 ... not supported": emulator graphics; v0.9.48 shows it too, run 52694534224), B4 straight after rg (both). AC2 control: a native crash inside it, green alone (52688729370). Native crashes 7 of 36 / 4 of 26 runs
   - [ ] AH9f release v0.9.49, recorded, HANDOFF
