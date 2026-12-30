@@ -1,17 +1,13 @@
-# CHECKPOINT 68 — read me first, then TASKS.md
+# CHECKPOINT 69 — read me first, then TASKS.md
 
-**Written:** 2026-12-30T07:04:25Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-audit-fixes-85gar8` · **builds on:** `48774b9d` (this checkpoint is the commit after it)
+**Written:** 2026-12-30T07:05:59Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-audit-fixes-85gar8` · **builds on:** `8c6d2312` (this checkpoint is the commit after it)
 
 ## Just done
-gated v0.9.49 (code 88) and pushed it: the handoff self-test, the full unit suite + lint
-and the versionCode check all passed here. NOT yet built - GitHub has not been asked.
+v0.9.49 gated, claude/blank-cards-so3 fast-forwarded, android.yml dispatched there: 52699843582 #98 in_progress 8c6d2312b12b454160288e884973e8a23188d478
 
 ## Do this next
-TRIGGER THE BUILD: mcp__github__actions_run_trigger, method run_workflow, workflow
-android.yml, ref main, inputs {"full_build": "true"}. When that run is green,
-confirm the Release is published (get_release_by_tag is enough) and then run:
-  bash tools/record-release.sh v0.9.49 "AH9: audit of v0.9.48, 16 repairs: Solitaire first no longer switches itself off, Recents keeps drawer apps with a longer name, pocket return leaves Wi-Fi alone in Quickstep, music app timer rests in the background"
+when that run is green: tools/record-release.sh v0.9.49, HANDOFF RELEASED line, tick AH9f, push, ff claude/blank-cards-so3 again, delete heartbeat trig_014qbMmsPg5DXwdpwvyQWXEw
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -20,6 +16,7 @@ confirm the Release is published (get_release_by_tag is enough) and then run:
 
 ## Last ten checkpoints
 ```
+  8c6d2312 ckpt 68: gated v0.9.49 (code 88) and pushed it: the handoff self-test, the full unit su
   48774b9d ckpt 67: pre-ship: AH9: audit of v0.9.48, 16 repairs: Solitaire first no longer switche
   170829b8 ckpt 65: AH9e: AP1 failed twice on this branch: once the stock launcher believed it is 
   625bd2c3 ckpt 63: AH9e: UL14/UL24 cleared (UL14 fails 2 of 8 here, 2 of 7 on v0.9.48). AP1 (rg, 
