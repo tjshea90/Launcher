@@ -1796,3 +1796,7 @@
 > - Tap "Open all groups".
 > - Install the new helper APK and confirm Solitaire still opens as before.
 <!-- sha:a4ad1a29c475 -->
+
+## 2026-12-30T05:02:10Z
+> The emulator runs are going on GitHub (14 in parallel, about 40 minutes). I'll read the results when they finish, then release.
+<!-- sha:f312aba4c011 -->
