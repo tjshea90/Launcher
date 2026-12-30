@@ -1697,3 +1697,11 @@ Tj, 2026-11-07 ~06:05 UTC (verbatim): "The battery saver tests work. But the loc
   - [x] SO3e release only if Tj's condition holds; recorded: v0.9.48, 19:25Z
   - [ ] SO3f Tj's look on the tablet with v0.9.48 (only Tj can do this; nothing to build before Tj says something)
   - Seen on the way, NOT ordered (told Tj): two returns in a row that are put away at once switch "Solitaire first" off for good (`push_fails`); a third press of Home 0.2 s or more after the double Home ends on the custom home instead of Solitaire
+
+- [ ] AH9 Owner (AI Hub work order "Launcher 0.9.48", 2026-12-30, words in INBOX.md): "Audit this app's code from top to bottom. Look for real bugs, crashes, data loss, security problems, slow or wasteful code. Look for ways to optimize the code for speed and efficiency and minimal battery cpu and ram use to be lightweight without sacrificing any speed or functionality." Approved in advance: build F1 to F16 of the merged report (INBOX.md, "BLUEPRINT"), check every claim in the code first, release from `claude/blank-cards-so3` as v0.9.49 / code 88 (eleven 404, phoneguide 4 / 1.3). No screen or wording changes. Work branch `claude/launcher-audit-fixes-85gar8`, fast-forwarded to `claude/blank-cards-so3`.
+  - [ ] AH9a F1 + F2 (ReturnReset, RecentsPush, QuickReturnRules)
+  - [ ] AH9b F3 + F11 (RecentsFilter)
+  - [ ] AH9c F4 to F10, F12
+  - [ ] AH9d F15, F14 (eleven), F13 (phoneguide), F16 (PATCHES.md)
+  - [ ] AH9e unit tests, lint, handoff test, emulator sections
+  - [ ] AH9f release v0.9.49, recorded, HANDOFF
