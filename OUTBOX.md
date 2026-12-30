@@ -1808,3 +1808,7 @@
 ## 2026-12-30T06:03:56Z
 > I've started five repeats of that section on each build, and will compare how often it fails.
 <!-- sha:37839967ac8e -->
+
+## 2026-12-30T06:18:04Z
+> AP1 has failed now and then in earlier versions too. Because F3 changed that code, I'm repeating it six times on each build before deciding.
+<!-- sha:e78b9c1b745e -->
