@@ -1,13 +1,13 @@
-# CHECKPOINT 61 — read me first, then TASKS.md
+# CHECKPOINT 63 — read me first, then TASKS.md
 
-**Written:** 2026-12-30T06:03:49Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
-**Branch:** `claude/launcher-audit-fixes-85gar8` · **builds on:** `ca489043` (this checkpoint is the commit after it)
+**Written:** 2026-12-30T06:17:57Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-audit-fixes-85gar8` · **builds on:** `f10ed8b6` (this checkpoint is the commit after it)
 
 ## Just done
-AH9e: UL14 failed twice on this branch, passed twice on v0.9.48; the logs show the stock launcher believed it is the home app (emulator state), being proven by repeats
+AH9e: UL14/UL24 cleared (UL14 fails 2 of 8 here, 2 of 7 on v0.9.48). AP1 (rg, F3's code) failed once in ul,rg 52691360261 (known flake, but checked)
 
 ## Do this next
-read the ul repeats on both branches (52691374538 52691360261 52691358101 52691355574 52691353285 52691350897 52691372131 52691369741 52691367366 52691365011 52691362641 52688745750 ); same rate = release (ship.sh, ff claude/blank-cards-so3, android.yml). Heartbeat trig_014qbMmsPg5DXwdpwvyQWXEw
+read six rg repeats on each branch (52693267709 52693265568 52693263210 52693261008 52693258818 52693256537 52693280694 52693278590 52693276550 52693274552 52693272299 52693270198 ), first six = this branch; clean = release (ship.sh, ff claude/blank-cards-so3, android.yml full_build there, record). Heartbeat trig_014qbMmsPg5DXwdpwvyQWXEw
 
 *(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
@@ -16,6 +16,7 @@ read the ul repeats on both branches (52691374538 52691360261 52691358101 526913
 
 ## Last ten checkpoints
 ```
+  b6f034ff ckpt 61: AH9e: UL14 failed twice on this branch, passed twice on v0.9.48; the logs show
   6b7e1ee5 ckpt 59: AH9e: gate on 0f1d7494, 14 runs 52683397276..52683438380: 13 sections groups g
   0f1d7494 ckpt 56: AH9: F1 to F16 of the 0.9.48 audit built (v0.9.49 code 88), unit tests, lint, 
 ```
