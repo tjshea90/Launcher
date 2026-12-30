@@ -28,6 +28,12 @@ public final class QuickReturnRules {
     /** Did the push work? No canary left, and most of our cards are really there (one or two places may be taken by a card that came in between: Solitaire, a settings page). */
     static boolean worked(int canariesLeft, int cardsThere, int max) { return canariesLeft == 0 && cardsThere >= Math.max(1, max - 3); }
 
+    /**
+     * AH9 F2: does a push that did not work say anything about this Android? Only when every card is there and the canary still stands: then it does not trim. Fewer cards = Android held their start back (it does for up to 5 s after
+     * a press of Home); counted as a failure, two such returns in a row switched "Solitaire first" off for good.
+     */
+    static boolean conclusive(int canariesLeft, int cardsThere, int max) { return canariesLeft > 0 && cardsThere >= max; }
+
     /** Two failures in a row on the same Android build = this Android does not do it: the old way from then on (a new build tries again). */
     static final int GIVE_UP_AFTER = 2;
     /** The stored count of failures in a row, "build|n"; another build counts from 0. */

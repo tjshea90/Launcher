@@ -683,6 +683,7 @@ public class ControlActivity extends Activity {
                     for (String c : sel) if (!out.contains(c)) out.add(c);   // keep any custom spec that is not in the list
                     Features.setString(ControlActivity.this, key, out.isEmpty() ? "rotation" : android.text.TextUtils.join(",", out));
                     TileProfile.apply(ControlActivity.this, Mode.get(ControlActivity.this));
+                    if (out.isEmpty()) rebuild();   // AH9 F12: "rotation" was stored instead of nothing: its box says so
                 }
             });
             line.addView(cb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

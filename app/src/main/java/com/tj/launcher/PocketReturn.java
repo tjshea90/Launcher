@@ -85,6 +85,7 @@ public final class PocketReturn {
                 PocketRules.Look look = parseLook(callBridge(app, "pocket_start", CALL_MS));
                 String lastLogged = "";
                 while (true) {   // the deadline is the first thing PocketRules.next looks at; every round either ends or waits a positive time
+                    if (!Mode.isCustom(app)) { LockLog.add(app, "POCKET", "Quickstep is back: this run stops here, the tablet's Wi-Fi is left alone"); break; }   // AH9 F7: this watch can last two minutes
                     long el = SystemClock.elapsedRealtime() - t0;
                     PocketRules.Step st = PocketRules.next(look, wifiOff, el);
                     lastLook = look.answered ? look.state + (look.sent ? " (sleep order sent)" : "") : "no answer";   // state words only: what the phone said stays out of the public report
@@ -99,7 +100,7 @@ public final class PocketReturn {
             Log.e(TAG, "phone steps failed", t);
             LockLog.add(app, "POCKET", "phone steps stopped on an error: " + t);
         }
-        if (!wifiOff) wifiOff = wifiOff(app, verdictText.isEmpty() ? "the phone steps ended" : "no phone job (" + verdictText + ")");   // the tablet step never depends on the phone
+        if (!wifiOff && Mode.isCustom(app)) wifiOff = wifiOff(app, verdictText.isEmpty() ? "the phone steps ended" : "no phone job (" + verdictText + ")");   // the tablet step never depends on the phone
         Features.setStringAsyncIfChanged(app, LAST_KEY, PocketRules.summary(new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()), verdictText, lastLook, wifiOff));
         synchronized (LOCK) { running = false; }
     }

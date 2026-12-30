@@ -64,7 +64,7 @@ public final class CrashGuard {
         if (n >= LIMIT) ed.putBoolean("tripped", true).putInt(TRIP_VERSION_KEY, tripVersionToStore(installedVersion(app)));
         ed.commit();
         if (n >= LIMIT) {
-            Mode.set(app, Mode.QUICKSTEP);
+            try { Mode.set(app, Mode.QUICKSTEP); } catch (Throwable t) { android.util.Log.e("TjCrash", "the breaker could not switch the mode", t); }   // AH9 F6: the settings go back whatever happens here
             RestoreStore.restoreAll(app);
         }
     }

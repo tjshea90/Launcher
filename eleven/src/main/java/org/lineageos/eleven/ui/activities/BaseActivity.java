@@ -219,6 +219,9 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
         if (mUiReady) {
             attachToPlayback();
         }
+        if (mPlayPauseProgressButton != null) {
+            mPlayPauseProgressButton.resume();
+        }
     }
 
     /**
@@ -250,6 +253,10 @@ public abstract class BaseActivity extends AppCompatActivity implements ServiceC
         super.onStop();
 
         mStarted = false;
+        // The button's 0.5 s timer must not run on behind another app or a dark screen
+        if (mPlayPauseProgressButton != null) {
+            mPlayPauseProgressButton.pause();
+        }
 
         // Unbind from the service
         MusicUtils.unbindFromService(mToken);

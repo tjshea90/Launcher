@@ -642,7 +642,7 @@ public final class ReturnReset {
             onMain("look for the game", new Runnable() { @Override public void run() { confirmTarget(app, front); } });
             front.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
-        if (cards) { android.os.SystemClock.sleep(400); RecentsPush.tidy(app); }
+        if (cards) { android.os.SystemClock.sleep(400); if (me == quickRun.get()) RecentsPush.tidy(app); }   // AH9 F1: a newer return has cards of its own out by now; it takes all of them away itself
         for (int look = 0; look < 2; look++) {   // the later looks: only to LEARN. The game is on screen and is never covered again; what came late is closed by the next return (its sighting stays noted)
             long w = t0 + (look == 0 ? 800 : 1800) - android.os.SystemClock.uptimeMillis();
             if (w > 0) android.os.SystemClock.sleep(w);
@@ -928,7 +928,7 @@ public final class ReturnReset {
         if (clearAll) NotifSightings.clearDirty(app);
         final java.util.List<String> iconsBefore = Exp.has("old") ? null : svc.iconTexts();   // SO1: an app counts as cleared only when its icon was there before "Clear all" and is gone after it
         svc.readShade(clearAll, new TjAccessibilityService.ShadeRead() { @Override public void done(final boolean rows0, final java.util.List<String> texts0, final String note) {
-            new Thread(new Runnable() { @Override public void run() {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
+            new Thread(new Runnable() { @Override public void run() { try {   // the plan reads the label list (a worker may still be filling it) and the package manager: never on the main thread
                 boolean rows = rows0; java.util.List<String> texts = texts0;
                 if (iconsBefore != null && note != null && note.contains("Clear all pressed") && note.contains("list NOT found")) {   // SO1: the shade closed itself after "Clear all", its list cannot be read any more: the status bar's icons say what stayed (up to v0.9.45 every app heard was force-stopped through Settings then, 1.6 s each, about 4 s on the tablet)
                     java.util.List<String> stay = svc.iconsLeft(since, iconsBefore, 500);
@@ -958,7 +958,11 @@ public final class ReturnReset {
                         finish.run();
                     } });
                 } });
-            } }, "tj-tidy-plan").start();
+            } catch (Throwable t) {   // AH9 F4: an error here ended the process (Android then forgets the default home); on every other way out the post is the last statement, so finish never runs twice
+                Log.e(TAG, "tidy plan failed", t);
+                LockLog.add(app, "TIDY", "the plan failed (" + t.getClass().getSimpleName() + "): the return ends without it");
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(finish);
+            } } }, "tj-tidy-plan").start();
         } });
     }
 

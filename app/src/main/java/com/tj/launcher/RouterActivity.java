@@ -111,9 +111,10 @@ public class RouterActivity extends Activity {
                 startActivity(e);
             }
             // Tj: coming back by double Home also closes apps, clears notifications, turns Wi-Fi/Bluetooth off and opens Solitaire (ReturnReset).
-            if (returnedByDoubleHome) { if (doubleHome != null) ProfileSession.finishReturn(this, doubleHome, PocketRules.VIA_HOME2); else ReturnReset.run(this); }
+            // AH9 F5: our home is up here; an error in what follows must not be read as "failed to start" (that opened the stock launcher over it).
+            if (returnedByDoubleHome) try { if (doubleHome != null) ProfileSession.finishReturn(this, doubleHome, PocketRules.VIA_HOME2); else ReturnReset.run(this); } catch (Throwable t) { Log.e(TAG, "our home is up, its clean-up failed", t); }
             // O3: the lock-screen pre-arm needs the target app (Solitaire) started AFTER the custom home, from this same activity, so the order cannot flip (starting both from the helper raced: the home won).
-            if (prearm && ProfileSession.prearm(this) && !getIntent().getBooleanExtra("ra_nopre", false)) ReturnReset.startTargetBehindLock(this);
+            if (prearm) try { if (ProfileSession.prearm(this) && !getIntent().getBooleanExtra("ra_nopre", false)) ReturnReset.startTargetBehindLock(this); } catch (Throwable t) { Log.e(TAG, "our home is up, Solitaire was not started behind the lock", t); }
             return true;
         } catch (Throwable t) {
             Log.e(TAG, "our launcher failed to start", t);

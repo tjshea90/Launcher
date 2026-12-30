@@ -26,28 +26,32 @@ public final class AppOrigin {
     /** An app was started from the custom launcher: it is ours to keep (and no longer counts as Quickstep's). */
     public static void markCustom(Context c, String pkg) {
         if (pkg == null || pkg.isEmpty()) return;
-        SharedPreferences s = p(c);
-        Set<String> cuIn = s.getStringSet("custom", null), qsIn = s.getStringSet("quickstep", null);   // DS1 G7: read in place (never modified), copied only on a change, like markQuickstep; was two copies per launch
-        if (cuIn != null && cuIn.contains(pkg) && (qsIn == null || !qsIn.contains(pkg))) return;
-        Set<String> cu = cuIn == null ? new HashSet<String>() : new HashSet<>(cuIn), qs = qsIn == null ? new HashSet<String>() : new HashSet<>(qsIn);
-        cu.add(pkg);
-        qs.remove(pkg);
-        s.edit().putStringSet("custom", cu).putStringSet("quickstep", qs).apply();
+        synchronized (AppOrigin.class) {   // AH9 F9: read, change, write back: two threads at once lost one app's mark
+            SharedPreferences s = p(c);
+            Set<String> cuIn = s.getStringSet("custom", null), qsIn = s.getStringSet("quickstep", null);   // DS1 G7: read in place (never modified), copied only on a change, like markQuickstep; was two copies per launch
+            if (cuIn != null && cuIn.contains(pkg) && (qsIn == null || !qsIn.contains(pkg))) return;
+            Set<String> cu = cuIn == null ? new HashSet<String>() : new HashSet<>(cuIn), qs = qsIn == null ? new HashSet<String>() : new HashSet<>(qsIn);
+            cu.add(pkg);
+            qs.remove(pkg);
+            s.edit().putStringSet("custom", cu).putStringSet("quickstep", qs).apply();
+        }
     }
 
     /** A window of this app appeared while Quickstep was on: it belongs to Quickstep unless the custom launcher started it. */
     public static void markQuickstep(Context c, String pkg) {
         if (pkg == null || pkg.isEmpty()) return;
-        SharedPreferences s = p(c);
-        Set<String> cu = s.getStringSet("custom", null), stored = s.getStringSet("quickstep", null);   // DQ1: read in place (never modified), copied only when something is added; was two copies per Quickstep window
-        if (cu != null && cu.contains(pkg)) return;
-        if (stored != null && stored.contains(pkg)) return;
-        Set<String> qs = stored == null ? new HashSet<String>() : new HashSet<>(stored);
-        qs.add(pkg);
-        s.edit().putStringSet("quickstep", qs).apply();
+        synchronized (AppOrigin.class) {
+            SharedPreferences s = p(c);
+            Set<String> cu = s.getStringSet("custom", null), stored = s.getStringSet("quickstep", null);   // DQ1: read in place (never modified), copied only when something is added; was two copies per Quickstep window
+            if (cu != null && cu.contains(pkg)) return;
+            if (stored != null && stored.contains(pkg)) return;
+            Set<String> qs = stored == null ? new HashSet<String>() : new HashSet<>(stored);
+            qs.add(pkg);
+            s.edit().putStringSet("quickstep", qs).apply();
+        }
     }
 
-    public static void clearQuickstep(Context c) { p(c).edit().putStringSet("quickstep", new HashSet<String>()).putLong("usageFrom", System.currentTimeMillis()).apply(); }   // AI1: usage events up to now are dealt with
+    public static void clearQuickstep(Context c) { synchronized (AppOrigin.class) { p(c).edit().putStringSet("quickstep", new HashSet<String>()).putLong("usageFrom", System.currentTimeMillis()).apply(); } }   // AI1: usage events up to now are dealt with
 
     private static long lastMergeAt = 0;
 

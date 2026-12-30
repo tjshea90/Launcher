@@ -23,6 +23,7 @@ public class SsPageActivity extends Activity {
     public static final String EXTRA_PAGE = "ss_page";
     private SsPage page = SsPage.HOME;
     private final List<SsPages.Live> live = new ArrayList<>();
+    private boolean liveOn;   // the readings run (between onStart and onStop)
     private static final int MENU_BATTERY_USAGE = 1;
 
     public static Intent intent(Context c, SsPage p) { return new Intent(c, SsPageActivity.class).putExtra(EXTRA_PAGE, p.id); }
@@ -56,11 +57,13 @@ public class SsPageActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
+        if (!SettingsSpoof.pageAllowed(this)) { finish(); return; }   // AH9 F15: an old page reopened in a Quickstep session starts none of its readings
+        liveOn = true;
         for (SsPages.Live l : live) l.start();
     }
 
     @Override protected void onStop() {
-        for (SsPages.Live l : live) l.stop();
+        if (liveOn) { liveOn = false; for (SsPages.Live l : live) l.stop(); }
         super.onStop();
     }
 
@@ -73,7 +76,10 @@ public class SsPageActivity extends Activity {
 
     /** Review B #5: a dialog opened from a page must not outlive its activity (a rotation destroys the activity under an open Screen timeout list: WindowLeaked). Main thread only. */
     static void track(Activity a, android.app.Dialog d) {
-        if (d != null && a instanceof SsPageActivity) ((SsPageActivity) a).dialogs.add(d);
+        if (d == null || !(a instanceof SsPageActivity)) return;
+        final List<android.app.Dialog> list = ((SsPageActivity) a).dialogs;
+        list.add(d);
+        d.setOnDismissListener(x -> list.remove(d));   // AH9 F15: a closed dialog is let go at once; none of ours has a dismiss listener of its own
     }
 
     @Override protected void onDestroy() {

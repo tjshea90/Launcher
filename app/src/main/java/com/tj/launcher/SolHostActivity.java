@@ -69,6 +69,7 @@ public class SolHostActivity extends Activity {
                 boolean stayed = top != null && !getPackageName().equals(top.getPackageName());
                 SolHost.status(this, stayed ? "Solitaire is running inside the hosted task (it will be closed at the handshake)"
                         : "Solitaire opened in its own task, so it cannot be kept out; the earlier Recents clean-up still applies");
+                if (!stayed) { finishAndRemoveTask(); overridePendingTransition(0, 0); }   // AH9 F10: an empty screen that takes touches would stay; the Solitaire helper app does the same
                 return;
             }
         } catch (Throwable t) { Log.e(TAG, "check failed", t); }

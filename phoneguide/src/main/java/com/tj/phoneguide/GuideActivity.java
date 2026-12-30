@@ -86,12 +86,16 @@ public class GuideActivity extends Activity {
 
     private String shown(String cmd) { return withPrefix ? "adb shell " + cmd : cmd; }
 
+    private Runnable a11yRefresh;   // rewrites the accessibility card's box; null while the page has none
+
     /** Re-writes the text of every command box after the "adb shell " switch changed; nothing else on the page is touched. */
     private void refreshCommands() {
         for (int i = 0; i < commandViews.size() && i < commandTexts.size(); i++) commandViews.get(i).setText(shown(commandTexts.get(i)));
+        if (a11yRefresh != null) a11yRefresh.run();   // the accessibility line is built from what was typed, so it is not in the lists above
     }
 
     private void build() {
+        a11yRefresh = null;
         page.removeAllViews();
         commandViews.clear(); commandTexts.clear(); cardViews.clear(); cardDone.clear(); cardSkippable.clear();
         GuideParser.Guide guide;
@@ -274,6 +278,7 @@ public class GuideActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int a, int b2, int c2) { }
             @Override public void afterTextChanged(Editable e) { update.run(); }
         });
+        a11yRefresh = update;
         update.run();
         Button copy = new Button(this);
         copy.setText("Copy the line above");

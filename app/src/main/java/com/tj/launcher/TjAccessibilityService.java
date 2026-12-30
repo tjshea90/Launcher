@@ -278,14 +278,15 @@ public class TjAccessibilityService extends AccessibilityService {
     }
 
     /** BE2: presses "Close" on EVERY Recents card whose description starts with one of {@code blockedLower} (lower-case app labels), all found in ONE pass over the tree; returns the labels closed. Main thread. */
-    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower) { return closeRecentsCards(blockedLower, false); }
+    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower, java.util.Set<String> drawerLower) { return closeRecentsCards(blockedLower, drawerLower, false); }   // AH9 F3: a card that fits a drawer app's longer label stays
 
     /** {@code exact}: only a card titled exactly the label (or the label and a comma) matches (v0.9.39, the Solitaire card in Quickstep: another app named "Solitaire ..." keeps its card). */
-    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower, boolean exact) {
+    java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower, boolean exact) { return closeRecentsCards(blockedLower, null, exact); }
+    private java.util.List<String> closeRecentsCards(java.util.Set<String> blockedLower, java.util.Set<String> drawerLower, boolean exact) {
         java.util.List<String> done = new java.util.ArrayList<>();
         for (AccessibilityNodeInfo card : findTaskCards()) {
             CharSequence d = card.getContentDescription();
-            String hit = exact ? RecentsFilter.exactLabel(d == null ? null : d.toString(), blockedLower) : RecentsFilter.matchingLabel(d == null ? null : d.toString(), blockedLower);
+            String hit = exact ? RecentsFilter.exactLabel(d == null ? null : d.toString(), blockedLower) : RecentsFilter.matchingLabel(d == null ? null : d.toString(), blockedLower, drawerLower);
             if (hit == null) continue;
             for (AccessibilityNodeInfo.AccessibilityAction act : card.getActionList()) {
                 if (act.getLabel() != null && "close".equalsIgnoreCase(act.getLabel().toString().trim()) && card.performAction(act.getId())) { done.add(hit); break; }
@@ -1344,7 +1345,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     // the one-time calibration: one system screenshot while Solitaire is in front (one visible flash; Tj: "One visible screenshot flash for the patch capture, once, is fine")
     private boolean solCalRunning = false;
-    private int solCalGen = 0;
+    private volatile int solCalGen = 0;   // AH9 F9: read by the worker, like homeCalGen
     private long solCalAskedWall = 0, solCalLastStartUp = 0;
     private Rect solCalWin;
     private String solCalPkg, solCalSig;
@@ -1601,8 +1602,10 @@ public class TjAccessibilityService extends AccessibilityService {
                 final PatchShot.Shot row = PatchShot.newestShot(app, asked);
                 if (row == null || !HomePatchRules.shotIsOurs(row.addedSec, asked)) return;   // some other image change: keep waiting
                 if (!AutoCalibration.ownerOk(row.owner) && !isSystemPackage(row.owner)) { Log.i(TAG, "HOMEPATCH ignored a screenshot written by " + row.owner); return; }
-                if (lastShotId == android.content.ContentUris.parseId(row.uri)) return;
-                lastShotId = android.content.ContentUris.parseId(row.uri);
+                synchronized (solIngestLock) {   // AH9 F9: as in the Solitaire run: only one worker takes a screenshot
+                    if (lastShotId == android.content.ContentUris.parseId(row.uri)) return;
+                    lastShotId = android.content.ContentUris.parseId(row.uri);
+                }
                 handler.post(new Runnable() { @Override public void run() { try { if (homeCalRunning && gen == homeCalGen) { TjHooks.setLauncherHidden(false); removeHomeCalGuard(); } } catch (Throwable ignored) { } } });   // the capture is over: the home screen comes back at once
                 if (win == null) { handler.post(new Runnable() { @Override public void run() { homeCalFinishIf(gen, false, "the menu rectangle is not learned"); } }); return; }
                 android.graphics.Bitmap full = PatchShot.decode(app, row.uri);
@@ -3185,7 +3188,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private AccessibilityNodeInfo penNode;
     private boolean penSearched = false;
     /** Review of BQ1b: the world and the switches the cover depends on, re-read by every DELAYED look (a 350 ms look after a finger could otherwise re-create a cover that was removed in between: the tablet locked, the switch turned off). */
-    private boolean pencilWanted() { return coverWorld() && Features.get(this, PEN_KEY, true) && !DemoModeProfile.active(this); }
+    private boolean pencilWanted() { return coverWorld() && Features.get(this, PEN_KEY, true) && !DemoModeProfile.active(this) && !CrashGuard.automationOff(this); }   // AH9 F8: after "Restore everything" or a tripped breaker no cover, like the others
 
     private final Runnable penEval = new Runnable() { @Override public void run() {
         penPending = false;
@@ -3204,7 +3207,7 @@ public class TjAccessibilityService extends AccessibilityService {
     private void schedulePencil(boolean sysui, int type) {
         // N3: Quickstep needs no cover over the pencil. BK1b (Tj, 2026-11-08 18:16 UTC: "Can the pencil in the notification panel be hidden on the lock screen? If so, do it."): the LOCK screen counts as the custom world, exactly as for the
         // power-menu cover (coverWorld, AD7a). Without the shell helper the stored mode stays Quickstep while the tablet is locked after a Quickstep session, so `Mode.isCustom` alone left the pencil uncovered on the lock screen.
-        if (!coverWorld() || !Features.get(this, PEN_KEY, true)) {
+        if (!coverWorld() || !Features.get(this, PEN_KEY, true) || CrashGuard.automationOff(this)) {
             if (penView != null) removePencil();
             if (debuggable() && sysui) {   // debug builds only, once a second: why no cover (emulator section b6 needs it)
                 long up = android.os.SystemClock.uptimeMillis();
@@ -4687,7 +4690,7 @@ public class TjAccessibilityService extends AccessibilityService {
 
     // ---------------------------------------------------------------- return reset (RESET2): press "Clear all" in the REAL notification shade and the REAL Recents screen
     public static final String RESET_REPORT_KEY = "reset_last";
-    private final StringBuilder resetReport = new StringBuilder();
+    private final StringBuffer resetReport = new StringBuffer();   // AH9 F9: written by the main thread and by the return's worker
 
     /**
      * Runs on the main thread. Calls {@code done} when finished (always, even if nothing could be pressed). Fail-open: a missing button just means that step is skipped.
@@ -6884,8 +6887,7 @@ public class TjAccessibilityService extends AccessibilityService {
                 if (shotRow == null) return;
                 final android.net.Uri u = shotRow.uri;
                 long id = android.content.ContentUris.parseId(u);
-                if (id == lastShotId) return;
-                lastShotId = id;
+                synchronized (solIngestLock) { if (id == lastShotId) return; lastShotId = id; }   // AH9 F9
                 if (!AutoCalibration.ownerOk(shotRow.owner) && !isSystemPackage(shotRow.owner)) { shotStatus(now() + "  ignored a screenshot written by another app (" + shotRow.owner + "): only screenshots made by the system itself count"); return; }   // AU2
                 long shotUptime = android.os.SystemClock.uptimeMillis() - Math.max(0L, System.currentTimeMillis() - shotRow.addedSec * 1000L);
                 String refused = AutoCalibration.refusal(shotUptime, menuSeen, menuNow, padSeen, padNow, unlockAt, shadeSeen, shadeNow);   // AU2: the power menu / the PIN pad around the capture, an unlock right after it

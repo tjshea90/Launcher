@@ -16,7 +16,7 @@ android {
         applicationId = "org.lineageos.eleven"
         minSdk = 28        // upstream's value (Android 9); the tablet runs Android 10
         targetSdk = 30     // upstream's value; on the tablet (API 29) it behaves exactly like 29
-        versionCode = 403  // upstream was 401; raised for every change of this module (DH1: 402, DJ1: 403), or the tablet refuses the update
+        versionCode = 404  // upstream was 401; raised for every change of this module (DH1: 402, DJ1: 403, AH9: 404), or the tablet refuses the update
         versionName = "4.0.1-launcher3"
     }
 

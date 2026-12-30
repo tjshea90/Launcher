@@ -110,6 +110,19 @@ public class PlayPauseProgressButton extends FrameLayout {
     }
 
     /**
+     * Resumes the progress bar periodic update logic (and updates it at once)
+     */
+    public void resume() {
+        if (!mPaused) {
+            return;
+        }
+
+        mPaused = false;
+        // signal our state has changed
+        onStateChanged();
+    }
+
+    /**
      * Signaled if the state has changed (either the enabled or paused flag)
      * When the state changes, we either kick off the updates or remove them
      * based on those flags

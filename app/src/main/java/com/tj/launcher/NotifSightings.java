@@ -192,7 +192,7 @@ public final class NotifSightings {
     }
 
     /** DB2b: the tidy has looked: start the list again. */
-    public static void takeSince(Context c) { try { p(c).edit().remove("since").apply(); } catch (Throwable ignored) { } }
+    public static void takeSince(Context c) { try { synchronized (NotifSightings.class) { p(c).edit().remove("since").apply(); } } catch (Throwable ignored) { } }
 
     /** One line for the tablet report. Never throws. */
     public static String report(Context c) {

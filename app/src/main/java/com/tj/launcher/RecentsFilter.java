@@ -79,6 +79,16 @@ final class RecentsFilter {
         return best;
     }
 
+    /**
+     * AH9 F3 (pure): the blocked label this card carries, unless a drawer app's label fits the card better (longer): "Files" hidden and "Files by Google" in the drawer, the card "Files by Google" stays.
+     */
+    static String matchingLabel(String description, Set<String> blockedLower, Set<String> drawerLower) {
+        String hit = matchingLabel(description, blockedLower);
+        if (hit == null) return null;
+        String keep = matchingLabel(description, drawerLower);
+        return keep != null && keep.length() >= hit.length() ? null : hit;
+    }
+
     /** v0.9.39 (owner: Solitaire must not stay in Quickstep's Recents; no helper on the tablet): pure, does the Quickstep-side close of the Solitaire card work now? Solitaire mode ON, Quickstep in front, unlocked, no crash breaker, no reset driving Recents. */
     static boolean solitaireCardWanted(boolean solitaireMode, boolean custom, boolean locked, boolean automationOff, boolean resetRunning) {
         return solitaireMode && !custom && !locked && !automationOff && !resetRunning;
@@ -143,12 +153,12 @@ final class RecentsFilter {
     private Set<String> solSet = null;     // {the target app's label, lower case}; null = not known yet
     private long solSetAt = 0;
     private boolean solBuilding = false;
-    private int solLooks = 0, solRounds = 0;
+    private int solLooks = 0, solRounds = 0, solWaits = 0;   // AH9 F11: waiting for the label has a counter of its own, it used up the looks
     private static final long SOL_LABEL_TTL_MS = 10 * 60_000;
     private static final int SOL_MAX_LOOKS = 2;   // after the first look: one at 0.45 s and one at 1.15 s
 
     private void solStart() {
-        pending = true; solLooks = 0; solRounds = 0;
+        pending = true; solLooks = 0; solRounds = 0; solWaits = 0;
         long now = android.os.SystemClock.uptimeMillis();
         if ((solSet == null || now - solSetAt > SOL_LABEL_TTL_MS) && !solBuilding) {
             solBuilding = true;
@@ -158,15 +168,16 @@ final class RecentsFilter {
                     try {
                         Context app = svc.getApplicationContext();
                         String pkg = ReturnReset.targetPackage(app);
+                        Set<String> r = new HashSet<>();   // no app chosen = empty, a valid answer
                         if (pkg != null) {
                             PackageManager pm = app.getPackageManager();
-                            s = new HashSet<>();
-                            s.add(String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))).trim().toLowerCase(Locale.ROOT));
-                            try { Intent li = pm.getLaunchIntentForPackage(pkg); if (li != null && li.getComponent() != null) s.add(String.valueOf(pm.getActivityInfo(li.getComponent(), 0).loadLabel(pm)).trim().toLowerCase(Locale.ROOT)); } catch (Throwable ignored) { }
+                            r.add(String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))).trim().toLowerCase(Locale.ROOT));
+                            try { Intent li = pm.getLaunchIntentForPackage(pkg); if (li != null && li.getComponent() != null) r.add(String.valueOf(pm.getActivityInfo(li.getComponent(), 0).loadLabel(pm)).trim().toLowerCase(Locale.ROOT)); } catch (Throwable ignored) { }
                         }
+                        s = r;
                     } catch (Throwable t) { Log.e(TAG, "could not read the Solitaire label", t); }
                     final Set<String> result = s;
-                    handler.post(new Runnable() { @Override public void run() { solBuilding = false; solSet = result == null ? new HashSet<String>() : result; solSetAt = android.os.SystemClock.uptimeMillis(); } });
+                    handler.post(new Runnable() { @Override public void run() { solBuilding = false; if (result != null) { solSet = result; solSetAt = android.os.SystemClock.uptimeMillis(); } } });
                 } });
             } catch (Throwable t) { solBuilding = false; Log.e(TAG, "could not start the Solitaire label read", t); }
         }
@@ -180,7 +191,7 @@ final class RecentsFilter {
         try {
             if (!solitaireCardWanted(SolitaireMode.on(svc), Mode.isCustom(svc), svc.keyguardLockedNow(), CrashGuard.automationOff(svc), svc.resetDrivesRecents())) return;
             Set<String> s = solSet;
-            if (s == null) { if (solLooks++ < 6) { pending = true; handler.postDelayed(solRun, 250); } return; }   // the label is still being read: a few short waits, then give up (the next Recents open tries again)
+            if (s == null) { if (solWaits++ < 6) { pending = true; handler.postDelayed(solRun, 250); } return; }   // the label is still being read: a few short waits, then give up (the next Recents open tries again)
             if (s.isEmpty()) return;
             java.util.List<String> closed = svc.closeRecentsCards(s, true);
             if (!closed.isEmpty()) {
@@ -205,13 +216,13 @@ final class RecentsFilter {
         final long startedAt = android.os.SystemClock.uptimeMillis();
         try {
             Labels.EX.execute(new Runnable() { @Override public void run() {
-                Set<String> s = null;
+                Sets s = null;
                 try {
                     s = blockedNow(svc);
-                    Log.i(TAG, "labels built in " + (android.os.SystemClock.uptimeMillis() - startedAt) + " ms on " + Thread.currentThread().getName() + ", " + s.size() + " blocked");
+                    Log.i(TAG, "labels built in " + (android.os.SystemClock.uptimeMillis() - startedAt) + " ms on " + Thread.currentThread().getName() + ", " + s.blocked.size() + " blocked");
                 } catch (Throwable t) { Log.e(TAG, "could not build the labels", t); }
                 finally {
-                    final Set<String> result = s;   // always handed back: a build that never ends would leave the guard waiting
+                    final Sets result = s;   // always handed back: a build that never ends would leave the guard waiting
                     handler.post(new Runnable() { @Override public void run() { built(result, startedAt); } });
                 }
             } });
@@ -219,7 +230,7 @@ final class RecentsFilter {
     }
 
     /** BY1a C1: the end of a build (main thread). */
-    private void built(Set<String> s, long startedAt) {
+    private void built(Sets s, long startedAt) {
         building = false;
         if (s != null) { blocked = s; blockedAt = startedAt; }
         boolean waited = lookWaits;
@@ -239,9 +250,9 @@ final class RecentsFilter {
                 if (buildNeeded(false, building)) build();
                 return;
             }
-            Set<String> b = blocked;
-            if (b == null || b.isEmpty()) return;
-            java.util.List<String> closedNow = svc.closeRecentsCards(b);
+            Sets b = blocked;
+            if (b == null || b.blocked.isEmpty()) return;
+            java.util.List<String> closedNow = svc.closeRecentsCards(b.blocked, b.drawer);
             if (!closedNow.isEmpty()) {
                 closedTotal += closedNow.size();
                 String what = closedNow.size() == 1 ? "closed a Recents card of '" + closedNow.get(0) + "'" : "closed " + closedNow.size() + " Recents cards, '" + closedNow.get(0) + "' and " + (closedNow.size() - 1) + " more";
@@ -266,8 +277,14 @@ final class RecentsFilter {
         }
     }
 
+    /** AH9 F3: what one build gives: the labels whose cards go, and the drawer's own labels (both lower case). */
+    static final class Sets {
+        final Set<String> blocked, drawer;
+        Sets(Set<String> blocked, Set<String> drawer) { this.blocked = blocked; this.drawer = drawer; }
+    }
+
     /** The labels (app label and every launcher-activity label) of the apps that are NOT in the custom drawer, never a drawer app's own label. Built on the worker (BY1a C1), at most once a minute. */
-    static Set<String> blockedNow(Context c) {
+    static Sets blockedNow(Context c) {
         Set<String> hidden = new HashSet<>(), drawer = new HashSet<>();
         try {
             PackageManager pm = c.getPackageManager();
@@ -289,7 +306,7 @@ final class RecentsFilter {
                 try { qs.add(String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, 0)))); } catch (Throwable ignored) { }
             }
         } catch (Throwable ignored) { }
-        return blockedLabels(hidden, qs, drawer);
+        return new Sets(blockedLabels(hidden, qs, drawer), lower(drawer));
     }
 
     private static String stamp() { return new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date()); }

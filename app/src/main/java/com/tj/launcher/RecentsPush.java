@@ -26,7 +26,7 @@ import android.util.Log;
 final class RecentsPush {
     private static final String TAG = "TjPush";
     private static final String KEY_AVOID = "android.activity.avoidMoveToFront";   // ActivityOptions.setAvoidMoveToFront (hidden), read from the options bundle by Android itself
-    private static final String PREFS = "tj_quick_return", FAILS = "push_fails";
+    private static final String PREFS = "tj_quick_return", FAILS = "push_fails2";   // AH9 F2: a new name, so a count that held-back cards had run up is forgotten
     private static int serial = 0;
     private static final String TICK = "tick";
     private static long startedAt, lastCardAt;   // uptime
@@ -94,14 +94,16 @@ final class RecentsPush {
     static synchronized boolean worked(Context c) {
         Context app = c.getApplicationContext();
         int canaries = 0, cards = 0;
-        boolean ok = false;
+        boolean ok = false, looked = false;
         judging = false;
         try {
             for (ActivityManager.AppTask t : ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getAppTasks()) { if (isBlank(t, "canary")) canaries++; else if (isBlank(t, "card")) cards++; }
+            looked = true;
             ok = QuickReturnRules.worked(canaries, cards, max) && !Exp.has("failpush");   // "failpush": the CI scenario plays an Android on which it does not work (debug builds only)
         } catch (Throwable t) { Log.e(TAG, "push failed", t); }
-        result(app, ok);
-        Log.i(TAG, "push " + (ok ? "ok" : "FAILED") + " max=" + max + " there=" + cards + " canary=" + canaries + ", total " + (SystemClock.uptimeMillis() - startedAt) + " ms (cards made in " + (lastCardAt - startedAt) + " ms, the last at " + lastCardAt + ")");
+        boolean counts = ok || !looked || Exp.has("failpush") || QuickReturnRules.conclusive(canaries, cards, max);
+        if (counts) result(app, ok);   // the return still falls back on screen when it did not work, counted or not
+        Log.i(TAG, "push " + (ok ? "ok" : "FAILED") + " max=" + max + " there=" + cards + " canary=" + canaries + ", total " + (SystemClock.uptimeMillis() - startedAt) + " ms (cards made in " + (lastCardAt - startedAt) + " ms, the last at " + lastCardAt + ")" + (counts ? "" : ", not counted: Android held the cards back"));
         if (!ok) tidy(app);
         return ok;
     }
