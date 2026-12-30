@@ -1812,3 +1812,7 @@
 ## 2026-12-30T06:18:04Z
 > AP1 has failed now and then in earlier versions too. Because F3 changed that code, I'm repeating it six times on each build before deciding.
 <!-- sha:e78b9c1b745e -->
+
+## 2026-12-30T06:27:15Z
+> Eight more runs are going on each build. The release waits for their results.
+<!-- sha:ad52f06ebaeb -->
