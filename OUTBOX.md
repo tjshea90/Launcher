@@ -1804,3 +1804,7 @@
 ## 2026-12-30T05:43:37Z
 > Three checks failed right after a known emulator crash. I'm repeating them on this build and on v0.9.48 for comparison, and I'll release only if they come out clean.
 <!-- sha:54910737de01 -->
+
+## 2026-12-30T06:03:56Z
+> I've started five repeats of that section on each build, and will compare how often it fails.
+<!-- sha:37839967ac8e -->
