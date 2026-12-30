@@ -1820,3 +1820,57 @@
 ## 2026-12-30T07:06:06Z
 > GitHub is now building and signing v0.9.49 from `claude/blank-cards-so3`. I'll check the published release when it finishes.
 <!-- sha:6a39111ea6ed -->
+
+## 2026-12-30T07:16:54Z
+> Launcher v0.9.49 (code 88) is released with all 16 repairs from the audit report built. I found no regression on the emulator, but nothing has been tested on your real tablet yet.
+>
+> https://github.com/tjshea90/Launcher/releases/tag/v0.9.49
+>
+> The release also holds the music app (code 404), the phone guide (1.3) and the Solitaire helper, whose code is unchanged.
+>
+> The report had no W-numbers. In the table, "both commits" means `55c2c738`, completed in `ac309286`.
+>
+> | Item | What changed | Result |
+> |:--|:--|:--|
+> | F1 | An outdated late tidy-up no longer runs over a newer one | BUILT (both commits) |
+> | F2 | "Solitaire first" no longer switches itself off when Android only held the cards back | BUILT (both commits) |
+> | F3 | Recents no longer closes a drawer app whose longer name contains a hidden app's name | BUILT (both commits) |
+> | F4 | An error while planning the tidy-up can't leave it unfinished | BUILT (both commits) |
+> | F5 | One failing step at launcher start no longer stops the others | BUILT (both commits) |
+> | F6 | After a crash, your system settings are always put back | BUILT (both commits) |
+> | F7 | Pocket return leaves Wi-Fi alone in Quickstep | BUILT (both commits) |
+> | F8 | The screenshot pencil step respects the crash safety stop | BUILT (both commits) |
+> | F9 | Several data clashes between background tasks closed | BUILT (both commits) |
+> | F10 | An empty Solitaire host screen closes itself | BUILT (both commits) |
+> | F11 | Recents waits for Solitaire separately, and a failed app-name read is retried | BUILT (both commits) |
+> | F12 | The tile chooser refreshes when its list was empty | BUILT (both commits) |
+> | F13 | The phone guide refreshes its accessibility status | BUILT (both commits) |
+> | F14 | The music app's progress timer rests in the background | BUILT (both commits) |
+> | F15 | The settings look-alike page stops its live updates and dialogs properly | BUILT (both commits) |
+> | F16 | List of changes to the Launcher3 code completed, with an automatic check | BUILT (both commits; check in `4965670d`) |
+>
+> **Skipped items:** none.
+>
+> **Branches**
+> - **Started from:** `claude/blank-cards-so3` at `be4e5ba`
+> - **Released from:** `8c6d2312`, tag `v0.9.49`
+> - **Finished on:** `claude/blank-cards-so3` at `6b34dcd8`, which adds only the release records
+> - **Default branch:** `main` is at the same commit, so it holds the release.
+>
+> **Tests**
+> - Unit tests, lint and the release build all passed.
+> - I ran 36 emulator runs on the new build and 26 on v0.9.48. Every section of the release test set passed at least once on the new build.
+> - Some checks failed now and then. The ones that failed repeatedly did so on both versions at similar rates. One other check failed once on the new build, during an emulator crash, and passed when run again.
+> - In the "Solitaire first" test, 0 of 25 card pushes failed, against 1 of 25 on v0.9.48.
+>
+> **Not tested**
+> - F7 with a real phone.
+> - F12 and F13 by hand.
+> - F4 to F6 against real errors, because those errors never occurred.
+> - The battery saving from F14 was not measured.
+> - For F2, two held-back returns in a row are covered only by a unit test.
+>
+> **On your tablet:** please check that returning to Solitaire still works, and that Recents keeps your drawer apps.
+>
+> **One decision for you:** the button "Force stop the stock launcher now" in Launcher control can never work. That screen opens only in Quickstep, and the button refuses to act there. I left it alone because screen changes were off this round, but I recommend removing it. Should I remove it or reword it?
+<!-- sha:0c985b70f51f -->
