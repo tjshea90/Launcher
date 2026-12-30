@@ -1,8 +1,8 @@
 # Launcher — standing rules, decisions and build traps
 
 ## What this is
-An Android **home-screen launcher** for **Android 10 (API 29) Go edition** (low-RAM devices, typically 1-2 GB,
-often 32-bit ARM). Package `com.tj.launcher`. Sideloaded; never published to Play. Tj's request (2026-11-02): "I
+An Android **home-screen launcher** for **Android 10 (API 29) Go edition**, for one tablet
+(`TABLET_SPEC.md`). Package `com.tj.launcher`. Sideloaded; never published to Play. Tj's request (2026-11-02): "I
 will be building an Android 10 go launcher apk." The feature list is not written yet — it arrives in `TASKS.md`.
 
 ## Decided (foundation session, 2026-11-02)
@@ -11,7 +11,7 @@ will be building an Android 10 go launcher apk." The feature list is not written
 | Platform | `minSdk 29`, `targetSdk 28` (on purpose; corrected 2026-12-02, this row said 29), `compileSdk 36` | targetSdk 28 is the AOSP Launcher3 Go value and <= 28 lets the kill switch toggle Wi-Fi / Bluetooth (`app/build.gradle.kts:19`). The runtime is the real device's (Android 10), so no newer-Android behaviour is assumed. Lint's Play-only `ExpiredTargetSdkVersion` check is disabled for that reason. Revisit only if the app must run on a newer phone. |
 | Language / UI | **Java** (146 source files, no Kotlin sources; the Kotlin plugin only supplies the stdlib) on Launcher3's own Views, **no Compose, no UI library** (corrected 2026-12-02: this row described the foundation stub, `GridView` + Kotlin) | Go devices are RAM-tight, so UI weight matters. The toolkit question is decided (Launcher3's Views, see "The device and the plan" below). |
 | Dependencies | Kotlin stdlib only | Add one only with a reason written here. |
-| ABI | No native code → one APK covers armv7 and arm64 | Re-verify on the real device. |
+| ABI | No native code → one APK covers armv7 and arm64 | Measured 2026-12-30: the tablet is 32-bit only (`TABLET_SPEC.md`). |
 | Release build | R8 minify + resource shrink **OFF on purpose** (corrected 2026-12-02: this row used to say "on"; the build never had them on) | A minifier-only crash is a failure class only the real tablet could show (`app_process ... ShellServer` started by class name, Launcher3 XML class names, hidden-API reflection), and DA1 measured nothing to gain (dex + resources.arsc stored, idle PSS about 49 MB). See `app/build.gradle.kts:38-45`, PERF_AUDIT K1, DA1 X3, `research/DE1_APK_REVIEW_2026-12-02.md` C1. Revisit only with a NEW fact and an emulator gate run on a minified release-variant APK. |
 | Toolchain (pinned, copied from Mirage where it is proven) | AGP 8.13.2, Kotlin 2.3.10, Gradle 8.14.3, JDK 17 target (CI runs 21) | Do not "upgrade" because a dependency demands a newer compileSdk/AGP; lint's version checks are off on purpose. |
 | Building | GitHub Actions (`android.yml`); this container only runs tests/lint/debug | Tj's rule on all repos. |
@@ -19,7 +19,7 @@ will be building an Android 10 go launcher apk." The feature list is not written
 | Branches | Work on the assigned branch; `tools/MIRROR_MAIN` = **`on`** (Tj approved 2026-11-02; corrected 2026-12-02, this row said `off`) | Every push also fast-forwards `origin/main`. NEVER switch it off without writing why in TASKS.md and switching it back on in the same session (CLAUDE.md "Branches"). |
 
 ## The device and the plan (2026-11-02 second message — full spec in TASKS.md L1-L11, design in `research/DESIGN_2026-11-02.md`)
-Target = Alps 711 `tb8168p1_bsp` tablet, MT8168B, 32-bit, Android 10 Go, locked bootloader, stock launcher Quickstep v10, 600x1024, 1.3 GB free.
+Target = the Alps 711 tablet, specs in `TABLET_SPEC.md` (measured 2026-12-30); stock launcher Quickstep v10.
 Decided: port AOSP Launcher3 Go (android-10.0.0_r47, `tools/fetch_launcher3.sh`) minus the Quickstep recents layer (not installable without system signature);
 UI toolkit = Launcher3's own Views (no Compose); switching back to Quickstep = pass-through mode; every secure-setting feature is opt-in, snapshot-first,
 default OFF; staged releases v0.2 safe core -> v0.3 in-app features -> v0.4+ permission features. **The safety rules in DESIGN section 6 override every feature.**

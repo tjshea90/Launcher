@@ -1,12 +1,14 @@
 # HANDOFF — read this first if you are a Claude session with NO prior context
 
+**Before any audit, code change or build: read [`TABLET_SPEC.md`](TABLET_SPEC.md), the measured hardware and Android limits of the tablet.** This tablet is the only device the app is for. The stock look to match is a separate subject: `research/reference/stock/INDEX.md`.
+
 Written 2026-11-04, refreshed 2026-11-05 (the v0.7.0 / v0.7.1 stretch). It is the single entry point for a new Claude account. Everything it says is
 checked against the repo at that date; where it can go stale it says where to look instead. After this, read in order:
 `CLAUDE.md` (working agreement, auto-loaded) → `CHECKPOINT.md` (where the last session stopped, "Do this next") → open `[ ]` in `TASKS.md`.
 
 ## 0. In one minute
 - **What:** `com.tj.launcher`, a sideloaded **Android 10 (API 29) Go-edition home-screen launcher** for ONE tablet owned by Tj
-  (Alps 711 `tb8168p1_bsp`, MediaTek MT8168B, 32-bit, ~1.3 GB RAM free, 600×1024, locked bootloader, stock launcher = Quickstep v10).
+  (specs: `TABLET_SPEC.md`; locked bootloader, stock launcher = Quickstep v10).
   It is a port of AOSP Launcher3 (Java, not Kotlin in practice) plus a large layer of Tj-specific behaviour.
 - **The product idea (Tj's standing goal):** the *custom launcher* and the *stock Quickstep launcher* must behave like **two separate
   user profiles that do not know each other** — own apps/Recents/notifications/quick-settings tiles/power menu/keyboard.

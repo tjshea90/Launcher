@@ -6,10 +6,10 @@ description: Use when changing Launcher's manifest, HOME activity, installed-app
 # Android 10 Go launcher — constraints and gotchas
 
 Read `BRIEF.md` first: it holds the decisions and the OPEN questions (do not decide those for Tj).
-The app is now a Launcher3 fork (`app/`, `launcher3/`); `HANDOFF.md` has the architecture map. The rules below still hold. Device facts (2 GB, MT8168, what Go switches off): `tj-android-kit:low-ram-android`.
+The app is now a Launcher3 fork (`app/`, `launcher3/`); `HANDOFF.md` has the architecture map. The rules below still hold. Device facts: `TABLET_SPEC.md` (repository root), read it first.
 
 ## Target
-- Android 10 (API 29), "Go edition": 1-2 GB RAM, slow storage, often 32-bit ARM. A Go launcher is judged on
+- Android 10 (API 29), "Go edition", on the one tablet in `TABLET_SPEC.md`. A Go launcher is judged on
   **cold-start time, resident memory and APK size** before features.
 - `minSdk 29` / `targetSdk 28` (on purpose: the AOSP Launcher3 Go value, it lets the kill switch toggle Wi-Fi / Bluetooth; `BRIEF.md`) / `compileSdk 36`. APIs newer than 29 must be guarded (`Build.VERSION.SDK_INT`) or
   avoided; lint (`bash tools/gradle.sh :app:lintDebug`) will flag `NewApi`.
