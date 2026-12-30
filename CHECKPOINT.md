@@ -1,27 +1,19 @@
-# CHECKPOINT (written by tools/so1/ck.sh) — read me first, then TASKS.md
+# CHECKPOINT 56 — read me first, then TASKS.md
 
-**Written:** 2026-12-29T19:37:38Z · **Branch:** `claude/blank-cards-so3` (mirrored to `main`) · **builds on:** `8721327` (this checkpoint is the commit after it)
+**Written:** 2026-12-30T05:01:20Z · **tests:** all 14 fast checks green (gradle suite: see ship.sh)
+**Branch:** `claude/launcher-audit-fixes-85gar8` · **builds on:** `4965670d` (this checkpoint is the commit after it)
 
 ## Just done
-SO3: last proof on the released code: cards seen in 3 of 3 sessions as v0.9.47, in 0 of 3 with v0.9.48
+AH9: F1 to F16 of the 0.9.48 audit built (v0.9.49 code 88), unit tests, lint, handoff test green locally
 
 ## Do this next
-nothing: SO3 is released (v0.9.48); waits for Tj's look on the tablet (TASKS SO3f)
+emulator gate on branch claude/launcher-audit-fixes-85gar8 (TASKS AH9e): list its emulator.yml runs, read them, then ship.sh, fast-forward claude/blank-cards-so3, android.yml full_build there. Heartbeat trig_014qbMmsPg5DXwdpwvyQWXEw
 
-Everything else a new session needs (Tj's words, runs under way, findings): `research/SO3_LEFTOVER_CARDS_2026-12-29.md`, section "State". How to build / run / read the tests: `research/SO1_SOLITAIRE_RETURN_2026-12-23.md`. Boxes: the last items of TASKS.md.
+*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session" — do that one first, or autosave stays off all session.)*
 
-*(resuming? CLAUDE.md's "FIRST ACTION OF EVERY SESSION" comes before "Starting a session". The Claude Duet sessions run without the autosave hooks: they save with `bash tools/so1/ck.sh "did" "next"`.)*
+## Uncommitted right now
+     M CHECKPOINT.md
 
-## Last ten commits
+## Last ten checkpoints
 ```
-  8721327 SO3: v0.9.48 (code 87) released and recorded
-  fc5e543 record v0.9.48 (code 87): SO3: blank "Settings" cards no longer stay in the recent apps of the unlocked side: one second after the unlock into Quickst
-  37488f2 SO3: short case c13: the keys that leave cards, eight times, on the released code
-  eb46b3e SO3: the repeats are green on the final code (3 of 3), the released version itself failed one: Tj's condition holds, v0.9.48 goes out
-  9af54e4 SO3: final results in the study: nothing slower, gate green on the final code; comments made exact
-  f0963f0 SO3: the look for old cards now runs one second after the unlock, so it shares nothing with it
-  3d409d1 SO3: gate again: one run hit the emulator's native crash before the session began; repeated on both versions
-  ff62928 SO3: k2 read: unlock, Recents, processor and memory the same as v0.9.47
-  5c72e13 SO3: results c11s, c2s
-  5f63e0e SO3: the cause is proven: Home twice and the side key at once leaves 8 cards, 3 of 3; leftOver also stands back when the mode is custom again (a newer
 ```
