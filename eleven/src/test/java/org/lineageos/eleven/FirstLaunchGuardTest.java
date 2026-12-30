@@ -140,4 +140,14 @@ public class FirstLaunchGuardTest {
         assertTrue("an interrupted storage request is not 'granted'",
                 squash(body(code("HomeActivity.java"), "public void onRequestPermissionsResult(")).contains("if (grantResults.length == 0) { return; }"));
     }
+
+    /** AH9 F14: the play button's 0.5 s timer must not run while the screen is not visible. */
+    @Test
+    public void thePlayButtonsTimerRestsWhileTheScreenIsNotVisible() throws IOException {
+        final String base = code("BaseActivity.java");
+        assertTrue(squash(body(base, "protected void onStart()")).contains("mPlayPauseProgressButton.resume();"));
+        assertTrue(squash(body(base, "protected void onStop()")).contains("mPlayPauseProgressButton.pause();"));
+        final String button = any("widgets/PlayPauseProgressButton.java");
+        assertTrue(squash(body(button, "public void resume()")).contains("mPaused = false; onStateChanged();"));
+    }
 }

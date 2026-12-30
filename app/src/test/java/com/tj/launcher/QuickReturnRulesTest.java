@@ -30,6 +30,10 @@ public class QuickReturnRulesTest {
         assertFalse(QuickReturnRules.worked(1, 9, 9));
         assertFalse(QuickReturnRules.worked(0, 0, 1));
         assertTrue(QuickReturnRules.worked(0, 1, 1));
+        assertTrue(QuickReturnRules.conclusive(1, 9, 9));    // AH9 F2: all cards there and the canary still stands: this Android does not trim
+        assertFalse(QuickReturnRules.conclusive(1, 8, 9));
+        assertFalse(QuickReturnRules.conclusive(0, 0, 9));   // Android held every start back: says nothing about the trimming
+        assertFalse(QuickReturnRules.conclusive(0, 5, 9));
     }
 
     @Test public void twoFailuresInARowOnTheSameBuildGiveUp() {

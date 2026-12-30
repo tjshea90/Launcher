@@ -25,7 +25,7 @@ Imported dirs: `src`, `src_ui_overrides`, `go` (minus `go/quickstep`), `res`, `p
 - `WallpaperOffsetInterpolator.setOffsetSafely`: calls `TjHooks.onWallpaperOffset` (W3b: the wallpaper patch over the power-menu area needs the current wallpaper x offset).
 - `Launcher.onCreate`: `TjHooks.watchState(mStateManager)` (D0: the power-menu wallpaper patch is shown only while the home screen is in the NORMAL state, not during All Apps / transitions, not over other apps).
 - `Launcher.dispatchTouchEvent` (AD4, 2026-11-06): calls `TjHooks.onTouch` first, then `super`. A passive observer (never consumes or alters an event) for the hidden page-flick entrance to Quickstep (`SecretEntrances.Flick`); it replaces nothing of the N3a removal: no two-finger gesture, only a count of alternating single-finger swipes that start on the settled home screen, switchable in Launcher control.
-- `views/OptionsPopupView.startWallpaperPicker` (AO1, 2026-11-06): the Wallpapers entry starts ONE explicit system component chosen by `com.tj.launcher.WallpaperPickerChoice` (the picker the stock launcher is configured to use, else the system wallpaper app; a user app is never used); nothing fits = a message, never the Android chooser ("offers another app"). The old `intent.setPackage(wallpaper_picker_package)` is replaced. The tile "My photos" inside that picker belongs to the picker's own UI: `PickerGuard` (accessibility helper) hides it.
+- `views/OptionsPopupView.startWallpaperPicker` (AO1b, since v0.7.8): the Wallpapers entry starts OUR copy of the AOSP picker by its explicit component, `com.android.wallpaperpicker.WallpaperPickerActivity` (module `wallpaperpicker/`, without the "My photos" tile); never a chooser or another app. The old `intent.setPackage(wallpaper_picker_package)` is replaced.
 - `views/OptionsPopupView.showDefaultOptions` (AE7, 2026-11-06): the long-press menu on the home screen (and the menu key) offers ONLY the Wallpapers entry; the stock Widgets and Home settings entries are no longer added (Tj: "it should show wallpapers only"). `onWidgetsClicked` / `startSettings` stay for ScrimView's accessibility actions.
 
 ## Later patches (inventory added 2026-12-11, DR1 / second review F8: these files carried Tj hooks but were not listed above)
@@ -37,3 +37,10 @@ Found with `grep -rln 'com\.tj\.launcher\|\bTj\b' launcher3/src launcher3/go lau
 - `InstallShortcutReceiver.java` (CV1 review): an entry queued while the UNLOCKED profile was shown is dropped instead of landing on the custom home when the custom drawer hides that app (`HomeProfile.queuedInstallAllowed`).
 - `icons/IconCache.java` + `iconloaderlib/.../cache/BaseIconCache.java` (C8, CW1): new hook `BaseIconCache.keepInMemory` (default true); `IconCache` keeps an icon in MEMORY only when the launcher shows the app (`HiddenApps.isPackageShown`); the icon still goes to the DB. Any doubt keeps the icon.
 - `allapps/AlphabeticalAppsList.java` (G5, CG1B 2026-12-02): the ICU section index and the collator are built on first use (the work-profile list exists on every device but stays empty on this tablet).
+
+Added 2026-12-30 (AH9 F16: these calls were missing here; `tools/test_handoff.sh` now fails when a file under `launcher3/src` that names `com.tj.launcher` is not in this list):
+- `BaseDraggingActivity.startActivitySafely` (HS10): `SolHost.forDrawer`: Solitaire started from the drawer goes into its host task (switch OFF = null, nothing changes).
+- `SessionCommitReceiver.queueAppIconAddition`: `AppVisibility.noHomeIconOnInstall`: such a package gets no home icon when it is installed.
+- `Launcher.onCreate` (CA1 U12): `TjHooks.onLauncherCreated`: one lock-log line for each Launcher that is created.
+- `Launcher.onWindowFocusChanged` (BI1): `TjHooks.onWindowFocus`: the home screen's patch must not paint over a shade or dialog that has the focus.
+- `model/PackageUpdatedTask.java`: `SettingsSpoof.isLookAlikeComponent`: the Settings look-alike's entry is left alone there.

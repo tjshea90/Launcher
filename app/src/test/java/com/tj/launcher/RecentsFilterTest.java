@@ -104,4 +104,15 @@ public class RecentsFilterTest {
         assertNull(RecentsFilter.exactLabel(null, b));
         assertNull(RecentsFilter.exactLabel("Solitaire", null));
     }
+    /** AH9 F3: a hidden app's label that begins a drawer app's longer label must not close the drawer app's card. */
+    @Test public void aDrawerAppsLongerLabelKeepsItsCard() {
+        Set<String> mail = set("mail"), pro = set("mail pro");
+        assertNull(RecentsFilter.matchingLabel("Mail Pro", mail, pro));
+        assertNull(RecentsFilter.matchingLabel("Mail Pro, 2 min", mail, pro));
+        assertEquals("mail", RecentsFilter.matchingLabel("Mail", mail, pro));
+        assertEquals("mail", RecentsFilter.matchingLabel("Mail, inbox", mail, pro));
+        assertEquals("my files", RecentsFilter.matchingLabel("My Files", set("my files"), set("my")));   // the hidden app's label is the longer one
+        assertEquals("mail", RecentsFilter.matchingLabel("Mail Pro", mail, null));
+        assertNull(RecentsFilter.matchingLabel("Clock", mail, pro));
+    }
 }

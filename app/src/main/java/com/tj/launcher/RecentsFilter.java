@@ -28,7 +28,7 @@ final class RecentsFilter {
     private final TjAccessibilityService svc;
     private final android.os.Handler handler;
     // BY1a C1: the label set is built on a background thread (it was built on the main thread when Recents opened); these fields are touched on the main thread only, the worker posts its result
-    private Set<String> blocked = null;   // null = never built
+    private Sets blocked = null;   // null = never built
     private long blockedAt = 0;           // uptime when the build that made it started
     private boolean building = false;     // a build runs
     private boolean lookWaits = false;    // a look waits for that build (it counts as pending)

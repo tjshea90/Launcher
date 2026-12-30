@@ -139,4 +139,11 @@ public class GuideTest {
         x.title = "PART 2: WITH the cable";
         assertEquals("PART 2", x.label());
     }
+    /** AH9 F13: the "adb shell" switch rewrites the accessibility card's box too (its Copy button always followed the switch). */
+    @Test public void theSwitchAlsoRewritesTheAccessibilityLine() throws Exception {
+        String s = new String(java.nio.file.Files.readAllBytes(new File("src/main/java/com/tj/phoneguide/GuideActivity.java").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        int refresh = s.indexOf("private void refreshCommands()"), build = s.indexOf("private void build()");
+        assertTrue(refresh > 0 && s.substring(refresh, build).contains("a11yRefresh.run()"));
+        assertTrue(s.contains("a11yRefresh = update;"));
+    }
 }
